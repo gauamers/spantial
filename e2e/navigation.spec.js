@@ -506,12 +506,12 @@ test("writable fields show contextual examples before the user types", async ({ 
   await products.click();
   const form=page.locator("#workspace-form");
   const name=form.locator('input[name="name"]');
-  await expect(name).toHaveAttribute("placeholder",/Ex\\.:/);
+  await expect(name).toHaveAttribute("placeholder",/Ex\.:/);
   const textFields=form.locator('input[type="text"],input[type="number"],textarea');
   const count=await textFields.count();
   for(let index=0;index<count;index++){
     const field=textFields.nth(index);
-    await expect(field).toHaveAttribute("placeholder",/Ex\\.:|Pesquisar/);
+    await expect(field).toHaveAttribute("placeholder",/Ex\.:|Pesquisar/);
   }
 });
  
