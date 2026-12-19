@@ -600,6 +600,41 @@ test("the reading layout fits eight common viewport sizes without horizontal ove
 });
 
 
+test("workspace forms fit the mobile viewport without any scrollable dialog", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  const offers=page.locator('[data-workspace-collection="workspace.jobOffers"]');
+  await offers.locator('[data-workspace-add="workspace.jobOffers"]').click();
+  const modal=page.locator("#workspace-modal");
+  await expect(modal).toBeVisible();
+  const metrics=await modal.evaluate(element=>{
+    const dialog=element.querySelector(".dialog");
+    const grid=element.querySelector(".workspace-form-grid");
+    const choices=element.querySelector(".workspace-choice-list");
+    const button=element.querySelector('button[type="submit"]');
+    return {
+      dialogClient:dialog.clientHeight,dialogScroll:dialog.scrollHeight,dialogOverflow:getComputedStyle(dialog).overflowY,
+      gridClient:grid.clientHeight,gridScroll:grid.scrollHeight,gridOverflow:getComputedStyle(grid).overflowY,
+      choicesClient:choices.clientHeight,choicesScroll:choices.scrollHeight,choicesOverflow:getComputedStyle(choices).overflowY,
+      buttonVisible:button.getBoundingClientRect().bottom<=dialog.getBoundingClientRect().bottom,
+      allFields:[...grid.children].every(field=>{
+        const r=field.getBoundingClientRect(),d=dialog.getBoundingClientRect();
+        return r.top>=d.top&&r.bottom<=d.bottom;
+      })
+    };
+  });
+  expect(metrics.dialogOverflow).toBe("hidden");
+  expect(metrics.dialogScroll).toBeLessThanOrEqual(metrics.dialogClient+1);
+  expect(metrics.gridOverflow).toBe("hidden");
+  expect(metrics.gridScroll).toBeLessThanOrEqual(metrics.gridClient+1);
+  expect(metrics.choicesOverflow).toBe("hidden");
+  expect(metrics.choicesScroll).toBeLessThanOrEqual(metrics.choicesClient+1);
+  expect(metrics.buttonVisible).toBeTruthy();
+  expect(metrics.allFields).toBeTruthy();
+});
+
 test("record dialogs lock the background and remain inside the viewport", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
