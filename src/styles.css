@@ -2099,3 +2099,9 @@ label.workspace-choice>span{
  .modal-backdrop>.dialog>button[type="submit"],
  .modal-backdrop>.dialog>.primary-button.block{height:36px!important;min-height:36px!important;margin-top:6px!important}
 }
+
+
+/* Hidden state always wins over checkbox alignment and modal grid layout. */
+label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
+ display:none!important;
+}
