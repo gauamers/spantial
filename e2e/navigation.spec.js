@@ -614,6 +614,16 @@ test("workspace forms fit the mobile viewport without any scrollable dialog", as
     const grid=element.querySelector(".workspace-form-grid");
     const choices=element.querySelector(".workspace-choice-list");
     const button=element.querySelector('button[type="submit"]');
+    const rows=[...grid.children].map(field=>field.getBoundingClientRect())
+      .sort((a,b)=>a.top-b.top);
+    const groups=[];
+    rows.forEach(rect=>{
+      let group=groups.find(item=>Math.abs(item.top-rect.top)<4);
+      if(!group){group={top:rect.top,bottom:rect.bottom};groups.push(group);}
+      else group.bottom=Math.max(group.bottom,rect.bottom);
+    });
+    const largestRowGap=groups.slice(1).reduce((largest,row,index)=>
+      Math.max(largest,row.top-groups[index].bottom),0);
     return {
       dialogClient:dialog.clientHeight,dialogScroll:dialog.scrollHeight,dialogOverflow:getComputedStyle(dialog).overflowY,
       gridClient:grid.clientHeight,gridScroll:grid.scrollHeight,gridOverflow:getComputedStyle(grid).overflowY,
@@ -622,7 +632,8 @@ test("workspace forms fit the mobile viewport without any scrollable dialog", as
       allFields:[...grid.children].every(field=>{
         const r=field.getBoundingClientRect(),d=dialog.getBoundingClientRect();
         return r.top>=d.top&&r.bottom<=d.bottom;
-      })
+      }),
+      largestRowGap
     };
   });
   expect(metrics.dialogOverflow).toBe("hidden");
@@ -633,6 +644,7 @@ test("workspace forms fit the mobile viewport without any scrollable dialog", as
   expect(metrics.choicesScroll).toBeLessThanOrEqual(metrics.choicesClient+1);
   expect(metrics.buttonVisible).toBeTruthy();
   expect(metrics.allFields).toBeTruthy();
+  expect(metrics.largestRowGap).toBeLessThanOrEqual(24);
 });
 
 test("record dialogs lock the background and remain inside the viewport", async ({ page }) => {
