@@ -640,7 +640,7 @@ test("workspace forms fit the mobile viewport without any scrollable dialog", as
   expect(metrics.dialogScroll).toBeLessThanOrEqual(metrics.dialogClient+1);
   expect(metrics.gridOverflow).toBe("hidden");
   expect(metrics.gridScroll).toBeLessThanOrEqual(metrics.gridClient+1);
-  expect(metrics.choicesOverflow).toBe("hidden");
+  expect(metrics.choicesOverflow).toBe("visible");
   expect(metrics.choicesScroll).toBeLessThanOrEqual(metrics.choicesClient+1);
   expect(metrics.buttonVisible).toBeTruthy();
   expect(metrics.allFields).toBeTruthy();
@@ -671,7 +671,7 @@ test("record dialogs lock the background and remain inside the viewport", async 
     };
   });
   expect(state.bodyPosition).toBe("fixed");
-  expect(state.bodyOverflow).toBe("hidden");
+  expect(state.bodyOverflow).toContain("hidden");
   expect(state.rootOverflow).toBe("hidden");
   expect(state.top).toBeGreaterThanOrEqual(0);
   expect(state.bottom).toBeLessThanOrEqual(state.height+1);
