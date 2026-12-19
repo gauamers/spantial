@@ -1815,3 +1815,41 @@ body{background:radial-gradient(ellipse at 70% -20%,#242424 0,transparent 45%),#
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),textarea)::placeholder{
  color:#a7a7a7!important;opacity:1!important;font-style:italic;
 }
+
+
+/* Global checkbox/radio alignment: the control and its caption always share one row. */
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]),
+.dialog label.workspace-choice,
+.dialog label.workspace-field-checkbox,
+label.workspace-choice,
+label.workspace-field-checkbox{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:11px!important;
+ text-align:left!important;
+}
+label:has(> input[type="checkbox"])>input[type="checkbox"],
+label:has(> input[type="radio"])>input[type="radio"],
+label.workspace-choice>input[type="checkbox"],
+label.workspace-field-checkbox>input[type="checkbox"]{
+ display:inline-grid!important;
+ flex:0 0 22px!important;
+ align-self:center!important;
+ margin:0!important;
+}
+label.workspace-choice>span,
+label.workspace-field-checkbox>span{
+ display:block!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ margin:0!important;
+ line-height:1.45!important;
+}
+.dialog label.workspace-choice,
+.dialog label.workspace-field-checkbox{
+ width:100%!important;
+}
