@@ -1810,3 +1810,8 @@ body{background:radial-gradient(ellipse at 70% -20%,#242424 0,transparent 45%),#
 :where(.status-dot,.legend-income,.legend-expense,.visual-category-fill,.visual-gauge,.chart-bar-income,.chart-bar-expense){filter:grayscale(1)}
 :where(button,a,input,select,textarea,[role="button"]):focus-visible{outline-color:#fff!important}
 ::selection{background:rgba(255,255,255,.28)!important;color:#fff!important}
+
+/* Examples inside writable fields: visible, readable guidance rather than instructions hidden elsewhere. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),textarea)::placeholder{
+ color:#a7a7a7!important;opacity:1!important;font-style:italic;
+}
