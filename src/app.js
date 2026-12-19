@@ -39,6 +39,64 @@ try{
  const saved=localStorage.getItem(TEXT_SIZE_KEY);
  if(TEXT_SIZE_LEVELS.includes(saved))currentTextSize=saved;
 }catch{}
+function exampleForField(fieldLabel,input){
+ const label=String(fieldLabel||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
+ const type=(input.type||"text").toLowerCase();
+ if(type==="email"||/e-mail|email/.test(label))return "Ex.: nome@exemplo.com";
+ if(type==="tel"||/telefone|celular|whatsapp|contato/.test(label))return "Ex.: (84) 99999-9999";
+ if(type==="url"||/site|website|link|url/.test(label))return "Ex.: https://exemplo.com";
+ if(type==="number"){
+  if(/percent|taxa|juros|multa|desconto/.test(label))return "Ex.: 5";
+  if(/quantidade|qtd|unidades|parcelas|meses|dias/.test(label))return "Ex.: 2";
+  if(/ano/.test(label))return "Ex.: 2026";
+  return "Ex.: 150";
+ }
+ if(/nome da conta|conta/.test(label))return "Ex.: Conta principal";
+ if(/empresa|empregador|organizacao|instituicao/.test(label))return "Ex.: Mercado Central";
+ if(/cargo|funcao|profissao|ocupacao/.test(label))return "Ex.: Operador de caixa";
+ if(/nome/.test(label))return "Ex.: Maria Silva";
+ if(/descricao|detalhes|historico/.test(label))return "Ex.: Compra de supermercado";
+ if(/observacao|anotacao|nota|comentario/.test(label))return "Ex.: Pagamento previsto para dia 10";
+ if(/categoria/.test(label))return "Ex.: Alimentação";
+ if(/produto|item|bem|servico/.test(label))return "Ex.: Cadeira de escritório";
+ if(/fornecedor|loja|estabelecimento/.test(label))return "Ex.: Papelaria Central";
+ if(/marca/.test(label))return "Ex.: Samsung";
+ if(/modelo/.test(label))return "Ex.: Galaxy A55";
+ if(/endereco|logradouro/.test(label))return "Ex.: Rua das Flores, 120";
+ if(/cidade/.test(label))return "Ex.: Mossoró";
+ if(/cep/.test(label))return "Ex.: 59600-000";
+ if(/codigo|identificador|referencia/.test(label))return "Ex.: REF-001";
+ if(/valor|preco|custo|salario|renda|receita|despesa|limite|saldo|montante|orcamento/.test(label))return "Ex.: 150,00";
+ if(/titulo/.test(label))return "Ex.: Reserva de emergência";
+ if(/apelido/.test(label))return "Ex.: Minha reserva";
+ if(/banco|instituicao financeira/.test(label))return "Ex.: Banco do Brasil";
+ if(/chave/.test(label))return "Ex.: email@exemplo.com";
+ if(/responsavel/.test(label))return "Ex.: Maria Silva";
+ if(/motivo|finalidade|objetivo/.test(label))return "Ex.: Organizar despesas mensais";
+ if(/referencia|mes de referencia|competencia/.test(label))return "Ex.: Dezembro de 2026";
+ if(type==="search")return "Pesquisar...";
+ return "Ex.: informe um exemplo";
+}
+function applyWritingExamples(root=document){
+ const selector='input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="date"]):not([type="month"]):not([type="time"]):not([type="color"]),textarea';
+ const fields=root.matches?.(selector)?[root]:[];
+ fields.push(...(root.querySelectorAll?.(selector)||[]));
+ fields.forEach(input=>{
+  if(input.hasAttribute("placeholder")||input.dataset.examplePlaceholder==="done")return;
+  const labelElement=input.closest("label");
+  const directText=labelElement?[...labelElement.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join(" ").trim():"";
+  const label=directText||input.getAttribute("aria-label")||input.name||input.id||"";
+  input.placeholder=exampleForField(label,input);
+  input.dataset.examplePlaceholder="done";
+ });
+}
+function observeWritingFields(){
+ applyWritingExamples();
+ const observer=new MutationObserver(records=>{
+  for(const record of records)for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE)applyWritingExamples(node);
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+}
 function applyTextSize(level,persist=true){
  if(!TEXT_SIZE_LEVELS.includes(level))return;
  currentTextSize=level;
@@ -795,6 +853,7 @@ function render(){
  $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
 }
 async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
+observeWritingFields();
 applyTextSize(currentTextSize,false);
 $("#text-size-down").addEventListener("click",()=>shiftTextSize(-1));
 $("#text-size-up").addEventListener("click",()=>shiftTextSize(1));
