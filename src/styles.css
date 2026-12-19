@@ -1853,3 +1853,76 @@ label.workspace-field-checkbox>span{
 .dialog label.workspace-field-checkbox{
  width:100%!important;
 }
+
+
+/* Modal system: lock the document and keep the dialog inside the visible viewport. */
+.modal-backdrop{
+ position:fixed!important;inset:0!important;z-index:1000!important;
+ display:grid!important;place-items:center!important;
+ width:100vw!important;height:100dvh!important;min-height:0!important;
+ padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important;
+ overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;
+ background:rgba(0,0,0,.88)!important;
+ -webkit-backdrop-filter:blur(10px) brightness(.42)!important;
+ backdrop-filter:blur(10px) brightness(.42)!important;
+}
+.modal-backdrop>.dialog{
+ width:min(100%,720px)!important;
+ max-width:calc(100vw - 20px)!important;
+ max-height:calc(100dvh - max(20px,env(safe-area-inset-top) + env(safe-area-inset-bottom)))!important;
+ min-height:0!important;
+ margin:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;touch-action:pan-y!important;
+ scrollbar-gutter:stable;
+}
+.modal-backdrop>.dialog>.panel-head{
+ position:sticky!important;top:-1px!important;z-index:3!important;
+ padding:8px 0 12px!important;margin:0 0 12px!important;
+ background:#252525!important;
+}
+.modal-backdrop>.dialog>button[type="submit"],
+.modal-backdrop>.dialog>.primary-button.block{
+ position:sticky!important;bottom:-1px!important;z-index:3!important;
+ margin-top:12px!important;
+ box-shadow:0 -8px 14px rgba(0,0,0,.24)!important;
+}
+.modal-backdrop :is(label,fieldset).workspace-field-checkbox,
+.modal-backdrop label.workspace-choice,
+.modal-backdrop label:has(input[type="checkbox"]),
+.modal-backdrop label:has(input[type="radio"]),
+label.workspace-field-checkbox,
+label.workspace-choice,
+label:has(input[type="checkbox"]),
+label:has(input[type="radio"]){
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:12px!important;text-align:left!important;
+}
+.modal-backdrop label.workspace-field-checkbox,
+.modal-backdrop label.workspace-choice,
+.modal-backdrop label:has(input[type="checkbox"]),
+.modal-backdrop label:has(input[type="radio"]){
+ width:100%!important;min-width:0!important;
+}
+.modal-backdrop label.workspace-field-checkbox>input[type="checkbox"],
+.modal-backdrop label.workspace-choice>input[type="checkbox"],
+.modal-backdrop label:has(input[type="checkbox"])>input[type="checkbox"],
+.modal-backdrop label:has(input[type="radio"])>input[type="radio"],
+label.workspace-field-checkbox>input[type="checkbox"],
+label.workspace-choice>input[type="checkbox"]{
+ display:inline-grid!important;flex:0 0 23px!important;
+ width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important;
+ margin:0!important;align-self:center!important;
+}
+.modal-backdrop label.workspace-field-checkbox>span,
+.modal-backdrop label.workspace-choice>span,
+label.workspace-field-checkbox>span,
+label.workspace-choice>span{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;
+ margin:0!important;line-height:1.45!important;
+}
+@media(max-width:600px){
+ .modal-backdrop{padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important}
+ .modal-backdrop>.dialog{max-width:calc(100vw - 16px)!important;padding:16px!important}
+}
