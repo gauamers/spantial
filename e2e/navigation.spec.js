@@ -603,24 +603,24 @@ test("the reading layout fits eight common viewport sizes without horizontal ove
 test("record dialogs lock the background and remain inside the viewport", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  const offers=page.locator('[data-workspace-collection="workspace.jobOffers"]');
+  await expect(offers).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-window.innerHeight)));
   const before=await page.evaluate(()=>window.scrollY);
-  await page.locator('[data-action="add-transaction"], [data-action="new-transaction"], [data-open-form="transaction"]').first().click().catch(async()=>{
-    await page.locator("#menu-toggle").click();
-    await page.locator('#command-content .command-module-card[data-module="cashflow"]').click();
-    await page.locator('[data-action="add-transaction"], [data-action="new-transaction"], [data-open-form="transaction"]').first().click();
-  });
-  const modal=page.locator(".modal-backdrop").first();
+  await offers.locator('[data-workspace-add="workspace.jobOffers"]').click();
+  const modal=page.locator("#workspace-modal");
   await expect(modal).toBeVisible();
   const state=await page.evaluate(()=>{
-    const dialog=document.querySelector(".modal-backdrop>.dialog");
+    const dialog=document.querySelector("#workspace-modal>.dialog");
     const rect=dialog.getBoundingClientRect();
     return {
       bodyPosition:getComputedStyle(document.body).position,
       bodyOverflow:getComputedStyle(document.body).overflow,
       rootOverflow:getComputedStyle(document.documentElement).overflow,
       top:rect.top,bottom:rect.bottom,height:window.innerHeight,
-      backdropOverflow:getComputedStyle(document.querySelector(".modal-backdrop")).overflow
+      backdropOverflow:getComputedStyle(document.querySelector("#workspace-modal")).overflow
     };
   });
   expect(state.bodyPosition).toBe("fixed");
@@ -629,10 +629,11 @@ test("record dialogs lock the background and remain inside the viewport", async 
   expect(state.top).toBeGreaterThanOrEqual(0);
   expect(state.bottom).toBeLessThanOrEqual(state.height+1);
   expect(state.backdropOverflow).toBe("hidden");
-  await page.locator("#close-modal").click();
+  await page.locator("#workspace-close").click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(()=>window.scrollY)).toBe(before);
 });
+
 
 test("checkbox labels stay beside their controls and preset work fields are selectable", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
