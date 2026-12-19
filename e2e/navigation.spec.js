@@ -601,6 +601,7 @@ test("the reading layout fits eight common viewport sizes without horizontal ove
 
 
 test("checkbox labels stay beside their controls and preset work fields are selectable", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
@@ -609,6 +610,25 @@ test("checkbox labels stay beside their controls and preset work fields are sele
   await offers.locator('[data-workspace-add="workspace.jobOffers"]').click();
   const benefits=page.locator("#workspace-form .workspace-multiselect").filter({hasText:"Benefícios oferecidos"});
   await expect(benefits.locator(".workspace-choice")).toHaveCount(11);
+  const choices=benefits.locator(".workspace-choice");
+  for(let index=0;index<await choices.count();index++){
+    const layout=await choices.nth(index).evaluate(element=>{
+      const input=element.querySelector('input[type="checkbox"]');
+      const caption=element.querySelector("span");
+      const controlRect=input.getBoundingClientRect();
+      const captionRect=caption.getBoundingClientRect();
+      return {
+        display:getComputedStyle(element).display,
+        controlRight:controlRect.right,
+        captionLeft:captionRect.left,
+        controlCenterY:controlRect.top+controlRect.height/2,
+        captionCenterY:captionRect.top+captionRect.height/2
+      };
+    });
+    expect(layout.display).toBe("flex");
+    expect(layout.captionLeft).toBeGreaterThanOrEqual(layout.controlRight-1);
+    expect(Math.abs(layout.captionCenterY-layout.controlCenterY)).toBeLessThanOrEqual(3);
+  }
   await page.locator("#workspace-close").click();
 
   const applications=page.locator('[data-workspace-collection="workspace.jobApplications"]');
