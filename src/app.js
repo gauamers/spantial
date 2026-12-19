@@ -40,7 +40,7 @@ try{
  if(TEXT_SIZE_LEVELS.includes(saved))currentTextSize=saved;
 }catch{}
 function exampleForField(fieldLabel,input){
- const label=String(fieldLabel||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();
+ const label=String(fieldLabel||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
  const type=(input.type||"text").toLowerCase();
  if(type==="email"||/e-mail|email/.test(label))return "Ex.: nome@exemplo.com";
  if(type==="tel"||/telefone|celular|whatsapp|contato/.test(label))return "Ex.: (84) 99999-9999";
