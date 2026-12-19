@@ -97,6 +97,39 @@ function observeWritingFields(){
  });
  observer.observe(document.body,{childList:true,subtree:true});
 }
+let modalPageSnapshot=null;
+function syncModalPageLock(){
+ const hasModal=!!document.querySelector(".modal-backdrop");
+ const body=document.body,root=document.documentElement;
+ if(hasModal&&!modalPageSnapshot){
+  const scrollY=window.scrollY||window.pageYOffset||0;
+  modalPageSnapshot={
+   scrollY,
+   body:{position:body.style.position,top:body.style.top,left:body.style.left,right:body.style.right,width:body.style.width,overflow:body.style.overflow,overscrollBehavior:body.style.overscrollBehavior},
+   root:{overflow:root.style.overflow,overscrollBehavior:root.style.overscrollBehavior}
+  };
+  root.style.overflow="hidden";
+  root.style.overscrollBehavior="none";
+  body.style.position="fixed";
+  body.style.top="-"+scrollY+"px";
+  body.style.left="0";
+  body.style.right="0";
+  body.style.width="100%";
+  body.style.overflow="hidden";
+  body.style.overscrollBehavior="none";
+ }else if(!hasModal&&modalPageSnapshot){
+  const saved=modalPageSnapshot;
+  modalPageSnapshot=null;
+  Object.assign(body.style,saved.body);
+  Object.assign(root.style,saved.root);
+  window.scrollTo(0,saved.scrollY);
+ }
+}
+function observeModalPageLock(){
+ const observer=new MutationObserver(()=>syncModalPageLock());
+ observer.observe(document.body,{childList:true,subtree:true});
+ syncModalPageLock();
+}
 function applyTextSize(level,persist=true){
  if(!TEXT_SIZE_LEVELS.includes(level))return;
  currentTextSize=level;
@@ -854,6 +887,7 @@ function render(){
 }
 async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
 observeWritingFields();
+observeModalPageLock();
 applyTextSize(currentTextSize,false);
 $("#text-size-down").addEventListener("click",()=>shiftTextSize(-1));
 $("#text-size-up").addEventListener("click",()=>shiftTextSize(1));
