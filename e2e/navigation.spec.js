@@ -500,6 +500,21 @@ test("ledger category choices follow transaction type and hide irrelevant transf
 });
 
 
+test("writable fields show contextual examples before the user types", async ({ page }) => {
+  await page.goto("/");
+  const products=page.locator('[data-workspace-add="workspace.marketProducts"]');
+  await products.click();
+  const form=page.locator("#workspace-form");
+  const name=form.locator('input[name="name"]');
+  await expect(name).toHaveAttribute("placeholder",/Ex\\.:/);
+  const textFields=form.locator('input[type="text"],input[type="number"],textarea');
+  const count=await textFields.count();
+  for(let index=0;index<count;index++){
+    const field=textFields.nth(index);
+    await expect(field).toHaveAttribute("placeholder",/Ex\\.:|Pesquisar/);
+  }
+});
+ 
 test("readability remains clear across the eight main interface surfaces", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
