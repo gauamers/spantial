@@ -6,8 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",
-    "check": "node scripts/check-syntax.js && npm run check:css",
-    "check:css": "node scripts/check-css-guardrails.js"
+    "check": "node scripts/check-syntax.js && npm run check:imports && npm run check:css",
+    "check:css": "node scripts/check-css-guardrails.js",
+    "check:imports": "node scripts/check-import-cycles.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0"
