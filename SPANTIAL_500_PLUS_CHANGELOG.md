@@ -4,8 +4,8 @@ Data: 20 de Dezembro de 2026
 Ramo: `main`  
 Escopo: melhorias implementadas nesta tranche de reengenharia. Melhorias entregues antes desta iniciativa não são recontadas.
 
-**Total nesta tranche: 59 melhorias implementadas.**  
-**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `eca875d1eecf7fffa28134277dbb0b2061c05df9` passou 138 testes unitários/regressão e a compilação Pages; Playwright ainda aguarda resultado.
+**Total nesta tranche: 62 melhorias implementadas.**  
+**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `ed1da1f9044d336d6f08153e53cadadd957dafcd` inclui três novas regressões para a previsão de fluxo de caixa; a execução CI deste HEAD está pendente.
 
 Legenda de estado:
 - **Implementada · testes de domínio aprovados:** mudança no código coberta pelo último conjunto de testes já concluído.
@@ -105,10 +105,13 @@ Legenda de estado:
 | IMP-057 | `src/domain/credit/advanced-finance.js` | Total da linha usa `BigInt` e arredonda uma vez para centavos inteiros, evitando subtotal fraccionário. | Teste 550 centavos × 1,25 = 688 centavos. | Implementada · testes de domínio aprovados |
 | IMP-058 | `src/domain/credit/advanced-finance.js` | Compra de lista não pode ser liquidada directamente numa conta do tipo crédito, evitando contornar o fluxo de compra/factura do cartão. | Teste de conta de crédito recusada. | Implementada · testes de domínio aprovados |
 | IMP-059 | `src/domain/credit/advanced-finance.js` | IDs de transacção de compras de listas passaram a incluir ID da lista e do produto, evitando colisão quando listas diferentes reutilizam o mesmo ID de item. | Teste compra em duas listas com o mesmo ID de produto; valida IDs distintos. | Implementada · testes unitários/regressão aprovados |
+| IMP-060 | `src/domain/operations/advanced-operations.js` | Previsão de fluxo de caixa passou a aceitar uma data de referência explícita e validada, tornando a janela histórica reproduzível e adequada a auditoria. | Teste com data de referência fixa e validação de data impossível. | Implementada · CI pendente |
+| IMP-061 | `src/domain/operations/advanced-operations.js` | Histórico da previsão ignora movimentações futuras, mesmo quando marcadas como confirmadas antecipadamente. | Regressão com receitas e despesas posteriores à data de referência. | Implementada · CI pendente |
+| IMP-062 | `src/domain/operations/advanced-operations.js` | Saldo inicial projectado é derivado do livro-razão até à data de referência; agregações e projecções rejeitam overflow de centavos. | Regressões para saldo futuro, pendentes e overflow inteiro seguro. | Implementada · CI pendente |
 
 ## Limites e pendências
 
-- A contagem de 59 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
+- A contagem de 62 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
 - 500 melhorias ainda não foram atingidas.
 - O motor de retenção/arquivo efectivo de 36 meses continua pendente.
 - A validação semântica completa de cada um dos 200 tipos de formulário e todas as referências cruzadas continua pendente.
