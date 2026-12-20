@@ -1,5 +1,6 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
 import { initialiseNativeFormControls } from "./app/forms/native-controls.js";
+import { createNotificationService } from "./app/feedback/notifications.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
@@ -36,48 +37,8 @@ const money=n=>formatMoney(n);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let noticeTimer=null;
-function notify(message,kind="info"){
- let notice=$("#app-notice");
- if(!notice){
-  notice=document.createElement("div");
-  notice.id="app-notice";
-  notice.className="app-toast";
-  notice.setAttribute("role","status");
-  notice.setAttribute("aria-live","polite");
-  notice.setAttribute("aria-atomic","true");
-  document.body.append(notice);
- }
- notice.textContent=String(message??"");
- notice.dataset.kind=kind;
- notice.hidden=false;
- notice.classList.remove("is-leaving");
- requestAnimationFrame(()=>notice.classList.add("is-visible"));
- clearTimeout(noticeTimer);
- noticeTimer=setTimeout(()=>{
-  notice.classList.remove("is-visible");
-  notice.classList.add("is-leaving");
-  setTimeout(()=>{notice.hidden=true;notice.classList.remove("is-leaving");},220);
- },4200);
-}
+const notify = createNotificationService();
 
-const navIcons=["⌂","◈","⇄","＋","▤","⬡","▦","◷","↻","▦","▱","▣","◎","▤","⚙"];
-const descriptors={
- "cashflow":{title:"Livro universal",collection:"transactions",kind:"transaction",fields:[["type","Tipo","select",[["expense","Despesa"],["income","Receita"],["transfer","Transferência"]]],["description","Descrição","text"],["categoryId","Categoria","category"],["paymentMethod","Meio de pagamento","select",PAYMENT_METHODS],["amount","Valor (R$)","money"],["date","Data","date"],["accountId","Conta","account"],["destinationAccountId","Conta de destino","account"],["status","Estado","select",[["confirmed","Confirmada"],["pending","Pendente"]]]]},
- "occasional-income":{title:"Entradas avulsas",collection:"incomeOccurrences",kind:"incomeOccurrence",fields:[["sourceId","Fonte de renda","source"],["expectedDate","Data prevista","date"],["amount","Valor (R$)","money"],["notes","Observação","text"]]},
- "income-work":{title:"Fontes de renda",collection:"incomeSources",kind:"incomeSource",fields:[["name","Nome da fonte","text"],["kind","Tipo","select",[["employment","Emprego"],["freelance","Freelance"],["benefit","Benefício"],["other","Outro"]]],["frequency","Frequência","select",[["weekly","Semanal"],["biweekly","Quinzenal"],["monthly","Mensal"],["irregular","Irregular"]]],["expectedAmount","Valor esperado (R$)","money"],["expectedDay","Dia previsto","number"]]},
- "financial-protection":{title:"Planos de protecção",collection:"protectionPlans",kind:"protection",fields:[["name","Nome do plano","text"],["target","Reserva necessária (R$)","money"],["reserveAccountId","Conta de reserva","account"],["monthlyEssential","Despesas essenciais mensais (R$)","money"]]},
- "budget":{title:"Orçamentos",collection:"budgets",kind:"budget",fields:[["name","Nome","text"],["categoryId","Categoria","category"],["limit","Limite (R$)","money"],["month","Mês","month"]]},
- "commitments":{title:"Compromissos",collection:"commitments",kind:"commitment",fields:[["name","Descrição","text"],["amount","Valor (R$)","money"],["dueDate","Vencimento","date"],["categoryId","Categoria","category"],["accountId","Conta associada","account"]]},
- "routines":{title:"Recorrências",collection:"recurrenceRules",kind:"recurrence",fields:[["name","Descrição","text"],["type","Tipo","select",[["expense","Despesa"],["income","Receita"]]],["amount","Valor (R$)","money"],["accountId","Conta","account"],["frequency","Frequência","select",[["weekly","Semanal"],["biweekly","Quinzenal"],["monthly","Mensal"],["quarterly","Trimestral"],["annual","Anual"]]],["startDate","Início","date"]]},
- "shopping":{title:"Listas de compras",collection:"shoppingLists",kind:"shopping",fields:[["name","Nome da lista","text"],["itemName","Primeiro produto","text"],["quantity","Quantidade","number"],["unitPrice","Preço unitário (R$)","money"]]},
- "vault":{title:"Contas e reservas",collection:"accounts",kind:"account",fields:[["name","Nome da conta","text"],["type","Tipo","select",[["bank","Bancária"],["cash","Dinheiro"],["savings","Poupança"],["reserve","Reserva"],["other","Outra"]]],["balance","Saldo inicial (R$)","money"]]},
- "goals-projects":{title:"Metas",collection:"goals",kind:"goal",fields:[["name","Nome da meta","text"],["target","Valor-alvo (R$)","money"],["reserveAccountId","Conta de reserva","account"],["deadline","Prazo","date"]]},
- "credit-assets":{title:"Cartões",collection:"creditCards",kind:"card",fields:[["name","Nome do cartão","text"],["issuer","Banco/emissor","text"],["limit","Limite total (R$)","money"],["purpose","Finalidade","select",[["general","Uso geral"],["online","Online"],["in-person","Presencial"],["reserve","Reserva"]]],["isPrimary","Cartão principal","select",[["false","Não"],["true","Sim"]]],["closingDay","Dia de fechamento","number"],["dueDay","Dia de vencimento","number"],["revolvingMonthlyPercent","Juros rotativos ao mês (%)","number"],["lateFee","Multa por atraso (R$)","money"]]},
- "asset":{title:"Activo",collection:"assets",kind:"asset",fields:[["name","Nome do activo","text"],["kind","Tipo","select",[["property","Imóvel"],["vehicle","Veículo"],["equipment","Equipamento"],["other","Outro"]]],["acquiredAt","Data de aquisição","date"],["acquisitionValue","Valor de aquisição (R$)","money"],["currentValue","Valor actual (R$)","money"],["accountId","Conta usada na aquisição","account"]]},
- "project":{title:"Projecto",collection:"projects",kind:"project",fields:[["name","Nome do projecto","text"],["budget","Orçamento (R$)","money"],["startDate","Início","date"],["targetDate","Prazo","date"]]},
-};
-const titles=Object.fromEntries(MODULES.map(m=>[m.id,m.label]));
-let lastPersistedSnapshot=JSON.stringify(state);
 function save(){
  if(recoveryBlocked)throw Error("Importe um backup válido antes de voltar a gravar.");
  try{
