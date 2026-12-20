@@ -383,7 +383,7 @@ function enhanceMonthInputs(root=document){
   input.parentNode.insertBefore(wrapper,input);wrapper.append(input);
   const display=document.createElement("button");display.type="button";display.className="custom-month-display";
   display.setAttribute("aria-label","Escolher mês de referência");
-  const popup=document.createElement("div");popup.className="custom-calendar custom-month-calendar";popover.close();
+  const popup=document.createElement("div");popup.className="custom-calendar custom-month-calendar";popup.hidden=true;
   input.type="hidden";input.tabIndex=-1;input.setAttribute("aria-hidden","true");
   wrapper.append(display,popup);
   display.setAttribute("aria-haspopup","dialog");
