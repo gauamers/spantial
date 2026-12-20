@@ -600,6 +600,36 @@ test("the reading layout fits eight common viewport sizes without horizontal ove
 });
 
 
+test("workspace field labels and calendar controls share compact content-sized rows", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
+  const form=page.locator("#workspace-form");
+  await expect(form.locator(".workspace-field").filter({hasText:"Análise"}).locator("> label")).toHaveText("Análise");
+  const dateField=form.locator(".workspace-field").filter({hasText:"Data"});
+  const dateMetrics=await dateField.evaluate(element=>{
+    const label=element.querySelector(":scope > label");
+    const control=element.querySelector(":scope > .custom-date-field");
+    const lr=label.getBoundingClientRect(),cr=control.getBoundingClientRect();
+    return {gap:cr.top-lr.bottom,height:cr.height};
+  });
+  expect(dateMetrics.gap).toBeGreaterThanOrEqual(0);
+  expect(dateMetrics.gap).toBeLessThanOrEqual(8);
+  expect(dateMetrics.height).toBeLessThanOrEqual(42);
+  const metrics=await form.evaluate(element=>{
+    const grid=element.querySelector(".workspace-form-grid");
+    const items=[...grid.children].map(node=>node.getBoundingClientRect()).sort((a,b)=>a.top-b.top);
+    const maxGap=items.slice(1).reduce((max,item,index)=>Math.max(max,item.top-items[index].bottom),0);
+    return {display:getComputedStyle(grid).display,scroll:grid.scrollHeight,client:grid.clientHeight,maxGap};
+  });
+  expect(metrics.display).toBe("grid");
+  expect(metrics.scroll).toBeLessThanOrEqual(metrics.client+1);
+  expect(metrics.maxGap).toBeLessThanOrEqual(20);
+});
+
 test("workspace forms fit the mobile viewport without any scrollable dialog", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
