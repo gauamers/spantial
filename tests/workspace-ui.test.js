@@ -212,3 +212,31 @@ test("overview reserve gauge excludes confirmed transactions dated after the loc
   assert.match(gauges[1][2],/--gauge-value:10\.00%/);
   assert.match(gauges[1][3],/^Meta de reservas: 10%$/);
 });
+
+test("goal progress visual is derived from confirmed internal transfers, not manually entered roadmap values",()=>{
+  const state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state.goals.push({id:"goal-visual",name:"Computador",targetCents:100000,reserveAccountId:"reserve",active:true,deadline:"2027-06-01"});
+  state.financialWorkspace.goalRoadmaps=[{id:"unlinked-plan",name:"Plano paralelo",targetCents:100000,currentCents:90000,targetDate:"2027-01-01"}];
+  state.transactions=[
+    {id:"goal-confirmed",goalId:"goal-visual",type:"transfer",status:"confirmed",amountCents:25000,date:"2026-12-01",accountId:"cash",destinationAccountId:"reserve"},
+    {id:"goal-pending",goalId:"goal-visual",type:"transfer",status:"pending",amountCents:50000,date:"2026-12-02",accountId:"cash",destinationAccountId:"reserve"},
+    {id:"goal-expense",goalId:"goal-visual",type:"expense",status:"confirmed",amountCents:10000,date:"2026-12-03",accountId:"reserve"}
+  ];
+  const html=renderWorkspace(state,"goals-projects","2026-12");
+  assert.match(html,/data-ledger-goal-progress/);
+  assert.match(html,/R\$\s?250,00\s*\/\s*R\$\s?1\.000,00/);
+  assert.match(html,/width:25\.00%/);
+  assert.match(html,/restante R\$\s?750,00/);
+  assert.doesNotMatch(html,/Plano paralelo/);
+});
+test("intelligence analytics labels categories and guards expense aggregation precision",()=>{
+  const state=createEmptyState();
+  state.transactions=[
+    {id:"food",type:"expense",status:"confirmed",amountCents:1000,date:"2026-12-01",accountId:"cash",categoryId:"groceries"},
+    {id:"future",type:"expense",status:"confirmed",amountCents:9000,date:"2027-01-01",accountId:"cash",categoryId:"groceries"}
+  ];
+  const html=renderWorkspace(state,"intelligence","2026-12");
+  assert.match(html,/Supermercado e mercearia/);
+  assert.doesNotMatch(html,/future/);
+});
