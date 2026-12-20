@@ -8,7 +8,7 @@ Ramo auditado: `main`
 
 A revisão examinou a árvore completa do repositório (75 ficheiros), os 15 módulos de utilizador, o catálogo de 200 áreas operacionais, camadas de domínio/aplicação/infraestrutura, interface, estilos, documentação, testes unitários e fluxos E2E existentes.
 
-**A meta de 500 melhorias não foi alcançada.** Esta tranche regista 59 alterações funcionais e distintas. Não foram contadas repetições de CSS por selector, alterações de formatação ou linhas de documentação como melhorias independentes. O número é deliberadamente inferior à meta e não constitui aprovação final do produto.
+**A meta de 500 melhorias não foi alcançada.** Esta tranche regista 62 alterações funcionais e distintas. Não foram contadas repetições de CSS por selector, alterações de formatação ou linhas de documentação como melhorias independentes. O número é deliberadamente inferior à meta e não constitui aprovação final do produto.
 
 A arquitectura de exactamente 15 módulos foi preservada. Nenhum módulo operacional foi criado ou removido.
 
@@ -46,6 +46,10 @@ A arquitectura de exactamente 15 módulos foi preservada. Nenhum módulo operaci
 - **Acessibilidade avançada:** existem melhorias de foco e modais, mas não foi feita uma auditoria automatizada WCAG/axe completa nem uma verificação manual integral com leitor de ecrã.
 - **Integração de ponta a ponta:** não existe ainda uma matriz Playwright exaustiva que percorra todos os fluxos financeiros e as interacções entre os 15 módulos.
 - **Segurança:** foi analisada a fronteira de persistência e a validação de registos; CSP, política de permissões e testes sistemáticos de XSS ainda precisam de uma auditoria própria.
+
+### Descoberta adicional após a auditoria inicial
+
+A previsão de fluxo de caixa usava um acumulador de saldo independente do livro-razão e incluía movimentações futuras confirmadas. O cálculo foi alinhado com `calculateBalances`, recebeu uma data de referência validada, passou a excluir lançamentos posteriores e a rejeitar overflow em agregações e projecções. Três regressões foram adicionadas; a execução CI deste novo HEAD ainda está pendente.
 
 ## Resultados de teste
 
