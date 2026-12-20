@@ -47,7 +47,7 @@ export function exampleForField(fieldLabel, input) {
   if (/endereco|logradouro/.test(label)) return "Ex.: Rua das Flores, 120";
   if (/cidade/.test(label)) return "Ex.: Mossoró";
   if (/cep/.test(label)) return "Ex.: 59600-000";
-  if (/codigo|identificador|referencia/.test(label)) return "Ex.: REF-001";
+  if (/codigo|identificador/.test(label)) return "Ex.: REF-001";
   if (/valor|preco|custo|salario|renda|receita|despesa|limite|saldo|montante|orcamento/.test(label)) return "Ex.: 150,00";
   if (/titulo/.test(label)) return "Ex.: Reserva de emergência";
   if (/apelido/.test(label)) return "Ex.: Minha reserva";
