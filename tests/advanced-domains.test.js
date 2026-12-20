@@ -304,3 +304,18 @@ test("goal withdrawals cannot exceed net contributions or confirmed reserve liqu
   state.transactions.push({id:"spent",type:"expense",status:"confirmed",amountCents:25000,date:"2026-12-03",accountId:"reserve"});
   assert.throws(()=>withdrawFromGoal(state,"goal-safe",{toAccountId:"cash",amountCents:10000,date:"2026-12-04"}),/saldo confirmado suficiente/i);
 });
+
+test("future-dated confirmed goal transfers do not inflate current progress",()=>{
+  const goal={id:"future-goal",targetCents:100000,reserveAccountId:"reserve"};
+  const transactions=[
+    {id:"past",goalId:"future-goal",type:"transfer",status:"confirmed",amountCents:10000,date:"2026-12-01",accountId:"cash",destinationAccountId:"reserve"},
+    {id:"future",goalId:"future-goal",type:"transfer",status:"confirmed",amountCents:90000,date:"2099-01-01",accountId:"cash",destinationAccountId:"reserve"}
+  ];
+  assert.equal(goalProgress(goal,transactions).contributedCents,10000);
+});
+test("goal contribution and withdrawal commands reject future dates for confirmed transfers",()=>{
+  let state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state=addGoal(state,{id:"goal-date",name:"Meta",targetCents:100000,reserveAccountId:"reserve"});
+  assert.throws(()=>contributeToGoal(state,"goal-date",{fromAccountId:"cash",amountCents:1000,date:"2099-01-01"}),/não pode estar no futuro/i);
+});

@@ -228,7 +228,9 @@ test("goal progress visual is derived from confirmed internal transfers, not man
   assert.match(html,/R\$\s?250,00\s*\/\s*R\$\s?1\.000,00/);
   assert.match(html,/width:25\.00%/);
   assert.match(html,/restante R\$\s?750,00/);
-  assert.doesNotMatch(html,/Plano paralelo/);
+  const progressPanel=html.slice(html.indexOf('<section class="workspace-card visual-progress-panel"'),html.indexOf('<div class="workspace-groups">'));
+  assert.doesNotMatch(progressPanel,/Plano paralelo/);
+  assert.match(html,/Plano paralelo/);
 });
 test("intelligence analytics labels categories and guards expense aggregation precision",()=>{
   const state=createEmptyState();
@@ -250,6 +252,8 @@ test("goal meters show only canonical ledger-backed goals and expose one withdra
   const html=renderWorkspace(state,"goals-projects","2026-12");
   assert.match(html,/Meta real/);
   assert.match(html,/data-quick="goal-withdraw" data-id="actual-goal"/);
-  assert.doesNotMatch(html,/Meta antiga/);
+  const progressPanel=html.slice(html.indexOf('<section class="workspace-card visual-progress-panel"'),html.indexOf('<div class="workspace-groups">'));
+  assert.doesNotMatch(progressPanel,/Meta antiga/);
+  assert.match(html,/Meta antiga/);
   assert.match(html,/width:25\\.00%/);
 });

@@ -1,4 +1,4 @@
-import { isISODate, isISOMonth } from "../core/ledger.js";
+import { currentLocalISODate, isISODate, isISOMonth } from "../core/ledger.js";
 import { assertCents, assertSafeIntegerCents } from "../core/money.js";
 
 const id = () => crypto.randomUUID();
@@ -138,7 +138,8 @@ export function goalProgress(goal, transactions) {
   }
   if (!Array.isArray(transactions)) throw new TypeError("A lista de movimentações da meta é inválida.");
   const linked = transactions.filter(transaction =>
-    transaction.goalId === goal.id && transaction.status === "confirmed" && transaction.type === "transfer"
+    transaction.goalId === goal.id && transaction.status === "confirmed" && transaction.type === "transfer" &&
+    isISODate(transaction.date) && transaction.date <= currentLocalISODate()
   );
   const contributed = sumCents(linked, transaction => transaction.destinationAccountId === goal.reserveAccountId);
   const withdrawn = sumCents(linked, transaction => transaction.accountId === goal.reserveAccountId);

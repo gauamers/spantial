@@ -49,6 +49,7 @@ export function contributeToGoal(state,goalId,{fromAccountId,amountCents,date}) 
   const goal=state.goals.find(item=>item.id===goalId);
   if (!goal || goal.active === false) throw new Error("Meta inactiva ou inexistente.");
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new RangeError("O aporte deve ser um valor positivo em centavos.");
+  if (typeof date !== "string" || date > currentLocalISODate()) throw new Error("A data do aporte confirmado não pode estar no futuro.");
   const progress=goalProgress(goal,state.transactions);
   if (amountCents>progress.remainingCents) throw new Error("O aporte ultrapassa o valor restante da meta.");
   if (!state.accounts.some(account=>account.id===fromAccountId&&account.type!=="credit") ||
@@ -67,6 +68,7 @@ export function withdrawFromGoal(state,goalId,{toAccountId,amountCents,date}) {
   const goal=state.goals.find(item=>item.id===goalId);
   if (!goal || goal.active === false) throw new Error("Meta inactiva ou inexistente.");
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new RangeError("O resgate deve ser um valor positivo em centavos.");
+  if (typeof date !== "string" || date > currentLocalISODate()) throw new Error("A data do resgate confirmado não pode estar no futuro.");
   if (toAccountId === goal.reserveAccountId ||
       !state.accounts.some(account=>account.id===toAccountId&&account.type!=="credit") ||
       !state.accounts.some(account=>account.id===goal.reserveAccountId&&account.type==="reserve")) {
