@@ -1,64 +1,62 @@
 # SPANTIAL_CSS_AUDIT
 
-## Medição da base auditada
+## Baseline actual
 
-Base: `d0541f393a65a4a3919b7d9b28b959374aa9e501`.
+Medição no código de `main` após a separação física e a correcção sintáctica:
 
-- Ficheiro: `src/styles.css`
-- Tamanho observado: 165.468 caracteres (aproximadamente 165,5 KB em texto UTF-8).
-- Linhas: 963.
-- Ocorrências de `!important`: 1.574.
-- Blocos `:root`: 1.
-- Media queries: 63.
-- Estimativa de regras simples por leitura de blocos: cerca de 1.306.
-- Selectores repetidos observados incluem `.app-shell` (8), `.command-center` (8), `.command-content` (7), `.command-menu-home` (7) e regras de grelha de workspace.
+- Folhas CSS de conteúdo: 7, mais o ponto de entrada `src/styles.css`.
+- Bytes somados dos 8 ficheiros: **165.949**.
+- Ocorrências `!important`: **1.574**.
+- Media queries: **63**.
+- Raízes de tokens `:root`: **1**.
+- Sequências literais de escape `\\n` nos ficheiros CSS: **0**.
+- A soma de `!important` por folha coincide com o total global.
 
-A contagem de 1.574 é uma contagem de ocorrências textuais no ficheiro, não uma contagem de selectores únicos. O número antigo aproximado de 1.695 não corresponde à medição desta revisão.
+| Ficheiro | Bytes | Linhas | `!important` | Media queries |
+|---|---:|---:|---:|---:|
+| `src/styles/00-foundation-shell.css` | 8.550 | 40 | 0 | 7 |
+| `src/styles/10-workspace-components.css` | 36.203 | 198 | 40 | 19 |
+| `src/styles/11-workspace-preview.css` | 2.934 | 5 | 0 | 2 |
+| `src/styles/12-learning-and-global-settings.css` | 6.750 | 10 | 5 | 6 |
+| `src/styles/20-command-navigation.css` | 31.013 | 50 | 69 | 5 |
+| `src/styles/30-readability-responsive.css` | 48.132 | 210 | 773 | 16 |
+| `src/styles/40-modal-overrides.css` | 31.885 | 457 | 687 | 8 |
+| `src/styles.css` (imports) | 482 | 9 | 0 | 0 |
+| **Total** | **165.949** | | **1.574** | **63** |
 
-## Navegação antiga
+## Divisão sem alteração da cascata
 
-A pesquisa pelos nomes `module-drawer`, `module-nav`, `sidebar` e `side-nav` não encontrou ocorrências em `src/styles.css` na base auditada. Isso não prova ausência de referências antigas em HTML/JS nem autoriza remoções adicionais sem pesquisa transversal.
+O ponto de entrada importa as folhas na sequência 00, 10, 11, 12, 20, 30, 40. Os cortes 10/11/12 preservaram exactamente os segmentos contíguos do conteúdo antigo. Não houve consolidação de duplicações nem alteração de valores. Essa separação melhora a localização, mas não satisfaz por si só a reorganização integral.
 
-## Diagnóstico
+## Auditoria por ocorrência
 
-A folha combina regras-base e várias revisões posteriores dos mesmos componentes. A repetição de selectores e a quantidade elevada de `!important` tornam a cascata difícil de prever. O risco maior é remover uma regra que hoje neutraliza outra regra concorrente, provocando regressões em formulários, modais ou dispositivos estreitos.
+Foi acrescentado `scripts/audit-important.js`, com PostCSS. O gerador percorre cada declaração marcada como `important` em todos os CSS sob `src/` e produz `SPANTIAL_IMPORTANT_INVENTORY.csv` com:
 
-## Plano seguro
+- número da ocorrência;
+- arquivo e linha;
+- selector;
+- contexto de `@media`/outras at-rules;
+- nome e valor da declaração;
+- campos separados para motivo original, conflito, solução e estado de verificação.
 
-1. Criar inventário de selectores e regras por componente.
-2. Associar cada regra aos elementos realmente renderizados.
-3. Consolidar tokens e estilos-base sem mudar a ordem efectiva.
-4. Migrar um componente de cada vez para camadas explícitas.
-5. Remover `!important` somente depois de identificar a regra concorrente e cobrir os estados em browser.
-6. Comparar screenshots e computed styles nos viewports definidos.
-7. Manter as excepções restantes documentadas.
+A auditoria PostCSS passou no workflow `50680082890`, após ser reparada uma sintaxe CSS real em `src/styles/30-readability-responsive.css:90`. O defeito era uma sequência textual literal `\\n` dentro da regra `.command-content`, em vez de uma quebra de linha real. A reparação não modificou nenhuma declaração de estilo.
 
-Foi acrescentado `scripts/check-css-guardrails.js`, que impede o total de ocorrências de ultrapassar a baseline auditada de 1.574, exige um único bloco `:root` e impede o reaparecimento dos selectores de navegação legada identificados. A regra é uma trava contra regressão, não uma alegação de que a dívida foi eliminada. Nenhuma declaração `!important` foi removida nesta tranche. Uma remoção em massa seria uma alteração cega e insegura.
+**Limite fundamental:** a geração da tabela é inventário automatizado e localização individual; não demonstra o motivo histórico nem a causa de cascata de cada declaração. Os campos de motivo/conflito/solução permanecem pendentes até reprodução e revisão causal. A quantidade não baixou: **1.574 declarações permanecem**. Nenhuma remoção foi aprovada apenas por heurística.
 
+## Concentração observada
 
-## Inventário por ocorrência (20/12/2026)
+As folhas responsiva e de modais concentram 1.460 das 1.574 declarações (773 + 687). Estas folhas devem ser priorizadas na revisão causal por componente, viewport e estado. A contagem não permite concluir que cada ocorrência seja desnecessária ou redundante.
 
-Foi criado `SPANTIAL_IMPORTANT_INVENTORY.csv`, com **1.574 linhas de ocorrência** e os campos de ocorrência, linha, selector identificado, declaração, motivo, conflito, solução e estado de verificação. A geração preserva uma distinção essencial: o inventário é uma extracção estática, não uma auditoria causal concluída.
+## Guardrails
 
-- Ocorrências inventariadas: 1.574.
-- Declarações removidas nesta etapa: 0.
-- Ocorrências com motivo original validado por reprodução: 0.
-- Ocorrências com solução verificada em browser: 0.
-- Estado: **inventariado, auditoria individual pendente**.
+`npm run check:css` exige uma única raiz de tokens, bloqueia selectores de navegação antiga conhecidos e impede que a quantidade ultrapasse a baseline. O parser PostCSS acrescenta verificação de sintaxe. Nenhum dos dois substitui o teste visual/computed styles em Chromium, Firefox e WebKit.
 
-O parser não conseguiu associar automaticamente alguns casos a um selector concreto (por exemplo, declarações em contextos aninhados de `@media`). Essas linhas permanecem explicitamente marcadas como contexto indisponível em vez de receberem um selector inventado. O campo de motivo não foi preenchido por suposição. Cada linha precisa de análise da regra, cascata concorrente, estados e resultado visual antes de qualquer remoção.
+## Estado
 
-
-## Separação física da folha (commit 10ed64b)
-
-A folha única foi dividida em cinco folhas ordenadas, carregadas por `@import` em `src/styles.css`:
-
-1. `src/styles/00-foundation-shell.css` — base e estrutura inicial.
-2. `src/styles/10-workspace-components.css` — áreas, componentes e formulários operacionais.
-3. `src/styles/20-command-navigation.css` — navegação e central de comando.
-4. `src/styles/30-readability-responsive.css` — legibilidade, acessibilidade visual e adaptações responsivas.
-5. `src/styles/40-modal-overrides.css` — refinamentos finais e regras específicas de modais.
-
-A migração preservou a ordem original e o conteúdo das regras, sem reescrever a cascata. Não há `url(...)` relativas na folha original, portanto a mudança de directório não altera caminhos de recursos CSS. Contagens por segmento: 0, 45, 69, 773 e 687 ocorrências, totalizando as mesmas **1.574**. Nenhuma ocorrência foi removida.
-
-**Estado:** separação física inicial concluída; reorganização semântica integral, consolidação de duplicações e auditoria causal individual continuam pendentes. A divisão por segmentos mantém deliberadamente os overrides históricos até haver cobertura de browser suficiente para os consolidar com segurança.
+- Divisão física: **implementada**.
+- Parsing PostCSS de todos os ficheiros: **passou na execução CI identificada**.
+- Inventário por ocorrência: **gerado em CI; conteúdo CSV ainda depende de anexação/versão do artefacto mais recente**.
+- Motivo original validado individualmente: **não concluído**.
+- Conflito reproduzido individualmente: **não concluído**.
+- Solução aplicada e verificada em browser: **não concluído**.
+- Remoções justificadas: **0**.

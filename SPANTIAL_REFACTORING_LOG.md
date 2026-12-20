@@ -1,68 +1,93 @@
 # SPANTIAL_REFACTORING_LOG
 
-## Base
+## Base e salvaguardas
 
-- Auditoria iniciada sobre `main` em `d0541f393a65a4a3919b7d9b28b959374aa9e501`.
-- Nenhuma alteração de esquema persistido nesta tranche.
-- Nenhuma regra financeira foi alterada nesta tranche.
+- Repositório: `gauamers/spantial`, branch `main`.
+- Nenhuma migração de schema persistido foi introduzida.
+- Nenhuma fórmula do livro financeiro, regra de juros, regra de saldo ou invariável de crédito foi reimplementada nesta tranche.
+- Os comandos de domínio existentes permanecem a autoridade para operações financeiras.
 
-## Extracções realizadas
+## Extracções e alterações efectivas
 
-### REF-001 · Exemplos de campos
-- Ficheiro novo: `src/app/forms/field-examples.js`.
-- Origem: lógica de placeholders que estava embutida em `src/app.js`.
-- Alteração: normalização Unicode, selecção semântica do exemplo, aplicação aos campos dinâmicos e observador de mutações ficaram numa unidade própria.
-- Verificação: testes unitários para rótulos, tipos de input, números, acentos e fallback.
+### REF-001 a REF-003 · Serviços transversais iniciais
+- `src/app/forms/field-examples.js`: exemplos contextuais, normalização de rótulos e observação de campos dinâmicos.
+- `src/app/forms/modal-page-lock.js`: bloqueio/restauração de scroll e cleanup.
+- `src/app/accessibility/readability.js`: persistência do tamanho de texto e listeners A-/A+.
+- Verificação: testes Node e verificação sintáctica em workflows posteriores; cenários de gesto móvel e zoom ainda não certificados.
 
-### REF-002 · Bloqueio de scroll dos modais
-- Ficheiro novo: `src/app/forms/modal-page-lock.js`.
-- Origem: gestão de bloqueio de página embutida em `src/app.js`.
-- Alteração: snapshot dos estilos inline, bloqueio de scroll, restauração da posição e função explícita de limpeza do MutationObserver.
-- Verificação: sintaxe no workflow; testes reais de browser ainda necessários para gestos Android/iOS e modais aninhados.
+### REF-004 · Guardrails e medição CSS
+- `scripts/check-css-guardrails.js` e `npm run check:css`.
+- Exige uma única raiz de tokens, bloqueia selectores de navegação antiga conhecidos e impede aumento acima da baseline de 1.574 ocorrências.
+- Limite: guardrail não prova qualidade da cascata nem remove dívida técnica.
 
-### REF-003 · Controlos de legibilidade
-- Ficheiro novo: `src/app/accessibility/readability.js`.
-- Origem: estado, persistência e listeners A-/A+ em `src/app.js`.
-- Alteração: preferência, actualização de atributos acessíveis e listeners com função de cleanup encapsulados.
-- Verificação: sintaxe no workflow; teste E2E de persistência e limites ainda necessário.
+### REF-005 · Controlos nativos
+- Novo `src/app/forms/native-controls.js`.
+- Select/date/month deixam de ser inicializados por blocos distribuídos em `app.js`.
+- O listener de fecho externo do select passou a ser delegado uma vez na raiz observada, em vez de ser registado repetidamente no documento por cada campo.
+- `initialiseNativeFormControls()` devolve cleanup do MutationObserver e do listener raiz.
 
-### REF-004 · Composição
-- Ficheiro alterado: `src/app.js`.
-- Alteração: passou a importar os três serviços acima e a inicializá-los; removida a implementação inline duplicada.
-- Limite: o ficheiro continua grande e não é considerado refactor concluído.
+### REF-006 · Renderização dos módulos
+- Novo `src/app/module-renderer.js`.
+- `renderModuleContent(id, context)` recebe estado e agregadores por injecção explícita.
+- A apresentação foi removida de `app.js`; as regras financeiras continuam nos módulos de domínio/aplicação.
 
-## Riscos controlados
+### REF-007 · Notificações
+- Novo `src/app/feedback/notifications.js`.
+- Timers de entrada/saída ficam encapsulados no serviço; uma nova notificação cancela o ciclo anterior.
 
-- Não foram alterados os contratos do livro financeiro.
-- Não foram removidos módulos nem colecções.
-- Não houve migração de dados.
-- Não foram removidas regras CSS nesta tranche.
+### REF-008 · Contratos de formulários
+- Novo `src/app/forms/field-contracts.js`.
+- Valida chaves únicas, nomes seguros, labels, tipos suportados, opções únicas e valores de campos.
+- Normaliza money através do conversor de cêntimos injectado; valida números finitos, data ISO real, mês, hora, select, multiselect e checkbox.
+- Compatibilidade com opções antigas inalteradas em modo de edição.
+- Novos testes em `tests/field-contracts.test.js`.
 
-### REF-005 · Protecção contra regressão CSS
-- Ficheiro novo: `scripts/check-css-guardrails.js`.
-- Ficheiros alterados: `package.json` e `scripts/check-syntax.js`.
-- Alteração: o comando `npm run check` passa a validar sintaxe também em `scripts/` e executa uma trava CSS que impede aumentar as 1.574 ocorrências auditadas de `!important`, exige um bloco `:root` e bloqueia os selectores antigos conhecidos.
-- Limite: a trava impede regressão; não substitui a consolidação gradual da cascata.
+### REF-009 · Controlador de formulários operacionais
+- Novo `src/app/forms/workspace-form-controller.js`.
+- Extrai renderização de campos, criação, edição, exclusão, cancelamento, foco, teclado, mensagens de erro, auditoria e gravação.
+- Dependências de estado, persistência, contrato e renderização são injectadas.
+- O diálogo de exclusão ganhou semântica acessível e ciclo de vida de listener que limpa em cancelamento, Escape e confirmação.
 
+### REF-010 · Operações de entrada
+- Novo `src/app/entry-operations.js`.
+- Extrai `openForm` e `openQuickAction`.
+- Os comandos de criação/pagamento/confirmação continuam injectados a partir da camada existente; não foram copiadas fórmulas financeiras para o controller.
+- `app.js` passou de aproximadamente 73 KB para 62,5 KB nesta extracção.
 
-### REF-006 · Inventário individual de declarações CSS
-- Ficheiro novo: `SPANTIAL_IMPORTANT_INVENTORY.csv`.
-- Resultado: 1.574 ocorrências registadas com linha, selector quando identificável e declaração.
-- Limite: motivo original, conflito, solução e verificação continuam pendentes de análise individual; estes campos estão marcados como não determinados, não presumidos.
+### REF-011 · Origem das áreas e validação
+- Os factories dos três catálogos de painéis preservam `sourceFile` em cada definição final.
+- `scripts/report-operational-areas.js` importa o objecto composto `WORKSPACE_PANELS`, resolvendo spreads/imports em runtime, atribui ID por módulo/colecção/título e valida cada schema através do contrato partilhado.
+- O relatório contabiliza 200 áreas e 1.283 campos na execução anterior validada.
+- O script foi ampliado para gerar `SPANTIAL_OPERATIONAL_AREAS.json` com detalhe por área e sumário por módulo; a execução após esta ampliação está no CI mais recente e deve ser confirmada.
 
-### REF-007 · Separação física do CSS
-- Ficheiros novos: cinco folhas em `src/styles/`.
-- Ficheiro alterado: `src/styles.css`, agora ponto de entrada por imports ordenados.
-- Alteração: conteúdo original repartido por segmentos contíguos, mantendo a ordem de cascata. Contagem global manteve-se em 1.574 ocorrências.
-- Limite: é uma primeira separação estrutural, não uma consolidação semântica completa; duplicações e overrides continuam a exigir revisão por componente e validação visual.
+### REF-012 · Auditoria PostCSS
+- Novo `scripts/audit-important.js`, com PostCSS.
+- Extrai arquivo, linha, selector, contexto de at-rules e declaração para cada ocorrência.
+- Gera `SPANTIAL_IMPORTANT_INVENTORY.csv`; os campos de motivo original, conflito e solução continuam marcados como desconhecidos até reprodução da cascata.
+- Uma sintaxe inválida real foi detectada em `30-readability-responsive.css`: sequência literal `\\n` no selector `.command-content`. Foi corrigida sem alterar as declarações de estilo.
+- Execução de auditoria PostCSS passou no workflow `50680082890` após essa correcção.
 
-### REF-008 · Grafo de imports
-- Ficheiro novo: `scripts/check-import-cycles.js`.
-- Ficheiro alterado: `package.json`, adicionando `npm run check:imports` ao comando `npm run check`.
-- Estado: detector estático de imports/re-exports relativos implementado; resultado da execução CI ainda deve ser confirmado. Não cobre dependências dinâmicas nem acoplamento por estado global.
+### REF-013 · Separação adicional de CSS
+- A antiga folha de workspace foi dividida em `10-workspace-components.css`, `11-workspace-preview.css` e `12-learning-and-global-settings.css`.
+- Segmentação por intervalos contíguos; os 45 `!important` da folha original mantiveram-se 40 + 0 + 5.
+- Ordem sequencial dos imports preservada.
 
-### REF-009 · Matriz Playwright
-- Ficheiros alterados: `.github/workflows/ci.yml` e `playwright.config.js`.
-- Alteração: adicionados projectos desktop Firefox e WebKit; instalação CI expandida para Chromium, Firefox e WebKit.
-- Estado: configuração implementada; execução dos três motores ainda não confirmada.
-- Evidência anterior Chromium: workflow `50671099142` falhou com 39 testes aprovados e 25 reprovados. Os erros foram registados em `SPANTIAL_TEST_REPORT.md`; não foram ocultados nem convertidos em aprovação.
+### REF-014 · Testes de área e acessibilidade
+- Novo `e2e/operational-area-audit.spec.js`: tenta abrir/fechar todos os formulários compostos no projecto desktop Chromium, verificando número de campos, rótulo/controlo e IDs únicos.
+- Novo `e2e/accessibility.spec.js`: axe-core com tags WCAG 2.2 AA para home, menu e modal operacional.
+- Estes testes estão implementados; não são considerados aprovados até conclusão dos respectivos projectos Playwright.
+
+## Medição de `src/app.js`
+
+- Base da tarefa: aproximadamente 109.201 bytes.
+- Após as extracções descritas: aproximadamente 62.495 bytes.
+- Redução: aproximadamente 42,8%.
+- Estado: modularização material, porém parcial. Navegação/tutorial, configurações globais, fluxos especializados, persistência de backup e a composição da aplicação ainda permanecem em `app.js`.
+
+## Sem alterações intencionais
+
+- Nenhuma regra de cálculo de saldos ou movimentos.
+- Nenhuma regra de juros, facturação ou parcelamento.
+- Nenhuma migração de versão de dados.
+- Nenhuma remoção dos 15 módulos ou das suas colecções.
+- Nenhuma remoção cega de `!important`.

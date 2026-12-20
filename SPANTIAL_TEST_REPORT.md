@@ -1,64 +1,54 @@
 # SPANTIAL_TEST_REPORT
 
-## Execuções conhecidas antes desta tranche
+## Verificações Node e estáticas
 
-O relatório de auditoria anterior registou 141 testes unitários/regressivos aprovados e validação sintáctica concluída para o código daquela revisão. Esse resultado não é automaticamente transferível para os commits desta refactorização.
+No commit `0c3dfdd2f96f52c01e8ba156797b485277d3911d`, workflow `50680177190`:
+- **156 testes**.
+- **156 aprovados**.
+- **0 falhas**.
 
-## Testes adicionados nesta tranche
+No mesmo snapshot, o CI principal executou e passou por:
+- instalação de Chromium, Firefox e WebKit;
+- `npm test`;
+- `npm run check` (sintaxe, ciclos estáticos e guardrails CSS);
+- `npm run audit:important` (PostCSS parse + geração de CSV);
+- `npm run audit:areas` (inventário runtime dos painéis e schemas).
 
-- `tests/field-examples.test.js`: exemplos por semântica do rótulo, tipo nativo, campos numéricos, normalização de acentos e fallback.
-- O teste é executado pelo comando existente `npm test` (`node --test tests/*.test.js`).
+No commit `de558c7f69fb4d84e0a614e47d7540a3a54874f0`, a execução CI confirmou o sucesso de `audit:important` e `audit:areas`. A folha responsiva foi corrigida após o parser identificar uma sequência literal `\\n` dentro da regra `.command-content`.
 
-## Testes requeridos ainda não comprovados
+O guardrail CSS observou 8 folhas CSS, uma raiz `:root`, nenhuma referência aos selectores legados conhecidos e 1.574 declarações `!important`. A quantidade permaneceu inalterada.
 
-- E2E para persistência A-/A+ após reload.
-- E2E para bloqueio e restauração do scroll em modal.
-- E2E de foco, Escape e submissão de formulários.
-- Playwright nos fluxos de criação/edição/exclusão das 15 áreas de módulo.
-- Testes de browser Firefox e WebKit.
-- Auditoria automatizada WCAG/axe.
-- Verificação completa de listeners e observers em fluxos repetidos.
+## Playwright e motores
 
-## Ferramentas disponíveis
+A configuração tem quatro projectos:
+- desktop Chromium;
+- mobile Chromium;
+- desktop Firefox;
+- desktop WebKit.
 
-- `npm test`: Node test runner.
-- `npm run check`: `node --check` sobre JavaScript em src/tests/e2e.
-- `npm run test:e2e`: Playwright.
-- Não existe ESLint, Prettier, Stylelint ou TypeScript configurado em `package.json`. Não foram instalados nesta tranche; a adopção deve ocorrer após definir configuração compatível e baseline, não por instalação indiscriminada.
+Os três motores são instalados no CI. Instalar um browser não equivale a aprová-lo.
 
-## Estado
+Um resultado anterior no commit `a7a21f226f1ea135850b15ec8e48728ff38382df` terminou com **81 aprovados e 47 reprovados** na matriz. Falhas cobriram menu, dimensões/rolagem, modais, checkbox/rótulos e locators de algumas áreas. O resultado é mantido como evidência de regressão, não como aprovação.
 
-A verificação dos commits desta tranche depende da conclusão dos workflows GitHub Actions. Até lá, os novos testes são **adicionados, mas não declarados aprovados**.
+Os workflows posteriores a `de558c7` passaram as etapas Node, syntax, imports, CSS, PostCSS e inventário antes de entrar no passo Playwright. A execução E2E não estava concluída no momento da última actualização deste relatório; por isso Chromium, Firefox e WebKit permanecem **não aprovados** até a conclusão dos novos runs.
 
+## Auditoria WCAG 2.2 AA
 
-## Evidência Playwright do commit 398ff294
+Foi adicionado `@axe-core/playwright` e `e2e/accessibility.spec.js`, com scans para home, menu de comando e modal operacional, em todos os projectos configurados. Os testes anexam os resultados axe como JSON.
 
-Workflow `50671099142`, job `156355088505`, projecto Chromium desktop/mobile:
+Estado: teste automatizado implementado; resultado depende do Playwright. Mesmo com axe sem violações, continuam obrigatórios os testes manuais de leitor de ecrã, ordem/foco em jornadas complexas, zoom/reflow, redução de movimento e mensagens dinâmicas. Conformidade WCAG integral **não declarada**.
 
-- Resultado global: **falhou**.
-- Testes aprovados: 39.
-- Testes reprovados: 25.
-- Falhas observadas: fecho do menu, dimensões/rolagem de conteúdo e modais, alinhamento de checkbox/rótulos e selecção de áreas operacionais em alguns percursos.
-- Artefacto de evidência: [spantial-visual-test-evidence](https://github.com/gauamers/spantial/actions/runs/50671099142/artifacts/17384059069).
+## Cobertura de áreas
 
-Este resultado não deve ser confundido com a suite Node: no mesmo workflow, `npm test` e `npm run check` passaram, mas a suite de browser falhou. A contagem de 39/25 corresponde aos projectos desktop e mobile Chromium daquele commit e não valida Firefox ou WebKit.
+`e2e/operational-area-audit.spec.js` exercita a abertura e o encerramento de todos os formulários expandidos no desktop Chromium e verifica o número de campos, presença de rótulo/controlo e IDs únicos. Não executa a criação de registos de teste em todas as 200 áreas nem substitui os testes de persistência específicos.
 
-## Matriz de navegadores ampliada
+## Regressão financeira
 
-O Playwright foi configurado para executar desktop Chromium, mobile Chromium, desktop Firefox e desktop WebKit. O workflow principal foi alterado para instalar os três motores. **A configuração está implementada, mas os novos projectos ainda não têm execução concluída e aprovada** nesta data. O workflow anterior estava limitado a Chromium.
+Os testes Node de domínio/aplicação passaram no snapshot de 156 testes. Nesta tranche não foram modificadas fórmulas de saldo, transferência, cartão, parcelamento ou juros. A validação final ponta a ponta de backup/restauro, recorrências e todos os cruzamentos entre áreas ainda está pendente; a suite actual não autoriza uma afirmação de regressão financeira integralmente concluída.
 
-## Auditoria de acessibilidade
+## Limites
 
-Os testes existentes verificam alguns comportamentos de foco e controlos, mas não existe ainda execução de axe/WCAG 2.2 AA nem revisão manual sistemática com leitor de ecrã. Conformidade WCAG: **não verificada**.
-
-
-## Verificação estática concluída no commit 7491a47
-
-Workflow GitHub Actions `50671629603`, job `156356772023`, conclusão **success**:
-
-- Sintaxe: 67 ficheiros JavaScript verificados.
-- Grafo estático: 47 ficheiros, 94 arestas internas, 0 ciclos.
-- Guardrails CSS: seis ficheiros CSS, uma raiz de tokens, 1.574 ocorrências `!important`, sem selectores de navegação legada identificados.
-- Node test runner: 148 testes, 148 aprovados, 0 falhas.
-
-O resultado confirma as verificações estáticas e os testes Node naquele commit. Não confirma E2E, Firefox, WebKit, WCAG ou a auditoria individual das 1.574 declarações CSS.
+- Sem leitor de ecrã real, não existe certificação manual de tecnologia assistiva.
+- Os testes Playwright multi-browser ainda não têm conclusão aprovada no snapshot mais recente.
+- O inventário `!important` tem localização exacta; motivo/conflito/solução por ocorrência continuam pendentes.
+- O inventário de área estático não é uma auditoria comportamental completa de cada CRUD.

@@ -1,51 +1,63 @@
 # SPANTIAL_ARCHITECTURE
 
-## Estado auditado
+## Estado da reengenharia
 
 - Repositório: `gauamers/spantial`
 - Branch: `main`
-- Base da auditoria: `d0541f393a65a4a3919b7d9b28b959374aa9e501`
-- Módulos operacionais: exactamente 15, validados por `assertModuleRegistry()`.
-- Inventário observado na árvore: 78 ficheiros, dos quais 45 em `src/` (44 JavaScript e uma folha CSS).
-- Stack: módulos ES nativos no navegador; Node.js para testes; Playwright para E2E.
-- Persistência: armazenamento local do navegador, com migração, backup e recuperação.
+- Snapshot documental: aacbf3feb4cc17b8405afcb73801ecd376951ad2
+- Registo de navegação: **15 módulos**, verificados por `assertModuleRegistry()`.
+- Inventário expandido observado na execução CI anterior: **200 áreas operacionais, 200 formulários e 1.283 campos**.
+- Persistência: estado financeiro canónico em armazenamento local, com migrações, backup e recuperação.
+- Nenhuma alteração de esquema persistido ou fórmula do livro financeiro foi introduzida nesta tranche.
 
-## Organização actual
+## Fronteiras de responsabilidade implementadas
 
-- `src/app.js`: composição da aplicação, estado de interface, navegação, renderização e ligação de comandos.
-- `src/app/`: registo de módulos, catálogos de conteúdo, painéis operacionais, aprendizagem e interface.
-- `src/application/`: comandos/casos de uso que coordenam alterações.
-- `src/domain/core/`: dinheiro, livro financeiro, contas e estado.
-- `src/domain/planning/`: rendimentos e compromissos.
-- `src/domain/credit/`: crédito e operações patrimoniais associadas.
-- `src/domain/operations/`: operações, reconciliação e workspace financeiro.
-- `src/domain/analytics/`: métricas e snapshots derivados.
-- `src/domain/migration/`: importação e compatibilidade de dados.
-- `src/infrastructure/`: armazenamento, backup, recuperação e diagnóstico.
-- `tests/` e `e2e/`: testes unitários/regressivos e de interface.
+| Camada | Responsabilidade |
+|---|---|
+| `src/app.js` | composição da aplicação, estado visual, navegação, renderização final e ligação de serviços |
+| `src/app/module-renderer.js` | apresentação do conteúdo dos módulos, recebendo um contexto explícito |
+| `src/app/entry-operations.js` | diálogos de criação de registos-base e operações rápidas, com comandos injectados |
+| `src/app/forms/workspace-form-controller.js` | abrir, criar, editar, excluir, cancelar, foco e ciclo de vida de formulários operacionais |
+| `src/app/forms/field-contracts.js` | validação de esquemas, normalização e validação de valores |
+| `src/app/forms/native-controls.js` | enhancers de select, date e month, com dismiss delegado e cleanup |
+| `src/app/feedback/notifications.js` | criação de notificações e ciclo de vida de timers |
+| `src/app/accessibility/readability.js` | preferência de legibilidade e controlos A-/A+ |
+| `src/app/forms/field-examples.js` | exemplos contextuais em campos dinâmicos |
+| `src/app/forms/modal-page-lock.js` | bloqueio e restauração de scroll em modais |
+| `src/app/workspace-ui.js` | resolução e renderização partilhada de painéis operacionais |
+| `src/application/` | coordenação de casos de uso e comandos |
+| `src/domain/` | invariantes e regras financeiras |
+| `src/infrastructure/storage.js` | leitura, gravação, validação, migração e persistência |
 
-## Contratos e invariantes
+## Modularização de `app.js`
 
-1. Domain não deve depender de DOM, app ou infraestrutura.
-2. Application coordena casos de uso e não duplica fórmulas financeiras.
-3. App apresenta dados e encaminha acções.
-4. Infrastructure controla persistência e recuperação.
-5. Analytics deriva resultados sem criar movimentos confirmados.
-6. Transferências não são receitas/despesas; previsões não são liquidez confirmada; pagamento de cartão não duplica compras.
-7. Migrações preservam dados desconhecidos e conteúdo de origem.
+O ponto de composição passou de cerca de **109.201 bytes** na medição inicial desta tarefa para cerca de **62.495 bytes** após as extracções mais recentes, uma redução aproximada de **42,8%**. A redução não é o critério de qualidade por si só: os serviços extraídos recebem dependências explicitamente, e os comandos financeiros continuam na camada de aplicação/domínio.
 
-A referência normativa é `docs/ARCHITECTURE_V2.md` e `docs/FINANCIAL_INVARIANTS.md`.
+O ficheiro ainda concentra navegação/centro de aprendizagem, configurações globais, importação de backup, fluxos especializados (inventário, medição, reconciliação, parcelas, forecast) e a composição final. Portanto, a modularização de `app.js` continua **parcial**, não concluída.
 
-## Limites identificados
+## Módulos operacionais
 
-`src/app.js` permanece como ponto de composição concentrado. A primeira extracção separou exemplos de campos, bloqueio de scroll de modais e controlos de legibilidade em módulos próprios. A extração é incremental; não representa modularização completa.
+Os 15 identificadores continuam registados em `src/app/module-registry.js`. A apresentação de 12 módulos tem ramificação própria em `module-renderer.js); `cashflow`, `income-work` e `budget` continuam a usar a apresentação genérica baseada em descritores. Todos partilham o catálogo de painéis, o renderer de workspace, o contrato de formulários e o armazenamento. Isso oferece consistência, mas ainda não constitui 15 bounded contexts independentes. Ver `SPANTIAL_MODULE_AUDIT.md`.
 
-O mapa de módulos de interface continua separado do domínio. Os três ficheiros de painéis têm composição por spreads, pelo que a contagem textual de construtores não deve ser confundida com o número final de áreas operacionais.
+## Invariantes financeiros preservados
 
-## Próximas fronteiras de refactor
+1. Transferências internas não são classificadas como receita ou despesa.
+2. Previsões de entrada não são saldo confirmado.
+3. Pagamentos de cartão não recriam as compras já lançadas.
+4. Confirmações repetidas de rendimentos ou compromissos são bloqueadas.
+5. A camada de analytics deriva snapshots sem criar movimentos confirmados.
+6. Migrações mantêm campos e conteúdo de origem que não reconhecem.
 
-1. Extrair renderização de módulos sem transportar regras financeiras para a camada visual.
-2. Separar navegação/centro de aprendizagem da composição principal.
-3. Extrair formulários e ciclo de vida de modais com contratos testáveis.
-4. Mapear dependências reais antes de remover fachadas de compatibilidade.
-5. Separar CSS por camadas mantendo uma única ordem de carregamento explícita.
+As extracções desta tranche não reimplementaram nem alteraram estas fórmulas; a camada visual delega nos comandos existentes.
+
+## Dependências
+
+O comando `npm run check` executa verificação sintáctica, análise estática de ciclos de imports relativos e guardrails CSS. A verificação estática anterior encontrou **0 ciclos** no grafo de imports analisado. O escopo não inclui dependências de estado global, callbacks, listeners, DOM ou imports dinâmicos calculados; esses acoplamentos exigem revisão separada.
+
+## CSS
+
+A folha foi dividida em sete folhas de conteúdo, mais o ponto de entrada `src/styles.css`. A divisão preserva a ordem original de importação. O total medido permanece em 1.574 ocorrências `!important`; não houve remoção em massa. Ver `SPANTIAL_CSS_AUDIT.md` e o inventário PostCSS gerado no CI.
+
+## Estado
+
+A arquitetura é mais modular e tem contratos executáveis, mas a conclusão integral ainda depende da auditoria causal das declarações CSS, da refatoração interna individual dos 15 módulos, de testes E2E aprovados nos quatro projectos Playwright, da validação WCAG manual e da regressão financeira abrangente.

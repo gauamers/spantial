@@ -1,37 +1,67 @@
 # SPANTIAL_FORM_AUDIT
 
-## Escopo e estado
+## Inventário expandido
 
-A aplicação declara cerca de 200 áreas operacionais no README e na documentação de distribuição. A estrutura de painéis está repartida entre:
+A contagem final não é derivada de chamadas literais a `PANEL()`. O script importa `WORKSPACE_PANELS` depois de resolver os módulos e spreads, e percorre o objecto composto em runtime.
 
-- `src/app/workspace-panels.js`
-- `src/app/expanded-workspace-panels.js`
-- `src/app/extended-workspace-panels.js`
-- `src/app/workspace-ui.js`
+Resultado anterior confirmado no CI:
+- Módulos registados: **15**.
+- Áreas finais: **200**.
+- Áreas com formulário: **200**.
+- Campos: **1.283**.
+- Colecções partilhadas por áreas distintas: **0** no snapshot reportado.
+- Ficheiros-fonte preservados nos factories: `workspace-panels.js`, `expanded-workspace-panels.js` e `extended-workspace-panels.js`.
 
-A leitura textual encontrou 143 chamadas directas a `PANEL(` nos ficheiros base e estendido combinados. O ficheiro expandido usa objectos importados/spreads e, portanto, a contagem simples não representa o total de painéis finais nem confirma 200 formulários únicos.
+O ID canónico é formado por módulo, colecção e slug do título; quando a chave-base se repete, o gerador acrescenta sufixo ordinal. Cada área inclui nome, módulo, factory, colecção, tipos de campo, definições de campo, dependências, estado, problemas, correcções e testes.
 
-## Resultado desta tranche
+O gerador foi ampliado para criar `SPANTIAL_OPERATIONAL_AREAS.json`, contendo as áreas expandidas e um resumo por módulo. Após a última alteração, o relatório também executa `validateFieldDefinitions()` para cada formulário; a confirmação dessa versão é o workflow CI posterior ao commit `aacbf3f`.
 
-- A infra-estrutura de exemplos de campos foi extraída para `src/app/forms/field-examples.js`.
-- O bloqueio de scroll de modais foi extraído para `src/app/forms/modal-page-lock.js`.
-- Não foi feita validação semântica individual de todas as áreas.
-- Não se declara que os aproximadamente 200 formulários foram auditados ou aprovados.
+## Contrato partilhado
 
-## Critérios a aplicar a cada área
+Em `src/app/forms/field-contracts.js`:
+- chaves de campo obrigatórias, únicas e seguras;
+- labels não vazias;
+- tipos suportados e tipos booleanos coerentes;
+- opções de select/multiselect com valores e labels, sem duplicados;
+- normalização específica de checkbox, multiselect, select, money, number, date, month, time e texto;
+- números finitos, datas de calendário válidas, meses e horas no formato aceite;
+- limites `min`/`max` quando declarados;
+- campos obrigatórios com mensagens contextualizadas;
+- compatibilidade de opções legadas inalteradas em edição.
 
-Cada área deve receber um identificador estável e ser verificada quanto a:
-- contrato de dados e colecção persistida;
-- campos, tipos, rótulos, exemplos e obrigatoriedade;
-- opções predefinidas e valores iniciais seguros;
-- validação e mensagens de erro;
-- acções de criar, editar, excluir e cancelar;
-- persistência após recarregamento;
-- relações com contas, movimentos, cartões, metas e compromissos;
-- estados vazios, carregamento e falha;
-- acessibilidade, teclado e leitor de ecrã;
-- layout em telemóvel, tablet e desktop.
+A conversão monetária não é reimplementada: `toCents` é injectado pelo ponto de composição. Um campo monetário opcional vazio mantém o valor de zero cêntimos; campo monetário obrigatório mantém a exigência de valor positivo, como no fluxo anterior.
 
-## Situação
+## Controlador operacional
 
-**Pendente:** inventário canónico deduplicado das áreas finais, execução dos fluxos de criação/edição/exclusão para cada área e validação dos contratos de persistência. Não se deve inferir cobertura total a partir do número de definições de painel.
+`src/app/forms/workspace-form-controller.js` concentra:
+- resolução de formulário e registo existente;
+- renderização dos campos;
+- criação e edição;
+- comparação de estado inicial e confirmação de descarte;
+- validação e normalização;
+- gravação e auditoria;
+- exclusão confirmada;
+- foco de retorno, Escape e contenção de foco no diálogo.
+
+As dependências de estado, persistência, auditoria, contrato e renderização entram por injecção. O controller não contém regras de cálculo de saldo, juros ou facturação.
+
+## Testes introduzidos
+
+`tests/field-contracts.test.js` contém testes de chaves/tipos, opções, zero monetário, números negativos/zero, data/mês/hora, compatibilidade de valores legados e normalização multi-campo. A suite Node atingiu 156/156 testes aprovados em execução anterior confirmada; o commit posterior à última ampliação do gerador ainda requer workflow.
+
+`e2e/operational-area-audit.spec.js` tenta abrir e fechar cada um dos formulários finais no projecto desktop Chromium, conferir a quantidade de campos, presença de labels/controlos e IDs únicos. Não cria registos artificiais nem declara persistência CRUD de 200 operações.
+
+## Lacunas remanescentes
+
+- O inventário não substitui auditoria semântica da intenção financeira de cada campo.
+- Não há ainda cenário individual de criar/editar/excluir/recarregar para cada área.
+- Relações inter-área (contas, movimentos, cartões, projectos, metas e compromissos) não foram todas testadas ponta a ponta.
+- Leitor de ecrã, ampliação real e verificação manual de fluxos ainda não foram certificados.
+- Cada área mantém `auditStatus: inventory-only` até existir evidência específica; não recebe aprovação por fazer parte de uma lista.
+
+## Estado
+
+**Inventário estrutural:** concluído para 200 áreas no snapshot validado.  
+**Validação do schema comum:** implementada e ligada ao inventário; última execução pendente.  
+**Smoke de renderização de todos os formulários:** implementado em Playwright; resultado pendente.  
+**Auditoria comportamental individual de 200 áreas:** parcial, não concluída.

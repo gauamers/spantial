@@ -1,23 +1,29 @@
-# SPANTIAL dependency graph audit
+# SPANTIAL_DEPENDENCY_GRAPH
 
-## Static import graph result
+## Imports estáticos
 
-Verified by `npm run check:imports` in GitHub Actions workflow `50671598659` (commit `4760403944b4f7dde42945fcbed879a230d3ddb4`):
+`scripts/check-import-cycles.js` percorre imports e re-exports relativos estáticos em `src/` e é executado por `npm run check`. Uma execução validada registou **0 ciclos** no grafo analisado. Uma execução posterior de `npm run check` também passou após a criação de `src/app/entry-operations.js`.
 
-- JavaScript source files analysed: **47**.
-- Internal relative import/re-export edges: **94**.
-- Direct or indirect cycles detected: **0**.
-- Result: **passed for the static import graph**.
+O resultado autoriza apenas esta afirmação: **nenhum ciclo de import/export relativo estático foi detectado pelo analisador no snapshot testado**.
 
-The executable check is `scripts/check-import-cycles.js` and is included in `npm run check`.
+## Fronteiras implementadas
 
-## Scope boundary
+- `app.js` importa serviços de UI e fornece dependências explícitas.
+- `module-renderer.js` recebe o contexto necessário em vez de importar o ponto de composição.
+- `workspace-form-controller.js` recebe get/set de estado, save, render, auditoria e contrato por injecção.
+- `entry-operations.js` recebe comandos financeiros e utilitários por injecção.
+- `field-contracts.js` depende apenas de primitivas de validação/conversão injectadas.
+- `storage.js` pode validar e migrar o estado sem depender da apresentação.
 
-The analysis resolves static relative `import` and `export ... from` declarations. It does not establish absence of:
+## Limites do analisador
 
-- dynamic imports whose specifier is computed;
-- runtime dependencies through `window`, `document`, localStorage or other shared globals;
-- callback/event cycles or hidden control-flow coupling;
-- semantic dependency cycles through shared persisted state.
+O grafo estático não prova ausência de:
+- imports dinâmicos calculados;
+- acoplamento por `window`, `document`, `localStorage` ou globals;
+- ciclos de callbacks/listeners;
+- dependência semântica circular em estado persistido;
+- dependências de fluxo que atravessem camadas sem import directo.
 
-Therefore the narrow claim is: **no static relative import cycles were found in the 47 source files at the recorded commit**. A full architecture-coupling audit remains open.
+## Trabalho em aberto
+
+A eliminação de ciclos estáticos está verificada no escopo do script. A auditoria de acoplamento runtime e a matriz de dependências específicas dos 15 módulos continuam parciais. A documentação por módulo está em `SPANTIAL_MODULE_AUDIT.md`.
