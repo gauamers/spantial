@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { MODULES } from "../src/app/module-registry.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
+import { validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
 
 const moduleById = new Map(MODULES.map(module => [module.id, module]));
 const rows = [];
@@ -23,6 +24,11 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const id = occurrence === 1 ? base : `${base}::${occurrence}`;
     if (!collection) missingCollections.push(id);
     const seenFieldKeys = new Set();
+    try {
+      validateFieldDefinitions(panel.fields ?? []);
+    } catch (error) {
+      invalidFieldDefinitions.push({ areaId: id, issue: "shared-form-contract", message: error.message });
+    }
     const fields = (panel.fields ?? []).map((field, fieldIndex) => {
       const type = field.type ?? "text";
       fieldTypes.set(type, (fieldTypes.get(type) ?? 0) + 1);
@@ -38,7 +44,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, fieldKey: field.key ?? null, issue: "required-is-not-boolean" });
       }
       const options = Array.isArray(field.options) ? field.options : [];
-      if (type === "select" && !options.length) {
+      if (["select", "multiselect"].includes(type) && !options.length) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, fieldKey: field.key ?? null, issue: "select-without-options" });
       }
       if (options.length) {
