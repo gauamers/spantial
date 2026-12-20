@@ -147,3 +147,20 @@ test("blocked browser storage produces a readable recovery error instead of cras
   assert.match(result.warning,/storage is blocked/i);
   assert.throws(()=>saveState(createEmptyState(),blocked),/storage is blocked/i);
 });
+
+test("storage validates records across all operational workspace collections without banning legacy id-less records",()=>{
+  const valid=createEmptyState();
+  valid.financialWorkspace.goalRoadmaps=[{title:"Meta importada sem ID"}];
+  assert.equal(validateState(valid),valid);
+  const duplicate=createEmptyState();
+  duplicate.financialWorkspace.goalRoadmaps=[{id:"same",title:"Primeira"},{id:"same",title:"Segunda"}];
+  assert.throws(()=>validateState(duplicate),/Identificador duplicado em financialWorkspace\.goalRoadmaps/);
+  const primitive=createEmptyState();
+  primitive.financialWorkspace.goalRoadmaps=[null];
+  assert.throws(()=>validateState(primitive),/Registo inválido em financialWorkspace\.goalRoadmaps/);
+});
+test("storage rejects duplicate IDs in canonical non-ledger collections",()=>{
+  const state=createEmptyState();
+  state.commitments=[{id:"rent",name:"Aluguel"},{id:"rent",name:"Outro"}];
+  assert.throws(()=>validateState(state),/Identificador duplicado em commitments/);
+});

@@ -1,5 +1,5 @@
 import { createEmptyState, CURRENT_SCHEMA_VERSION } from "../domain/core/financial-state.js";
-import { normalizeFinancialWorkspace, validateFinancialWorkspace } from "../domain/operations/financial-workspace.js";
+import { WORKSPACE_ARRAYS, normalizeFinancialWorkspace, validateFinancialWorkspace } from "../domain/operations/financial-workspace.js";
 import { validateAccounts } from "../domain/core/accounts.js";
 import { isISODate, isPaymentMethod } from "../domain/core/ledger.js";
 import { previewLegacyImport } from "../domain/migration/legacy-import.js";
@@ -54,6 +54,25 @@ export function migrateState(data) {
   }
   return { ...value, financialWorkspace: normalizeFinancialWorkspace(value.financialWorkspace) };
 }
+function validateEntityRecords(collection, label) {
+  if (!Array.isArray(collection)) throw new Error("Colecção inválida: " + label);
+  const ids = new Set();
+  for (let index = 0; index < collection.length; index += 1) {
+    const record = collection[index];
+    if (!record || typeof record !== "object" || Array.isArray(record)) {
+      throw new Error("Registo inválido em " + label + " na posição " + index + ".");
+    }
+    if (Object.hasOwn(record, "id")) {
+      if (typeof record.id !== "string" || !record.id.trim()) {
+        throw new Error("Identificador inválido em " + label + " na posição " + index + ".");
+      }
+      if (ids.has(record.id)) throw new Error("Identificador duplicado em " + label + ": " + record.id);
+      ids.add(record.id);
+    }
+  }
+  return true;
+}
+
 export function validateState(data) {
   if (!data || data.schemaVersion !== CURRENT_SCHEMA_VERSION ||
       !Array.isArray(data.accounts) || !Array.isArray(data.transactions) || !data.settings) {
@@ -84,7 +103,8 @@ export function validateState(data) {
     }
   }
   const collections = ["incomeSources","incomeOccurrences","commitments","recurrenceRules","creditCards","assets","budgets","shoppingLists","goals","projects","protectionPlans","auditLog"];
-  for (const key of collections) if (!Array.isArray(data[key])) throw new Error("Colecção inválida: " + key);
+  for (const key of collections) validateEntityRecords(data[key], key);
+  for (const key of WORKSPACE_ARRAYS) validateEntityRecords(data.financialWorkspace[key], "financialWorkspace." + key);
   for (const card of data.creditCards) if (!accountIds.has(card.accountId)) throw new Error("Cartão aponta para uma conta inexistente.");
   for (const goal of data.goals) if (!accountIds.has(goal.reserveAccountId)) throw new Error("Meta aponta para uma conta de reserva inexistente.");
   return data;
