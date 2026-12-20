@@ -33,4 +33,4 @@ A folha combina regras-base e várias revisões posteriores dos mesmos component
 6. Comparar screenshots e computed styles nos viewports definidos.
 7. Manter as excepções restantes documentadas.
 
-Nenhuma declaração `!important` foi removida nesta tranche. Uma remoção em massa seria uma alteração cega e insegura.
+Foi acrescentado `scripts/check-css-guardrails.js`, que impede o total de ocorrências de ultrapassar a baseline auditada de 1.574, exige um único bloco `:root` e impede o reaparecimento dos selectores de navegação legada identificados. A regra é uma trava contra regressão, não uma alegação de que a dívida foi eliminada. Nenhuma declaração `!important` foi removida nesta tranche. Uma remoção em massa seria uma alteração cega e insegura.
