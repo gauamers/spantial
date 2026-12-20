@@ -924,7 +924,6 @@ function renderGlobalSettings(){
 
 function render(){
  if(learningOpen){
-  document.querySelectorAll(".nav-item").forEach(button=>button.classList.remove("active"));
   $("#page-title").textContent=commandTutorial?"Tutorial guiado":"Centro de aprendizagem";
   $("#page-subtitle").textContent=commandTutorial
    ?"Percurso completo, secção a secção e campo a campo."
@@ -932,7 +931,6 @@ function render(){
   view.innerHTML=renderTutorialModulePage();
   return;
  }
- document.querySelectorAll(".nav-item").forEach(button=>button.classList.toggle("active",button.dataset.module===active));
  $("#page-title").textContent=recoveryBlocked?"Recuperação":titles[active];
  $("#page-subtitle").textContent=recoveryBlocked?"Os dados guardados não passaram na validação.":"Dados ligados ao mesmo livro financeiro e estado canónico.";
  if(recoveryBlocked){
