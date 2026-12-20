@@ -6,7 +6,7 @@ import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js?v=learning-guides-20261218-r2";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
-import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js?v=checkbox-grid-modal-20261220-r1";
+import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js?v=select-overlay-20261220-r1";
 import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment } from "./application/advanced-commands.js";
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
@@ -265,7 +265,14 @@ function enhanceDateInputs(root=document){
   const display=document.createElement("input");
   const wasRequired=input.required;
   display.type="text";display.className="custom-date-display";
+  display.id=input.id?input.id+"-display":"custom-date-display-"+Math.random().toString(36).slice(2);
   display.placeholder="Selecionar data";display.setAttribute("aria-label","Data seleccionada");
+  const dateLabel=input.id?document.querySelector('label[for="'+CSS.escape(input.id)+'"]'):input.closest("label");
+  if(dateLabel){
+   if(!dateLabel.id)dateLabel.id=display.id+"-label";
+   dateLabel.htmlFor=display.id;
+   display.setAttribute("aria-labelledby",dateLabel.id);
+  }
   display.required=wasRequired;display.autocomplete="off";
   const trigger=document.createElement("button");
   trigger.type="button";trigger.className="custom-date-trigger";trigger.setAttribute("aria-label","Abrir calendário");trigger.innerHTML='<span aria-hidden="true">▦</span>';
@@ -315,7 +322,19 @@ function enhanceSelectInputs(root=document){
   if(select.id)trigger.setAttribute("aria-controls",select.id+"-options");
   popup.id=(select.id||("select-"+Math.random().toString(36).slice(2)))+"-options";
   const sync=()=>{const option=select.selectedOptions[0];trigger.innerHTML='<span>'+((option?.textContent||"Seleccionar").trim())+'</span><span class="custom-select-chevron" aria-hidden="true">⌄</span>';popup.querySelectorAll("[role=option]").forEach(item=>{const active=item.dataset.value===select.value;item.classList.toggle("is-selected",active);item.setAttribute("aria-selected",String(active));});};
-  const wasRequired=select.required;select.required=false;select.classList.add("native-select-source");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
+  const wasRequired=select.required;select.required=false;select.classList.add("native-select-source");
+  select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.hidden=true;
+  const fieldLabel=select.id
+   ? document.querySelector('label[for="'+CSS.escape(select.id)+'"]')
+   : select.closest("label");
+  if(fieldLabel){
+   if(!fieldLabel.id)fieldLabel.id=(select.id||"field-select")+"-label";
+   fieldLabel.removeAttribute("for");
+   trigger.setAttribute("aria-labelledby",fieldLabel.id);
+  }else{
+   trigger.setAttribute("aria-label",select.getAttribute("aria-label")||select.name||"Seleccionar opção");
+  }
+  if(select.id)trigger.id=select.id+"-trigger";
   const error=document.createElement("span");error.className="custom-select-error";error.textContent="Seleccione uma opção.";
   wrapper.append(trigger,popup,error);
   const paint=()=>{popup.innerHTML=[...select.options].map((option,index)=>'<button type="button" role="option" aria-selected="'+(option.selected?"true":"false")+'" class="custom-select-option '+(option.selected?"is-selected":"")+'" data-value="'+esc(option.value)+'" '+(option.disabled?"disabled":"")+'><span>'+esc(option.textContent.trim())+'</span>'+(option.selected?'<span class="custom-option-check" aria-hidden="true">✓</span>':"")+'</button>').join("");};
