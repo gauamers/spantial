@@ -1,7 +1,8 @@
 import { MODULES } from "./module-registry.js";
 import { MODULE_CONTENT } from "./module-content-map.js";
 import { getCardCycleStatements, analyseSeasonalSpending, inventoryExpiryReport } from "../domain/operations/reconciliation.js";
-import { calculateBalances } from "../domain/core/ledger.js";
+import { calculateBalances, currentLocalISODate, isISODate, isISOMonth } from "../domain/core/ledger.js";
+import { formatMoney, assertSafeIntegerCents } from "../domain/core/money.js";
 
 import { WORKSPACE_PANELS } from "./workspace-panels.js?v=select-overlay-20261220-r1";
 import { TRANSACTION_CATEGORIES } from "../domain/finance-catalog.js";
@@ -13,17 +14,21 @@ function getCollection(state, key) {
 }
 
 function money(cents) {
-  return (Number(cents || 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return formatMoney(cents ?? 0);
+}
+
+function addCents(total, value) {
+  return assertSafeIntegerCents(total + value);
 }
 
 function getMonthlyFlowSeries(state, referenceMonth, count = 6) {
-  const reference = /^\d{4}-\d{2}$/.test(referenceMonth)
-    ? referenceMonth : new Date().toISOString().slice(0, 7);
+  const reference = isISOMonth(referenceMonth)
+    ? referenceMonth : currentLocalISODate().slice(0, 7);
   const base = new Date(reference + "-01T00:00:00.000Z");
   const transactions = (state.transactions ?? []).filter(item =>
     item.status === "confirmed" &&
     item.type !== "transfer" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+    isISODate(item.date)
   );
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(base);
@@ -31,9 +36,9 @@ function getMonthlyFlowSeries(state, referenceMonth, count = 6) {
     const key = date.toISOString().slice(0, 7);
     const rows = transactions.filter(item => item.date.startsWith(key));
     const income = rows.filter(item => item.type === "income")
-      .reduce((sum, item) => sum + Number(item.amountCents || 0), 0);
+      .reduce((sum, item) => addCents(sum, item.amountCents), 0);
     const expense = rows.filter(item => item.type === "expense")
-      .reduce((sum, item) => sum + Number(item.amountCents || 0), 0);
+      .reduce((sum, item) => addCents(sum, item.amountCents), 0);
     return {
       month: key,
       label: date.toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", ""),
@@ -100,8 +105,9 @@ function renderCategoryBars(transactions, month) {
   const totals = new Map();
   for (const item of transactions) {
     if (item.status !== "confirmed" || item.type !== "expense" || !String(item.date || "").startsWith(month)) continue;
-    const category = item.categoryId || "Sem categoria";
-    totals.set(category, (totals.get(category) || 0) + Number(item.amountCents || 0));
+    const category = TRANSACTION_CATEGORIES.find(option => option[0] === item.categoryId)?.[1]
+      ?? item.categoryId ?? "Sem categoria";
+    totals.set(category, addCents(totals.get(category) || 0, item.amountCents));
   }
   const rows = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
   const total = rows.reduce((sum, item) => sum + item[1], 0);
@@ -127,15 +133,16 @@ function renderFinancialVisualDashboard(state, month) {
   const current = series[series.length - 1];
   const expenses = (state.transactions ?? []).filter(item =>
     item.status === "confirmed" && item.type === "expense" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+    isISODate(item.date)
   );
   const savingsRate = current.income > 0 ? current.net / current.income * 100 : null;
-  const balances = calculateBalances(state.accounts ?? [], state.transactions ?? []);
+  const balances = calculateBalances(state.accounts ?? [], state.transactions ?? [], currentLocalISODate());
   const reserveBalance = (state.accounts ?? [])
     .filter(account => account.type === "reserve" || account.type === "savings")
-    .reduce((sum, account) => sum + Math.max(0, Number(balances[account.id] || 0)), 0);
+    .reduce((sum, account) => addCents(sum, Math.max(0, balances[account.id] || 0)), 0);
   const reserveTarget = (state.financialWorkspace?.reservePlans ?? [])
-    .reduce((sum, plan) => sum + Math.max(0, Number(plan.targetCents ?? plan.targetCents ?? 0)), 0);
+    .filter(plan => plan.active !== false)
+    .reduce((sum, plan) => addCents(sum, Math.max(0, plan.targetCents ?? 0)), 0);
   const reserveProgress = reserveTarget > 0 ? reserveBalance / reserveTarget * 100 : null;
   const netText = money(Math.abs(current.net));
   return '<section class="visual-dashboard" data-financial-dashboard>' +
