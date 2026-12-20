@@ -351,3 +351,15 @@ test("shopping purchase refuses credit accounts and overflowed quantity totals",
   state.shoppingLists[0].items[0].estimatedUnitCents=Number.MAX_SAFE_INTEGER;
   assert.throws(()=>purchaseShoppingItem(state,"credit-list","unit",{accountId:"cash",date:"2026-12-10"}),/intervalo seguro/i);
 });
+
+test("shopping purchases use list-scoped transaction IDs when different lists reuse product IDs",()=>{
+  let state=createEmptyState();
+  state=addShoppingList(state,{id:"market-a",name:"Mercado A",items:[{id:"rice",name:"Arroz",quantity:1,estimatedUnitCents:1000}]});
+  state=addShoppingList(state,{id:"market-b",name:"Mercado B",items:[{id:"rice",name:"Arroz",quantity:1,estimatedUnitCents:1200}]});
+  state=purchaseShoppingItem(state,"market-a","rice",{accountId:"cash",date:"2026-12-10"});
+  state=purchaseShoppingItem(state,"market-b","rice",{accountId:"cash",date:"2026-12-11"});
+  assert.equal(state.transactions.length,2);
+  assert.equal(new Set(state.transactions.map(transaction=>transaction.id)).size,2);
+  assert.equal(state.transactions[0].id,"shopping-market-a-rice");
+  assert.equal(state.transactions[1].id,"shopping-market-b-rice");
+});

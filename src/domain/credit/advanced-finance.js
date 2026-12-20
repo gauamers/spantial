@@ -202,7 +202,7 @@ export function createShoppingPurchase(state, listId, itemId, { accountId, date:
   if(!state.accounts.some(account=>account.id===accountId&&account.type!=="credit")) throw new Error("Seleccione uma conta válida para pagar a compra.");
   const quantity=quantityMilli(item.quantity);
   const totalCents=safeProductCents(item.estimatedUnitCents,quantity);
-  const transaction={id:"shopping-"+item.id,type:"expense",status:"confirmed",amountCents:totalCents,date:date(purchaseDate),accountId,destinationAccountId:null,description:item.name,categoryId:"shopping",shoppingItemId:item.id,createdAt:new Date().toISOString()};
+  const transaction={id:"shopping-"+list.id+"-"+item.id,type:"expense",status:"confirmed",amountCents:totalCents,date:date(purchaseDate),accountId,destinationAccountId:null,description:item.name,categoryId:"shopping",shoppingItemId:item.id,createdAt:new Date().toISOString()};
   if(state.transactions.some(existing=>existing.id===transaction.id)) throw new Error("Compra já lançada no livro.");
   return {...state,transactions:[...state.transactions,transaction],shoppingLists:state.shoppingLists.map(existing=>existing.id===listId?{...existing,items:existing.items.map(product=>product.id===itemId?{...product,purchased:true,transactionId:transaction.id}:product)}:existing),result:transaction};
 }
