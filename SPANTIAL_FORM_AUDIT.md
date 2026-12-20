@@ -8,7 +8,6 @@ A aplicação declara cerca de 200 áreas operacionais no README e na documenta�
 - `src/app/expanded-workspace-panels.js`
 - `src/app/extended-workspace-panels.js`
 - `src/app/workspace-ui.js`
-- `src/app/workspace-field-renderers.js` (quando aplicável no inventário de versões futuras)
 
 A leitura textual encontrou 143 chamadas directas a `PANEL(` nos ficheiros base e estendido combinados. O ficheiro expandido usa objectos importados/spreads e, portanto, a contagem simples não representa o total de painéis finais nem confirma 200 formulários únicos.
 
