@@ -172,7 +172,7 @@ function notify(message,kind="info"){
  },4200);
 }
 
-const navIcons=["⌂","◈","⇄","＋","▤","⬡","▦","◷","↻","▦","🛒","▣","◎","▤","⚙"];
+const navIcons=["⌂","◈","⇄","＋","▤","⬡","▦","◷","↻","▦","▱","▣","◎","▤","⚙"];
 const descriptors={
  "cashflow":{title:"Livro universal",collection:"transactions",kind:"transaction",fields:[["type","Tipo","select",[["expense","Despesa"],["income","Receita"],["transfer","Transferência"]]],["description","Descrição","text"],["categoryId","Categoria","category"],["paymentMethod","Meio de pagamento","select",PAYMENT_METHODS],["amount","Valor (R$)","money"],["date","Data","date"],["accountId","Conta","account"],["destinationAccountId","Conta de destino","account"],["status","Estado","select",[["confirmed","Confirmada"],["pending","Pendente"]]]]},
  "occasional-income":{title:"Entradas avulsas",collection:"incomeOccurrences",kind:"incomeOccurrence",fields:[["sourceId","Fonte de renda","source"],["expectedDate","Data prevista","date"],["amount","Valor (R$)","money"],["notes","Observação","text"]]},
