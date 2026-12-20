@@ -255,5 +255,5 @@ test("goal meters show only canonical ledger-backed goals and expose one withdra
   const progressPanel=html.slice(html.indexOf('<section class="workspace-card visual-progress-panel"'),html.indexOf('<div class="workspace-groups">'));
   assert.doesNotMatch(progressPanel,/Meta antiga/);
   assert.match(html,/Meta antiga/);
-  assert.match(html,/width:25\\.00%/);
+  assert.match(html,/width:25\.00%/);
 });
