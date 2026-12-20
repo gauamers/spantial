@@ -44,3 +44,24 @@ test("parses HTML decimal-point inputs and Brazilian grouped currency", () => {
   assert.equal(toCents("1.234,56"), 123456);
   assert.equal(toCents("R$ 1.234,56"), 123456);
 });
+
+test("rounds numeric decimal input without binary floating-point loss",()=>{
+  assert.equal(toCents(1.005),101);
+  assert.equal(toCents(2.675),268);
+});
+test("rejects ambiguous or malformed monetary strings instead of silently changing their meaning",()=>{
+  assert.throws(()=>toCents("12,34,56"),/valor válido/i);
+  assert.throws(()=>toCents("12.3456"),/duas casas/i);
+  assert.throws(()=>toCents("R$"),/inválido/i);
+});
+test("accepts a negative opening balance while keeping transaction amounts positive",()=>{
+  const result=calculateBalances([{id:"credit",openingBalanceCents:-12000}],[]);
+  assert.equal(result.credit,-12000);
+  assert.throws(()=>createTransaction({type:"expense",amountCents:-1,date:"2026-01-01",accountId:"a"}));
+});
+test("rejects invalid month keys and unsafe balance overflow",()=>{
+  assert.throws(()=>summarize([],"2026-13"),/mês/i);
+  assert.throws(()=>calculateBalances([{id:"a",openingBalanceCents:Number.MAX_SAFE_INTEGER}],[{
+    id:"overflow",type:"income",status:"confirmed",amountCents:1,date:"2026-01-01",accountId:"a"
+  }]),/inteiro seguro/i);
+});
