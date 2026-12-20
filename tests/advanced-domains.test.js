@@ -329,3 +329,25 @@ test("inactive goals retain a withdrawal path for net confirmed funds",()=>{
   state=withdrawFromGoal(state,"closed-goal",{toAccountId:"cash",amountCents:20000,date:"2026-12-02"});
   assert.equal(goalProgress(state.goals[0],state.transactions).contributedCents,0);
 });
+
+test("shopping list rejects invalid and duplicated product quantities instead of silently replacing them",()=>{
+  assert.throws(()=>addShoppingList(createEmptyState(),{id:"bad-quantity",name:"Lista",items:[{id:"bad",name:"Leite",quantity:0,estimatedUnitCents:500}]}),/quantidade deve ser positiva/i);
+  assert.throws(()=>addShoppingList(createEmptyState(),{id:"bad-nan",name:"Lista",items:[{id:"bad",name:"Leite",quantity:"not-a-number",estimatedUnitCents:500}]}),/quantidade deve ser positiva/i);
+  assert.throws(()=>addShoppingList(createEmptyState(),{id:"bad-precision",name:"Lista",items:[{id:"bad",name:"Leite",quantity:0.12345,estimatedUnitCents:500}]}),/três casas/i);
+  assert.throws(()=>addShoppingList(createEmptyState(),{id:"duplicate-ids",name:"Lista",items:[{id:"same",name:"Leite",quantity:1,estimatedUnitCents:500},{id:"same",name:"Pão",quantity:1,estimatedUnitCents:300}]}),/duplicado/i);
+});
+test("fractional shopping quantities round the final line total once to safe integer cents",()=>{
+  let state=addShoppingList(createEmptyState(),{id:"weight-list",name:"Feira",items:[{id:"fruit",name:"Fruta",quantity:1.25,estimatedUnitCents:550}]});
+  assert.equal(state.shoppingLists[0].items[0].quantity,1.25);
+  state=purchaseShoppingItem(state,"weight-list","fruit",{accountId:"cash",date:"2026-12-10"});
+  assert.equal(state.transactions[0].amountCents,688);
+  assert.equal(Number.isSafeInteger(state.transactions[0].amountCents),true);
+});
+test("shopping purchase refuses credit accounts and overflowed quantity totals",()=>{
+  let state=addShoppingList(createEmptyState(),{id:"credit-list",name:"Compras",items:[{id:"unit",name:"Produto",quantity:2,estimatedUnitCents:500}]});
+  state.accounts.push({id:"credit-account",name:"Cartão",type:"credit",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  assert.throws(()=>purchaseShoppingItem(state,"credit-list","unit",{accountId:"credit-account",date:"2026-12-10"}),/conta válida/i);
+  state.shoppingLists[0].items[0].quantity=1000000;
+  state.shoppingLists[0].items[0].estimatedUnitCents=Number.MAX_SAFE_INTEGER;
+  assert.throws(()=>purchaseShoppingItem(state,"credit-list","unit",{accountId:"cash",date:"2026-12-10"}),/intervalo seguro/i);
+});

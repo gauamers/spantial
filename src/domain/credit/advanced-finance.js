@@ -126,8 +126,37 @@ export function dueRecurrences(rules, throughDate) {
   date(throughDate);
   return rules.filter(r => r.active && r.startDate <= throughDate && (!r.endDate || r.endDate >= r.startDate));
 }
+function quantityMilli(value) {
+  const quantity=Number(value);
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 1000000) {
+    throw new RangeError("A quantidade deve ser positiva e não pode ultrapassar 1.000.000 unidades.");
+  }
+  const scaled=quantity*1000;
+  const rounded=Math.round(scaled);
+  if (Math.abs(scaled-rounded)>1e-7) throw new RangeError("A quantidade aceita até três casas decimais.");
+  return rounded;
+}
+function safeProductCents(unitCents, quantityThousandths) {
+  const product=BigInt(assertCents(unitCents))*BigInt(quantityThousandths);
+  const rounded=(product+500n)/1000n;
+  if (rounded<=0n || rounded>BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError("Valor total da compra fora do intervalo seguro.");
+  return Number(rounded);
+}
+
 export function createShoppingList(input) {
-  return { id: input.id ?? id(), name: text(input.name,"Nome da lista"), status: "open", items: (input.items ?? []).map(item => ({ id: item.id ?? id(), name: text(item.name,"Produto"), quantity: Math.max(1, Number(item.quantity) || 1), estimatedUnitCents: item.estimatedUnitCents == null ? null : cents(item.estimatedUnitCents), purchased: false, transactionId: null })), createdAt: input.createdAt ?? new Date().toISOString() };
+  const items=input.items??[];
+  if(!Array.isArray(items))throw new TypeError("Os produtos da lista precisam ser informados como uma lista.");
+  const seen=new Set();
+  const normalizedItems=items.map(item=>{
+    if(!item||typeof item!=="object"||Array.isArray(item))throw new TypeError("Produto da lista inválido.");
+    const itemId=item.id??id();
+    if(typeof itemId!=="string"||!itemId.trim()||seen.has(itemId))throw new Error("Identificador de produto ausente ou duplicado.");
+    seen.add(itemId);
+    const milli=quantityMilli(item.quantity??1);
+    const unit=item.estimatedUnitCents==null?null:cents(item.estimatedUnitCents);
+    return {id:itemId,name:text(item.name,"Produto"),quantity:milli/1000,estimatedUnitCents:unit,purchased:false,transactionId:null};
+  });
+  return {id:input.id??id(),name:text(input.name,"Nome da lista"),status:"open",items:normalizedItems,createdAt:input.createdAt??new Date().toISOString()};
 }
 export function createGoal(input) {
   return { id: input.id ?? id(), name: text(input.name,"Nome da meta"), targetCents: cents(input.targetCents), reserveAccountId: text(input.reserveAccountId,"Conta de reserva"), deadline: input.deadline ? date(input.deadline) : null, active: true, createdAt: input.createdAt ?? new Date().toISOString() };
@@ -165,14 +194,15 @@ export function createBudget(input) {
   return { id: input.id ?? id(), name: text(input.name,"Nome do orçamento"), categoryId: text(input.categoryId,"Categoria"), limitCents: cents(input.limitCents), month: input.month, active: true };
 }
 export function createShoppingPurchase(state, listId, itemId, { accountId, date: purchaseDate }) {
-  const list = state.shoppingLists.find(x=>x.id===listId);
-  if (!list) throw new Error("Lista não encontrada.");
-  const item = list.items.find(x=>x.id===itemId);
-  if (!item || item.purchased) throw new Error("Produto inexistente ou já comprado.");
-  if (!item.estimatedUnitCents) throw new Error("Defina o valor unitário antes de registar a compra.");
-  if (!state.accounts.some(a=>a.id===accountId)) throw new Error("Conta inexistente.");
-  const totalCents=item.estimatedUnitCents*item.quantity; if (!Number.isSafeInteger(totalCents) || totalCents<=0) throw new RangeError("Valor total da compra inválido.");
-  const transaction = { id: "shopping-"+item.id, type:"expense", status:"confirmed", amountCents:totalCents, date:date(purchaseDate), accountId, destinationAccountId:null, description:item.name, categoryId:"shopping", shoppingItemId:item.id, createdAt:new Date().toISOString() };
-  if (state.transactions.some(t=>t.id===transaction.id)) throw new Error("Compra já lançada no livro.");
-  return { ...state, transactions:[...state.transactions,transaction], shoppingLists:state.shoppingLists.map(x=>x.id===listId?{...x,items:x.items.map(i=>i.id===itemId?{...i,purchased:true,transactionId:transaction.id}:i)}:x), result:transaction };
+  const list=state.shoppingLists.find(item=>item.id===listId);
+  if(!list)throw new Error("Lista não encontrada.");
+  const item=list.items.find(product=>product.id===itemId);
+  if(!item||item.purchased)throw new Error("Produto inexistente ou já comprado.");
+  if(!Number.isSafeInteger(item.estimatedUnitCents)||item.estimatedUnitCents<=0) throw new Error("Defina um valor unitário válido antes de registar a compra.");
+  if(!state.accounts.some(account=>account.id===accountId&&account.type!=="credit")) throw new Error("Seleccione uma conta válida para pagar a compra.");
+  const quantity=quantityMilli(item.quantity);
+  const totalCents=safeProductCents(item.estimatedUnitCents,quantity);
+  const transaction={id:"shopping-"+item.id,type:"expense",status:"confirmed",amountCents:totalCents,date:date(purchaseDate),accountId,destinationAccountId:null,description:item.name,categoryId:"shopping",shoppingItemId:item.id,createdAt:new Date().toISOString()};
+  if(state.transactions.some(existing=>existing.id===transaction.id)) throw new Error("Compra já lançada no livro.");
+  return {...state,transactions:[...state.transactions,transaction],shoppingLists:state.shoppingLists.map(existing=>existing.id===listId?{...existing,items:existing.items.map(product=>product.id===itemId?{...product,purchased:true,transactionId:transaction.id}:product)}:existing),result:transaction};
 }
