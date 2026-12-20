@@ -5,6 +5,7 @@ export function createAccount(input) {
   if (!input || typeof input.name !== "string" || !input.name.trim()) throw new TypeError("Nome da conta obrigatório.");
   const type = input.type ?? "other";
   if (!ACCOUNT_TYPES.has(type)) throw new TypeError("Tipo de conta inválido.");
+  if (input.id != null && (typeof input.id !== "string" || !input.id.trim())) throw new TypeError("Identificador de conta inválido.");
   const openingBalanceCents = input.openingBalanceCents ?? 0;
   if (!Number.isSafeInteger(openingBalanceCents)) throw new TypeError("Saldo inicial deve ser informado em centavos inteiros.");
   return Object.freeze({
