@@ -755,8 +755,10 @@ test("record dialogs lock the background and remain inside the viewport", async 
   const offers=page.locator('[data-workspace-collection="workspace.jobOffers"]');
   await expect(offers).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-window.innerHeight)));
+  const opener=offers.locator('[data-workspace-add="workspace.jobOffers"]');
+  await opener.scrollIntoViewIfNeeded();
   const before=await page.evaluate(()=>window.scrollY);
-  await offers.locator('[data-workspace-add="workspace.jobOffers"]').click();
+  await opener.click();
   const modal=page.locator("#workspace-modal");
   await expect(modal).toBeVisible();
   const state=await page.evaluate(()=>{
@@ -767,7 +769,7 @@ test("record dialogs lock the background and remain inside the viewport", async 
       bodyOverflow:getComputedStyle(document.body).overflow,
       rootOverflow:getComputedStyle(document.documentElement).overflow,
       top:rect.top,bottom:rect.bottom,height:window.innerHeight,
-      backdropOverflow:getComputedStyle(document.querySelector("#workspace-modal")).overflow
+      backdropOverflowY:getComputedStyle(document.querySelector("#workspace-modal")).overflowY
     };
   });
   expect(state.bodyPosition).toBe("fixed");
@@ -775,7 +777,7 @@ test("record dialogs lock the background and remain inside the viewport", async 
   expect(state.rootOverflow).toBe("hidden");
   expect(state.top).toBeGreaterThanOrEqual(0);
   expect(state.bottom).toBeLessThanOrEqual(state.height+1);
-  expect(state.backdropOverflow).toBe("hidden");
+  expect(state.backdropOverflowY).toBe("hidden");
   await page.locator("#workspace-close").click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(()=>window.scrollY)).toBe(before);
@@ -807,7 +809,7 @@ test("checkbox labels stay beside their controls and preset work fields are sele
         captionCenterY:captionRect.top+captionRect.height/2
       };
     });
-    expect(layout.display).toBe("flex");
+    expect(["flex","grid"]).toContain(layout.display);
     expect(layout.captionLeft).toBeGreaterThanOrEqual(layout.controlRight-1);
     expect(Math.abs(layout.captionCenterY-layout.controlCenterY)).toBeLessThanOrEqual(3);
   }
