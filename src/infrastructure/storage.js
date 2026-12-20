@@ -128,8 +128,10 @@ export function saveState(state, storage = globalThis.localStorage) {
 export function exportBackup(state) {
   validateState(state);
   return new Blob([JSON.stringify({
-    app: "FINANCIAL Power", format: "financial-power-backup",
-    exportedAt: new Date().toISOString(), ...state
+    ...state,
+    app: "FINANCIAL Power",
+    format: "financial-power-backup",
+    exportedAt: new Date().toISOString()
   }, null, 2)], { type: "application/json" });
 }
 export function parseImport(raw) {
@@ -148,23 +150,64 @@ export function restoreBackup(raw, storage = globalThis.localStorage) {
 export function readRecoveryBackup(storage = globalThis.localStorage) { return storage.getItem(BACKUP_KEY); }
 export function diagnoseState(state) {
   const issues = [];
+  const report = (severity, code, message, entityId = null) => {
+    issues.push({ severity, code, message, entityId });
+  };
   if (!state || state.schemaVersion !== CURRENT_SCHEMA_VERSION) {
-    issues.push({ severity: "error", code: "schema", message: "Versão ou estado inválido." });
-  } else {
-    const ids = new Set();
-    for (const tx of state.transactions) {
-      if (ids.has(tx.id)) issues.push({ severity: "error", code: "duplicate-id", message: "ID de movimentação duplicado: " + tx.id });
-      ids.add(tx.id);
-      if (!state.accounts.some(account => account.id === tx.accountId)) issues.push({ severity: "error", code: "orphan-account", message: "Movimentação sem conta: " + tx.id });
+    report("error", "schema", "Versão ou estado inválido.");
+    return { ok: false, issues, checkedAt: new Date().toISOString() };
+  }
+  if (!Array.isArray(state.accounts) || !Array.isArray(state.transactions)) {
+    report("error", "collections", "Contas ou movimentações não estão disponíveis como listas.");
+    return { ok: false, issues, checkedAt: new Date().toISOString() };
+  }
+  const accountIds = new Set();
+  for (const account of state.accounts) {
+    if (!account || typeof account.id !== "string" || !account.id.trim()) {
+      report("error", "invalid-account-id", "Existe uma conta sem identificador válido.");
+      continue;
     }
-    const fingerprints = new Map();
-    for (const tx of state.transactions) {
-      const key = [tx.type, tx.date, tx.amountCents, tx.accountId, tx.description].join("|");
-      if (fingerprints.has(key)) issues.push({ severity: "warning", code: "possible-duplicate", message: "Possível duplicidade: " + fingerprints.get(key) + " / " + tx.id });
-      else fingerprints.set(key, tx.id);
+    if (accountIds.has(account.id)) report("error", "duplicate-account-id", "Identificador de conta duplicado.", account.id);
+    accountIds.add(account.id);
+  }
+  const transactionIds = new Set();
+  const fingerprints = new Map();
+  for (const tx of state.transactions) {
+    if (!tx || typeof tx.id !== "string" || !tx.id.trim()) {
+      report("error", "invalid-transaction-id", "Existe uma movimentação sem identificador válido.");
+      continue;
     }
-    for (const commitment of state.commitments) {
-      if (commitment.status === "paid" && !commitment.transactionId) issues.push({ severity: "warning", code: "paid-without-ledger", message: "Compromisso pago sem movimento associado: " + commitment.id });
+    if (transactionIds.has(tx.id)) report("error", "duplicate-id", "ID de movimentação duplicado: " + tx.id, tx.id);
+    transactionIds.add(tx.id);
+    if (!["income", "expense", "transfer"].includes(tx.type)) {
+      report("error", "invalid-type", "Tipo de movimentação inválido.", tx.id);
+    }
+    if (!["pending", "confirmed", "cancelled"].includes(tx.status)) {
+      report("error", "invalid-status", "Estado de movimentação inválido.", tx.id);
+    }
+    if (!isISODate(tx.date)) report("error", "invalid-date", "Data de movimentação inválida.", tx.id);
+    if (!Number.isSafeInteger(tx.amountCents) || tx.amountCents <= 0) {
+      report("error", "invalid-amount", "Valor de movimentação inválido.", tx.id);
+    }
+    if (!accountIds.has(tx.accountId)) report("error", "orphan-account", "Movimentação sem conta de origem válida: " + tx.id, tx.id);
+    if (tx.type === "transfer") {
+      if (!accountIds.has(tx.destinationAccountId)) report("error", "orphan-destination", "Transferência sem conta de destino válida: " + tx.id, tx.id);
+      if (tx.destinationAccountId === tx.accountId) report("error", "self-transfer", "Transferência aponta para a própria conta: " + tx.id, tx.id);
+    } else if (tx.destinationAccountId != null) {
+      report("error", "unexpected-destination", "Movimentação que não é transferência contém destino: " + tx.id, tx.id);
+    }
+    if (!isPaymentMethod(tx.paymentMethod ?? null)) report("error", "invalid-payment-method", "Meio de pagamento inválido.", tx.id);
+    if (!isISODate(tx.date) || !Number.isSafeInteger(tx.amountCents) || tx.amountCents <= 0) continue;
+    const key = [tx.type, tx.date, tx.amountCents, tx.accountId, tx.destinationAccountId ?? "", String(tx.description ?? "").trim().toLocaleLowerCase("pt-BR")].join("|");
+    if (fingerprints.has(key)) report("warning", "possible-duplicate", "Possível duplicidade: " + fingerprints.get(key) + " / " + tx.id, tx.id);
+    else fingerprints.set(key, tx.id);
+  }
+  const transactionById = new Map(state.transactions.filter(tx => tx?.id).map(tx => [tx.id, tx]));
+  for (const commitment of Array.isArray(state.commitments) ? state.commitments : []) {
+    if (commitment?.status === "paid" && !commitment.transactionId) {
+      report("warning", "paid-without-ledger", "Compromisso pago sem movimento associado: " + commitment.id, commitment.id);
+    } else if (commitment?.transactionId && !transactionById.has(commitment.transactionId)) {
+      report("error", "orphan-commitment-transaction", "Compromisso aponta para uma movimentação inexistente: " + commitment.id, commitment.id);
     }
   }
   return { ok: !issues.some(issue => issue.severity === "error"), issues, checkedAt: new Date().toISOString() };
