@@ -1,4 +1,4 @@
-import { assertCents } from "./money.js";
+import { assertCents, assertSafeIntegerCents } from "./money.js";
 const TYPES = new Set(["income", "expense", "transfer"]);
 const STATUSES = new Set(["pending", "confirmed", "cancelled"]);
 const PAYMENT_METHODS = new Set(["cash","debit","credit","pix","bank-transfer","boleto","automatic-debit","wallet","other"]);
@@ -59,28 +59,31 @@ export function createTransaction(input) {
 }
 
 export function calculateBalances(accounts, transactions, asOf = "9999-12-31") {
-  const balances = Object.fromEntries(accounts.map(account => [account.id, assertCents(account.openingBalanceCents ?? 0)]));
+  if (!Array.isArray(accounts) || !Array.isArray(transactions)) throw new TypeError("Contas e movimentações precisam ser listas.");
+  if (!isISODate(asOf)) throw new TypeError("Data de referência inválida.");
+  const balances = Object.fromEntries(accounts.map(account => [account.id, assertSafeIntegerCents(account.openingBalanceCents ?? 0)]));
   for (const tx of transactions) {
     if (tx.status !== "confirmed" || !isISODate(tx.date) || tx.date > asOf || !TYPES.has(tx.type)) continue;
-    if (!Number.isSafeInteger(tx.amountCents) || tx.amountCents <= 0 || !(tx.accountId in balances)) continue;
-    if (tx.type === "income") balances[tx.accountId] += tx.amountCents;
-    if (tx.type === "expense") balances[tx.accountId] -= tx.amountCents;
+    if (!Number.isSafeInteger(tx.amountCents) || tx.amountCents <= 0 || !Object.hasOwn(balances, tx.accountId)) continue;
+    if (tx.type === "income") balances[tx.accountId] = addSafeCents(balances[tx.accountId], tx.amountCents);
+    if (tx.type === "expense") balances[tx.accountId] = addSafeCents(balances[tx.accountId], -tx.amountCents);
     if (tx.type === "transfer") {
-      if (!(tx.destinationAccountId in balances) || tx.destinationAccountId === tx.accountId) continue;
-      balances[tx.accountId] -= tx.amountCents;
-      balances[tx.destinationAccountId] += tx.amountCents;
+      if (!Object.hasOwn(balances, tx.destinationAccountId) || tx.destinationAccountId === tx.accountId) continue;
+      balances[tx.accountId] = addSafeCents(balances[tx.accountId], -tx.amountCents);
+      balances[tx.destinationAccountId] = addSafeCents(balances[tx.destinationAccountId], tx.amountCents);
     }
   }
   return balances;
 }
 
 export function summarize(transactions, month) {
+  if (!isISOMonth(month)) throw new TypeError("Mês de referência inválido.");
   const totals = transactions.reduce((sum, tx) => {
     if (tx.status !== "confirmed" || !isISODate(tx.date) || tx.date.slice(0, 7) !== month) return sum;
-    if (tx.type === "income") sum.income += tx.amountCents;
-    if (tx.type === "expense") sum.expense += tx.amountCents;
+    if (tx.type === "income") sum.income = addSafeCents(sum.income, tx.amountCents);
+    if (tx.type === "expense") sum.expense = addSafeCents(sum.expense, tx.amountCents);
     return sum;
   }, { income: 0, expense: 0, net: 0 });
-  totals.net = totals.income - totals.expense;
+  totals.net = assertSafeIntegerCents(totals.income - totals.expense);
   return totals;
 }
