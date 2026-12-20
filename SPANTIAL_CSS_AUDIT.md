@@ -5,7 +5,7 @@
 Medição no código de `main` após a separação física e a correcção sintáctica:
 
 - Folhas CSS de conteúdo: 7, mais o ponto de entrada `src/styles.css`.
-- Bytes somados dos 8 ficheiros: **165.891**.
+- Bytes somados dos 8 ficheiros: **166.223**.
 - Ocorrências `!important`: **1.572**.
 - Media queries: **63**.
 - Raízes de tokens `:root`: **1**.
@@ -19,10 +19,10 @@ Medição no código de `main` após a separação física e a correcção sint�
 | `src/styles/11-workspace-preview.css` | 2.934 | 5 | 0 | 2 |
 | `src/styles/12-learning-and-global-settings.css` | 6.750 | 10 | 5 | 6 |
 | `src/styles/20-command-navigation.css` | 30.955 | 50 | 67 | 5 |
-| `src/styles/30-readability-responsive.css` | 48.132 | 210 | 773 | 16 |
-| `src/styles/40-modal-overrides.css` | 31.885 | 457 | 687 | 8 |
+| `src/styles/30-readability-responsive.css` | 48.397 | 223 | 773 | 16 |
+| `src/styles/40-modal-overrides.css` | 31.952 | 462 | 687 | 8 |
 | `src/styles.css` (imports) | 482 | 9 | 0 | 0 |
-| **Total** | **165.891** | | **1.572** | **63** |
+| **Total** | **166.223** | | **1.572** | **63** |
 
 ## Divisão sem alteração da cascata
 
@@ -71,3 +71,10 @@ As folhas responsiva e de modais concentram 1.460 das 1.574 declarações (773 +
 - Conflito reproduzido individualmente: **não concluído**.
 - Solução aplicada e verificada em browser: **não concluído**.
 - Remoções justificadas: **0**.
+
+
+## Ajustes de layout posteriores
+- O botão `#nav-scrim` tem `z-index:1!important` e o diálogo central `z-index:2!important`; o elemento recebe cliques acima do pseudo-elemento.
+- As declarações de sizing para `#command-layer` e `.command-center` usam a cascata normal, não aumentam a contagem `!important`.
+- O `.workspace-option-grid` substituiu as declarações `max-height:none!important` e `overflow:visible!important` por `max-height:min(280px,34dvh)!important` e `overflow-y:auto!important`, mantendo a contagem global.
+- Métrica actual depois dos ajustes: **166.223 bytes**, **1.572** declarações, 63 media queries, uma raiz `:root`, nenhuma sequência literal `\\n`.

@@ -100,3 +100,34 @@
 - O total passou de 1.574 para 1.572. A baseline de `check-css-guardrails.js` foi actualizada de forma explícita.
 - A confirmação em E2E do clique fora está pendente no workflow do commit seguinte; não será marcada como verificada antes disso.
 - Auditoria PostCSS enriquecida: ordem de imports e peers exactos de selector/propriedade/contexto passam a constar do CSV.
+
+
+### REF-016 · Controlador de acções de workspace
+- Novo `src/app/workspace-action-controller.js`.
+- Extrai o binding dos botões operacionais e mantém rollover de compromissos, encargos de cartão, recorrências e activação de cartões nos serviços de domínio/aplicação injectados.
+- A passagem de estado para a composição é explícita; a ordem de inicialização é posterior ao controlador de formulários.
+
+### REF-017 · Renderer de perfil global
+- Novo `src/app/settings/global-settings-renderer.js`.
+- Catálogos de emprego e disciplina são recebidos por injecção; nenhum acesso directo a constantes do ponto de composição é necessário.
+
+### REF-018 · Importação e recuperação de backup
+- Novo `src/app/backup/import-controller.js`.
+- Extrai a leitura JSON, restauração de backups com schema versionado, preview/validação de formatos legados, cópia de recuperação, alteração de estado, desbloqueio e navegação para Administração.
+- Adaptadores de estado, armazenamento e notificações são injectados.
+- A extracção foi revista após uma primeira tentativa de corte inseguro; a versão preserva toda a inicialização de `app.js`.
+
+### REF-019 · Layout responsivo e acessibilidade dos diálogos
+- O fundo clicável do menu central foi elevado acima do pseudo-elemento de escurecimento; duas declarações base `!important` foram removidas e registadas.
+- `#command-layer` e o painel usam `box-sizing:border-box` e limites de viewport sem novas declarações `!important`.
+- Checklists extensas usam scroll interno com altura limitada para manter o botão de envio acessível.
+- O teste de checklists verifica acesso ao último item e scroll interno, não exige que 30 opções estejam simultaneamente visíveis.
+- O teste de espaçamento verifica `row-gap`/`column-gap`, não distâncias verticais entre células de alturas diferentes.
+- Teste de restauração de scroll passa a medir a posição após o botão ser colocado em vista pelo locator.
+- O teste de overflow consulta `overflowY`, e o teste do checkbox aceita layout flex ou grid com geometria preservada.
+- Estes ajustes de E2E são considerados correções de expectativa quando não alteram o critério funcional; aprovação depende da execução Playwright.
+
+### REF-020 · Inventário por área robustecido
+- `scripts/report-operational-areas.js` agora identifica componentes concretos a partir dos tipos de campos, dependências de renderização/formulário/validação/storage, caminho de estado, trilho de auditoria, achados, correcções e testes.
+- Definições malformadas (lista de campos não-array, campo não-objecto, opções não-pares) são registadas em vez de interromper a geração.
+- O resultado continua classificado como inventário estrutural/schema válido, e não como aprovação comportamental de CRUD.

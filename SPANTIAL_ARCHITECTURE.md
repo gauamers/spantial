@@ -29,9 +29,14 @@
 | `src/domain/` | invariantes e regras financeiras |
 | `src/infrastructure/storage.js` | leitura, gravação, validação, migração e persistência |
 
+Além dos serviços já listados, a composição também utiliza:
+- `src/app/workspace-action-controller.js`: binding de acções de área, pagamentos, recorrências e alterações de cartões, com comandos injectados;
+- `src/app/settings/global-settings-renderer.js`: apresentação do perfil e preferências globais a partir de catálogos injectados;
+- `src/app/backup/import-controller.js`: importação de backup versionado e legado através de adaptadores de estado, storage, validação e renderização.
+
 ## Modularização de `app.js`
 
-O ponto de composição passou de cerca de **109.201 bytes** na medição inicial desta tarefa para cerca de **62.495 bytes** após as extracções mais recentes, uma redução aproximada de **42,8%**. A redução não é o critério de qualidade por si só: os serviços extraídos recebem dependências explicitamente, e os comandos financeiros continuam na camada de aplicação/domínio.
+O ponto de composição passou de cerca de **109.201 bytes** na medição inicial desta tarefa para cerca de **55.097 bytes** após as extracções mais recentes, uma redução aproximada de **49,5%**. A redução não é o critério de qualidade por si só: os serviços extraídos recebem dependências explicitamente, e os comandos financeiros continuam na camada de aplicação/domínio.
 
 O ficheiro ainda concentra navegação/centro de aprendizagem, configurações globais, importação de backup, fluxos especializados (inventário, medição, reconciliação, parcelas, forecast) e a composição final. Portanto, a modularização de `app.js` continua **parcial**, não concluída.
 

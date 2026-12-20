@@ -60,3 +60,16 @@ Os testes Node de domínio/aplicação passaram no snapshot de 156 testes. Nesta
 - O commit `78453d5` remove duas declarações com conflito causal identificado; a primeira execução da verificação falhou apenas porque a baseline ainda esperava 1.574. A baseline foi alinhada para 1.572 no commit seguinte.
 - Pages deployment: sucesso em `7cc349e`; execução do commit posterior ainda em curso.
 - A suite E2E e os scans axe do snapshot actual ainda não foram concluídos. Os resultados de uma execução anterior (SHA `a7a21f2`) tiveram 81 aprovados e 47 reprovados; não constituem aprovação dos motores.
+
+
+## Verificação estática posterior
+No commit `b0b4c8f5db2ca2c9684be3de912762028560577e`, workflow de verificação `50683161430`:
+- **162 testes Node aprovados**, **0 falhas**.
+- Imports estáticos: **56 ficheiros**, **103 arestas**, **0 ciclos**.
+- CSS guardrails: **8 ficheiros**, **1.572 declarações `!important`**, uma raiz `:root`, sem selectores antigos conhecidos.
+- A verificação de código concluiu com sucesso.
+
+No workflow principal do mesmo commit, as etapas de instalação dos três motores, testes Node, checks estáticos e auditorias PostCSS/áreas passaram antes do passo Playwright. Esse passo continuava em execução no último registo consultado. O novo commit de robustez do inventário também tem workflows em fila. Não declarar aprovação E2E, Firefox, WebKit ou axe até as respectivas execuções terminarem.
+
+## Evidência de Playwright mais antiga
+O snapshot `a7a21f2` falhou 47 dos 128 resultados da matriz. Foram identificados problemas de menu/overlay, layout de checklist e dimensões/scroll, além de expectativas de teste incorrectas sobre serialização de overflow, tipo de layout da checkbox e medição de gaps/scroll antes do locator colocar o botão em vista. Os testes foram corrigidos e o CSS recebeu alterações específicas; a eficácia dessas correções depende do novo run.
