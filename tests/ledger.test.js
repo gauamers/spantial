@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTransaction, calculateBalances, summarize, isISODate } from "../src/domain/ledger.js";
+import { createTransaction, calculateBalances, summarize, isISODate, currentLocalISODate } from "../src/domain/ledger.js";
 import { toCents, formatMoney } from "../src/domain/money.js";
 
 const accounts = [{id:"a",openingBalanceCents:10000},{id:"b",openingBalanceCents:0}];
@@ -64,4 +64,20 @@ test("rejects invalid month keys and unsafe balance overflow",()=>{
   assert.throws(()=>calculateBalances([{id:"a",openingBalanceCents:Number.MAX_SAFE_INTEGER}],[{
     id:"overflow",type:"income",status:"confirmed",amountCents:1,date:"2026-01-01",accountId:"a"
   }]),/inteiro seguro/i);
+});
+
+test("default balance reference uses the local calendar date and excludes future-dated confirmed movements",()=>{
+  const now=new Date(2026,11,20,12,0,0);
+  assert.equal(currentLocalISODate(now),"2026-12-20");
+  const result=calculateBalances([{id:"cash",openingBalanceCents:10000}],[
+    {id:"past",type:"income",status:"confirmed",amountCents:5000,date:"2026-12-19",accountId:"cash"},
+    {id:"today",type:"expense",status:"confirmed",amountCents:1000,date:"2026-12-20",accountId:"cash"},
+    {id:"future",type:"income",status:"confirmed",amountCents:90000,date:"2026-12-21",accountId:"cash"}
+  ]);
+  assert.equal(result.cash,14000);
+});
+test("local date formatter follows the supplied Date object's calendar rather than UTC slicing",()=>{
+  const localDate=new Date(2026,0,1,0,30,0);
+  assert.equal(currentLocalISODate(localDate),"2026-01-01");
+  assert.throws(()=>currentLocalISODate("2026-01-01"),/Data local/i);
 });
