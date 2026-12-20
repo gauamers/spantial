@@ -83,8 +83,8 @@ function applyWritingExamples(root=document){
  fields.push(...(root.querySelectorAll?.(selector)||[]));
  fields.forEach(input=>{
   if(input.hasAttribute("placeholder")||input.dataset.examplePlaceholder==="done")return;
-  const labelElement=input.closest("label");
-  const directText=labelElement?[...labelElement.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join(" ").trim():"";
+  const labelElement=input.closest("label")||input.closest(".workspace-field")?.querySelector(":scope > label");
+  const directText=labelElement?.textContent?.trim()||"";
   const label=directText||input.getAttribute("aria-label")||input.name||input.id||"";
   input.placeholder=exampleForField(label,input);
   input.dataset.examplePlaceholder="done";
