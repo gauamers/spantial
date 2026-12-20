@@ -91,7 +91,14 @@ export function createInstallmentPlan(state, {
     throw new RangeError("A taxa mensal deve estar entre 0% e 100%.");
   }
   if (!isISODate(firstDueDate)) throw new TypeError("Data da primeira parcela inválida.");
-  const totalWithInterest = Math.round(totalCents * (1 + monthlyInterestPercent / 100 * installmentCount));
+  const planDescription = String(description ?? "").trim();
+  if (!planDescription) throw new TypeError("Descrição do parcelamento obrigatória.");
+  if (typeof id !== "string" || !id.trim()) throw new TypeError("Identificador do parcelamento inválido.");
+  const plans = state.financialWorkspace?.purchasePlans ?? [];
+  if (plans.some(plan => plan.id === id) || state.transactions.some(tx => tx.id === "installment-" + id + "-1")) {
+    throw new Error("Já existe um parcelamento com este identificador.");
+  }
+  const totalWithInterest = assertSafeIntegerCents(Math.round(totalCents * (1 + monthlyInterestPercent / 100 * installmentCount)));
   const base = Math.floor(totalWithInterest / installmentCount);
   let remainder = totalWithInterest - base * installmentCount;
   const start = parse(firstDueDate);
@@ -106,21 +113,25 @@ export function createInstallmentPlan(state, {
     transactions.push(createTransaction({
       id: "installment-" + id + "-" + (index + 1),
       type: "expense", status: "pending", amountCents, date: dueDate,
-      accountId: card.accountId, description: description + " (" + (index + 1) + "/" + installmentCount + ")",
+      accountId: card.accountId, description: planDescription + " (" + (index + 1) + "/" + installmentCount + ")",
       cardId, installmentPlanId: id, installmentNumber: index + 1, installmentCount
     }));
   }
-  const existingPending = state.transactions
-    .filter(tx => tx.cardId === cardId && tx.status === "pending" && tx.type === "expense")
-    .reduce((sum, tx) => sum + tx.amountCents, 0);
-  const alreadyUsed = state.transactions
-    .filter(tx => tx.cardId === cardId && tx.status === "confirmed" && tx.type === "expense")
-    .reduce((sum, tx) => sum + tx.amountCents, 0);
-  if (alreadyUsed + existingPending + totalWithInterest > card.limitCents) {
+  const sumCardExpenses = predicate => state.transactions
+    .filter(tx => tx.cardId === cardId && tx.type === "expense" && predicate(tx))
+    .reduce((sum, tx) => assertSafeIntegerCents(sum + tx.amountCents), 0);
+  const confirmedPurchases = sumCardExpenses(tx => tx.status === "confirmed");
+  const confirmedPayments = state.transactions
+    .filter(tx => tx.cardId === cardId && tx.cardPayment === true && tx.status === "confirmed")
+    .reduce((sum, tx) => assertSafeIntegerCents(sum + tx.amountCents), 0);
+  const pendingReservations = sumCardExpenses(tx => tx.status === "pending");
+  const alreadyCommitted = Math.max(0, confirmedPurchases - confirmedPayments) + pendingReservations;
+  const availableLimit = BigInt(card.limitCents) - BigInt(alreadyCommitted);
+  if (BigInt(totalWithInterest) > (availableLimit > 0n ? availableLimit : 0n)) {
     throw new Error("O parcelamento ultrapassa o limite disponível do cartão.");
   }
   const plan = {
-    id, cardId, description: String(description ?? "").trim(), principalCents: totalCents,
+    id, cardId, description: planDescription, principalCents: totalCents,
     monthlyInterestPercent, installmentCount, totalCents: totalWithInterest,
     installmentCents: base, firstDueDate, transactionIds: transactions.map(tx => tx.id),
     createdAt: new Date().toISOString()
