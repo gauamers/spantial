@@ -14,6 +14,16 @@ export function isISOMonth(value) {
   return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
+export function currentLocalISODate(now = new Date()) {
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new TypeError("Data local de referência inválida.");
+  }
+  const year = String(now.getFullYear()).padStart(4, "0");
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+}
+
 function addSafeCents(left, right) {
   return assertSafeIntegerCents(left + right);
 }
@@ -66,7 +76,7 @@ export function createTransaction(input) {
   });
 }
 
-export function calculateBalances(accounts, transactions, asOf = "9999-12-31") {
+export function calculateBalances(accounts, transactions, asOf = currentLocalISODate()) {
   if (!Array.isArray(accounts) || !Array.isArray(transactions)) throw new TypeError("Contas e movimentações precisam ser listas.");
   if (!isISODate(asOf)) throw new TypeError("Data de referência inválida.");
   const balances = Object.fromEntries(accounts.map(account => [account.id, assertSafeIntegerCents(account.openingBalanceCents ?? 0)]));
