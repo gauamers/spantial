@@ -13,7 +13,7 @@ test("examples respect native input types", () => {
   assert.equal(exampleForField("Contacto", { type: "email" }), "Ex.: nome@exemplo.com");
   assert.equal(exampleForField("Telefone", { type: "tel" }), "Ex.: (84) 99999-9999");
   assert.equal(exampleForField("Site", { type: "url" }), "Ex.: https://exemplo.com");
-  assert.equal(exampleForField("Campo livre", { type: "search" }), "Ex.: informe um exemplo");
+  assert.equal(exampleForField("Campo livre", { type: "search" }), "Pesquisar...");
 });
 
 test("numeric examples reflect the field meaning", () => {
