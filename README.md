@@ -1,30 +1,36 @@
-# FINANCIAL Power
+# SPANTIAL
 
-Sistema pessoal de organização financeira. Versão 1.0.0, reconstruída com módulos independentes e domínio financeiro explícito.
+Sistema pessoal de organização financeira, com 15 módulos operacionais, 200 áreas de trabalho e um livro financeiro universal. A aplicação é local-first: os registos permanecem no armazenamento do navegador e não são enviados para um servidor.
 
-## Executar
+## Executar localmente
 
-O projecto é estático e usa módulos nativos do navegador. Sirva a pasta por HTTP (por exemplo, `npx serve .`) e abra a URL local. Não abra `index.html` via `file://`, pois navegadores restringem módulos ES nesse contexto.
+O projecto utiliza módulos JavaScript nativos do navegador. Sirva a pasta por HTTP, por exemplo com `python3 -m http.server 4173`, e abra `http://localhost:4173`. Não abra `index.html` através de `file://`, porque os navegadores restringem módulos ES nesse contexto.
 
 ## Verificações
 
-- `npm test`: testes unitários do domínio financeiro.
-- `npm run check`: validação sintáctica dos módulos.
+- `npm test`: testes unitários e regressões do domínio financeiro.
+- `npm run check`: validação sintáctica dos módulos JavaScript.
+- `npm run test:e2e`: fluxos de interface em Chromium desktop e móvel.
 
-## Princípios financeiros
+## Princípios de integridade
 
-- Valores são armazenados como inteiros em centavos.
-- Receitas pendentes não aumentam o saldo confirmado.
-- Transferências internas alteram a distribuição entre contas, nunca o total de receitas ou despesas.
-- Dados inválidos interrompem a gravação; não há reparação silenciosa.
-- Os dados ficam no armazenamento local do navegador. Exporte backups regularmente.
+- Valores financeiros são guardados como inteiros em centavos.
+- Receitas pendentes e previsões não aumentam o saldo confirmado.
+- Transferências internas alteram a distribuição entre contas, não o total de receitas ou despesas.
+- Pagamentos de cartão não devem reconhecer novamente a compra original.
+- Dados inválidos bloqueiam a gravação; a aplicação não os corrige silenciosamente.
+- Migrações guardam o conteúdo anterior antes de gravar o novo esquema.
+- A aplicação mantém uma cópia de recuperação local e permite exportar backups JSON.
+- As previsões são estimativas; não são movimentos confirmados nem garantias.
 
 ## Estrutura
 
-- `src/domain`: regras puras de dinheiro e livro financeiro.
-- `src/application`: reservado para casos de uso quando a complexidade exigir orquestração.
-- `src/infrastructure`: persistência e fronteiras externas.
-- `src`: interface e composição da aplicação.
-- `tests`: testes automatizados do domínio.
+- `src/domain`: regras financeiras, livro universal, planeamento, crédito, operações, migração e análise.
+- `src/application`: comandos e orquestração de casos de uso.
+- `src/infrastructure`: persistência local, validação, migração e backups.
+- `src/app`: interface, catálogo de módulos, áreas de trabalho e tutoriais.
+- `tests` e `e2e`: testes de domínio, regressão, navegação e fluxos móveis.
 
-A reconstrução substitui a implementação legada. Funcionalidades avançadas como cartões de crédito, ciclos de facturação, metas com cobertura, previsões de renda e recorrências devem ser implementadas como domínios explícitos e testados antes de serem expostas na interface.
+## Limitações deliberadas
+
+A aplicação não se liga a bancos, emissores de cartões ou serviços externos. Limites disponíveis, encargos, juros e previsões dependem dos dados introduzidos. Confirme os valores com os documentos oficiais antes de tomar decisões financeiras.
