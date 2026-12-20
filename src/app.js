@@ -2,6 +2,7 @@ import { observeWritingFields } from "./app/forms/field-examples.js";
 import { initialiseNativeFormControls } from "./app/forms/native-controls.js";
 import { createNotificationService } from "./app/feedback/notifications.js";
 import { normalizeFormData, validateFieldDefinitions } from "./app/forms/field-contracts.js";
+import { createWorkspaceFormController } from "./app/forms/workspace-form-controller.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
@@ -477,84 +478,6 @@ function handleLearningModuleInput(event){
 }
 
 
-function workspaceField(field,record={}){
- const value=record[field.key]??field.defaultValue??(field.type==="checkbox"?false:field.type==="multiselect"?[]:"");
- const required=field.required?" required":"";
- const id="workspace-field-"+field.key;
- let control="";
- if(field.type==="category"||(["category","categoryId","categoryName","expenseCategory"].includes(field.key)&&!(field.type==="select"&&field.options?.length))){const known=TRANSACTION_CATEGORIES.some(option=>String(option[0])===String(value));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar categoria</option>'+(!known&&value?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+TRANSACTION_CATEGORIES.map(option=>'<option value="'+esc(option[0])+'"'+(String(value)===String(option[0])?" selected":"")+' >'+esc(option[1])+'</option>').join("")+'</select>';}
- else if(field.type==="select"){const options=field.options??[];const known=options.some(option=>String(option[0])===String(value));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar</option>'+(!known&&value?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+options.map(o=>'<option value="'+esc(o[0])+'"'+(String(value)===String(o[0])?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';}
- else if(field.type==="multiselect"){const selected=new Set(Array.isArray(value)?value:[]);control='<div class="workspace-choice-list workspace-option-grid" role="group" aria-label="'+esc(field.label)+'">'+(field.options??[]).map((o,index)=>'<label class="workspace-choice workspace-option" for="'+id+'-'+index+'"><input id="'+id+'-'+index+'" type="checkbox" name="'+field.key+'" value="'+esc(o[0])+'"'+(selected.has(o[0])?" checked":"")+'><span>'+esc(o[1])+'</span></label>').join("")+'</div>';}
- else if(field.type==="checkbox")return '<label class="workspace-field workspace-field-checkbox"><input id="'+id+'" name="'+field.key+'" type="checkbox" value="true"'+(value?" checked":"")+'><span>'+esc(field.label)+'</span></label>';
- else if(field.type==="textarea")control='<textarea id="'+id+'" name="'+field.key+'" rows="3"'+required+'>'+esc(value)+'</textarea>';
- else {const type=field.type==="money"?"number":(["date","month","number","time"].includes(field.type)?field.type:"text");const shown=field.type==="money"?(value===""?"":(Number(value)/100).toFixed(2)):value;control='<input id="'+id+'" name="'+field.key+'" type="'+type+'" value="'+esc(shown)+'"'+(field.type==="money"?' min="0" step="0.01" inputmode="decimal"':"")+(field.type==="number"?' step="any"':"")+required+'>';}
- return field.type==="multiselect"?'<fieldset class="workspace-field workspace-multiselect"><legend>'+esc(field.label)+'</legend>'+control+'</fieldset>':'<div class="workspace-field"><label for="'+id+'">'+esc(field.label)+'</label>'+control+'</div>';
-}
-function openWorkspaceForm(collection,recordId=null){
- const spec=getWorkspacePanel(collection);if(!spec)throw new Error("Formulário operacional não encontrado.");
- const record=recordId?getWorkspaceItems(state,collection).find(item=>item.id===recordId):null;
- validateFieldDefinitions(spec.fields);
- if(recordId&&!record)throw new Error("Registo não encontrado.");
- const returnFocus=document.activeElement;
- const heading=record?"Editar registo":"Novo registo";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-modal"><form class="dialog workspace-dialog" id="workspace-form" role="dialog" aria-modal="true" aria-labelledby="workspace-form-title" aria-describedby="workspace-form-description"><div class="panel-head"><div><h2 id="workspace-form-title">'+heading+'</h2><p class="muted" id="workspace-form-description">'+esc(spec.title)+'</p></div><button type="button" class="icon-button" id="workspace-close" aria-label="Fechar formulário">×</button></div><div class="workspace-form-grid">'+spec.fields.map(field=>workspaceField(field,record??{})).join("")+'</div><p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p><div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden><p>Existem alterações ainda não guardadas.</p><div class="action-row"><button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button><button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button></div></div><button type="submit" class="primary-button block">Guardar registo</button></form></div>');
- const modal=$("#workspace-modal"),form=$("#workspace-form"),discard=$("#workspace-discard-confirm");
- const initialValues=()=>spec.fields.map(field=>{
-  if(field.type==="multiselect")return [...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(input=>input.value).sort();
-  const input=form.elements.namedItem(field.key);
-  if(field.type==="checkbox")return Boolean(input?.checked);
-  return String(input?.value??"");
- });
- const initialSnapshot=JSON.stringify(initialValues());
- const hasChanges=()=>JSON.stringify(initialValues())!==initialSnapshot;
- const cleanup=()=>{
-  document.removeEventListener("keydown",onModalKeydown);
-  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
-  else $("#main-content")?.focus({preventScroll:true});
- };
- const close=()=>{
-  if(hasChanges()){discard.hidden=false;$("#workspace-keep-editing").focus({preventScroll:true});return;}
-  modal.remove();cleanup();
- };
- const onModalKeydown=event=>{
-  if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return;}
-  if(event.key!=="Tab")return;
-  const focusable=[...form.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(item=>!item.hidden&&item.getClientRects().length);
-  if(!focusable.length)return;
-  const first=focusable[0],last=focusable[focusable.length-1];
-  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
- };
- $("#workspace-close").onclick=close;
- $("#workspace-keep-editing").onclick=()=>{discard.hidden=true;$("#workspace-close").focus({preventScroll:true});};
- $("#workspace-discard-changes").onclick=()=>{modal.remove();cleanup();};
- document.addEventListener("keydown",onModalKeydown);
- requestAnimationFrame(()=>form.querySelector('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')?.focus({preventScroll:true}));
- form.onsubmit=e=>{e.preventDefault();try{
-  const data={};
-  const rawValues={};
-  for(const field of spec.fields){
-   const input=form.elements.namedItem(field.key);
-   if(field.type==="multiselect")rawValues[field.key]=[...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(option=>option.value);
-   else if(field.type==="checkbox")rawValues[field.key]=Boolean(input?.checked);
-   else rawValues[field.key]=input?.value??"";
-  }
-  Object.assign(data,normalizeFormData(spec.fields,rawValues,{toCents,existingRecord:record??{}}));
-  const id=record?.id??crypto.randomUUID();const nextRecord={...(record??{}),...data,id,createdAt:record?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()};
-  const isWorkspace=collection.startsWith("workspace.");const key=isWorkspace?collection.slice(10):collection;
-  const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);
-  const nextList=record?list.map(item=>item.id===recordId?nextRecord:item):[...list,nextRecord];
-  const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};
-  state=appendAudit(nextState,record?"workspace-record-updated":"workspace-record-created",collection,id,{fields:Object.keys(data)});
-  save();document.removeEventListener("keydown",onModalKeydown);render();
- }catch(error){$("#workspace-error").textContent=error.message;$("#workspace-error").focus?.({preventScroll:true});}};
-}
-function openWorkspaceDelete(collection,recordId){
- const spec=getWorkspacePanel(collection);const item=getWorkspaceItems(state,collection).find(record=>record.id===recordId);if(!item)return;
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-delete-modal"><section class="dialog"><div class="panel-head"><h2>Excluir registo?</h2><button type="button" class="icon-button" id="workspace-delete-close">×</button></div><p>O registo de <b>'+esc(spec.title)+'</b> será removido desta área. A acção ficará no histórico de auditoria.</p><div class="action-row"><button class="secondary-button" type="button" id="workspace-delete-cancel">Cancelar</button><button class="danger-button" type="button" id="workspace-delete-confirm">Excluir definitivamente</button></div></section></div>');
- const close=()=>$("#workspace-delete-modal")?.remove();$("#workspace-delete-close").onclick=close;$("#workspace-delete-cancel").onclick=close;
- $("#workspace-delete-confirm").onclick=()=>{const isWorkspace=collection.startsWith("workspace.");const key=isWorkspace?collection.slice(10):collection;const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);const nextList=list.filter(record=>record.id!==recordId);const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};state=appendAudit(nextState,"workspace-record-deleted",collection,recordId,{title:item.name??item.title??item.course??item.provider??""});save();render();};
-}
 function openProjectExpenseForm(projectId){
  const project=state.projects.find(item=>item.id===projectId);if(!project)return;
  const options=state.accounts.filter(account=>account.type!=="credit").map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
@@ -636,6 +559,24 @@ function runForecast(){
  const rows=result.projection.map(row=>'<tr><td>'+esc(row.month)+'</td><td class="right">'+money(row.netCents)+'</td><td class="right">'+money(row.projectedBalanceCents)+'</td></tr>');
  $("#forecast-result").innerHTML='<div class="workspace-result-metrics"><span>Rendimento médio <b>'+money(result.averageIncomeCents)+'</b></span><span>Despesa média <b>'+money(result.averageExpenseCents)+'</b></span><span>Saldo final <b>'+money(result.finalBalanceCents)+'</b></span></div><div class="table-wrap"><table><thead><tr><th>Mês</th><th class="right">Resultado</th><th class="right">Saldo projectado</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div><small>Base de rendimento: '+(result.incomeBasis==="profile"?"referência do perfil":"histórico confirmado")+' · Confiança: '+(result.confidence==="moderate"?"moderada":result.confidence==="low"?"baixa":"insuficiente")+' · '+result.sampleMonths+' meses com actividade nos últimos 12. Só entram movimentos confirmados; transferências e previsões são excluídas.</small>';
 }
+const workspaceFormController = createWorkspaceFormController({
+  root: document,
+  view,
+  getState: () => state,
+  setState: value => { state = value; },
+  getWorkspacePanel,
+  getWorkspaceItems,
+  escapeHTML: esc,
+  transactionCategories: TRANSACTION_CATEGORIES,
+  normalizeFormData,
+  validateFieldDefinitions,
+  toCents,
+  appendAudit,
+  save,
+  render
+});
+const { openWorkspaceForm, openWorkspaceDelete } = workspaceFormController;
+
 function wireWorkspaceActions(){
  view.querySelectorAll("[data-workspace-add]").forEach(button=>button.addEventListener("click",()=>openWorkspaceForm(button.dataset.workspaceAdd)));
  view.querySelectorAll("[data-workspace-edit]").forEach(button=>button.addEventListener("click",()=>openWorkspaceForm(button.dataset.workspaceEdit,button.dataset.recordId)));
