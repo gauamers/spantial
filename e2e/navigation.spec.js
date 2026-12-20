@@ -5,6 +5,7 @@ async function chooseCustomSelect(scope, sourceSelector, value) {
 }
 
 import { test, expect } from "@playwright/test";
+import { createEmptyState } from "../src/domain/core/financial-state.js";
 
 async function fillCustomDate(scope, selector, isoDate) {
   const hidden=scope.locator(selector);
@@ -849,4 +850,43 @@ test("operational forms protect unsaved work and provide an accessible modal foc
  await form.locator("#workspace-discard-changes").click();
  await expect(page.locator("#workspace-modal")).toHaveCount(0);
  await expect(opener).toBeFocused();
+});
+
+
+test("goal withdrawal is a confirmed internal transfer with no duplicate expense",async({page})=>{
+ const errors=[];
+ page.on("pageerror",error=>errors.push(error.message));
+ const state=createEmptyState();
+ state.accounts.push({id:"reserve",name:"Reserva da meta",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+ state.goals.push({id:"goal-e2e",name:"Fundo de emergência",targetCents:100000,reserveAccountId:"reserve",active:true});
+ state.transactions.push({
+  id:"goal-e2e-contribution",goalId:"goal-e2e",type:"transfer",status:"confirmed",
+  amountCents:25000,date:"2026-12-01",accountId:"cash",destinationAccountId:"reserve",
+  description:"Aporte inicial"
+ });
+ await page.addInitScript(seed=>{
+  localStorage.setItem("financial-power.v1",JSON.stringify(seed));
+ },state);
+ await page.goto("/");
+ await page.locator("#menu-toggle").click();
+ await page.locator('#command-content .command-module-card[data-module="goals-projects"]').click();
+ const withdrawal=page.locator('[data-quick="goal-withdraw"][data-id="goal-e2e"]');
+ await expect(withdrawal).toBeVisible();
+ await withdrawal.click();
+ const form=page.locator("#quick-form");
+ await expect(form).toBeVisible();
+ await expect(form.locator("h2")).toHaveText("Resgatar da meta");
+ await chooseCustomSelect(form,'[name="accountId"]',"cash");
+ await form.locator('[name="amount"]').fill("100,00");
+ await form.locator('button[type="submit"]').click();
+ await expect(page.locator("#quick-modal")).toHaveCount(0);
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.v1")));
+ expect(saved.transactions).toHaveLength(2);
+ expect(saved.transactions[1].type).toBe("transfer");
+ expect(saved.transactions[1].accountId).toBe("reserve");
+ expect(saved.transactions[1].destinationAccountId).toBe("cash");
+ expect(saved.transactions[1].goalId).toBe("goal-e2e");
+ expect(saved.transactions.filter(transaction=>transaction.type==="expense")).toHaveLength(0);
+ await expect(page.locator('[data-goal-progress="goal-e2e"]')).toContainText("R$ 150,00");
+ expect(errors).toEqual([]);
 });
