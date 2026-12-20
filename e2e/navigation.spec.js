@@ -368,7 +368,7 @@ test("30-option checklist supports selection, persistence, editing and deletion"
   expect(errors).toEqual([]);
 });
 
-test("30-option checklists fit the mobile viewport and remain usable", async ({ page }) => {
+test("30-option checklist uses the full modal width in a balanced three-column grid", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
@@ -378,14 +378,64 @@ test("30-option checklists fit the mobile viewport and remain usable", async ({ 
   await page.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
   const form=page.locator("#workspace-form");
   await expect(form).toBeVisible();
-  const bounds=await form.boundingBox();
-  expect(bounds).not.toBeNull();
-  expect(bounds.width).toBeLessThanOrEqual(390);
-  await expect(form.locator(".workspace-choice")).toHaveCount(30);
-  await page.screenshot({path:"test-results/visual-overview-mobile.png",fullPage:true});
+  await expect(form.locator(".workspace-option")).toHaveCount(30);
+  const layout=await form.evaluate(element=>{
+    const fieldset=element.querySelector(".workspace-multiselect");
+    const grid=element.querySelector(".workspace-option-grid");
+    const first=grid.querySelector(".workspace-option");
+    const input=first.querySelector('input[type="checkbox"]');
+    const caption=first.querySelector("span");
+    const f=fieldset.getBoundingClientRect(),g=grid.getBoundingClientRect();
+    const i=input.getBoundingClientRect(),t=caption.getBoundingClientRect();
+    const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length;
+    return {
+      modal:element.getBoundingClientRect().toJSON(),
+      fieldsetWidth:f.width,gridWidth:g.width,gridLeft:g.left,fieldsetLeft:f.left,
+      columns,optionWidth:first.getBoundingClientRect().width,
+      expectedColumnWidth:g.width/columns,
+      checkboxRight:i.right,captionLeft:t.left,
+      checkboxCenter:i.top+i.height/2,captionCenter:t.top+t.height/2,
+      gridScroll:grid.scrollHeight,gridClient:grid.clientHeight,
+      formScroll:element.scrollHeight,formClient:element.clientHeight,
+      everyOptionVisible:[...grid.children].every(item=>{
+        const r=item.getBoundingClientRect(),d=element.getBoundingClientRect();
+        return r.top>=d.top&&r.bottom<=d.bottom;
+      })
+    };
+  });
+  expect(layout.columns).toBe(3);
+  expect(layout.gridWidth).toBeGreaterThanOrEqual(layout.fieldsetWidth-2);
+  expect(layout.optionWidth).toBeGreaterThanOrEqual(layout.expectedColumnWidth-3);
+  expect(layout.captionLeft).toBeGreaterThanOrEqual(layout.checkboxRight);
+  expect(Math.abs(layout.captionCenter-layout.checkboxCenter)).toBeLessThanOrEqual(8);
+  expect(layout.formScroll).toBeLessThanOrEqual(layout.formClient+1);
+  expect(layout.everyOptionVisible).toBeTruthy();
+  expect(layout.modal.width).toBeLessThan(390*.94);
+  expect(layout.modal.height).toBeLessThan(844*.94);
+  await page.screenshot({path:"test-results/visual-life-checklist-mobile.png"});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
   expect(errors).toEqual([]);
 });
+
+test("ordinary record forms do not inherit unrelated 30-option checklists and stay compact", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.monthClosures"]');
+  await card.locator('[data-workspace-add="workspace.monthClosures"]').click();
+  const form=page.locator("#workspace-form");
+  await expect(form).toBeVisible();
+  await expect(form.locator(".workspace-multiselect")).toHaveCount(0);
+  await expect(form.locator(".workspace-option")).toHaveCount(0);
+  const bounds=await form.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds.width).toBeLessThan(390*.94);
+  expect(bounds.height).toBeLessThan(844*.62);
+  const fieldCount=await form.locator(".workspace-form-grid>.workspace-field").count();
+  expect(fieldCount).toBe(5);
+});
+
 
 
 test("invalid backup feedback uses a non-blocking accessible notice", async ({ page }) => {
@@ -630,51 +680,39 @@ test("workspace field labels and calendar controls share compact content-sized r
   expect(metrics.maxGap).toBeLessThanOrEqual(20);
 });
 
-test("workspace forms fit the mobile viewport without any scrollable dialog", async ({ page }) => {
+test("workspace forms use content-sized rows and compact viewport-bound dialogs", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
-  const offers=page.locator('[data-workspace-collection="workspace.jobOffers"]');
-  await offers.locator('[data-workspace-add="workspace.jobOffers"]').click();
+  await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.monthClosures"]');
+  await card.locator('[data-workspace-add="workspace.monthClosures"]').click();
   const modal=page.locator("#workspace-modal");
   await expect(modal).toBeVisible();
   const metrics=await modal.evaluate(element=>{
     const dialog=element.querySelector(".dialog");
     const grid=element.querySelector(".workspace-form-grid");
-    const choices=element.querySelector(".workspace-choice-list");
     const button=element.querySelector('button[type="submit"]');
-    const rows=[...grid.children].map(field=>field.getBoundingClientRect())
-      .sort((a,b)=>a.top-b.top);
-    const groups=[];
-    rows.forEach(rect=>{
-      let group=groups.find(item=>Math.abs(item.top-rect.top)<4);
-      if(!group){group={top:rect.top,bottom:rect.bottom};groups.push(group);}
-      else group.bottom=Math.max(group.bottom,rect.bottom);
-    });
-    const largestRowGap=groups.slice(1).reduce((largest,row,index)=>
-      Math.max(largest,row.top-groups[index].bottom),0);
+    const boxes=[...grid.children].map(field=>field.getBoundingClientRect());
+    const ordered=[...boxes].sort((a,b)=>a.top-b.top);
+    const maxGap=ordered.slice(1).reduce((max,item,index)=>Math.max(max,item.top-ordered[index].bottom),0);
     return {
-      dialogClient:dialog.clientHeight,dialogScroll:dialog.scrollHeight,dialogOverflow:getComputedStyle(dialog).overflowY,
-      gridClient:grid.clientHeight,gridScroll:grid.scrollHeight,gridOverflow:getComputedStyle(grid).overflowY,gridDisplay:getComputedStyle(grid).display,
-      choicesClient:choices.clientHeight,choicesScroll:choices.scrollHeight,choicesOverflow:getComputedStyle(choices).overflowY,
+      width:dialog.getBoundingClientRect().width,height:dialog.getBoundingClientRect().height,
+      scroll:dialog.scrollHeight,client:dialog.clientHeight,
+      gridDisplay:getComputedStyle(grid).display,gridScroll:grid.scrollHeight,gridClient:grid.clientHeight,
       buttonVisible:button.getBoundingClientRect().bottom<=dialog.getBoundingClientRect().bottom,
-      allFields:[...grid.children].every(field=>{
-        const r=field.getBoundingClientRect(),d=dialog.getBoundingClientRect();
-        return r.top>=d.top&&r.bottom<=d.bottom;
-      }),
-      largestRowGap
+      fieldsVisible:boxes.every(box=>box.top>=dialog.getBoundingClientRect().top&&box.bottom<=dialog.getBoundingClientRect().bottom),
+      maxGap
     };
   });
-  expect(metrics.dialogOverflow).toBe("hidden");
-  expect(metrics.dialogScroll).toBeLessThanOrEqual(metrics.dialogClient+1);
-  expect(metrics.gridDisplay).toBe("flex");
+  expect(metrics.width).toBeLessThan(390*.94);
+  expect(metrics.height).toBeLessThan(844*.62);
+  expect(metrics.scroll).toBeLessThanOrEqual(metrics.client+1);
+  expect(metrics.gridDisplay).toBe("grid");
   expect(metrics.gridScroll).toBeLessThanOrEqual(metrics.gridClient+1);
-  expect(metrics.choicesOverflow).toBe("visible");
-  expect(metrics.choicesScroll).toBeLessThanOrEqual(metrics.choicesClient+1);
   expect(metrics.buttonVisible).toBeTruthy();
-  expect(metrics.allFields).toBeTruthy();
-  expect(metrics.largestRowGap).toBeLessThanOrEqual(24);
+  expect(metrics.fieldsVisible).toBeTruthy();
+  expect(metrics.maxGap).toBeLessThanOrEqual(20);
 });
 
 test("record dialogs lock the background and remain inside the viewport", async ({ page }) => {
