@@ -68,6 +68,12 @@ export function validateState(data) {
         (!accountIds.has(tx.destinationAccountId) || tx.destinationAccountId === tx.accountId)) {
       throw new Error("Transferência com destino inválido.");
     }
+    if (tx.type !== "transfer" && tx.destinationAccountId != null) {
+      throw new Error("Movimentação que não é transferência não pode indicar conta de destino.");
+    }
+    if (tx.description != null && (typeof tx.description !== "string" || tx.description.length > 180)) {
+      throw new Error("Descrição de movimentação inválida.");
+    }
   }
   const collections = ["incomeSources","incomeOccurrences","commitments","recurrenceRules","creditCards","assets","budgets","shoppingLists","goals","projects","protectionPlans","auditLog"];
   for (const key of collections) if (!Array.isArray(data[key])) throw new Error("Colecção inválida: " + key);
@@ -89,18 +95,22 @@ export function loadState(storage = globalThis.localStorage) {
     let parsed;
     try { parsed = JSON.parse(raw); }
     catch { throw new Error("JSON corrompido em " + sourceKey + ". O original foi preservado."); }
-    if (parsed.schemaVersion === 10 || (sourceKey !== KEY && ![1,2,3,4].includes(parsed.schemaVersion))) {
-      parsed = previewLegacyImport(parsed).state;
-    }
+    const originalSchemaVersion = parsed?.schemaVersion;
+    const isLegacyPayload = originalSchemaVersion === 10 ||
+      (sourceKey !== KEY && ![1, 2, 3, 4].includes(originalSchemaVersion));
+    if (isLegacyPayload) parsed = previewLegacyImport(parsed).state;
     const migrated = migrateState(parsed);
     validateState(migrated);
-    if (migrated !== parsed || sourceKey !== KEY) {
+    const canonicalRaw = JSON.stringify(migrated);
+    const needsWrite = sourceKey !== KEY || raw !== canonicalRaw;
+    if (needsWrite) {
       storage.setItem(BACKUP_KEY, raw);
-      storage.setItem(KEY, JSON.stringify(migrated));
+      storage.setItem(KEY, canonicalRaw);
     }
+    const wasMigrated = !isLegacyPayload && originalSchemaVersion !== CURRENT_SCHEMA_VERSION;
     return {
       state: migrated,
-      status: sourceKey !== KEY ? "legacy-imported" : migrated.schemaVersion !== parsed.schemaVersion ? "migrated" : "loaded",
+      status: sourceKey !== KEY ? "legacy-imported" : wasMigrated ? "migrated" : "loaded",
       warning: null, sourceKey
     };
   } catch (error) {
