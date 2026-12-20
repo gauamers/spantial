@@ -304,6 +304,9 @@ function enhanceDateInputs(root=document){
   trigger.setAttribute("aria-haspopup","dialog");
   trigger.setAttribute("aria-expanded","false");
   const popover=createViewportPopover(display,popup,[trigger],{matchAnchor:false,minWidth:270,maxWidth:340,maxHeight:400});
+  const closeDatePopoverOnEscape=event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();trigger.focus({preventScroll:true});}};
+  display.addEventListener("keydown",closeDatePopoverOnEscape);
+  trigger.addEventListener("keydown",closeDatePopoverOnEscape);
   let shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);
   const paint=()=>{
    const year=shown.getFullYear(),month=shown.getMonth();
@@ -389,6 +392,7 @@ function enhanceMonthInputs(root=document){
   display.setAttribute("aria-haspopup","dialog");
   display.setAttribute("aria-expanded","false");
   const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:320,maxHeight:350});
+  display.addEventListener("keydown",event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();popover.close();display.focus({preventScroll:true});}});
   let year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
   const names=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const sync=()=>{const parts=input.value.split("-");display.textContent=parts.length===2?names[Number(parts[1])-1]+" de "+parts[0]:"Escolher período";};
