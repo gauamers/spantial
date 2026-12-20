@@ -139,3 +139,11 @@ test("backup envelope metadata cannot be overwritten by state properties",async(
   assert.equal(backup.format,"financial-power-backup");
   assert.ok(backup.exportedAt);
 });
+
+test("blocked browser storage produces a readable recovery error instead of crashing module startup",()=>{
+  const blocked={getItem(){throw new Error("SecurityError: storage is blocked");},setItem(){throw new Error("SecurityError: storage is blocked");}};
+  const result=loadState(blocked);
+  assert.equal(result.status,"recovery-required");
+  assert.match(result.warning,/storage is blocked/i);
+  assert.throws(()=>saveState(createEmptyState(),blocked),/storage is blocked/i);
+});
