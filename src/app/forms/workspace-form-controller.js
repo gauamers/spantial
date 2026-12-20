@@ -204,10 +204,16 @@ export function createWorkspaceFormController(dependencies) {
       '<button class="danger-button" type="button" id="workspace-delete-confirm">Excluir definitivamente</button></div></section></div>');
 
     const modal = $("#workspace-delete-modal");
-    const close = () => { modal.remove(); returnFocus?.focus?.({ preventScroll: true }); };
+    let onKeydown = null;
+    const close = () => {
+      if (onKeydown) root.removeEventListener("keydown", onKeydown);
+      modal.remove();
+      returnFocus?.focus?.({ preventScroll: true });
+    };
     $("#workspace-delete-close").onclick = close;
     $("#workspace-delete-cancel").onclick = close;
     $("#workspace-delete-confirm").onclick = () => {
+      if (onKeydown) root.removeEventListener("keydown", onKeydown);
       const latestState = getState();
       const isWorkspace = collection.startsWith("workspace.");
       const key = isWorkspace ? collection.slice(10) : collection;
@@ -222,8 +228,7 @@ export function createWorkspaceFormController(dependencies) {
       save();
       render();
     };
-    modal.querySelector("#workspace-delete-close").focus({ preventScroll: true });
-    const onKeydown = event => {
+    onKeydown = event => {
       if (event.key === "Escape") { event.preventDefault(); close(); }
       if (event.key === "Tab" && !event.shiftKey && root.activeElement === $("#workspace-delete-confirm")) {
         event.preventDefault();
@@ -233,11 +238,8 @@ export function createWorkspaceFormController(dependencies) {
         $("#workspace-delete-confirm").focus();
       }
     };
-    root.addEventListener("keydown", onKeydown, { once: false });
-    const originalClose = close;
-    const closeAndCleanup = () => { root.removeEventListener("keydown", onKeydown); originalClose(); };
-    $("#workspace-delete-close").onclick = closeAndCleanup;
-    $("#workspace-delete-cancel").onclick = closeAndCleanup;
+    root.addEventListener("keydown", onKeydown);
+    modal.querySelector("#workspace-delete-close").focus({ preventScroll: true });
   }
 
   return { openWorkspaceForm, openWorkspaceDelete };
