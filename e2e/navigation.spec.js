@@ -650,6 +650,32 @@ test("the reading layout fits eight common viewport sizes without horizontal ove
 });
 
 
+test("custom select labels cannot open the hidden native control", async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.upcomingExpenseRegister"]');
+  await card.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]').click();
+  const form=page.locator("#workspace-form");
+  const source=form.locator('select[name="status"]');
+  const trigger=form.locator('.custom-select-field:has(select[name="status"])>.custom-select-trigger');
+  await expect(source).toBeHidden();
+  await expect(trigger).toBeVisible();
+  const association=await source.evaluate(select=>{
+    const label=document.querySelector('label[for="'+select.id+'"]');
+    return {hidden:select.hidden,forValue:label?.htmlFor||"",labelledBy:select.parentElement.querySelector(".custom-select-trigger")?.getAttribute("aria-labelledby")||""};
+  });
+  expect(association.hidden).toBeTruthy();
+  expect(association.forValue).toBe("");
+  expect(association.labelledBy).not.toBe("");
+  await trigger.click();
+  await expect(form.locator('.custom-select-field:has(select[name="status"]) .custom-select-menu')).toBeVisible();
+  await form.locator('.custom-select-field:has(select[name="status"]) [role="option"][data-value="planned"]').click();
+  await expect(source).toHaveValue("planned");
+  await expect(trigger).toContainText("Planeado");
+});
+
 test("workspace field labels and calendar controls share compact content-sized rows", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
