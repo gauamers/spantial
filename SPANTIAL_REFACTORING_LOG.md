@@ -91,3 +91,12 @@
 - Nenhuma migração de versão de dados.
 - Nenhuma remoção dos 15 módulos ou das suas colecções.
 - Nenhuma remoção cega de `!important`.
+
+
+### REF-015 · Correcção do scrim central e remoção fundamentada de duas declarações
+- O botão `#nav-scrim` estava a herdar duas restrições `!important` do estilo legado: `visibility:hidden` e `pointer-events:none`.
+- Essas declarações impediam o clique fora de fechar a central de comando, ainda que o ancestral `.command-layer` estivesse visível.
+- Removidas as duas declarações da regra-base. O estado do ancestral controla a camada central; o estado legado `body.module-menu-open` conserva o override explícito.
+- O total passou de 1.574 para 1.572. A baseline de `check-css-guardrails.js` foi actualizada de forma explícita.
+- A confirmação em E2E do clique fora está pendente no workflow do commit seguinte; não será marcada como verificada antes disso.
+- Auditoria PostCSS enriquecida: ordem de imports e peers exactos de selector/propriedade/contexto passam a constar do CSV.

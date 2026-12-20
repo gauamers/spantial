@@ -5,8 +5,8 @@
 Medição no código de `main` após a separação física e a correcção sintáctica:
 
 - Folhas CSS de conteúdo: 7, mais o ponto de entrada `src/styles.css`.
-- Bytes somados dos 8 ficheiros: **165.949**.
-- Ocorrências `!important`: **1.574**.
+- Bytes somados dos 8 ficheiros: **165.891**.
+- Ocorrências `!important`: **1.572**.
 - Media queries: **63**.
 - Raízes de tokens `:root`: **1**.
 - Sequências literais de escape `\\n` nos ficheiros CSS: **0**.
@@ -18,11 +18,11 @@ Medição no código de `main` após a separação física e a correcção sint�
 | `src/styles/10-workspace-components.css` | 36.203 | 198 | 40 | 19 |
 | `src/styles/11-workspace-preview.css` | 2.934 | 5 | 0 | 2 |
 | `src/styles/12-learning-and-global-settings.css` | 6.750 | 10 | 5 | 6 |
-| `src/styles/20-command-navigation.css` | 31.013 | 50 | 69 | 5 |
+| `src/styles/20-command-navigation.css` | 30.955 | 50 | 67 | 5 |
 | `src/styles/30-readability-responsive.css` | 48.132 | 210 | 773 | 16 |
 | `src/styles/40-modal-overrides.css` | 31.885 | 457 | 687 | 8 |
 | `src/styles.css` (imports) | 482 | 9 | 0 | 0 |
-| **Total** | **165.949** | | **1.574** | **63** |
+| **Total** | **165.891** | | **1.572** | **63** |
 
 ## Divisão sem alteração da cascata
 
@@ -37,11 +37,22 @@ Foi acrescentado `scripts/audit-important.js`, com PostCSS. O gerador percorre c
 - selector;
 - contexto de `@media`/outras at-rules;
 - nome e valor da declaração;
+- ordem das folhas conforme os imports do ponto de entrada;
+- número de declarações com selector, propriedade e contexto idênticos;
+- contagem de peers com mesmo valor e com valor divergente;
+- evidência dos ficheiros/linhas concorrentes encontrados pelo parser;
 - campos separados para motivo original, conflito, solução e estado de verificação.
 
 A auditoria PostCSS passou no workflow `50680082890`, após ser reparada uma sintaxe CSS real em `src/styles/30-readability-responsive.css:90`. O defeito era uma sequência textual literal `\\n` dentro da regra `.command-content`, em vez de uma quebra de linha real. A reparação não modificou nenhuma declaração de estilo.
 
-**Limite fundamental:** a geração da tabela é inventário automatizado e localização individual; não demonstra o motivo histórico nem a causa de cascata de cada declaração. Os campos de motivo/conflito/solução permanecem pendentes até reprodução e revisão causal. A quantidade não baixou: **1.574 declarações permanecem**. Nenhuma remoção foi aprovada apenas por heurística.
+**Limite fundamental:** a geração da tabela é inventário automatizado e localização individual; não demonstra o motivo histórico nem a causa de cascata de cada declaração. Os campos de motivo/conflito/solução permanecem pendentes até reprodução e revisão causal. Em 20 de Dezembro de 2026, duas declarações foram removidas após uma causa reproduzida no menu central:
+
+| Arquivo e linha | Selector | Declaração removida | Motivo/conflito | Solução | Verificação |
+|---|---|---|---|---|---|
+| `src/styles/20-command-navigation.css:16` | `#nav-scrim` | `visibility:hidden!important` | A regra antiga escondia o botão de fundo mesmo quando o ancestral `.command-layer` se tornava visível em `body.command-menu-open`. O mesmo elemento servia o menu antigo e o menu central. | Removida a restrição base; a visibilidade passa a ser herdada do `.command-layer`, e o estado legado `body.module-menu-open` conserva o seu override explícito. | Teste E2E do fecho por clique fora aguarda confirmação no workflow posterior ao commit `78453d5`. |
+| `src/styles/20-command-navigation.css:16` | `#nav-scrim` | `pointer-events:none!important` | O botão de fundo não recebia o clique fora, embora a camada central estivesse aberta. | Removida a restrição base; os eventos passam a seguir o estado do ancestral. | Mesma verificação E2E pendente. |
+
+O total actual é **1.572**. As restantes declarações mantêm os campos de motivo/conflito/solução como pendentes até reprodução causal. Nenhuma outra remoção foi feita por heurística.
 
 ## Concentração observada
 

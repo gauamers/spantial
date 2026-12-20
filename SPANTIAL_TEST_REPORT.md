@@ -2,9 +2,9 @@
 
 ## Verificações Node e estáticas
 
-No commit `0c3dfdd2f96f52c01e8ba156797b485277d3911d`, workflow `50680177190`:
-- **156 testes**.
-- **156 aprovados**.
+Na verificação do commit `7cc349e4babe801b724c9630936f40cc7aa60a8c`, workflow `50681606202`:
+- **162 testes**.
+- **162 aprovados**.
 - **0 falhas**.
 
 No mesmo snapshot, o CI principal executou e passou por:
@@ -52,3 +52,11 @@ Os testes Node de domínio/aplicação passaram no snapshot de 156 testes. Nesta
 - Os testes Playwright multi-browser ainda não têm conclusão aprovada no snapshot mais recente.
 - O inventário `!important` tem localização exacta; motivo/conflito/solução por ocorrência continuam pendentes.
 - O inventário de área estático não é uma auditoria comportamental completa de cada CRUD.
+
+
+## Execução mais recente de teste
+- Verificação de código para `7cc349e4`: **162/162 Node tests**, syntax check, 56 ficheiros/103 arestas/0 ciclos e guardrails CSS aprovados.
+- `npm run audit:important` e `npm run audit:areas` também passaram no job principal antes do E2E nesse snapshot.
+- O commit `78453d5` remove duas declarações com conflito causal identificado; a primeira execução da verificação falhou apenas porque a baseline ainda esperava 1.574. A baseline foi alinhada para 1.572 no commit seguinte.
+- Pages deployment: sucesso em `7cc349e`; execução do commit posterior ainda em curso.
+- A suite E2E e os scans axe do snapshot actual ainda não foram concluídos. Os resultados de uma execução anterior (SHA `a7a21f2`) tiveram 81 aprovados e 47 reprovados; não constituem aprovação dos motores.
