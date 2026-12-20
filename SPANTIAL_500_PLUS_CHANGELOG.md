@@ -5,11 +5,11 @@ Ramo: `main`
 Escopo: melhorias implementadas nesta tranche de reengenharia. Melhorias entregues antes desta iniciativa não são recontadas.
 
 **Total nesta tranche: 58 melhorias implementadas.**  
-**Meta de 500: não atingida.** O projecto não deve ser considerado concluído.
+**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `febcfb24e2421eee8a2329728e90341ed80c15a1` passou 137 testes unitários/regressão e a compilação Pages; Playwright ainda aguarda resultado.
 
 Legenda de estado:
 - **Implementada · testes de domínio aprovados:** mudança no código coberta pelo último conjunto de testes já concluído.
-- **Implementada · nova execução pendente:** código e teste adicionados, mas o pipeline do HEAD mais recente ainda não terminou.
+- **Implementada · testes unitários/regressão aprovados:** código e teste adicionados, mas o pipeline do HEAD mais recente ainda não terminou.
 - **Implementada · E2E pendente:** teste de navegador foi escrito; a execução real ainda aguarda resultado final.
 
 ## E. Sistema financeiro, saldos e datas
@@ -88,9 +88,9 @@ Legenda de estado:
 
 | ID | Arquivo/componente | Problema identificado e modificação | Verificação | Situação |
 |---|---|---|---|---|
-| IMP-048 | `src/infrastructure/storage.js` | Cada registo nas colecções operacionais passa a ser verificado como objecto, não nulo e não array, antes de persistir. | Testes de validação estrutural. | Implementada · nova execução pendente |
-| IMP-049 | `src/infrastructure/storage.js` | Identificadores presentes nas colecções têm de ser strings não vazias e únicos dentro da própria colecção. | Testes de IDs duplicados. | Implementada · nova execução pendente |
-| IMP-050 | `src/infrastructure/storage.js` | Registos legados sem propriedade `id` continuam aceites para não bloquear importações antigas; IDs inválidos presentes são recusados. | Teste de compatibilidade legado. | Implementada · nova execução pendente |
+| IMP-048 | `src/infrastructure/storage.js` | Cada registo nas colecções operacionais passa a ser verificado como objecto, não nulo e não array, antes de persistir. | Testes de validação estrutural. | Implementada · testes unitários/regressão aprovados |
+| IMP-049 | `src/infrastructure/storage.js` | Identificadores presentes nas colecções têm de ser strings não vazias e únicos dentro da própria colecção. | Testes de IDs duplicados. | Implementada · testes unitários/regressão aprovados |
+| IMP-050 | `src/infrastructure/storage.js` | Registos legados sem propriedade `id` continuam aceites para não bloquear importações antigas; IDs inválidos presentes são recusados. | Teste de compatibilidade legado. | Implementada · testes unitários/regressão aprovados |
 
 ## D. Compras e quantidades fraccionárias
 
@@ -112,4 +112,4 @@ Legenda de estado:
 - O motor de retenção/arquivo efectivo de 36 meses continua pendente.
 - A validação semântica completa de cada um dos 200 tipos de formulário e todas as referências cruzadas continua pendente.
 - A execução E2E do fluxo de resgate permanece pendente de conclusão do workflow Playwright no HEAD mais recente.
-- Os dois testes acrescentados para validação estrutural em `financialWorkspace` aguardam a execução final no HEAD actual.
+- A validação estrutural em `financialWorkspace` passou na suíte de 137 testes do commit `febcfb24e2421eee8a2329728e90341ed80c15a1`.

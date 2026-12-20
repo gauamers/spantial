@@ -49,17 +49,15 @@ A arquitectura de exactamente 15 módulos foi preservada. Nenhum módulo operaci
 
 ## Resultados de teste
 
-### Confirmados
-No commit `315b6e095026d8bdc8d9d7ebf35e1b592a9a9896`:
-- `npm test`: 135 testes aprovados, 0 falhas.
+### Confirmados no HEAD auditado
+No commit `febcfb24e2421eee8a2329728e90341ed80c15a1`:
+- `npm test`: **137 testes aprovados, 0 falhas**.
 - `npm run check`: validação sintáctica concluída.
 - Workflow de verificação: sucesso.
 - GitHub Pages: build e publicação concluídos com sucesso.
 
-### Pendentes no HEAD posterior
-- Dois testes adicionais de validação estrutural foram acrescentados depois do commit acima; aguarda-se resultado final no HEAD actual.
-- Foi acrescentado um fluxo Playwright para executar um resgate real de meta no browser; aguarda-se conclusão do job E2E.
-- A compilação Pages do HEAD actual precisa de resultado final.
+### Pendente
+- O job Playwright do CI ainda está em execução; o fluxo E2E de resgate de meta permanece não confirmado.
 - Não foi executada auditoria automatizada axe/WCAG completa, nem testes Firefox/WebKit.
 
 ## Critérios de aceitação não satisfeitos

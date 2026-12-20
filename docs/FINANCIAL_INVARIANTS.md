@@ -47,4 +47,4 @@ Este documento descreve as regras que o código actual deve preservar. Não é u
 
 ## Verificação
 
-Os testes unitários/regressão executados no commit `315b6e095026d8bdc8d9d7ebf35e1b592a9a9896` concluíram com 135 aprovados e zero falhas. Foram acrescentados dois testes adicionais de integridade estrutural no commit posterior; a execução desse HEAD ainda precisa ser confirmada. Os testes E2E do fluxo de resgate estão adicionados, mas não devem ser considerados aprovados até o workflow Playwright terminar com sucesso.
+Os testes unitários/regressão executados no commit `febcfb24e2421eee8a2329728e90341ed80c15a1` concluíram com 137 aprovados e zero falhas; a validação sintáctica e a publicação Pages também passaram. Os testes E2E do fluxo de resgate estão adicionados, mas não devem ser considerados aprovados até o workflow Playwright terminar com sucesso.
