@@ -33,31 +33,6 @@ const view=$("#view");
 const money=n=>formatMoney(n);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-const TEXT_SIZE_KEY="spantial.readability-size.v1";
-const TEXT_SIZE_LEVELS=["normal","large","xlarge"];
-const TEXT_SIZE_LABELS={normal:"Texto padrão",large:"Texto grande",xlarge:"Texto muito grande"};
-let currentTextSize="large";
-try{
- const saved=localStorage.getItem(TEXT_SIZE_KEY);
- if(TEXT_SIZE_LEVELS.includes(saved))currentTextSize=saved;
-}catch{}
-function applyTextSize(level,persist=true){
- if(!TEXT_SIZE_LEVELS.includes(level))return;
- currentTextSize=level;
- document.documentElement.dataset.textSize=level;
- const label=$("#text-size-current");
- if(label)label.textContent=TEXT_SIZE_LABELS[level];
- const index=TEXT_SIZE_LEVELS.indexOf(level);
- const down=$("#text-size-down"),up=$("#text-size-up");
- if(down){down.disabled=index===0;down.setAttribute("aria-label","Diminuir tamanho do texto. Actual: "+TEXT_SIZE_LABELS[level]);}
- if(up){up.disabled=index===TEXT_SIZE_LEVELS.length-1;up.setAttribute("aria-label","Aumentar tamanho do texto. Actual: "+TEXT_SIZE_LABELS[level]);}
- if(persist){try{localStorage.setItem(TEXT_SIZE_KEY,level);}catch{}}
-}
-function shiftTextSize(direction){
- const index=TEXT_SIZE_LEVELS.indexOf(currentTextSize);
- const next=Math.max(0,Math.min(TEXT_SIZE_LEVELS.length-1,index+direction));
- applyTextSize(TEXT_SIZE_LEVELS[next]);
-}
 let noticeTimer=null;
 function notify(message,kind="info"){
  let notice=$("#app-notice");
