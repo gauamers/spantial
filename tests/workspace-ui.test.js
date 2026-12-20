@@ -240,3 +240,16 @@ test("intelligence analytics labels categories and guards expense aggregation pr
   assert.match(html,/Supermercado e mercearia/);
   assert.doesNotMatch(html,/future/);
 });
+
+test("goal meters show only canonical ledger-backed goals and expose one withdrawal action",()=>{
+  const state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state.goals=[{id:"actual-goal",name:"Meta real",targetCents:100000,reserveAccountId:"reserve",active:true}];
+  state.financialWorkspace.goalRoadmaps=[{id:"old-mirror",name:"Meta antiga",targetCents:100000,currentCents:99000}];
+  state.transactions=[{id:"contribution",goalId:"actual-goal",type:"transfer",status:"confirmed",amountCents:25000,date:"2026-12-01",accountId:"cash",destinationAccountId:"reserve"}];
+  const html=renderWorkspace(state,"goals-projects","2026-12");
+  assert.match(html,/Meta real/);
+  assert.match(html,/data-quick="goal-withdraw" data-id="actual-goal"/);
+  assert.doesNotMatch(html,/Meta antiga/);
+  assert.match(html,/width:25\\.00%/);
+});

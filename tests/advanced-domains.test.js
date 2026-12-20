@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createEmptyState } from "../src/domain/financial-state.js";
-import { addCreditCard, payCreditCard, addGoal, contributeToGoal, addRecurrence, generateRecurringTransaction, addAsset, addShoppingList, purchaseShoppingItem, addProtectionPlan, addProject, addBudget, purchaseOnCreditCard, recordProjectExpense, budgetUsage, projectUsage, acquireAsset } from "../src/application/advanced-commands.js";
+import { addCreditCard, payCreditCard, addGoal, contributeToGoal, addRecurrence, generateRecurringTransaction, addAsset, addShoppingList, purchaseShoppingItem, addProtectionPlan, addProject, addBudget, withdrawFromGoal, purchaseOnCreditCard, recordProjectExpense, budgetUsage, projectUsage, acquireAsset } from "../src/application/advanced-commands.js";
 import { cardAvailableLimit, goalProgress, assessProtection, cardStatement, updateAssetValuation } from "../src/domain/advanced-finance.js";
 import { validateState, diagnoseState, parseImport, restoreBackup } from "../src/infrastructure/storage.js";
 import { previewLegacyImport } from "../src/domain/legacy-import.js";
@@ -281,4 +281,26 @@ test("ledger transactions persist validated payment methods while keeping legacy
   assert.equal(createTransaction({...base,paymentMethod:"pix"}).paymentMethod,"pix");
   assert.equal(createTransaction(base).paymentMethod,null);
   assert.throws(()=>createTransaction({...base,paymentMethod:"cryptocurrency"}),/Meio de pagamento inválido/);
+});
+
+test("goal withdrawals are internal transfers that reduce goal progress without creating expenses",()=>{
+  let state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state=addGoal(state,{id:"goal-resgate",name:"Viagem",targetCents:100000,reserveAccountId:"reserve"});
+  state=contributeToGoal(state,"goal-resgate",{fromAccountId:"cash",amountCents:40000,date:"2026-12-01"});
+  state=withdrawFromGoal(state,"goal-resgate",{toAccountId:"cash",amountCents:15000,date:"2026-12-02"});
+  assert.equal(state.transactions.length,2);
+  assert.ok(state.transactions.every(transaction=>transaction.type==="transfer"));
+  assert.equal(state.transactions.filter(transaction=>transaction.type==="expense").length,0);
+  assert.equal(goalProgress(state.goals[0],state.transactions).contributedCents,25000);
+  assert.equal(goalProgress(state.goals[0],state.transactions).remainingCents,75000);
+});
+test("goal withdrawals cannot exceed net contributions or confirmed reserve liquidity",()=>{
+  let state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state=addGoal(state,{id:"goal-safe",name:"Reserva",targetCents:100000,reserveAccountId:"reserve"});
+  state=contributeToGoal(state,"goal-safe",{fromAccountId:"cash",amountCents:30000,date:"2026-12-01"});
+  assert.throws(()=>withdrawFromGoal(state,"goal-safe",{toAccountId:"cash",amountCents:30001,date:"2026-12-02"}),/valor actualmente acumulado/i);
+  state.transactions.push({id:"spent",type:"expense",status:"confirmed",amountCents:25000,date:"2026-12-03",accountId:"reserve"});
+  assert.throws(()=>withdrawFromGoal(state,"goal-safe",{toAccountId:"cash",amountCents:10000,date:"2026-12-04"}),/saldo confirmado suficiente/i);
 });

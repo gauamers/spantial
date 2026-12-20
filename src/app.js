@@ -7,7 +7,7 @@ import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
 import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js";
-import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment, generateRecurringTransaction, purchaseShoppingItem } from "./application/advanced-commands.js";
+import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, withdrawFromGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment, generateRecurringTransaction, purchaseShoppingItem } from "./application/advanced-commands.js";
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
 import { createCommitment } from "./domain/planning/commitments.js";
@@ -254,16 +254,39 @@ return panel(d.title,rows(data),addBtn)+extra;
 function metric(label,value,note){return '<article class="metric-card"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></article>';}
 
 function openQuickAction(kind,id){
- const accounts=state.accounts.filter(a=>a.type!=="credit");
- const options=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("");
+ const accounts=state.accounts.filter(account=>account.type!=="credit");
+ const goal=(kind==="goal"||kind==="goal-withdraw")?state.goals.find(item=>item.id===id):null;
+ if((kind==="goal"||kind==="goal-withdraw")&&!goal)throw new Error("Meta não encontrada.");
+ const accountChoices=kind==="goal-withdraw"?accounts.filter(account=>account.id!==goal.reserveAccountId):accounts;
+ const options=accountChoices.map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
  let fields='<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>';
- if(["commitment","income","shopping","goal","card-payment"].includes(kind))fields='<label>Conta<select name="accountId">'+options+'</select></label>'+fields;
- if(kind==="card-payment"){const card=state.creditCards.find(item=>item.id===id);const statements=card?getCardCycleStatements(card,state.transactions):[];fields+='<label>Factura a liquidar<select name="statementCycleId"><option value="">Mais antiga primeiro (FIFO)</option>'+statements.filter(item=>item.remainingCents>0).map(item=>'<option value="'+esc(item.id)+'">Fecho '+esc(item.closingDate)+' · em aberto '+money(item.remainingCents)+'</option>').join("")+'</select></label>';}
- if(["goal","card-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
+ if(["commitment","income","shopping","goal","card-payment"].includes(kind)){
+  fields='<label>Conta<select name="accountId" required>'+options+'</select></label>'+fields;
+ }
+ if(kind==="goal-withdraw"){
+  fields='<label>Conta de destino<select name="accountId" required>'+options+'</select></label>'+fields;
+ }
+ if(kind==="card-payment"){
+  const card=state.creditCards.find(item=>item.id===id);
+  const statements=card?getCardCycleStatements(card,state.transactions):[];
+  fields+='<label>Factura a liquidar<select name="statementCycleId"><option value="">Mais antiga primeiro (FIFO)</option>'+statements.filter(item=>item.remainingCents>0).map(item=>'<option value="'+esc(item.id)+'">Fecho '+esc(item.closingDate)+' · em aberto '+money(item.remainingCents)+'</option>').join("")+'</select></label>';
+ }
+ if(["goal","goal-withdraw","card-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
  if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="quick-modal"><form class="dialog" id="quick-form"><div class="panel-head"><h2>Confirmar operação</h2><button type="button" class="icon-button" id="quick-close">×</button></div>'+fields+'<p class="form-error" id="quick-error"></p><button class="primary-button block">Confirmar</button></form></div>');
+ view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="quick-modal"><form class="dialog" id="quick-form"><div class="panel-head"><h2>'+(kind==="goal-withdraw"?"Resgatar da meta":"Confirmar operação")+'</h2><button type="button" class="icon-button" id="quick-close">×</button></div>'+fields+'<p class="form-error" id="quick-error"></p><button class="primary-button block">Confirmar</button></form></div>');
  $("#quick-close").onclick=()=>$("#quick-modal").remove();
- $("#quick-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());if(kind==="commitment")state=payCommitment(state,id,{accountId:v.accountId,date:v.date});if(kind==="income")state=confirmIncomeOccurrence(state,id,{accountId:v.accountId,date:v.date});if(kind==="recurrence")state=generateRecurringTransaction(state,id,v.date);if(kind==="shopping"){const pair=id.split("|");state=purchaseShoppingItem(state,pair[0],pair[1],{accountId:v.accountId,date:v.date});}if(kind==="goal")state=contributeToGoal(state,id,{fromAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date});if(kind==="card-payment")state=payCreditCard(state,id,{fromAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date,statementCycleId:v.statementCycleId||null});if(kind==="card-purchase")state=purchaseOnCreditCard(state,id,{amountCents:toCents(v.amount),date:v.date,description:v.description});save();render();}catch(err){$("#quick-error").textContent=err.message;}};
+ $("#quick-form").onsubmit=e=>{e.preventDefault();try{
+  const v=Object.fromEntries(new FormData(e.currentTarget).entries());
+  if(kind==="commitment")state=payCommitment(state,id,{accountId:v.accountId,date:v.date});
+  if(kind==="income")state=confirmIncomeOccurrence(state,id,{accountId:v.accountId,date:v.date});
+  if(kind==="recurrence")state=generateRecurringTransaction(state,id,v.date);
+  if(kind==="shopping"){const pair=id.split("|");state=purchaseShoppingItem(state,pair[0],pair[1],{accountId:v.accountId,date:v.date});}
+  if(kind==="goal")state=contributeToGoal(state,id,{fromAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date});
+  if(kind==="goal-withdraw")state=withdrawFromGoal(state,id,{toAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date});
+  if(kind==="card-payment")state=payCreditCard(state,id,{fromAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date,statementCycleId:v.statementCycleId||null});
+  if(kind==="card-purchase")state=purchaseOnCreditCard(state,id,{amountCents:toCents(v.amount),date:v.date,description:v.description});
+  save();render();
+ }catch(err){$("#quick-error").textContent=err.message;}};
 }
 
 

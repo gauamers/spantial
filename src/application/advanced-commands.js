@@ -1,5 +1,5 @@
-import { createTransaction } from "../domain/core/ledger.js";
-import { createCreditCard, createAsset, createRecurrenceRule, createShoppingList, createGoal, createProject, createProtectionPlan, createBudget, createShoppingPurchase, updateAssetValuation } from "../domain/credit/advanced-finance.js";
+import { calculateBalances, createTransaction, currentLocalISODate } from "../domain/core/ledger.js";
+import { createCreditCard, createAsset, createRecurrenceRule, createShoppingList, createGoal, createProject, createProtectionPlan, createBudget, createShoppingPurchase, updateAssetValuation, goalProgress } from "../domain/credit/advanced-finance.js";
 import { createCommitment } from "../domain/planning/commitments.js";
 import { createIncomeSource, createIncomeOccurrence } from "../domain/planning/income.js";
 import { appendAudit } from "../domain/core/financial-state.js";
@@ -46,15 +46,48 @@ export function purchaseShoppingItem(state,listId,itemId,input) {
   return appendAudit(next,"shopping-purchase","shoppingLists",listId,{itemId});
 }
 export function contributeToGoal(state,goalId,{fromAccountId,amountCents,date}) {
-  const goal=state.goals.find(g=>g.id===goalId);
-  if (!goal) throw new Error("Meta não encontrada.");
-  const already=state.transactions.filter(t=>t.goalId===goalId && t.status==="confirmed" && t.type==="transfer").reduce((n,t)=>n+t.amountCents,0);
-  if (amountCents>Math.max(0,goal.targetCents-already)) throw new Error("O aporte ultrapassa o valor restante da meta.");
-  if (!state.accounts.some(a=>a.id===fromAccountId) || !state.accounts.some(a=>a.id===goal.reserveAccountId)) throw new Error("Conta de origem ou reserva inexistente.");
+  const goal=state.goals.find(item=>item.id===goalId);
+  if (!goal || goal.active === false) throw new Error("Meta inactiva ou inexistente.");
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new RangeError("O aporte deve ser um valor positivo em centavos.");
+  const progress=goalProgress(goal,state.transactions);
+  if (amountCents>progress.remainingCents) throw new Error("O aporte ultrapassa o valor restante da meta.");
+  if (!state.accounts.some(account=>account.id===fromAccountId&&account.type!=="credit") ||
+      !state.accounts.some(account=>account.id===goal.reserveAccountId&&account.type==="reserve")) {
+    throw new Error("Conta de origem ou reserva inexistente.");
+  }
   const paymentId="goal-"+goal.id+"-"+date+"-"+amountCents;
-  if (state.transactions.some(t=>t.id===paymentId)) throw new Error("Este aporte já foi registado.");
-  const tx=createTransaction({id:paymentId,type:"transfer",status:"confirmed",amountCents,date,accountId:fromAccountId,destinationAccountId:goal.reserveAccountId,description:"Aporte: "+goal.name,goalId});
+  if (state.transactions.some(transaction=>transaction.id===paymentId)) throw new Error("Este aporte já foi registado.");
+  const tx=createTransaction({
+    id:paymentId,type:"transfer",status:"confirmed",amountCents,date,accountId:fromAccountId,
+    destinationAccountId:goal.reserveAccountId,description:"Aporte: "+goal.name,goalId
+  });
   return add(state,"transactions",tx,"goal-contribution");
+}
+export function withdrawFromGoal(state,goalId,{toAccountId,amountCents,date}) {
+  const goal=state.goals.find(item=>item.id===goalId);
+  if (!goal || goal.active === false) throw new Error("Meta inactiva ou inexistente.");
+  if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new RangeError("O resgate deve ser um valor positivo em centavos.");
+  if (toAccountId === goal.reserveAccountId ||
+      !state.accounts.some(account=>account.id===toAccountId&&account.type!=="credit") ||
+      !state.accounts.some(account=>account.id===goal.reserveAccountId&&account.type==="reserve")) {
+    throw new Error("Seleccione uma conta de destino diferente da conta de reserva.");
+  }
+  const progress=goalProgress(goal,state.transactions);
+  if (amountCents>progress.contributedCents) throw new Error("O resgate ultrapassa o valor actualmente acumulado nesta meta.");
+  const balances=calculateBalances(state.accounts,state.transactions,currentLocalISODate());
+  if ((balances[goal.reserveAccountId]??0)<amountCents) {
+    throw new Error("A conta de reserva não dispõe de saldo confirmado suficiente para este resgate.");
+  }
+  const transactionId="goal-withdrawal-"+goal.id+"-"+date+"-"+amountCents;
+  if (state.transactions.some(transaction=>transaction.id===transactionId)) {
+    throw new Error("Este resgate já foi registado.");
+  }
+  const tx=createTransaction({
+    id:transactionId,type:"transfer",status:"confirmed",amountCents,date,
+    accountId:goal.reserveAccountId,destinationAccountId:toAccountId,
+    description:"Resgate: "+goal.name,goalId
+  });
+  return add(state,"transactions",tx,"goal-withdrawal");
 }
 export function payCreditCard(state,cardId,{fromAccountId,amountCents,date,statementCycleId=null}) {
   const card=state.creditCards.find(c=>c.id===cardId);

@@ -133,9 +133,23 @@ export function createGoal(input) {
   return { id: input.id ?? id(), name: text(input.name,"Nome da meta"), targetCents: cents(input.targetCents), reserveAccountId: text(input.reserveAccountId,"Conta de reserva"), deadline: input.deadline ? date(input.deadline) : null, active: true, createdAt: input.createdAt ?? new Date().toISOString() };
 }
 export function goalProgress(goal, transactions) {
-  const contributed = transactions.filter(t => t.goalId === goal.id && t.status === "confirmed" && t.type === "transfer").reduce((n,t)=>n+t.amountCents,0);
-  return { contributedCents: contributed, remainingCents: Math.max(0,goal.targetCents-contributed), ratio: Math.min(1,contributed/goal.targetCents) };
+  if (!goal || !Number.isSafeInteger(goal.targetCents) || goal.targetCents <= 0) {
+    throw new RangeError("A meta precisa ter um valor-alvo positivo em centavos.");
+  }
+  if (!Array.isArray(transactions)) throw new TypeError("A lista de movimentações da meta é inválida.");
+  const linked = transactions.filter(transaction =>
+    transaction.goalId === goal.id && transaction.status === "confirmed" && transaction.type === "transfer"
+  );
+  const contributed = sumCents(linked, transaction => transaction.destinationAccountId === goal.reserveAccountId);
+  const withdrawn = sumCents(linked, transaction => transaction.accountId === goal.reserveAccountId);
+  const netContributed = Math.max(0, contributed - withdrawn);
+  return {
+    contributedCents: netContributed,
+    remainingCents: Math.max(0, goal.targetCents - netContributed),
+    ratio: Math.min(1, netContributed / goal.targetCents)
+  };
 }
+
 export function createProject(input) {
   return { id: input.id ?? id(), name: text(input.name,"Nome do projecto"), budgetCents: cents(input.budgetCents), goalId: input.goalId ?? null, status: "active", startDate: date(input.startDate), targetDate: input.targetDate ? date(input.targetDate) : null, notes: String(input.notes ?? "").slice(0,500) };
 }
