@@ -87,7 +87,8 @@ html.command-scroll-locked,body.command-menu-open{
 }#command-layer{overscroll-behavior:none!important;touch-action:pan-x pan-y}#nav-scrim.command-backdrop{touch-action:none!important}.command-center{
  height:min(850px,calc(100dvh - 20px))!important;
  max-height:calc(100dvh - 20px)!important;
-}.command-content{\n flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+}.command-content{
+ flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
  overscroll-behavior:none!important;padding:13px 18px 14px!important;scrollbar-width:none!important;
 }.command-content::-webkit-scrollbar{display:none!important}.command-menu-home{display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:100%!important;gap:10px!important}.command-menu-index-label{
  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
