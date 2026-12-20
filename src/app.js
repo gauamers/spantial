@@ -5,6 +5,7 @@ import { normalizeFormData, validateFieldDefinitions } from "./app/forms/field-c
 import { createWorkspaceFormController } from "./app/forms/workspace-form-controller.js";
 import { createEntryOperationsController } from "./app/entry-operations.js";
 import { createWorkspaceActionController } from "./app/workspace-action-controller.js";
+import { createGlobalSettingsRenderer } from "./app/settings/global-settings-renderer.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
@@ -497,11 +498,11 @@ const entryOperations = createEntryOperationsController({
 });
 const { openForm, openQuickAction } = entryOperations;
 
-function renderGlobalSettings(){
- const settings=readFinancialProfile(state);
- const options=(items,value)=>{const current=settings[value];const defined=current!==undefined&&current!==null&&current!=="";return (defined?"":'<option value="" selected>Não definido</option>')+items.map(([key,label])=>'<option value="'+key+'"'+(String(current??"")===key?" selected":"")+'>'+label+'</option>').join("");};
- return '<section class="global-settings"><header><p class="eyebrow">PERFIL FINANCEIRO GLOBAL</p><h2>Configuração central</h2><p>Estas premissas alimentam previsões, limites, alertas e planeamento nos restantes módulos. Altere-as quando a sua situação mudar.</p></header><form id="global-profile-form" class="global-settings-grid"><label>Situação actual<select name="employmentStatus">'+options([["employed","Empregado"],["self-employed","Trabalhador por conta própria"],["unemployed","Desempregado"],["student","Estudante"],["retired","Aposentado"],["mixed","Mais de uma situação"],["unknown","Ainda não definida"]],"employmentStatus")+'</select></label><label>Tipo de trabalho principal<select name="employmentType">'+options(EMPLOYMENT_TYPES,"employmentType")+'</select></label><label>Periodicidade de rendimento<select name="incomeFrequency">'+options([["weekly","Semanal"],["biweekly","Quinzenal"],["monthly","Mensal"],["variable","Variável"],["irregular","Irregular"]],"incomeFrequency")+'</select></label><label>Rendimento líquido mensal de referência (R$)<input name="referenceNetIncome" type="number" min="0" step="0.01" inputmode="decimal" value="'+(settings.referenceNetIncomeCents==null?"":(Number(settings.referenceNetIncomeCents)/100).toFixed(2))+'" placeholder="0,00"></label><label>Estabilidade do rendimento<select name="incomeStability">'+options([["stable","Estável"],["variable","Variável"],["seasonal","Sazonal"],["uncertain","Incerta"],["none","Sem rendimento actualmente"]],"incomeStability")+'</select></label><label>Pessoas sustentadas pelo orçamento<select name="householdSize">'+options(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)+(i===0?" pessoa":" pessoas")]),"householdSize")+'</select></label><label>Disciplina financeira<select name="discipline">'+options(DISCIPLINE_MODES,"discipline")+'</select></label><label>Modo de situação financeira<select name="financialMode">'+options([["normal","Normal"],["tight","Orçamento apertado"],["recovery","Recuperação de dívidas"],["emergency","Emergência / contenção"],["transition","Transição de trabalho ou renda"]],"financialMode")+'</select></label><label>Horizonte das previsões<select name="forecastMonths">'+options([["3","3 meses"],["6","6 meses"],["12","12 meses"],["18","18 meses"],["24","24 meses"]],"forecastMonths")+'</select></label><label>Meta inicial de reserva<select name="emergencyMonths">'+options([["1","1 mês"],["2","2 meses"],["3","3 meses"],["6","6 meses"],["9","9 meses"],["12","12 meses"]],"emergencyMonths")+'</select></label><div class="global-settings-actions"><p>Não precisa preencher tudo imediatamente. Valores desconhecidos devem permanecer indefinidos, não estimados pelo sistema.</p><button class="primary-button" type="submit">Guardar configuração global</button></div></form></section>';
-}
+const renderGlobalSettings = createGlobalSettingsRenderer({
+  readFinancialProfile,
+  employmentTypes: EMPLOYMENT_TYPES,
+  disciplineModes: DISCIPLINE_MODES
+});
 
 function render(){
  if(learningOpen){
@@ -523,7 +524,7 @@ function render(){
     calculateBalances, summarize, diagnoseState, projectUsage, assessProtection,
     cardAvailableLimit, cardStatement, buildFinancialSnapshot, state, month,
     money, esc, descriptors, titles, panel, rows, metric
-  })+renderWorkspace(state,active,month)+(active==="administration"?renderGlobalSettings():"");
+  })+renderWorkspace(state,active,month)+(active==="administration"?renderGlobalSettings(state):"");
  wireWorkspaceActions();
  $("#global-profile-form")?.addEventListener("submit",event=>{event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget).entries());state=updateFinancialProfile(state,values);save();notify("Configuração global actualizada.");render();});
  view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add));
