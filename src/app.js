@@ -189,11 +189,25 @@ const descriptors={
  "project":{title:"Projecto",collection:"projects",kind:"project",fields:[["name","Nome do projecto","text"],["budget","Orçamento (R$)","money"],["startDate","Início","date"],["targetDate","Prazo","date"]]},
 };
 const titles=Object.fromEntries(MODULES.map(m=>[m.id,m.label]));
-function save(){if(recoveryBlocked)throw Error("Importe um backup válido antes de voltar a gravar.");saveState(state);$("#storage-status").textContent="Salvo neste dispositivo";}
+let lastPersistedSnapshot=JSON.stringify(state);
+function save(){
+ if(recoveryBlocked)throw Error("Importe um backup válido antes de voltar a gravar.");
+ try{
+  saveState(state);
+  lastPersistedSnapshot=JSON.stringify(state);
+  $("#storage-status").textContent="Salvo neste dispositivo";
+  $("#storage-status").removeAttribute("data-error");
+ }catch(error){
+  if(lastPersistedSnapshot)state=JSON.parse(lastPersistedSnapshot);
+  $("#storage-status").textContent="Falha ao salvar";
+  $("#storage-status").dataset.error="true";
+  throw new Error("Não foi possível guardar os dados neste dispositivo. A última versão salva foi preservada. "+error.message);
+ }
+}
 if(!recoveryBlocked){
  try{
   const rollover=rolloverOverdueUtilityBills(state,new Date().toISOString().slice(0,10));
-  if(rollover.auditLog.length>state.auditLog.length){state=rollover;delete state.result;saveState(state);}
+  if(rollover.auditLog.length>state.auditLog.length){state=rollover;delete state.result;saveState(state);lastPersistedSnapshot=JSON.stringify(state);}
  }catch(error){console.warn("Não foi possível transportar automaticamente as contas vencidas:",error);}
 }
 function panel(title,body,action=""){return '<section class="panel"><div class="panel-head"><h2>'+title+'</h2>'+action+'</div>'+body+'</section>';}
@@ -728,16 +742,51 @@ function openWorkspaceForm(collection,recordId=null){
  const spec=getWorkspacePanel(collection);if(!spec)throw new Error("Formulário operacional não encontrado.");
  const record=recordId?getWorkspaceItems(state,collection).find(item=>item.id===recordId):null;
  if(recordId&&!record)throw new Error("Registo não encontrado.");
+ const returnFocus=document.activeElement;
  const heading=record?"Editar registo":"Novo registo";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-modal"><form class="dialog workspace-dialog" id="workspace-form"><div class="panel-head"><div><h2>'+heading+'</h2><p class="muted">'+esc(spec.title)+'</p></div><button type="button" class="icon-button" id="workspace-close">×</button></div><div class="workspace-form-grid">'+spec.fields.map(field=>workspaceField(field,record??{})).join("")+'</div><p class="form-error" id="workspace-error"></p><button type="submit" class="primary-button block">Guardar registo</button></form></div>');
- $("#workspace-close").onclick=()=>$("#workspace-modal").remove();
- $("#workspace-form").onsubmit=e=>{e.preventDefault();try{
-  const form=e.currentTarget;const data={};
+ view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-modal"><form class="dialog workspace-dialog" id="workspace-form" role="dialog" aria-modal="true" aria-labelledby="workspace-form-title" aria-describedby="workspace-form-description"><div class="panel-head"><div><h2 id="workspace-form-title">'+heading+'</h2><p class="muted" id="workspace-form-description">'+esc(spec.title)+'</p></div><button type="button" class="icon-button" id="workspace-close" aria-label="Fechar formulário">×</button></div><div class="workspace-form-grid">'+spec.fields.map(field=>workspaceField(field,record??{})).join("")+'</div><p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p><div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden><p>Existem alterações ainda não guardadas.</p><div class="action-row"><button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button><button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button></div></div><button type="submit" class="primary-button block">Guardar registo</button></form></div>');
+ const modal=$("#workspace-modal"),form=$("#workspace-form"),discard=$("#workspace-discard-confirm");
+ const initialValues=()=>spec.fields.map(field=>{
+  if(field.type==="multiselect")return [...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(input=>input.value).sort();
+  const input=form.elements.namedItem(field.key);
+  if(field.type==="checkbox")return Boolean(input?.checked);
+  return String(input?.value??"");
+ });
+ const initialSnapshot=JSON.stringify(initialValues());
+ const hasChanges=()=>JSON.stringify(initialValues())!==initialSnapshot;
+ const cleanup=()=>{
+  document.removeEventListener("keydown",onModalKeydown);
+  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+  else $("#main-content")?.focus({preventScroll:true});
+ };
+ const close=()=>{
+  if(hasChanges()){discard.hidden=false;$("#workspace-keep-editing").focus({preventScroll:true});return;}
+  modal.remove();cleanup();
+ };
+ const onModalKeydown=event=>{
+  if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return;}
+  if(event.key!=="Tab")return;
+  const focusable=[...form.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(item=>!item.hidden&&item.getClientRects().length);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ };
+ $("#workspace-close").onclick=close;
+ $("#workspace-keep-editing").onclick=()=>{discard.hidden=true;$("#workspace-close").focus({preventScroll:true});};
+ $("#workspace-discard-changes").onclick=()=>{modal.remove();cleanup();};
+ document.addEventListener("keydown",onModalKeydown);
+ requestAnimationFrame(()=>form.querySelector('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')?.focus({preventScroll:true}));
+ form.onsubmit=e=>{e.preventDefault();try{
+  const data={};
   for(const field of spec.fields){const input=form.elements.namedItem(field.key);if(!input)continue;let value;
    if(field.type==="multiselect")value=[...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(option=>option.value);
    else if(field.type==="checkbox")value=input.checked;
    else if(field.type==="money")value=String(input.value).trim()===""?0:toCents(input.value);
-   else if(field.type==="number")value=input.value===""?null:Number(input.value);
+   else if(field.type==="number"){
+    value=input.value===""?null:Number(input.value);
+    if(value!==null&&!Number.isFinite(value))throw new Error("O campo "+field.label+" precisa conter um número válido.");
+   }
    else value=String(input.value??"").trim();
    if(field.required&&(value===null||value===""||(field.type==="money"&&value<=0)||(field.type==="multiselect"&&value.length===0)))throw new Error("Preencha correctamente o campo "+field.label+".");
    data[field.key]=value;
@@ -748,8 +797,8 @@ function openWorkspaceForm(collection,recordId=null){
   const nextList=record?list.map(item=>item.id===recordId?nextRecord:item):[...list,nextRecord];
   const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};
   state=appendAudit(nextState,record?"workspace-record-updated":"workspace-record-created",collection,id,{fields:Object.keys(data)});
-  save();render();
- }catch(error){$("#workspace-error").textContent=error.message;}};
+  save();document.removeEventListener("keydown",onModalKeydown);render();
+ }catch(error){$("#workspace-error").textContent=error.message;$("#workspace-error").focus?.({preventScroll:true});}};
 }
 function openWorkspaceDelete(collection,recordId){
  const spec=getWorkspacePanel(collection);const item=getWorkspaceItems(state,collection).find(record=>record.id===recordId);if(!item)return;
