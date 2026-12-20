@@ -6,6 +6,35 @@ import { validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
 const moduleById = new Map(MODULES.map(module => [module.id, module]));
 const rows = [];
 const fieldTypes = new Map();
+const componentForField = {
+  text: "input[type=text]",
+  textarea: "textarea",
+  money: "input[type=number] (normalised to integer cents)",
+  number: "input[type=number]",
+  date: "custom-date-field",
+  month: "custom-month-field",
+  time: "input[type=time]",
+  select: "custom-select-field",
+  multiselect: "workspace-multiselect + workspace-option-grid",
+  checkbox: "input[type=checkbox]",
+  category: "category-select",
+  email: "input[type=email]",
+  tel: "input[type=tel]",
+  url: "input[type=url]"
+};
+const baseAreaComponents = [
+  "renderWorkspace",
+  "renderPanel",
+  ".workspace-area",
+  ".workspace-group",
+  ".workspace-panel-grid",
+  ".workspace-card",
+  ".workspace-card-toolbar",
+  ".workspace-preview",
+  ".workspace-record-list",
+  ".workspace-record",
+  ".workspace-record-actions"
+];
 const invalidFieldDefinitions = [];
 const unknownModules = [];
 const missingModules = [];
@@ -17,6 +46,7 @@ const slug = value => String(value ?? "area").normalize("NFD").replace(/[\u0300-
 for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
   if (!moduleById.has(moduleId)) unknownModules.push(moduleId);
   for (const [panelIndex, panel] of panels.entries()) {
+    const findingsStart = invalidFieldDefinitions.length;
     const collection = panel.collection ?? "";
     const base = `${moduleId}::${collection || "unmapped"}::${slug(panel.title)}`;
     const occurrence = (occurrences.get(base) ?? 0) + 1;
@@ -71,6 +101,40 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const owners = collectionOwners.get(collectionKey) ?? [];
     owners.push(id);
     collectionOwners.set(collectionKey, owners);
+    const areaFindings = invalidFieldDefinitions.slice(findingsStart)
+      .filter(issue => issue.areaId === id);
+    const componentSet = new Set(baseAreaComponents);
+    if (fields.length) {
+      componentSet.add("createWorkspaceFormController");
+      componentSet.add("validateFieldDefinitions");
+      componentSet.add("normalizeFormData");
+      componentSet.add(".workspace-form-grid");
+      componentSet.add(".workspace-field");
+    }
+    for (const field of fields) {
+      if (componentForField[field.type]) componentSet.add(componentForField[field.type]);
+      if (field.type === "select" || field.type === "category") componentSet.add("enhanceSelectInputs");
+      if (field.type === "date") componentSet.add("enhanceDateInputs");
+      if (field.type === "month") componentSet.add("enhanceMonthInputs");
+    }
+    const nativeControlTypes = new Set(["select", "category", "date", "month"]);
+    const usesNativeControls = fields.some(field => nativeControlTypes.has(field.type));
+    const dependencies = [
+      { layer: "module-presentation", file: "src/app/module-renderer.js", role: "module-specific or descriptor renderer" },
+      { layer: "workspace-view", file: "src/app/workspace-ui.js", role: "renderWorkspace and renderPanel" },
+      { layer: "state", file: "src/app.js", role: "application composition and current state" },
+      { layer: "form-controller", file: "src/app/forms/workspace-form-controller.js", role: "create/edit/delete/cancel and audit trail" },
+      { layer: "validation", file: "src/app/forms/field-contracts.js", role: "schema validation and value normalisation" },
+      { layer: "persistence", file: "src/infrastructure/storage.js", role: "canonical local persistence adapter" }
+    ];
+    if (usesNativeControls) {
+      dependencies.push({
+        layer: "native-controls",
+        file: "src/app/forms/native-controls.js",
+        role: "custom select/date/month controls"
+      });
+    }
+    const hasFormIssues = areaFindings.length > 0;
     rows.push({
       id,
       name: panel.title,
@@ -81,13 +145,30 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
       compositionSources: [panel.sourceFile ?? "unknown", "src/app/workspace-panels.js"],
       provenanceNote: panel.sourceFile ? "Origem preservada pelo factory que declarou a área; o ficheiro de composição final é adicional." : "Origem individual não identificada; requer investigação manual.",
       collection: collection ? `workspace.${collection}` : null,
-      components: [...new Set(fields.map(field => field.type))],
+      persistence: {
+        statePath: collection ? `financialWorkspace.${collection}` : null,
+        mode: "shared form controller + canonical save adapter",
+        auditTrail: "appendAudit is called for generic create/update/delete operations"
+      },
+      components: [...componentSet],
+      fieldComponents: [...new Set(fields.map(field => componentForField[field.type] ?? "unmapped-field-type"))],
       form: { exists: fields.length > 0, fieldCount: fields.length, fields },
-      dependencies: [...new Set([collection, ...fields.filter(field => field.options.length).map(field => `options:${field.key}`) ].filter(Boolean))],
-      auditStatus: "inventory-only",
-      findings: [],
+      dependencies,
+      auditStatus: hasFormIssues ? "schema-invalid" : "schema-valid-structural-only",
+      findings: areaFindings,
       corrections: [],
-      tests: []
+      tests: [
+        {
+          name: "validateFieldDefinitions",
+          status: hasFormIssues ? "failed" : "passed",
+          evidence: "Executed during npm run audit:areas for this composed panel schema."
+        },
+        {
+          name: "operational-area-audit.spec.js",
+          status: "scheduled-in-ci",
+          evidence: "Playwright opens and closes the composed form and checks field count, labels, controls and unique IDs; it does not certify CRUD/persistence."
+        }
+      ]
     });
   }
 }
