@@ -26,4 +26,5 @@ jobs:
           path: |
             test-results/
             SPANTIAL_IMPORTANT_INVENTORY.csv
+            SPANTIAL_OPERATIONAL_AREAS.json
           if-no-files-found: ignore
