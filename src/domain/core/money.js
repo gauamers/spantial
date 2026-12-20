@@ -1,5 +1,5 @@
 function decimalToCents(value) {
-  const match = String(value).trim().match(/^([+-]?)(\\d+)(?:\\.(\\d+))?(?:e([+-]?\\d+))?$/i);
+  const match = String(value).trim().match(/^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i);
   if (!match) throw new TypeError("Valor monetário inválido.");
   const sign = match[1] === "-" ? -1n : 1n;
   const whole = BigInt(match[2]);
@@ -24,18 +24,18 @@ function decimalToCents(value) {
 }
 
 function normaliseBrazilianInput(value) {
-  let raw = String(value).trim().replace(/R\\$/i, "").replace(/\\s/g, "");
+  let raw = String(value).trim().replace(/R\$/i, "").replace(/\s/g, "");
   if (!raw) throw new TypeError("Valor monetário inválido.");
   const negative = raw.startsWith("-");
   if (negative) raw = raw.slice(1);
   if (raw.includes(",")) {
-    if (!/^(?:\\d+|\\d{1,3}(?:\\.\\d{3})+),\\d{1,2}$/.test(raw)) {
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}$/.test(raw)) {
       throw new TypeError("Use um valor válido, como 150,00 ou 1.234,56.");
     }
-    raw = raw.replace(/\\./g, "").replace(",", ".");
-  } else if (/^\\d{1,3}(?:\\.\\d{3})+$/.test(raw)) {
-    raw = raw.replace(/\\./g, "");
-  } else if (!/^\\d+(?:\\.\\d{1,2})?$/.test(raw)) {
+    raw = raw.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(raw)) {
+    raw = raw.replace(/\./g, "");
+  } else if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) {
     throw new TypeError("Use até duas casas decimais, como 150,00.");
   }
   return (negative ? "-" : "") + raw;
