@@ -57,15 +57,15 @@ A previsão de fluxo de caixa usava um acumulador de saldo independente do livro
 
 ## Resultados de teste
 
-### Confirmados no HEAD auditado
-No commit `febcfb24e2421eee8a2329728e90341ed80c15a1`:
-- `npm test`: **137 testes aprovados, 0 falhas**.
+### Confirmados no código desta tranche
+No código do commit `79f847a5ecdad5c03594340f85886c59d9638ff3`:
+- `npm test`: **141 testes aprovados, 0 falhas**.
 - `npm run check`: validação sintáctica concluída.
 - Workflow de verificação: sucesso.
-- GitHub Pages: build e publicação concluídos com sucesso.
+- O workflow Playwright/CI e a publicação Pages do HEAD documental mais recente ainda estão em execução.
 
 ### Pendente
-- O job Playwright do CI ainda está em execução; o fluxo E2E de resgate de meta permanece não confirmado.
+- O job Playwright do CI ainda está em execução; os fluxos E2E, incluindo resgate de meta, permanecem não confirmados.
 - Não foi executada auditoria automatizada axe/WCAG completa, nem testes Firefox/WebKit.
 
 ## Critérios de aceitação não satisfeitos
