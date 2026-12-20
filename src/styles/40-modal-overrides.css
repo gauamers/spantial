@@ -467,33 +467,12 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 .modal-backdrop>.workspace-dialog .workspace-field-checkbox>span{
   grid-column:2;grid-row:1;justify-self:start;align-self:center;min-width:0;
 }
-.modal-backdrop>.dialog:not(.workspace-dialog){
-  box-sizing:border-box!important;width:min(100%,720px)!important;
-  max-width:calc(100vw - 20px)!important;
-  max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px))!important;
-  overflow-x:hidden!important;overflow-y:auto!important;
-  overscroll-behavior:contain!important;scrollbar-gutter:stable;
+/* Checkbox controls and captions share one aligned row. */
+.modal-backdrop>.workspace-dialog .workspace-field-checkbox>input[type="checkbox"]{
+  grid-column:1;grid-row:1;justify-self:start;align-self:center;
 }
-.modal-backdrop>.dialog:not(.workspace-dialog)>.panel-head{
-  position:sticky!important;top:0!important;z-index:4!important;
-  flex:0 0 auto!important;background:#1b1b1b!important;
-}
-.modal-backdrop>.dialog:not(.workspace-dialog)>button[type="submit"],
-.modal-backdrop>.dialog:not(.workspace-dialog)>.primary-button.block{
-  position:sticky!important;bottom:0!important;z-index:4!important;
-  flex:0 0 auto!important;margin-top:10px!important;
+.modal-backdrop>.workspace-dialog .workspace-field-checkbox>span{
+  grid-column:2;grid-row:1;justify-self:start;align-self:center;min-width:0;
 }
 .modal-backdrop>.workspace-dialog{container-type:inline-size}
-.modal-backdrop>.workspace-dialog>.workspace-form-grid{
-  flex:1 1 auto!important;min-height:0!important;max-height:100%!important;
-  overflow:auto!important;overscroll-behavior:contain!important;scrollbar-gutter:stable;
-}
-.modal-backdrop>.workspace-dialog>button[type="submit"]{
-  position:sticky!important;bottom:0!important;z-index:3!important;
-  flex:0 0 auto!important;margin-top:8px!important;
-}
 .dialog-form-fields{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
-@media(max-width:640px){
-  .modal-backdrop{align-items:flex-start!important;padding-top:max(10px,env(safe-area-inset-top))!important;padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
-}
-@media(max-height:560px){.modal-backdrop{align-items:flex-start!important}}
