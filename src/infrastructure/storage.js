@@ -8,6 +8,14 @@ const KEY = "financial-power.v1";
 const BACKUP_KEY = "financial-power.recovery-backup.v1";
 const LEGACY_KEYS = ["porquinho.financeiro.v4", "porquinho.financeiro.v3", "porquinho.financeiro.v2", "porquinho.financeiro.v1"];
 
+function resolveStorage(storage) {
+  const target = storage ?? globalThis.localStorage;
+  if (!target || typeof target.getItem !== "function" || typeof target.setItem !== "function") {
+    throw new Error("O armazenamento local não está disponível neste navegador.");
+  }
+  return target;
+}
+
 function migrateV1ToV2(old) {
   return {
     ...createEmptyState(), ...old, schemaVersion: 2,
@@ -81,8 +89,9 @@ export function validateState(data) {
   for (const goal of data.goals) if (!accountIds.has(goal.reserveAccountId)) throw new Error("Meta aponta para uma conta de reserva inexistente.");
   return data;
 }
-export function loadState(storage = globalThis.localStorage) {
+export function loadState(storage) {
   try {
+    storage = resolveStorage(storage);
     let raw = storage.getItem(KEY);
     let sourceKey = KEY;
     if (raw === null) {
@@ -117,7 +126,8 @@ export function loadState(storage = globalThis.localStorage) {
     return { state: null, status: "recovery-required", warning: error.message };
   }
 }
-export function saveState(state, storage = globalThis.localStorage) {
+export function saveState(state, storage) {
+  storage = resolveStorage(storage);
   validateState(state);
   const raw = JSON.stringify(state);
   const previous = storage.getItem(KEY);
@@ -140,14 +150,15 @@ export function parseImport(raw) {
   validateState(migrated);
   return migrated;
 }
-export function restoreBackup(raw, storage = globalThis.localStorage) {
+export function restoreBackup(raw, storage) {
+  storage = resolveStorage(storage);
   const migrated = parseImport(raw);
   const previous = storage.getItem(KEY);
   if (previous !== null) storage.setItem(BACKUP_KEY, previous);
   storage.setItem(KEY, JSON.stringify(migrated));
   return migrated;
 }
-export function readRecoveryBackup(storage = globalThis.localStorage) { return storage.getItem(BACKUP_KEY); }
+export function readRecoveryBackup(storage) { return resolveStorage(storage).getItem(BACKUP_KEY); }
 export function diagnoseState(state) {
   const issues = [];
   const report = (severity, code, message, entityId = null) => {
