@@ -72,7 +72,6 @@ html{font-size:calc((100%) * var(--spatial-text-scale));-webkit-text-size-adjust
  pointer-events:none;
 }#command-layer #nav-scrim.command-backdrop{
  z-index:1!important;
- pointer-events:auto!important;
  background:transparent!important;
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
@@ -212,12 +211,12 @@ label:has(> input[type="checkbox"]),label:has(> input[type="radio"]),.dialog lab
 
 /* The command layer and panel must include padding/borders in narrow viewport widths. */
 #command-layer{
-  box-sizing:border-box!important;
-  width:100vw!important;
-  max-width:100vw!important;
-  overflow-x:clip!important;
+  box-sizing:border-box;
+  width:100vw;
+  max-width:100vw;
+  overflow-x:clip;
 }
 #command-layer>.command-center{
-  box-sizing:border-box!important;
-  max-width:100%!important;
+  box-sizing:border-box;
+  max-width:100%;
 }

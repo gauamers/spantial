@@ -307,11 +307,13 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
  max-width:100%!important;
  min-width:0!important;
  height:auto!important;
- max-height:none!important;
+ max-height:min(280px,34dvh)!important;
  gap:5px 4px!important;
  margin:0!important;
  padding:0!important;
- overflow:visible!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
 }.modal-backdrop>.workspace-dialog .workspace-option{
  display:grid!important;
  grid-template-columns:17px minmax(0,1fr)!important;
@@ -456,12 +458,4 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 }
 
 
-/* Long multiselects scroll internally; labels and the submit action remain reachable. */
-.modal-backdrop>.workspace-dialog .workspace-option-grid{
-  box-sizing:border-box!important;
-  max-height:min(280px,34dvh)!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain!important;
-  scrollbar-width:thin!important;
-}
+
