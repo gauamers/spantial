@@ -478,7 +478,9 @@ export const WORKSPACE_PANELS = Object.freeze(Object.fromEntries(
     moduleId,
     Object.freeze([...panels, ...(DEEPER_LIFE_PANELS[moduleId] ?? []), ...(EXTENDED_WORKSPACE_PANELS[moduleId] ?? [])].map(panel => Object.freeze({
       ...panel,
-      fields: Object.freeze([...panel.fields, F("checklistTags","Marque todas as opções aplicáveis","multiselect",LIFE_CHECK_OPTIONS)])
+      fields: Object.freeze(panel.collection === "lifeAdminChecklist"
+        ? [...panel.fields, F("checklistTags","Classificações aplicáveis","multiselect",LIFE_CHECK_OPTIONS)]
+        : [...panel.fields])
     })))
   ])
 ));
