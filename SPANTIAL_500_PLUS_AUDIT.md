@@ -8,7 +8,7 @@ Ramo auditado: `main`
 
 A revisão examinou a árvore completa do repositório (75 ficheiros), os 15 módulos de utilizador, o catálogo de 200 áreas operacionais, camadas de domínio/aplicação/infraestrutura, interface, estilos, documentação, testes unitários e fluxos E2E existentes.
 
-**A meta de 500 melhorias não foi alcançada.** Esta tranche regista 62 alterações funcionais e distintas. Não foram contadas repetições de CSS por selector, alterações de formatação ou linhas de documentação como melhorias independentes. O número é deliberadamente inferior à meta e não constitui aprovação final do produto.
+**A meta de 500 melhorias não foi alcançada.** Esta tranche regista 65 alterações funcionais e distintas. Não foram contadas repetições de CSS por selector, alterações de formatação ou linhas de documentação como melhorias independentes. O número é deliberadamente inferior à meta e não constitui aprovação final do produto.
 
 A arquitectura de exactamente 15 módulos foi preservada. Nenhum módulo operacional foi criado ou removido.
 
@@ -46,6 +46,10 @@ A arquitectura de exactamente 15 módulos foi preservada. Nenhum módulo operaci
 - **Acessibilidade avançada:** existem melhorias de foco e modais, mas não foi feita uma auditoria automatizada WCAG/axe completa nem uma verificação manual integral com leitor de ecrã.
 - **Integração de ponta a ponta:** não existe ainda uma matriz Playwright exaustiva que percorra todos os fluxos financeiros e as interacções entre os 15 módulos.
 - **Segurança:** foi analisada a fronteira de persistência e a validação de registos; CSP, política de permissões e testes sistemáticos de XSS ainda precisam de uma auditoria própria.
+
+### Segunda descoberta financeira: capacidade de parcelamento
+
+A criação de planos parcelados calculava o limite comprometido somando compras confirmadas e pendentes, mas não descontava pagamentos de cartão já confirmados. Isso podia rejeitar uma compra parcelada mesmo depois de parte da fatura ter sido paga. O cálculo foi corrigido para deduzir pagamentos confirmados e manter a comparação em aritmética inteira exacta. Também foram adicionadas validações para totais com juros fora da precisão segura, descrição vazia e IDs de plano repetidos. A CI deste conjunto ainda está pendente.
 
 ### Descoberta adicional após a auditoria inicial
 
