@@ -54,12 +54,20 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const id = occurrence === 1 ? base : `${base}::${occurrence}`;
     if (!collection) missingCollections.push(id);
     const seenFieldKeys = new Set();
+    const sourceFields = Array.isArray(panel.fields) ? panel.fields : [];
+    if (panel.fields != null && !Array.isArray(panel.fields)) {
+      invalidFieldDefinitions.push({ areaId: id, issue: "fields-not-array" });
+    }
     try {
-      validateFieldDefinitions(panel.fields ?? []);
+      validateFieldDefinitions(sourceFields);
     } catch (error) {
       invalidFieldDefinitions.push({ areaId: id, issue: "shared-form-contract", message: error.message });
     }
-    const fields = (panel.fields ?? []).map((field, fieldIndex) => {
+    const fields = sourceFields.map((rawField, fieldIndex) => {
+      const field = rawField && typeof rawField === "object" && !Array.isArray(rawField) ? rawField : {};
+      if (field !== rawField) {
+        invalidFieldDefinitions.push({ areaId: id, fieldIndex, issue: "field-definition-not-object" });
+      }
       const type = field.type ?? "text";
       fieldTypes.set(type, (fieldTypes.get(type) ?? 0) + 1);
       if (typeof field.key !== "string" || !field.key.trim()) {
@@ -79,14 +87,18 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
       }
       if (options.length) {
         const values = new Set();
-        options.forEach(([value, label], optionIndex) => {
-          if (value == null || String(value).trim() === "" || label == null || String(label).trim() === "") {
+        options.forEach((option, optionIndex) => {
+          const value = Array.isArray(option) ? option[0] : null;
+          const label = Array.isArray(option) ? option[1] : null;
+          if (!Array.isArray(option) || option.length < 2 ||
+              value == null || String(value).trim() === "" ||
+              label == null || String(label).trim() === "") {
             invalidFieldDefinitions.push({ areaId: id, fieldIndex, optionIndex, fieldKey: field.key ?? null, issue: "invalid-option" });
           }
-          if (values.has(String(value))) {
+          if (value != null && values.has(String(value))) {
             invalidFieldDefinitions.push({ areaId: id, fieldIndex, optionIndex, fieldKey: field.key ?? null, issue: "duplicate-option-value" });
           }
-          values.add(String(value));
+          if (value != null) values.add(String(value));
         });
       }
       return {
