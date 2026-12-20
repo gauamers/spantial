@@ -25,7 +25,7 @@ const S={
  income:[F("source","Origem do dinheiro","text",null,true),F("kind","Tipo","select",O([["gig","Bico"],["sale","Venda"],["gift","Presente"],["refund","Reembolso"],["bonus","Prémio"],["other","Outro"]])),F("expectedCents","Valor previsto","money"),F("receivedCents","Valor recebido","money"),F("receivedDate","Data recebida","date"),F("status","Estado","select",O([["pending","A conferir"],["partial","Parcial"],["confirmed","Conferido"]])),F("purpose","Finalidade"),F("notes","Detalhes","textarea")],
  analysis:[F("title","Análise","text",null,true),F("date","Data","date",null,true),F("category","Categoria analisada"),F("amountCents","Valor envolvido","money"),F("evidence","Evidências consultadas","textarea"),F("conclusion","Conclusão","textarea")]
 };
-const P=(title,description,collection,group,schema)=>Object.freeze({title,description,collection,group,fields:Object.freeze(S[schema])});
+const P=(title,description,collection,group,schema)=>Object.freeze({title,description,collection,group,fields:Object.freeze(S[schema]),sourceFile:"src/app/expanded-workspace-panels.js"});
 export const ADDITIONAL_WORKSPACE_PANELS=Object.freeze({
  overview:[
   P("Perfil financeiro pessoal","Fotografia de referência da situação e das prioridades actuais.","personalProfiles","Resultado e posição financeira","record"),

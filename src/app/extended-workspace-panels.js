@@ -8,7 +8,7 @@ const MO=(key,label,required=false)=>F(key,label,"month",null,required);
 const C=(key,label)=>F(key,label,"checkbox");
 const A=(key,label)=>F(key,label,"textarea");
 const PANEL=(title,description,collection,group,fields)=>Object.freeze({
- title,description,collection,group,fields:Object.freeze(fields)
+ title,description,collection,group,fields:Object.freeze(fields),sourceFile:"src/app/extended-workspace-panels.js"
 });
 const yesNo=[["yes","Sim"],["no","Não"]];
 const priority=[["high","Alta"],["medium","Média"],["low","Baixa"]];
