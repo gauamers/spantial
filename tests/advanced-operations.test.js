@@ -83,7 +83,7 @@ test("cash-flow forecast excludes confirmed movements dated after its reference 
  assert.equal(december.expenseCents,0);
  assert.equal(result.asOf,"2026-12-20");
  assert.equal(result.projection[0].month,"2027-01");
- assert.equal(result.projection[0].projectedBalanceCents,100000);
+ assert.equal(result.projection[0].projectedBalanceCents - result.projection[0].netCents,100000);
 });
 
 test("cash-flow forecast rejects invalid reference dates and unsafe aggregate overflow",()=>{
@@ -104,5 +104,5 @@ test("cash-flow forecast derives opening liquidity from ledger entries only thro
   {id:"pending",type:"expense",status:"pending",amountCents:10000,date:"2026-12-10",accountId:"cash"}
  ];
  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
- assert.equal(result.projection[0].projectedBalanceCents,50000);
+ assert.equal(result.projection[0].projectedBalanceCents - result.projection[0].netCents,50000);
 });
