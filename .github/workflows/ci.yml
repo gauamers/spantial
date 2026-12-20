@@ -16,6 +16,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
       - run: npm run check
+      - run: npm run audit:areas
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
