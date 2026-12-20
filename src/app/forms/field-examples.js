@@ -38,7 +38,7 @@ export function exampleForField(fieldLabel, input) {
   if (/cargo|funcao|profissao|ocupacao/.test(label)) return "Ex.: Operador de caixa";
   if (/nome/.test(label)) return "Ex.: Maria Silva";
   if (/descricao|detalhes|historico/.test(label)) return "Ex.: Compra de supermercado";
-  if (/observacao|anotacao|nota|comentario/.test(label)) return "Ex.: Pagamento previsto para dia 10";
+  if (/observacao|observacoes|anotacao|anotacoes|nota|comentario|comentarios/.test(label)) return "Ex.: Pagamento previsto para dia 10";
   if (/categoria/.test(label)) return "Ex.: Alimentação";
   if (/produto|item|bem|servico/.test(label)) return "Ex.: Cadeira de escritório";
   if (/fornecedor|loja|estabelecimento/.test(label)) return "Ex.: Papelaria Central";
