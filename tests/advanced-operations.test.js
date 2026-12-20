@@ -68,3 +68,41 @@ test("card cycle calculates closing and due dates and holds capacity for future 
  assert.equal(cardAvailableLimit(card,tx),75000);
  assert.equal(cardStatementForDate(card,[], "2026-12-01").purchasesCents,0);
 });
+
+
+test("cash-flow forecast excludes confirmed movements dated after its reference date",()=>{
+ const state=createEmptyState();
+ state.transactions=[
+  {id:"past-income",type:"income",status:"confirmed",amountCents:100000,date:"2026-12-02",accountId:"cash"},
+  {id:"future-income",type:"income",status:"confirmed",amountCents:900000,date:"2026-12-21",accountId:"cash"},
+  {id:"future-expense",type:"expense",status:"confirmed",amountCents:700000,date:"2026-12-22",accountId:"cash"}
+ ];
+ const result=forecastCashFlow(state,{months:2,asOf:"2026-12-20"});
+ const december=result.history.find(row=>row.month==="2026-12");
+ assert.equal(december.incomeCents,100000);
+ assert.equal(december.expenseCents,0);
+ assert.equal(result.asOf,"2026-12-20");
+ assert.equal(result.projection[0].month,"2027-01");
+ assert.equal(result.projection[0].projectedBalanceCents,100000);
+});
+
+test("cash-flow forecast rejects invalid reference dates and unsafe aggregate overflow",()=>{
+ const state=createEmptyState();
+ assert.throws(()=>forecastCashFlow(state,{asOf:"2026-02-30"}),/referência/i);
+ state.transactions=[
+  {id:"a",type:"income",status:"confirmed",amountCents:Number.MAX_SAFE_INTEGER,date:"2026-12-01",accountId:"cash"},
+  {id:"b",type:"income",status:"confirmed",amountCents:1,date:"2026-12-02",accountId:"cash"}
+ ];
+ assert.throws(()=>forecastCashFlow(state,{asOf:"2026-12-20"}),/inteiro seguro/i);
+});
+
+test("cash-flow forecast derives opening liquidity from ledger entries only through the reference date",()=>{
+ const state=createEmptyState();
+ state.transactions=[
+  {id:"income",type:"income",status:"confirmed",amountCents:50000,date:"2026-12-01",accountId:"cash"},
+  {id:"future",type:"income",status:"confirmed",amountCents:90000,date:"2026-12-25",accountId:"cash"},
+  {id:"pending",type:"expense",status:"pending",amountCents:10000,date:"2026-12-10",accountId:"cash"}
+ ];
+ const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+ assert.equal(result.projection[0].projectedBalanceCents,50000);
+});
