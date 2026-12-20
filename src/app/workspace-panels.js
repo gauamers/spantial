@@ -1,5 +1,5 @@
-import { ADDITIONAL_WORKSPACE_PANELS } from "./expanded-workspace-panels.js?v=200-areas-20261218-r3";
-import { EXTENDED_WORKSPACE_PANELS } from "./extended-workspace-panels.js?v=200-areas-20261218-r2";
+import { ADDITIONAL_WORKSPACE_PANELS } from "./expanded-workspace-panels.js";
+import { EXTENDED_WORKSPACE_PANELS } from "./extended-workspace-panels.js";
 
 const F = (key, label, type = "text", options = null, required = false) =>
   Object.freeze({ key, label, type, options, required });

@@ -4,7 +4,7 @@ import { getCardCycleStatements, analyseSeasonalSpending, inventoryExpiryReport 
 import { calculateBalances, currentLocalISODate, isISODate, isISOMonth } from "../domain/core/ledger.js";
 import { formatMoney, assertSafeIntegerCents } from "../domain/core/money.js";
 
-import { WORKSPACE_PANELS } from "./workspace-panels.js?v=select-overlay-20261220-r1";
+import { WORKSPACE_PANELS } from "./workspace-panels.js";
 import { TRANSACTION_CATEGORIES } from "../domain/finance-catalog.js";
 export { WORKSPACE_PANELS };
 
@@ -44,7 +44,7 @@ function getMonthlyFlowSeries(state, referenceMonth, count = 6) {
       label: date.toLocaleDateString("pt-BR", { month: "short", timeZone: "UTC" }).replace(".", ""),
       income,
       expense,
-      net: income - expense
+      net: addCents(income, -expense)
     };
   });
 }
@@ -110,7 +110,7 @@ function renderCategoryBars(transactions, month) {
     totals.set(category, addCents(totals.get(category) || 0, item.amountCents));
   }
   const rows = [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
-  const total = rows.reduce((sum, item) => sum + item[1], 0);
+  const total = rows.reduce((sum, item) => addCents(sum, item[1]), 0);
   if (!rows.length || !total) {
     return '<div class="visual-empty">Ainda não há despesas confirmadas suficientes neste mês para desenhar a distribuição.</div>';
   }

@@ -3,11 +3,11 @@ import { calculateBalances, summarize } from "./domain/core/ledger.js";
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
-import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js?v=learning-guides-20261218-r2";
+import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
-import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js?v=quality-modal-20261220-r1";
-import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment } from "./application/advanced-commands.js";
+import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js";
+import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment, generateRecurringTransaction, purchaseShoppingItem } from "./application/advanced-commands.js";
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
 import { createCommitment } from "./domain/planning/commitments.js";
@@ -15,7 +15,6 @@ import { assessProtection, cardAvailableLimit, cardStatement } from "./domain/cr
 import { buildFinancialSnapshot } from "./domain/analytics/financial-snapshot.js";
 import { previewLegacyImport, validateLegacyImport } from "./domain/migration/legacy-import.js";
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
-import { generateRecurringTransaction, purchaseShoppingItem } from "./application/advanced-commands.js";
 import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, forecastCashFlow, simulateDebtAmortization } from "./domain/operations/advanced-operations.js";
 import { applyCardFinanceCharges, rolloverOverdueUtilityBills, recordMeterReading, reconcileUtilityBillToMeter, getCardCycleStatements, receiveInventoryBatch, consumeInventoryFEFO, reverseTransactionWithAudit, editTransactionWithAudit } from "./domain/operations/reconciliation.js";
 
