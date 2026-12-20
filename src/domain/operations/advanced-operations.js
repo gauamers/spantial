@@ -1,4 +1,5 @@
-import { createTransaction, isISODate } from "../core/ledger.js";
+import { createTransaction, isISODate, currentLocalISODate, calculateBalances } from "../core/ledger.js";
+import { assertSafeIntegerCents } from "../core/money.js";
 import { appendAudit } from "../core/financial-state.js";
 
 const DAY = 86400000;
@@ -197,62 +198,86 @@ export function recordStockMovement(state, {
   });
 }
 
-export function forecastCashFlow(state, { months = 6, incomePercent = 0, expensePercent = 0, referenceIncomeCents = null } = {}) {
-  if (!Number.isInteger(months) || months < 1 || months > 36) throw new RangeError("Horizonte deve ter entre 1 e 36 meses.");
+export function forecastCashFlow(state, {
+  months = 6, incomePercent = 0, expensePercent = 0,
+  referenceIncomeCents = null, asOf = currentLocalISODate()
+} = {}) {
+  if (!Number.isInteger(months) || months < 1 || months > 36) {
+    throw new RangeError("Horizonte deve ter entre 1 e 36 meses.");
+  }
   if (![incomePercent, expensePercent].every(value => Number.isFinite(value) && value >= -100 && value <= 500)) {
     throw new RangeError("Variações devem estar entre -100% e 500%.");
   }
-  const now = new Date();
+  if (!isISODate(asOf)) throw new TypeError("Data de referência da previsão inválida.");
+  if (!state || !Array.isArray(state.accounts) || !Array.isArray(state.transactions)) {
+    throw new TypeError("A previsão exige contas e movimentações válidas.");
+  }
+  if (referenceIncomeCents !== null && (!Number.isSafeInteger(referenceIncomeCents) || referenceIncomeCents < 0)) {
+    throw new RangeError("Rendimento de referência inválido.");
+  }
+
+  const [referenceYear, referenceMonth] = asOf.split("-").map(Number);
   const periods = [];
   for (let offset = 11; offset >= 0; offset--) {
-    const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+    const date = new Date(Date.UTC(referenceYear, referenceMonth - 1 - offset, 1));
     periods.push(iso(date).slice(0, 7));
   }
-  const confirmed = (state.transactions ?? []).filter(tx =>
-    tx.status === "confirmed" && tx.type !== "transfer" && isISODate(tx.date));
+
+  const confirmed = state.transactions.filter(tx =>
+    tx.status === "confirmed" &&
+    (tx.type === "income" || tx.type === "expense") &&
+    isISODate(tx.date) &&
+    tx.date <= asOf &&
+    Number.isSafeInteger(tx.amountCents) &&
+    tx.amountCents >= 0
+  );
+  const sumMonth = (month, type) => confirmed
+    .filter(tx => tx.type === type && tx.date.startsWith(month))
+    .reduce((sum, tx) => assertSafeIntegerCents(sum + tx.amountCents), 0);
   const history = periods.map(month => ({
     month,
-    incomeCents: confirmed.filter(tx => tx.type === "income" && tx.date.startsWith(month)).reduce((sum, tx) => sum + tx.amountCents, 0),
-    expenseCents: confirmed.filter(tx => tx.type === "expense" && tx.date.startsWith(month)).reduce((sum, tx) => sum + tx.amountCents, 0)
+    incomeCents: sumMonth(month, "income"),
+    expenseCents: sumMonth(month, "expense")
   }));
   const populated = history.filter(row => row.incomeCents > 0 || row.expenseCents > 0);
   const recent = history.slice(-6);
-  const avg = key => recent.reduce((sum, row) => sum + row[key], 0) / recent.length;
-  if (referenceIncomeCents !== null && (!Number.isSafeInteger(referenceIncomeCents) || referenceIncomeCents < 0)) throw new RangeError("Rendimento de referência inválido.");
+  const avg = key => recent.reduce((sum, row) => assertSafeIntegerCents(sum + row[key]), 0) / recent.length;
   const historicalIncomeCents = avg("incomeCents");
-  const incomeBasis = populated.some(row => row.incomeCents > 0) ? "history" : referenceIncomeCents > 0 ? "profile" : "history";
+  const incomeBasis = populated.some(row => row.incomeCents > 0)
+    ? "history"
+    : referenceIncomeCents > 0 ? "profile" : "history";
   const averageIncomeCents = incomeBasis === "profile" ? referenceIncomeCents : historicalIncomeCents;
   const averageExpenseCents = avg("expenseCents");
-  const balances = Object.values((awaitlessBalances(state)));
-  let projectedCents = balances.reduce((sum, value) => sum + value, 0);
-  const adjustedIncome = Math.round(averageIncomeCents * (1 + incomePercent / 100));
-  const adjustedExpense = Math.round(averageExpenseCents * (1 + expensePercent / 100));
+
+  const balances = Object.values(calculateBalances(state.accounts, state.transactions, asOf));
+  const openingProjection = balances.reduce((sum, value) => assertSafeIntegerCents(sum + value), 0);
+  let projectedCents = openingProjection;
+  const adjustedIncome = assertSafeIntegerCents(Math.round(averageIncomeCents * (1 + incomePercent / 100)));
+  const adjustedExpense = assertSafeIntegerCents(Math.round(averageExpenseCents * (1 + expensePercent / 100)));
+  const netCents = assertSafeIntegerCents(adjustedIncome - adjustedExpense);
   const projection = [];
   for (let index = 1; index <= months; index++) {
-    projectedCents += adjustedIncome - adjustedExpense;
-    const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + index, 1));
-    projection.push({ month: iso(date).slice(0, 7), incomeCents: adjustedIncome, expenseCents: adjustedExpense, netCents: adjustedIncome - adjustedExpense, projectedBalanceCents: projectedCents });
+    projectedCents = assertSafeIntegerCents(projectedCents + netCents);
+    const date = new Date(Date.UTC(referenceYear, referenceMonth - 1 + index, 1));
+    projection.push({
+      month: iso(date).slice(0, 7),
+      incomeCents: adjustedIncome,
+      expenseCents: adjustedExpense,
+      netCents,
+      projectedBalanceCents: projectedCents
+    });
   }
   return {
-    history, projection, incomeBasis, averageIncomeCents: Math.round(averageIncomeCents),
-    averageExpenseCents: Math.round(averageExpenseCents), sampleMonths: populated.length,
+    asOf,
+    history,
+    projection,
+    incomeBasis,
+    averageIncomeCents: Math.round(averageIncomeCents),
+    averageExpenseCents: Math.round(averageExpenseCents),
+    sampleMonths: populated.length,
     confidence: populated.length >= 6 ? "moderate" : populated.length >= 3 ? "low" : "insufficient",
     finalBalanceCents: projectedCents
   };
-}
-
-function awaitlessBalances(state) {
-  const balances = Object.fromEntries(state.accounts.map(account => [account.id, account.openingBalanceCents ?? 0]));
-  for (const tx of state.transactions) {
-    if (tx.status !== "confirmed") continue;
-    if (tx.type === "income") balances[tx.accountId] = (balances[tx.accountId] ?? 0) + tx.amountCents;
-    if (tx.type === "expense") balances[tx.accountId] = (balances[tx.accountId] ?? 0) - tx.amountCents;
-    if (tx.type === "transfer") {
-      balances[tx.accountId] = (balances[tx.accountId] ?? 0) - tx.amountCents;
-      balances[tx.destinationAccountId] = (balances[tx.destinationAccountId] ?? 0) + tx.amountCents;
-    }
-  }
-  return balances;
 }
 
 export function simulateDebtAmortization(liabilities, {
