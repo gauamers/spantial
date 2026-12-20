@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { MODULES } from "../src/app/module-registry.js";
 import { WORKSPACE_ARRAYS, createEmptyFinancialWorkspace } from "../src/domain/financial-workspace.js";
 import { createEmptyState } from "../src/domain/financial-state.js";
+import { currentLocalISODate } from "../src/domain/ledger.js";
 import { WORKSPACE_PANELS, getWorkspacePanel, getWorkspaceItems, renderWorkspace } from "../src/app/workspace-ui.js";
 
 test("each canonical module renders operational controls instead of a legacy heading inventory", () => {
@@ -194,4 +195,17 @@ test("intelligence forecast scenario control has explicit preset assumptions", (
   assert.match(html, /forecast-scenario/);
   assert.match(html, /forecast-income/);
   assert.match(html, /forecast-expense/);
+});
+
+test("overview reserve gauge excludes confirmed transactions dated after the local reference date",()=>{
+  const state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:10000,currency:"BRL"});
+  state.financialWorkspace.reservePlans=[{id:"emergency",name:"Reserva",targetCents:100000,active:true}];
+  const now=new Date();
+  const future=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12,0,0);
+  const futureDate=currentLocalISODate(future);
+  state.transactions=[{id:"future-reserve",type:"income",status:"confirmed",amountCents:90000,date:futureDate,accountId:"reserve"}];
+  const html=renderWorkspace(state,"overview",currentLocalISODate().slice(0,7));
+  assert.match(html,/--gauge-value:10\.00%/);
+  assert.doesNotMatch(html,/--gauge-value:100\.00%/);
 });
