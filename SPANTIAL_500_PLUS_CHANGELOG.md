@@ -4,8 +4,8 @@ Data: 20 de Dezembro de 2026
 Ramo: `main`  
 Escopo: melhorias implementadas nesta tranche de reengenharia. Melhorias entregues antes desta iniciativa não são recontadas.
 
-**Total nesta tranche: 62 melhorias implementadas.**  
-**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `ed1da1f9044d336d6f08153e53cadadd957dafcd` inclui três novas regressões para a previsão de fluxo de caixa; a execução CI deste HEAD está pendente.
+**Total nesta tranche: 65 melhorias implementadas.**  
+**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `79f847a5ecdad5c03594340f85886c59d9638ff3` inclui cinco novas regressões para previsão de fluxo de caixa e capacidade de parcelamento; a execução CI deste HEAD está pendente.
 
 Legenda de estado:
 - **Implementada · testes de domínio aprovados:** mudança no código coberta pelo último conjunto de testes já concluído.
@@ -108,10 +108,13 @@ Legenda de estado:
 | IMP-060 | `src/domain/operations/advanced-operations.js` | Previsão de fluxo de caixa passou a aceitar uma data de referência explícita e validada, tornando a janela histórica reproduzível e adequada a auditoria. | Teste com data de referência fixa e validação de data impossível. | Implementada · CI pendente |
 | IMP-061 | `src/domain/operations/advanced-operations.js` | Histórico da previsão ignora movimentações futuras, mesmo quando marcadas como confirmadas antecipadamente. | Regressão com receitas e despesas posteriores à data de referência. | Implementada · CI pendente |
 | IMP-062 | `src/domain/operations/advanced-operations.js` | Saldo inicial projectado é derivado do livro-razão até à data de referência; agregações e projecções rejeitam overflow de centavos. | Regressões para saldo futuro, pendentes e overflow inteiro seguro. | Implementada · CI pendente |
+| IMP-063 | `src/domain/operations/advanced-operations.js` | Capacidade de novos parcelamentos considera pagamentos confirmados já realizados, libertando limite efectivamente pago. | Regressão: compra de 800, pagamento de 600 e novo plano de 700 num limite de 1.000. | Implementada · CI pendente |
+| IMP-064 | `src/domain/operations/advanced-operations.js` | Total com juros é validado como inteiro seguro em centavos antes de gerar parcelas ou persistir o plano. | Regressão com principal e taxa que excedem a precisão segura. | Implementada · CI pendente |
+| IMP-065 | `src/domain/operations/advanced-operations.js` | Plano exige descrição não vazia e identificador exclusivo, evitando planos ambíguos e colisões de parcelas. | Regressões para descrição vazia e ID repetido. | Implementada · CI pendente |
 
 ## Limites e pendências
 
-- A contagem de 62 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
+- A contagem de 65 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
 - 500 melhorias ainda não foram atingidas.
 - O motor de retenção/arquivo efectivo de 36 meses continua pendente.
 - A validação semântica completa de cada um dos 200 tipos de formulário e todas as referências cruzadas continua pendente.
