@@ -37,3 +37,9 @@
 - Não foram removidos módulos nem colecções.
 - Não houve migração de dados.
 - Não foram removidas regras CSS nesta tranche.
+
+### REF-005 · Protecção contra regressão CSS
+- Ficheiro novo: `scripts/check-css-guardrails.js`.
+- Ficheiros alterados: `package.json` e `scripts/check-syntax.js`.
+- Alteração: o comando `npm run check` passa a validar sintaxe também em `scripts/` e executa uma trava CSS que impede aumentar as 1.574 ocorrências auditadas de `!important`, exige um bloco `:root` e bloqueia os selectores antigos conhecidos.
+- Limite: a trava impede regressão; não substitui a consolidação gradual da cascata.
