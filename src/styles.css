@@ -2473,3 +2473,38 @@ select.native-select-source,
 .modal-backdrop .custom-calendar[hidden]{
  display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
+
+
+/* Focus and discard states for operational dialogs. */
+.workspace-discard-confirm:not([hidden]){
+ display:grid;
+ gap:10px;
+ padding:13px;
+ margin:10px 0;
+ border:1px solid #777;
+ border-radius:12px;
+ background:#242424;
+}
+.workspace-discard-confirm p{
+ margin:0;
+ color:var(--text);
+ font-size:calc(14px * var(--spatial-text-scale));
+ line-height:1.45;
+}
+.workspace-discard-confirm .action-row{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.workspace-dialog :is(input,select,textarea,button):focus-visible,
+.modal-backdrop .dialog :is(input,select,textarea,button):focus-visible{
+ outline:2px solid #ededed;
+ outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce){
+ .modal-backdrop,.dialog,.workspace-discard-confirm{
+  scroll-behavior:auto!important;
+  animation:none!important;
+  transition:none!important;
+ }
+}
