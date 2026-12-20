@@ -948,7 +948,7 @@ function render(){
  view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
  view.querySelector("[data-add-asset]")?.addEventListener("click",()=>openForm("asset"));
  view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
- $("#export")?.addEventListener("click",()=>{const url=URL.createObjectURL(exportBackup(state));const anchor=document.createElement("a");anchor.href=url;anchor.download="porquinho-backup.json";anchor.click();URL.revokeObjectURL(url);});
+ $("#export")?.addEventListener("click",()=>{const url=URL.createObjectURL(exportBackup(state));const anchor=document.createElement("a");anchor.href=url;anchor.download="spantial-backup.json";anchor.click();URL.revokeObjectURL(url);});
  $("#import-file")?.addEventListener("change",importFile);
  $("#month-filter").value=month;
  $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
