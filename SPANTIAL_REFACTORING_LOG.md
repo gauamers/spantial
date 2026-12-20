@@ -131,3 +131,15 @@
 - `scripts/report-operational-areas.js` agora identifica componentes concretos a partir dos tipos de campos, dependências de renderização/formulário/validação/storage, caminho de estado, trilho de auditoria, achados, correcções e testes.
 - Definições malformadas (lista de campos não-array, campo não-objecto, opções não-pares) são registadas em vez de interromper a geração.
 - O resultado continua classificado como inventário estrutural/schema válido, e não como aprovação comportamental de CRUD.
+
+
+### REF-021 · Contrato responsivo de diálogos e popovers
+- Diálogos de registo e formulários operacionais passam a usar a altura útil do viewport com área interna rolável.
+- A grelha do workspace adapta o número de colunas à largura disponível; a área de campos encolhe e rola, mantendo cabeçalho e botão de envio acessíveis.
+- Calendário de data, calendário de mês e menu de select usam `createViewportPopover`: o popup é temporariamente portado para `document.body`, posicionado relativamente ao `visualViewport` e reposicionado com resize/scroll/zoom.
+- O popup fecha ao clicar fora ou premir Escape, e regressa à posição original ao fechar; não altera os valores nem as regras de persistência.
+- Os formulários rápidos e legacy recebem um wrapper `.dialog-form-fields` para limitar a altura do conteúdo.
+- O campo de checkbox individual passa a usar duas colunas explícitas para manter controlo e legenda alinhados.
+- Foram acrescentados testes E2E para cinco viewports/escala de texto, select/calendário dentro dos limites do ecrã e geometria da checkbox.
+- Um erro de inicialização do month picker foi corrigido antes da validação: o popup começa `hidden` antes de instanciar o controlador.
+- O total CSS passou de 1.572 para 1.571 `!important`; o guardrail é agora alinhado com esta contagem verificada.
