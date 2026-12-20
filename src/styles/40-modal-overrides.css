@@ -246,7 +246,7 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
  display:block!important;flex:1 1 auto!important;min-width:0!important;
  margin:0!important;line-height:1.2!important;overflow-wrap:anywhere!important;
 }.modal-backdrop>.workspace-dialog .workspace-field-checkbox{
- display:grid!important;grid-template-columns:22px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;justify-content:start!important;align-self:start!important;grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;
+ display:grid!important;grid-template-columns:22px minmax(0,1fr);align-items:center!important;justify-content:start;align-self:start;grid-column:1/-1;width:100%;box-sizing:border-box;
  height:auto!important;min-height:36px!important;margin:0!important;padding:6px 8px!important;gap:8px!important;
 }
 @media(max-width:420px){.modal-backdrop>.workspace-dialog>.workspace-form-grid{gap:8px 8px!important}.modal-backdrop>.workspace-dialog .workspace-field>label,.modal-backdrop>.workspace-dialog .workspace-multiselect legend{font-size:calc(11px * var(--spatial-text-scale))!important}.modal-backdrop>.workspace-dialog .workspace-field>input:not([type="checkbox"]),.modal-backdrop>.workspace-dialog .workspace-field>select,.modal-backdrop>.workspace-dialog .custom-date-display{font-size:calc(12px * var(--spatial-text-scale))!important}
@@ -260,7 +260,7 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
  width:min(94vw,720px)!important;
  max-width:calc(100vw - 20px)!important;
  max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 24px))!important;
- height:auto!important;min-height:0!important;
+ height:auto!important;
  padding:clamp(10px,2.5vw,18px)!important;
  margin:0 auto!important;
  justify-self:center!important;
