@@ -125,8 +125,8 @@ export function createInstallmentPlan(state, {
     .filter(tx => tx.cardId === cardId && tx.cardPayment === true && tx.status === "confirmed")
     .reduce((sum, tx) => assertSafeIntegerCents(sum + tx.amountCents), 0);
   const pendingReservations = sumCardExpenses(tx => tx.status === "pending");
-  const alreadyCommitted = Math.max(0, confirmedPurchases - confirmedPayments) + pendingReservations;
-  const availableLimit = BigInt(card.limitCents) - BigInt(alreadyCommitted);
+  const alreadyCommitted = BigInt(Math.max(0, confirmedPurchases - confirmedPayments)) + BigInt(pendingReservations);
+  const availableLimit = BigInt(card.limitCents) - alreadyCommitted;
   if (BigInt(totalWithInterest) > (availableLimit > 0n ? availableLimit : 0n)) {
     throw new Error("O parcelamento ultrapassa o limite disponível do cartão.");
   }
