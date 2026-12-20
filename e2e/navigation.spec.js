@@ -428,7 +428,7 @@ test("30-option checklist adapts its columns to the available modal width", asyn
       })()
     };
   });
-  expect(layout.columns).toBe(1);
+  expect(layout.columns).toBe(3);
   expect(layout.gridWidth).toBeGreaterThanOrEqual(layout.fieldsetWidth-2);
   expect(layout.optionWidth).toBeGreaterThanOrEqual(layout.expectedColumnWidth-3);
   expect(layout.captionLeft).toBeGreaterThanOrEqual(layout.checkboxRight);
