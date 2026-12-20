@@ -50,3 +50,15 @@ O Playwright foi configurado para executar desktop Chromium, mobile Chromium, de
 ## Auditoria de acessibilidade
 
 Os testes existentes verificam alguns comportamentos de foco e controlos, mas não existe ainda execução de axe/WCAG 2.2 AA nem revisão manual sistemática com leitor de ecrã. Conformidade WCAG: **não verificada**.
+
+
+## Verificação estática concluída no commit 7491a47
+
+Workflow GitHub Actions `50671629603`, job `156356772023`, conclusão **success**:
+
+- Sintaxe: 67 ficheiros JavaScript verificados.
+- Grafo estático: 47 ficheiros, 94 arestas internas, 0 ciclos.
+- Guardrails CSS: seis ficheiros CSS, uma raiz de tokens, 1.574 ocorrências `!important`, sem selectores de navegação legada identificados.
+- Node test runner: 148 testes, 148 aprovados, 0 falhas.
+
+O resultado confirma as verificações estáticas e os testes Node naquele commit. Não confirma E2E, Firefox, WebKit, WCAG ou a auditoria individual das 1.574 declarações CSS.
