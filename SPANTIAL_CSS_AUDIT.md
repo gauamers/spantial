@@ -47,3 +47,18 @@ Foi criado `SPANTIAL_IMPORTANT_INVENTORY.csv`, com **1.574 linhas de ocorrência
 - Estado: **inventariado, auditoria individual pendente**.
 
 O parser não conseguiu associar automaticamente alguns casos a um selector concreto (por exemplo, declarações em contextos aninhados de `@media`). Essas linhas permanecem explicitamente marcadas como contexto indisponível em vez de receberem um selector inventado. O campo de motivo não foi preenchido por suposição. Cada linha precisa de análise da regra, cascata concorrente, estados e resultado visual antes de qualquer remoção.
+
+
+## Separação física da folha (commit 10ed64b)
+
+A folha única foi dividida em cinco folhas ordenadas, carregadas por `@import` em `src/styles.css`:
+
+1. `src/styles/00-foundation-shell.css` — base e estrutura inicial.
+2. `src/styles/10-workspace-components.css` — áreas, componentes e formulários operacionais.
+3. `src/styles/20-command-navigation.css` — navegação e central de comando.
+4. `src/styles/30-readability-responsive.css` — legibilidade, acessibilidade visual e adaptações responsivas.
+5. `src/styles/40-modal-overrides.css` — refinamentos finais e regras específicas de modais.
+
+A migração preservou a ordem original e o conteúdo das regras, sem reescrever a cascata. Não há `url(...)` relativas na folha original, portanto a mudança de directório não altera caminhos de recursos CSS. Contagens por segmento: 0, 45, 69, 773 e 687 ocorrências, totalizando as mesmas **1.574**. Nenhuma ocorrência foi removida.
+
+**Estado:** separação física inicial concluída; reorganização semântica integral, consolidação de duplicações e auditoria causal individual continuam pendentes. A divisão por segmentos mantém deliberadamente os overrides históricos até haver cobertura de browser suficiente para os consolidar com segurança.
