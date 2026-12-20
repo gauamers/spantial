@@ -1,6 +1,7 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
 import { initialiseNativeFormControls } from "./app/forms/native-controls.js";
 import { createNotificationService } from "./app/feedback/notifications.js";
+import { normalizeFormData, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
@@ -477,7 +478,7 @@ function handleLearningModuleInput(event){
 
 
 function workspaceField(field,record={}){
- const value=record[field.key]??(field.key==="benefitsNotes"&&typeof record.benefits==="string"?record.benefits:field.type==="multiselect"?[]:"");
+ const value=record[field.key]??field.defaultValue??(field.type==="checkbox"?false:field.type==="multiselect"?[]:"");
  const required=field.required?" required":"";
  const id="workspace-field-"+field.key;
  let control="";
@@ -492,6 +493,7 @@ function workspaceField(field,record={}){
 function openWorkspaceForm(collection,recordId=null){
  const spec=getWorkspacePanel(collection);if(!spec)throw new Error("Formulário operacional não encontrado.");
  const record=recordId?getWorkspaceItems(state,collection).find(item=>item.id===recordId):null;
+ validateFieldDefinitions(spec.fields);
  if(recordId&&!record)throw new Error("Registo não encontrado.");
  const returnFocus=document.activeElement;
  const heading=record?"Editar registo":"Novo registo";
@@ -530,18 +532,14 @@ function openWorkspaceForm(collection,recordId=null){
  requestAnimationFrame(()=>form.querySelector('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')?.focus({preventScroll:true}));
  form.onsubmit=e=>{e.preventDefault();try{
   const data={};
-  for(const field of spec.fields){const input=form.elements.namedItem(field.key);if(!input)continue;let value;
-   if(field.type==="multiselect")value=[...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(option=>option.value);
-   else if(field.type==="checkbox")value=input.checked;
-   else if(field.type==="money")value=String(input.value).trim()===""?0:toCents(input.value);
-   else if(field.type==="number"){
-    value=input.value===""?null:Number(input.value);
-    if(value!==null&&!Number.isFinite(value))throw new Error("O campo "+field.label+" precisa conter um número válido.");
-   }
-   else value=String(input.value??"").trim();
-   if(field.required&&(value===null||value===""||(field.type==="money"&&value<=0)||(field.type==="multiselect"&&value.length===0)))throw new Error("Preencha correctamente o campo "+field.label+".");
-   data[field.key]=value;
+  const rawValues={};
+  for(const field of spec.fields){
+   const input=form.elements.namedItem(field.key);
+   if(field.type==="multiselect")rawValues[field.key]=[...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(option=>option.value);
+   else if(field.type==="checkbox")rawValues[field.key]=Boolean(input?.checked);
+   else rawValues[field.key]=input?.value??"";
   }
+  Object.assign(data,normalizeFormData(spec.fields,rawValues,{toCents,existingRecord:record??{}}));
   const id=record?.id??crypto.randomUUID();const nextRecord={...(record??{}),...data,id,createdAt:record?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()};
   const isWorkspace=collection.startsWith("workspace.");const key=isWorkspace?collection.slice(10):collection;
   const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);
