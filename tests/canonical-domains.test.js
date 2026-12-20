@@ -5,7 +5,7 @@ import { createIncomeSource, createIncomeOccurrence, pendingIncomeTotal } from "
 import { createCommitment, deferCommitment } from "../src/domain/commitments.js";
 import { recordIncomeOccurrence, confirmIncomeOccurrence, recordCommitment, payCommitment } from "../src/application/commands/financial-commands.js";
 import { createEmptyState } from "../src/domain/financial-state.js";
-import { loadState, saveState, restoreBackup, readRecoveryBackup } from "../src/infrastructure/storage.js";
+import { loadState, saveState, restoreBackup, readRecoveryBackup, diagnoseState, exportBackup } from "../src/infrastructure/storage.js";
 
 const memoryStorage = () => {
   const values = new Map();
@@ -111,4 +111,31 @@ test("storage rejects non-transfer destination references rather than accepting 
   const state=createEmptyState();
   state.transactions=[{id:"bad",type:"expense",status:"confirmed",amountCents:100,date:"2026-12-01",accountId:"cash",destinationAccountId:"cash"}];
   assert.throws(()=>saveState(state,storage),/não é transferência/i);
+});
+
+
+test("diagnostics detect invalid references and preserve the original data",()=>{
+  const state=createEmptyState();
+  state.transactions=[{id:"bad-transfer",type:"transfer",status:"confirmed",amountCents:100,date:"2026-12-01",accountId:"cash",destinationAccountId:"missing"}];
+  const before=JSON.stringify(state);
+  const result=diagnoseState(state);
+  assert.equal(result.ok,false);
+  assert.ok(result.issues.some(issue=>issue.code==="orphan-destination"));
+  assert.equal(JSON.stringify(state),before);
+});
+test("diagnostics report malformed collections instead of crashing",()=>{
+  const state=createEmptyState();
+  state.transactions=null;
+  const result=diagnoseState(state);
+  assert.equal(result.ok,false);
+  assert.ok(result.issues.some(issue=>issue.code==="collections"));
+});
+test("backup envelope metadata cannot be overwritten by state properties",async()=>{
+  const state=createEmptyState();
+  state.app="tampered";
+  state.format="wrong";
+  const backup=JSON.parse(await exportBackup(state).text());
+  assert.equal(backup.app,"FINANCIAL Power");
+  assert.equal(backup.format,"financial-power-backup");
+  assert.ok(backup.exportedAt);
 });
