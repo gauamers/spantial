@@ -74,16 +74,24 @@ test("intelligence module renders actionable spending analysis from confirmed ex
   assert.doesNotMatch(html, /99,00/);
 });
 
-test("each module includes two deeper work areas with 30-option multi-select checklists", () => {
+test("the dedicated life checklist owns the 30-option multi-select instead of injecting it into every form", () => {
   const state = createEmptyState();
   const expected = ["lifeAdminChecklist","decisionComparisons","cashPositionChecks","sideGigCatalogue","interviewPreparation","contingencyPlans","savingRules","householdProviders","annualRenewalTracker","schoolCalendarItems","productComparisons","reserveLayers","goalActionPlans","creditOfferComparisons","archiveIndex"];
   for (const collection of expected) {
     const panel = getWorkspacePanel("workspace." + collection);
     assert.ok(panel, "missing panel " + collection);
-    const multi = panel.fields.find(field => field.type === "multiselect");
-    assert.ok(multi, "missing checklist on " + collection);
-    assert.equal(multi.options.length, 30);
     assert.ok(Array.isArray(state.financialWorkspace[collection]));
+  }
+  const lifeChecklist = getWorkspacePanel("workspace.lifeAdminChecklist");
+  const multi = lifeChecklist.fields.find(field => field.key === "checklistTags");
+  assert.ok(multi, "dedicated life checklist should expose its classification options");
+  assert.equal(multi.type, "multiselect");
+  assert.equal(multi.options.length, 30);
+  for (const collection of ["monthClosures","upcomingExpenseRegister","analysisReviews","jobOffers","cashPositionChecks","decisionComparisons"]) {
+    const panel = getWorkspacePanel("workspace." + collection);
+    assert.ok(panel, "missing panel " + collection);
+    assert.equal(panel.fields.some(field => field.key === "checklistTags"), false,
+      collection + " must not inherit unrelated life-checklist options");
   }
   for (const module of MODULES) {
     const panels = WORKSPACE_PANELS[module.id];
