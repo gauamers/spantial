@@ -66,7 +66,7 @@ export function contributeToGoal(state,goalId,{fromAccountId,amountCents,date}) 
 }
 export function withdrawFromGoal(state,goalId,{toAccountId,amountCents,date}) {
   const goal=state.goals.find(item=>item.id===goalId);
-  if (!goal || goal.active === false) throw new Error("Meta inactiva ou inexistente.");
+  if (!goal) throw new Error("Meta inexistente.");
   if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new RangeError("O resgate deve ser um valor positivo em centavos.");
   if (typeof date !== "string" || date > currentLocalISODate()) throw new Error("A data do resgate confirmado não pode estar no futuro.");
   if (toAccountId === goal.reserveAccountId ||

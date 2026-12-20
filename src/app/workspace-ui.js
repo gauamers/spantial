@@ -165,12 +165,12 @@ function renderFinancialVisualDashboard(state, month) {
 }
 
 function renderGoalProgressMeters(state) {
-  const goals=(state.goals??[]).filter(goal=>goal.active!==false&&Number.isSafeInteger(goal.targetCents)&&goal.targetCents>0);
-  const rows=goals.slice(0,8).map(goal=>{
-    const progress=goalProgress(goal,state.transactions??[]);
+  const goals=(state.goals??[]).filter(goal=>Number.isSafeInteger(goal.targetCents)&&goal.targetCents>0).map(goal=>({goal,progress:goalProgress(goal,state.transactions??[])})).filter(entry=>entry.goal.active!==false||entry.progress.contributedCents>0);
+  const rows=goals.slice(0,8).map(({goal,progress})=>{
     const ratio=Math.max(0,Math.min(100,progress.ratio*100));
     const deadline=goal.deadline||"não definido";
-    return '<article class="budget-meter" data-goal-progress="'+esc(goal.id)+'"><div><strong>'+esc(goal.name)+'</strong><b>'+money(progress.contributedCents)+' / '+money(goal.targetCents)+'</b></div><div class="budget-track"><span style="width:'+ratio.toFixed(2)+'%"></span></div><small>'+Math.round(ratio)+'% alcançado · restante '+money(progress.remainingCents)+' · prazo '+esc(deadline)+'</small><button type="button" class="secondary-button" data-quick="goal-withdraw" data-id="'+esc(goal.id)+'" aria-label="Resgatar da meta '+esc(goal.name)+'">Resgatar</button></article>';
+    const stateLabel=goal.active===false?" · meta inactiva":"";
+    return '<article class="budget-meter" data-goal-progress="'+esc(goal.id)+'"><div><strong>'+esc(goal.name)+'</strong><b>'+money(progress.contributedCents)+' / '+money(goal.targetCents)+'</b></div><div class="budget-track"><span style="width:'+ratio.toFixed(2)+'%"></span></div><small>'+Math.round(ratio)+'% alcançado · restante '+money(progress.remainingCents)+' · prazo '+esc(deadline)+stateLabel+'</small><button type="button" class="secondary-button" data-quick="goal-withdraw" data-id="'+esc(goal.id)+'" aria-label="Resgatar da meta '+esc(goal.name)+'">Resgatar</button></article>';
   }).join("");
   if(!rows)return "";
   return '<section class="workspace-card visual-progress-panel" data-ledger-goal-progress><header class="workspace-card-head"><div><p class="eyebrow">EVOLUÇÃO DE OBJECTIVOS</p><h2>Progresso das metas</h2><p>O progresso é calculado a partir dos aportes e resgates confirmados no livro financeiro. Previsões não são contabilizadas.</p></div><span class="workspace-count">'+goals.length+'</span></header><div class="budget-meter-list">'+rows+'</div></section>';

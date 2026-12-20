@@ -319,3 +319,13 @@ test("goal contribution and withdrawal commands reject future dates for confirme
   state=addGoal(state,{id:"goal-date",name:"Meta",targetCents:100000,reserveAccountId:"reserve"});
   assert.throws(()=>contributeToGoal(state,"goal-date",{fromAccountId:"cash",amountCents:1000,date:"2099-01-01"}),/não pode estar no futuro/i);
 });
+
+test("inactive goals retain a withdrawal path for net confirmed funds",()=>{
+  let state=createEmptyState();
+  state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state=addGoal(state,{id:"closed-goal",name:"Meta encerrada",targetCents:100000,reserveAccountId:"reserve"});
+  state=contributeToGoal(state,"closed-goal",{fromAccountId:"cash",amountCents:20000,date:"2026-12-01"});
+  state={...state,goals:state.goals.map(goal=>({...goal,active:false}))};
+  state=withdrawFromGoal(state,"closed-goal",{toAccountId:"cash",amountCents:20000,date:"2026-12-02"});
+  assert.equal(goalProgress(state.goals[0],state.transactions).contributedCents,0);
+});
