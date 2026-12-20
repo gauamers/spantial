@@ -50,6 +50,6 @@ test("snapshot rejects impossible reference months",()=>{
   assert.throws(()=>buildFinancialSnapshot(state,{asOf:"2026-12-16",month:"2026-13"}),/mês/i);
 });
 test("snapshot refuses totals that exceed safe integer precision",()=>{
-  const huge={accounts:[{id:"bank",openingBalanceCents:Number.MAX_SAFE_INTEGER}],transactions:[]};
+  const huge={accounts:[{id:"bank",openingBalanceCents:Number.MAX_SAFE_INTEGER},{id:"reserve",openingBalanceCents:1}],transactions:[]};
   assert.throws(()=>buildFinancialSnapshot(huge,{asOf:"2026-12-16",month:"2026-12"}),/inteiro seguro/i);
 });
