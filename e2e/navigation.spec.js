@@ -835,7 +835,8 @@ test("operational forms protect unsaved work and provide an accessible modal foc
  await page.goto("/");
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="commitments"]').click();
- await page.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]').click();
+ const opener=page.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]');
+ await opener.click();
  const form=page.locator("#workspace-form");
  await expect(form).toBeVisible();
  await expect(form).toHaveAttribute("aria-modal","true");
@@ -847,5 +848,5 @@ test("operational forms protect unsaved work and provide an accessible modal foc
  await form.locator("#workspace-close").click();
  await form.locator("#workspace-discard-changes").click();
  await expect(page.locator("#workspace-modal")).toHaveCount(0);
- await expect(page.locator("#main-content")).toBeFocused();
+ await expect(opener).toBeFocused();
 });
