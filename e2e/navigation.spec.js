@@ -390,7 +390,7 @@ test("30-option checklist supports selection, persistence, editing and deletion"
   expect(errors).toEqual([]);
 });
 
-test("30-option checklist uses the full modal width in a balanced three-column grid", async ({ page }) => {
+test("30-option checklist adapts its columns to the available modal width", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
@@ -428,7 +428,7 @@ test("30-option checklist uses the full modal width in a balanced three-column g
       })()
     };
   });
-  expect(layout.columns).toBe(3);
+  expect(layout.columns).toBe(1);
   expect(layout.gridWidth).toBeGreaterThanOrEqual(layout.fieldsetWidth-2);
   expect(layout.optionWidth).toBeGreaterThanOrEqual(layout.expectedColumnWidth-3);
   expect(layout.captionLeft).toBeGreaterThanOrEqual(layout.checkboxRight);
@@ -806,7 +806,7 @@ test("record dialogs lock the background and remain inside the viewport", async 
   expect(state.rootOverflow).toBe("hidden");
   expect(state.top).toBeGreaterThanOrEqual(0);
   expect(state.bottom).toBeLessThanOrEqual(state.height+1);
-  expect(state.backdropOverflowY).toBe("hidden");
+  expect(state.backdropOverflowY).toBe("auto");
   await page.locator("#workspace-close").click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(()=>window.scrollY)).toBe(before);
@@ -925,4 +925,122 @@ test("goal withdrawal is a confirmed internal transfer with no duplicate expense
  expect(saved.transactions.filter(transaction=>transaction.type==="expense")).toHaveLength(0);
  await expect(page.locator('[data-goal-progress="goal-e2e"]')).toContainText("R$ 150,00");
  expect(errors).toEqual([]);
+});
+
+
+
+test("adaptive workspace dialogs stay inside narrow, zoomed, landscape and desktop viewports", async ({page})=>{
+  const sizes=[
+    {width:320,height:568,scale:"xlarge"},
+    {width:390,height:844,scale:"large"},
+    {width:844,height:390,scale:"xlarge"},
+    {width:768,height:1024,scale:"normal"},
+    {width:1280,height:720,scale:"normal"}
+  ];
+  await page.setViewportSize(sizes[0]);
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.lifeAdminChecklist"]');
+  await card.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
+  const modal=page.locator("#workspace-modal");
+  const form=page.locator("#workspace-form");
+  await expect(modal).toBeVisible();
+  await expect(form.locator(".workspace-option")).toHaveCount(30);
+
+  for(const size of sizes){
+    await page.setViewportSize({width:size.width,height:size.height});
+    await page.locator("html").evaluate((element,scale)=>{element.dataset.textSize=scale;},size.scale);
+    const geometry=await modal.evaluate(element=>{
+      const dialog=element.querySelector(".dialog"),grid=element.querySelector(".workspace-form-grid"),submit=element.querySelector('button[type="submit"]');
+      const r=dialog.getBoundingClientRect(),g=grid.getBoundingClientRect(),b=submit.getBoundingClientRect();
+      return {
+        viewport:{width:document.documentElement.clientWidth,height:window.innerHeight},
+        dialog:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},
+        grid:{height:g.height,overflow:getComputedStyle(grid).overflowY},
+        submit:{top:b.top,bottom:b.bottom}
+      };
+    });
+    expect(geometry.dialog.left).toBeGreaterThanOrEqual(-1);
+    expect(geometry.dialog.top).toBeGreaterThanOrEqual(-1);
+    expect(geometry.dialog.right).toBeLessThanOrEqual(geometry.viewport.width+1);
+    expect(geometry.dialog.bottom).toBeLessThanOrEqual(geometry.viewport.height+1);
+    expect(geometry.submit.top).toBeGreaterThanOrEqual(geometry.dialog.top);
+    expect(geometry.submit.bottom).toBeLessThanOrEqual(geometry.dialog.bottom+1);
+    expect(geometry.grid.overflow).toBe("auto");
+    expect(geometry.grid.height).toBeGreaterThan(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBeTruthy();
+  }
+
+  const trigger=form.locator('.custom-select-field .custom-select-trigger').first();
+  await trigger.click();
+  const menu=page.locator("body>.custom-select-menu[data-viewport-popover='true']");
+  await expect(menu).toBeVisible();
+  const bounds=await menu.evaluate(element=>{
+    const r=element.getBoundingClientRect();
+    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};
+  });
+  expect(bounds.left).toBeGreaterThanOrEqual(0);
+  expect(bounds.top).toBeGreaterThanOrEqual(0);
+  expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
+  expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
+  await menu.locator('[role="option"]').first().click();
+  await page.locator("#workspace-close").click();
+  await page.locator("#workspace-discard-changes").click();
+});
+
+test("date and month pickers float above dialogs instead of being clipped",async({page})=>{
+  await page.setViewportSize({width:360,height:640});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
+  const form=page.locator("#workspace-form");
+  await form.locator(".custom-date-trigger").first().click();
+  const calendar=page.locator("body>.custom-calendar[data-viewport-popover='true']");
+  await expect(calendar).toBeVisible();
+  const bounds=await calendar.evaluate(element=>{
+    const r=element.getBoundingClientRect();
+    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};
+  });
+  expect(bounds.left).toBeGreaterThanOrEqual(0);
+  expect(bounds.top).toBeGreaterThanOrEqual(0);
+  expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
+  expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
+  await page.keyboard.press("Escape");
+  await page.locator("#workspace-close").click();
+
+  const monthDisplay=page.locator(".custom-month-display").first();
+  await monthDisplay.click();
+  const monthCalendar=page.locator("body>.custom-calendar.custom-month-calendar[data-viewport-popover='true']");
+  await expect(monthCalendar).toBeVisible();
+  const monthBounds=await monthCalendar.evaluate(element=>{
+    const r=element.getBoundingClientRect();
+    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};
+  });
+  expect(monthBounds.left).toBeGreaterThanOrEqual(0);
+  expect(monthBounds.top).toBeGreaterThanOrEqual(0);
+  expect(monthBounds.right).toBeLessThanOrEqual(monthBounds.width+1);
+  expect(monthBounds.bottom).toBeLessThanOrEqual(monthBounds.height+1);
+  await page.keyboard.press("Escape");
+});
+
+test("checkbox-only fields render as one aligned row without an orphan square",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.payslipRecords"]');
+  await card.locator('[data-workspace-add="workspace.payslipRecords"]').click();
+  const checkbox=page.locator("#workspace-form .workspace-field-checkbox");
+  const geometry=await checkbox.evaluate(element=>{
+    const input=element.querySelector('input[type="checkbox"]'),caption=element.querySelector("span");
+    const field=element.getBoundingClientRect(),control=input.getBoundingClientRect(),text=caption.getBoundingClientRect();
+    return {field,control,text};
+  });
+  expect(geometry.control.left).toBeGreaterThanOrEqual(geometry.field.left);
+  expect(geometry.text.left).toBeGreaterThanOrEqual(geometry.control.right-1);
+  expect(Math.abs((geometry.control.top+geometry.control.bottom)/2-(geometry.text.top+geometry.text.bottom)/2)).toBeLessThanOrEqual(3);
+  expect(geometry.control.right).toBeLessThan(geometry.field.right);
 });
