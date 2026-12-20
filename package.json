@@ -9,10 +9,12 @@
     "check": "node scripts/check-syntax.js && npm run check:imports && npm run check:css",
     "check:css": "node scripts/check-css-guardrails.js",
     "check:imports": "node scripts/check-import-cycles.js",
-    "audit:areas": "node scripts/report-operational-areas.js"
+    "audit:areas": "node scripts/report-operational-areas.js",
+    "audit:important": "node scripts/audit-important.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "@axe-core/playwright": "4.14.1"
+    "@axe-core/playwright": "4.14.1",
+    "postcss": "8.5.35"
   }
 }
