@@ -100,7 +100,7 @@ function panel(title,body,action=""){return '<section class="panel"><div class="
 function rows(items,kind){if(!items?.length)return '<p class="empty-state">Ainda não há registos nesta área.</p>';return items.map(x=>'<div class="data-row"><div><b>'+esc(x.name??x.description??x.id)+'</b><small>'+esc([x.date??x.dueDate??x.expectedDate??x.frequency??x.kind??x.status??null,x.categoryId?TRANSACTION_CATEGORIES.find(([id])=>id===x.categoryId)?.[1]:null,x.paymentMethod?PAYMENT_METHODS.find(([id])=>id===x.paymentMethod)?.[1]:null].filter(Boolean).join(" · ")||"Registo")+'</small></div><strong>'+((x.amountCents??x.targetCents??x.limitCents??x.currentValueCents)!=null?money(x.amountCents??x.targetCents??x.limitCents??x.currentValueCents):"")+'</strong></div>').join("");}
 function fieldHtml([key,label,type,opts]){let input="";if(type==="category"){input='<select name="'+key+'"><option value="">Seleccionar categoria</option>'+TRANSACTION_CATEGORIES.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select>';}else if(type==="select"){input='<select name="'+key+'">'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join("")+'</select>';}else if(type==="account"){input='<select name="'+key+'">'+state.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("")+'</select>';}else if(type==="source"){input='<select name="'+key+'">'+state.incomeSources.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join("")+'</select>';}else input='<input name="'+key+'" type="'+(type==="money"?"text":type==="number"?"number":type)+'" '+(type==="money"?'inputmode="decimal" placeholder="0,00"':"")+(key==="revolvingMonthlyPercent"||key==="lateFee"?' value="0"':"")+(key==="issuer"?"":" required")+'>';
 return '<label>'+label+input+'</label>';}
-function openForm(kind){const d=descriptors[kind];if(!d)return;const form='<div class="modal-backdrop" id="modal"><form class="dialog" id="record-form"><div class="panel-head"><h2>Novo registo</h2><button type="button" class="icon-button" id="close-modal">×</button></div>'+d.fields.map(fieldHtml).join("")+'<p class="form-error" id="form-error"></p><button class="primary-button block">Guardar</button></form></div>';view.insertAdjacentHTML("afterbegin",form);const transactionType=$("#record-form [name=type]");const transactionCategory=$("#record-form [name=categoryId]");const destinationAccount=$("#record-form [name=destinationAccountId]");const paymentMethod=$("#record-form [name=paymentMethod]");if(transactionType&&transactionCategory){const updateCategoryOptions=()=>{const transfer=transactionType.value==="transfer";transactionCategory.closest("label").hidden=transfer;if(paymentMethod?.closest("label"))paymentMethod.closest("label").hidden=transfer;if(transfer&&paymentMethod){paymentMethod.value="";paymentMethod.dispatchEvent(new Event("change",{bubbles:true}));}if(destinationAccount?.closest("label"))destinationAccount.closest("label").hidden=!transfer;const choices=transactionType.value==="income"?INCOME_CATEGORIES:EXPENSE_CATEGORIES;transactionCategory.innerHTML='<option value="">Seleccionar categoria</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");transactionCategory.value="";transactionCategory.dispatchEvent(new Event("change",{bubbles:true}));};transactionType.addEventListener("change",updateCategoryOptions);updateCategoryOptions();}$("#close-modal").onclick=()=>$("#modal").remove();$("#record-form").onsubmit=e=>{e.preventDefault();try{const f=new FormData(e.currentTarget),v=Object.fromEntries(f.entries());const cents=k=>toCents(v[k]??"0");let next=state;
+function openForm(kind){const d=descriptors[kind];if(!d)return;const form='<div class="modal-backdrop" id="modal"><form class="dialog" id="record-form"><div class="panel-head"><h2>Novo registo</h2><button type="button" class="icon-button" id="close-modal">×</button></div><div class="dialog-form-fields">'+d.fields.map(fieldHtml).join("")+'</div><p class="form-error" id="form-error"></p><button class="primary-button block">Guardar</button></form></div>';view.insertAdjacentHTML("afterbegin",form);const transactionType=$("#record-form [name=type]");const transactionCategory=$("#record-form [name=categoryId]");const destinationAccount=$("#record-form [name=destinationAccountId]");const paymentMethod=$("#record-form [name=paymentMethod]");if(transactionType&&transactionCategory){const updateCategoryOptions=()=>{const transfer=transactionType.value==="transfer";transactionCategory.closest("label").hidden=transfer;if(paymentMethod?.closest("label"))paymentMethod.closest("label").hidden=transfer;if(transfer&&paymentMethod){paymentMethod.value="";paymentMethod.dispatchEvent(new Event("change",{bubbles:true}));}if(destinationAccount?.closest("label"))destinationAccount.closest("label").hidden=!transfer;const choices=transactionType.value==="income"?INCOME_CATEGORIES:EXPENSE_CATEGORIES;transactionCategory.innerHTML='<option value="">Seleccionar categoria</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");transactionCategory.value="";transactionCategory.dispatchEvent(new Event("change",{bubbles:true}));};transactionType.addEventListener("change",updateCategoryOptions);updateCategoryOptions();}$("#close-modal").onclick=()=>$("#modal").remove();$("#record-form").onsubmit=e=>{e.preventDefault();try{const f=new FormData(e.currentTarget),v=Object.fromEntries(f.entries());const cents=k=>toCents(v[k]??"0");let next=state;
 switch(d.kind || kind){
 case"transaction":next=addTransaction(state,{type:v.type,status:v.status,description:v.description,categoryId:v.categoryId||null,paymentMethod:v.paymentMethod||null,amountCents:cents("amount"),date:v.date,accountId:v.accountId,destinationAccountId:v.type==="transfer"?v.destinationAccountId:null});break;
 case"incomeOccurrence":next=addIncomeForecast(state,{sourceId:v.sourceId,expectedDate:v.expectedDate,amountCents:cents("amount"),notes:v.notes});break;
@@ -161,7 +161,7 @@ function openQuickAction(kind,id){
  if(["goal","goal-withdraw","card-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
  if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
  const title=kind==="goal-withdraw"?"Resgatar da meta":"Confirmar operação";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="quick-modal"><form class="dialog" id="quick-form" role="dialog" aria-modal="true" aria-labelledby="quick-heading"><div class="panel-head"><h2 id="quick-heading">'+title+'</h2><button type="button" class="icon-button" id="quick-close" aria-label="Fechar operação">×</button></div>'+fields+'<p class="form-error" id="quick-error" role="alert" aria-live="assertive" tabindex="-1"></p><button type="submit" class="primary-button block">Confirmar</button></form></div>');
+ view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="quick-modal"><form class="dialog" id="quick-form" role="dialog" aria-modal="true" aria-labelledby="quick-heading"><div class="panel-head"><h2 id="quick-heading">'+title+'</h2><button type="button" class="icon-button" id="quick-close" aria-label="Fechar operação">×</button></div><div class="dialog-form-fields">'+fields+'</div><p class="form-error" id="quick-error" role="alert" aria-live="assertive" tabindex="-1"></p><button type="submit" class="primary-button block">Confirmar</button></form></div>');
  const modal=$("#quick-modal"),form=$("#quick-form"),returnFocus=document.activeElement;
  const close=()=>{
   document.removeEventListener("keydown",onQuickKeydown);
@@ -198,6 +198,83 @@ function openQuickAction(kind,id){
 
 
 /* Calendário próprio: mantém o valor ISO no formulário sem abrir o selector do navegador. */
+/* Portal for viewport-aware custom selects and calendars. */
+function createViewportPopover(anchor,popup,controls=[],options={}){
+ const marker=document.createComment("spantial-popover-anchor");
+ const originalParent=popup.parentNode;
+ if(!originalParent)throw new Error("O controlo flutuante precisa de um elemento de origem.");
+ originalParent.insertBefore(marker,popup);
+ const expandedTargets=[anchor,...controls].filter(Boolean);
+ const gap=Number.isFinite(options.gap)?options.gap:7;
+ let opened=false,disposed=false,cleanupListeners=()=>{},anchorObserver=null;
+ const setExpanded=value=>expandedTargets.forEach(element=>element?.setAttribute?.("aria-expanded",String(value)));
+ const clearPosition=()=>{
+  ["position","left","top","right","bottom","width","max-width","max-height","overflow-x","overflow-y","overscroll-behavior","z-index","margin","transform","box-sizing"].forEach(name=>popup.style.removeProperty(name));
+  popup.removeAttribute("data-viewport-popover");
+ };
+ const reposition=()=>{
+  if(!opened||!anchor.isConnected||!popup.isConnected)return;
+  const rect=anchor.getBoundingClientRect(),visual=window.visualViewport;
+  const viewportLeft=visual?.offsetLeft??0,viewportTop=visual?.offsetTop??0;
+  const viewportWidth=visual?.width||document.documentElement.clientWidth||window.innerWidth;
+  const viewportHeight=visual?.height||window.innerHeight,margin=8;
+  const availableWidth=Math.max(120,viewportWidth-margin*2);
+  const requestedWidth=options.matchAnchor===false?Math.max(rect.width,Number(options.minWidth)||248):rect.width;
+  const width=Math.min(requestedWidth,Number(options.maxWidth)||420,availableWidth);
+  const maxHeight=Math.max(112,Math.min(Number(options.maxHeight)||380,viewportHeight-margin*2));
+  Object.assign(popup.style,{
+   position:"fixed",boxSizing:"border-box",width:width+"px",maxWidth:availableWidth+"px",
+   maxHeight:maxHeight+"px",overflowX:"hidden",overflowY:"auto",overscrollBehavior:"contain",
+   zIndex:"2200",margin:"0",transform:"none",left:"0px",top:"0px"
+  });
+  const popupHeight=Math.min(Math.max(popup.scrollHeight,80),maxHeight);
+  const below=viewportTop+viewportHeight-rect.bottom-margin,above=rect.top-viewportTop-margin;
+  const placeAbove=below<Math.min(popupHeight,150)&&above>below;
+  let top=placeAbove?rect.top-popupHeight-gap:rect.bottom+gap;
+  top=Math.max(viewportTop+margin,Math.min(top,viewportTop+viewportHeight-popupHeight-margin));
+  const left=Math.max(viewportLeft+margin,Math.min(rect.left,viewportLeft+viewportWidth-width-margin));
+  popup.style.left=left+"px";popup.style.top=top+"px";
+ };
+ const stopTracking=()=>{
+  cleanupListeners();cleanupListeners=()=>{};
+  anchorObserver?.disconnect();anchorObserver=null;
+ };
+ const close=()=>{
+  if(!opened)return;
+  opened=false;stopTracking();popup.hidden=true;setExpanded(false);clearPosition();
+  if(marker.parentNode){marker.parentNode.insertBefore(popup,marker);marker.remove();}
+  else popup.remove();
+ };
+ const dispose=()=>{
+  if(disposed)return;
+  disposed=true;opened=false;stopTracking();popup.remove();marker.remove();
+ };
+ const open=()=>{
+  if(disposed||!anchor.isConnected)return;
+  if(opened){reposition();return;}
+  opened=true;document.body.append(popup);popup.hidden=false;
+  popup.dataset.viewportPopover="true";setExpanded(true);
+  const outside=event=>{if(!anchor.contains(event.target)&&!popup.contains(event.target))close();};
+  const update=()=>reposition();
+  document.addEventListener("pointerdown",outside,true);
+  document.addEventListener("scroll",update,true);
+  window.addEventListener("resize",update,{passive:true});
+  window.visualViewport?.addEventListener("resize",update,{passive:true});
+  window.visualViewport?.addEventListener("scroll",update,{passive:true});
+  cleanupListeners=()=>{
+   document.removeEventListener("pointerdown",outside,true);
+   document.removeEventListener("scroll",update,true);
+   window.removeEventListener("resize",update);
+   window.visualViewport?.removeEventListener("resize",update);
+   window.visualViewport?.removeEventListener("scroll",update);
+  };
+  anchorObserver=new MutationObserver(()=>{if(!anchor.isConnected)dispose();else reposition();});
+  anchorObserver.observe(document.body,{childList:true,subtree:true});
+  requestAnimationFrame(reposition);
+ };
+ return Object.freeze({open,close,toggle:()=>opened?close():open,reposition,get isOpen(){return opened;}});
+}
+
 function enhanceDateInputs(root=document){
  root.querySelectorAll('input[type="date"]:not([data-calendar-ready])').forEach(input=>{
   input.dataset.calendarReady="true";
@@ -223,6 +300,10 @@ function enhanceDateInputs(root=document){
   const sync=()=>{display.value=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"";display.setCustomValidity(wasRequired&&!input.value?"Seleccione uma data.":"");};
   input.type="hidden";input.required=false;input.tabIndex=-1;input.setAttribute("aria-hidden","true");
   wrapper.append(display,trigger,popup);sync();
+  display.setAttribute("aria-haspopup","dialog");
+  trigger.setAttribute("aria-haspopup","dialog");
+  trigger.setAttribute("aria-expanded","false");
+  const popover=createViewportPopover(display,popup,[trigger],{matchAnchor:false,minWidth:270,maxWidth:340,maxHeight:400});
   let shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);
   const paint=()=>{
    const year=shown.getFullYear(),month=shown.getMonth();
@@ -236,16 +317,17 @@ function enhanceDateInputs(root=document){
    }
    popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
   };
-  const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popup.hidden=false;trigger.setAttribute("aria-expanded","true");};
-  trigger.addEventListener("click",()=>popup.hidden?open():(popup.hidden=true,trigger.setAttribute("aria-expanded","false")));
+  const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
+  trigger.addEventListener("click",()=>popover.toggle());
   display.addEventListener("click",open);
+  popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();trigger.focus({preventScroll:true});}});
   popup.addEventListener("click",event=>{
    const step=event.target.closest("[data-calendar-step]");
    if(step){shown.setMonth(shown.getMonth()+Number(step.dataset.calendarStep));paint();return;}
    const day=event.target.closest("[data-date]");
-   if(day){input.value=day.dataset.date;sync();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;trigger.setAttribute("aria-expanded","false");return;}
-   if(event.target.closest("[data-calendar-today]")){const d=new Date();input.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;trigger.setAttribute("aria-expanded","false");return;}
-   if(event.target.closest("[data-calendar-clear]")){input.value="";sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;trigger.setAttribute("aria-expanded","false");}
+   if(day){input.value=day.dataset.date;sync();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();return;}
+   if(event.target.closest("[data-calendar-today]")){const d=new Date();input.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();return;}
+   if(event.target.closest("[data-calendar-clear]")){input.value="";sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();}
   });
   input.addEventListener("change",sync);
   const form=input.closest("form");
@@ -280,16 +362,16 @@ function enhanceSelectInputs(root=document){
   if(select.id)trigger.id=select.id+"-trigger";
   const error=document.createElement("span");error.className="custom-select-error";error.textContent="Seleccione uma opção.";
   wrapper.append(trigger,popup,error);
+  const popover=createViewportPopover(trigger,popup,[trigger],{matchAnchor:true,maxWidth:420,maxHeight:360});
   const paint=()=>{popup.innerHTML=[...select.options].map((option,index)=>'<button type="button" role="option" aria-selected="'+(option.selected?"true":"false")+'" class="custom-select-option '+(option.selected?"is-selected":"")+'" data-value="'+esc(option.value)+'" '+(option.disabled?"disabled":"")+'><span>'+esc(option.textContent.trim())+'</span>'+(option.selected?'<span class="custom-option-check" aria-hidden="true">✓</span>':"")+'</button>').join("");};
-  const open=()=>{paint();popup.hidden=false;trigger.setAttribute("aria-expanded","true");};
-  const close=()=>{popup.hidden=true;trigger.setAttribute("aria-expanded","false");};
-  trigger.addEventListener("click",()=>popup.hidden?open():close());
+  const open=()=>{paint();popover.open();};
+  const close=()=>popover.close();
+  trigger.addEventListener("click",()=>popover.toggle());
   popup.addEventListener("click",event=>{const option=event.target.closest("[data-value]");if(!option)return;select.value=option.dataset.value;wrapper.classList.remove("is-invalid");select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));sync();close();trigger.focus();});
   trigger.addEventListener("keydown",event=>{if(event.key==="Escape"){close();return;}if(event.key==="ArrowDown"||event.key==="Enter"||event.key===" "){event.preventDefault();if(popup.hidden)open();popup.querySelector('[role="option"]:not(:disabled)')?.focus();}});
   popup.addEventListener("keydown",event=>{const items=[...popup.querySelectorAll('[role="option"]:not(:disabled)')],index=items.indexOf(document.activeElement);if(event.key==="Escape"){close();trigger.focus();}else if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(items.length-1,index+1)]?.focus();}else if(event.key==="ArrowUp"){event.preventDefault();(items[Math.max(0,index-1)]||trigger).focus();}else if(event.key==="Enter"||event.key===" "){event.preventDefault();document.activeElement?.click();}});
   select.addEventListener("change",()=>{sync();if(select.value)wrapper.classList.remove("is-invalid");if(!popup.hidden)paint();});
   const form=select.closest("form");if(form&&wasRequired)form.addEventListener("submit",event=>{if(!select.value){event.preventDefault();wrapper.classList.add("is-invalid");trigger.focus();}},true);
-  document.addEventListener("click",event=>{if(!wrapper.contains(event.target))close();});
   sync();
  });
 }
@@ -301,15 +383,19 @@ function enhanceMonthInputs(root=document){
   input.parentNode.insertBefore(wrapper,input);wrapper.append(input);
   const display=document.createElement("button");display.type="button";display.className="custom-month-display";
   display.setAttribute("aria-label","Escolher mês de referência");
-  const popup=document.createElement("div");popup.className="custom-calendar custom-month-calendar";popup.hidden=true;
+  const popup=document.createElement("div");popup.className="custom-calendar custom-month-calendar";popover.close();
   input.type="hidden";input.tabIndex=-1;input.setAttribute("aria-hidden","true");
   wrapper.append(display,popup);
+  display.setAttribute("aria-haspopup","dialog");
+  display.setAttribute("aria-expanded","false");
+  const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:320,maxHeight:350});
   let year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
   const names=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
   const sync=()=>{const parts=input.value.split("-");display.textContent=parts.length===2?names[Number(parts[1])-1]+" de "+parts[0]:"Escolher período";};
   const paint=()=>{const selected=input.value;popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Ano anterior">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Próximo ano">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Mês actual</button></div>';};
-  display.addEventListener("click",()=>{year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));paint();popup.hidden=!popup.hidden;});
-  popup.addEventListener("click",event=>{const step=event.target.closest("[data-year]");if(step){year+=Number(step.dataset.year);paint();return;}const month=event.target.closest("[data-month]");if(month){input.value=month.dataset.month;sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;return;}if(event.target.closest("[data-current-month]")){input.value=new Date().toISOString().slice(0,7);sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;}});
+  display.addEventListener("click",()=>{if(popover.isOpen){popover.close();return;}year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));paint();popover.open();});
+  popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();display.focus({preventScroll:true});}});
+  popup.addEventListener("click",event=>{const step=event.target.closest("[data-year]");if(step){year+=Number(step.dataset.year);paint();return;}const month=event.target.closest("[data-month]");if(month){input.value=month.dataset.month;sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();return;}if(event.target.closest("[data-current-month]")){input.value=new Date().toISOString().slice(0,7);sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();}});
   sync();
  });
 }
