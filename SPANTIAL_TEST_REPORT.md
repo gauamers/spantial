@@ -73,3 +73,10 @@ No workflow principal do mesmo commit, as etapas de instalação dos três motor
 
 ## Evidência de Playwright mais antiga
 O snapshot `a7a21f2` falhou 47 dos 128 resultados da matriz. Foram identificados problemas de menu/overlay, layout de checklist e dimensões/scroll, além de expectativas de teste incorrectas sobre serialização de overflow, tipo de layout da checkbox e medição de gaps/scroll antes do locator colocar o botão em vista. Os testes foram corrigidos e o CSS recebeu alterações específicas; a eficácia dessas correções depende do novo run.
+
+
+## Incidente de inicialização reportado em dispositivo móvel
+- Evidência fornecida: shell HTML e cabeçalho estáticos visíveis, mas `#view` vazio e botões sem resposta. Isto indica falha anterior à inicialização efectiva do módulo JavaScript; não demonstra, por si só, eliminação dos dados locais.
+- Correcção preventiva de cache: query strings de CSS e JS actualizadas para `spantial-runtime-20261220-r4`, invalidando recursos antigos potencialmente retidos pelo navegador.
+- Novo teste E2E `initial overview renders before any navigation and the static controls respond`: exige painel inicial, primeiro cartão operacional, abertura/fecho do menu, controlo A+ e ausência de `pageerror`.
+- A causa exacta do runtime só será considerada identificada após a execução do teste e captura de erros. Não limpar armazenamento local durante o diagnóstico.

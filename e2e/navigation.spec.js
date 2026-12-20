@@ -34,6 +34,22 @@ const EXPECTED_MODULES = [
   "administration"
 ];
 
+test("initial overview renders before any navigation and the static controls respond", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/");
+  await expect(page.locator("#view .workspace-area[data-operational-module=\"overview\"]")).toBeVisible();
+  await expect(page.locator("#view .workspace-card").first()).toBeVisible();
+  await expect(page.locator("#page-title")).toHaveText("Resumo");
+  const menu = page.locator("#command-center");
+  await page.locator("#menu-toggle").click();
+  await expect(menu).toBeVisible();
+  await page.locator("#command-close").click();
+  await expect(menu).toBeHidden();
+  await page.locator("#text-size-up").click();
+  expect(pageErrors).toEqual([]);
+});
+
 test("opens the central command menu and selects one of the 15 modules", async ({ page }) => {
   const pageErrors=[];
   page.on("pageerror",error=>pageErrors.push(error.message));
