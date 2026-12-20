@@ -1,25 +1,35 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 
-const stylesheetPath = "src/styles.css";
 const baselineImportantCount = 1574;
-const stylesheet = await readFile(stylesheetPath, "utf8");
-const importantCount = (stylesheet.match(/!important\b/g) || []).length;
-const legacyNavigationSelectors = [
-  ".module-drawer",
-  ".module-nav",
-  ".sidebar",
-  ".side-nav"
-];
-const legacyMatches = legacyNavigationSelectors.filter(selector => stylesheet.includes(selector));
-const rootTokenBlocks = (stylesheet.match(/:root\b/g) || []).length;
+const stylesheetFiles = ["src/styles.css"];
+async function collect(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const target = path.join(directory, entry.name);
+    if (entry.isDirectory()) await collect(target);
+    else if (entry.isFile() && entry.name.endsWith(".css")) stylesheetFiles.push(target);
+  }
+}
+await collect("src/styles");
+const uniqueFiles = [...new Set(stylesheetFiles)];
+const stylesheets = await Promise.all(uniqueFiles.map(async file => ({ file, content: await readFile(file, "utf8") })));
+const allCss = stylesheets.map(item => item.content).join("\n");
+const importantCount = (allCss.match(/!important\b/g) || []).length;
+const legacyNavigationSelectors = [".module-drawer", ".module-nav", ".sidebar", ".side-nav"];
+const legacyMatches = legacyNavigationSelectors.filter(selector => allCss.includes(selector));
+const rootTokenBlocks = (allCss.match(/:root\b/g) || []).length;
 
 let failed = false;
 if (importantCount > baselineImportantCount) {
   console.error(`CSS guardrail: ${importantCount} !important declarations exceed the audited baseline of ${baselineImportantCount}.`);
   failed = true;
 }
+if (importantCount !== baselineImportantCount) {
+  console.error(`CSS inventory changed: expected ${baselineImportantCount} declarations, found ${importantCount}; review the occurrence ledger.`);
+  failed = true;
+}
 if (rootTokenBlocks !== 1) {
-  console.error(`CSS guardrail: expected one :root token block, found ${rootTokenBlocks}.`);
+  console.error(`CSS guardrail: expected one :root token block across ${uniqueFiles.length} CSS files, found ${rootTokenBlocks}.`);
   failed = true;
 }
 if (legacyMatches.length) {
@@ -27,4 +37,4 @@ if (legacyMatches.length) {
   failed = true;
 }
 if (failed) process.exitCode = 1;
-else console.log(`CSS guardrails passed: ${importantCount}/${baselineImportantCount} !important declarations; one token root; no known legacy navigation selectors.`);
+else console.log(`CSS guardrails passed across ${uniqueFiles.length} CSS files: ${importantCount} !important declarations; one token root; no known legacy navigation selectors.`);
