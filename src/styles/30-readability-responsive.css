@@ -209,3 +209,15 @@ label:has(> input[type="checkbox"]),label:has(> input[type="radio"]),.dialog lab
 }.dialog label.workspace-choice,.dialog label.workspace-field-checkbox{
  width:100%!important;
 }
+
+/* The command layer and panel must include padding/borders in narrow viewport widths. */
+#command-layer{
+  box-sizing:border-box!important;
+  width:100vw!important;
+  max-width:100vw!important;
+  overflow-x:clip!important;
+}
+#command-layer>.command-center{
+  box-sizing:border-box!important;
+  max-width:100%!important;
+}

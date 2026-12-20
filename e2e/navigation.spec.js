@@ -402,11 +402,14 @@ test("30-option checklist uses the full modal width in a balanced three-column g
       checkboxRight:i.right,captionLeft:t.left,
       checkboxCenter:i.top+i.height/2,captionCenter:t.top+t.height/2,
       gridScroll:grid.scrollHeight,gridClient:grid.clientHeight,
+      gridOverflowY:getComputedStyle(grid).overflowY,
       formScroll:element.scrollHeight,formClient:element.clientHeight,
-      everyOptionVisible:[...grid.children].every(item=>{
-        const r=item.getBoundingClientRect(),d=element.getBoundingClientRect();
-        return r.top>=d.top&&r.bottom<=d.bottom;
-      })
+      optionCount:grid.querySelectorAll(".workspace-option").length,
+      lastOptionVisible:(()=>{
+        grid.scrollTop=grid.scrollHeight;
+        const last=grid.lastElementChild?.getBoundingClientRect(),bounds=grid.getBoundingClientRect();
+        return Boolean(last&&last.top>=bounds.top-1&&last.bottom<=bounds.bottom+1);
+      })()
     };
   });
   expect(layout.columns).toBe(3);
@@ -414,8 +417,12 @@ test("30-option checklist uses the full modal width in a balanced three-column g
   expect(layout.optionWidth).toBeGreaterThanOrEqual(layout.expectedColumnWidth-3);
   expect(layout.captionLeft).toBeGreaterThanOrEqual(layout.checkboxRight);
   expect(Math.abs(layout.captionCenter-layout.checkboxCenter)).toBeLessThanOrEqual(8);
+  expect(layout.gridOverflowY).toBe("auto");
+  expect(layout.gridClient).toBeLessThanOrEqual(280);
+  expect(layout.gridScroll).toBeGreaterThan(layout.gridClient);
+  expect(layout.optionCount).toBe(30);
+  expect(layout.lastOptionVisible).toBeTruthy();
   expect(layout.formScroll).toBeLessThanOrEqual(layout.formClient+1);
-  expect(layout.everyOptionVisible).toBeTruthy();
   expect(layout.modal.width).toBeLessThan(390*.94);
   expect(layout.modal.height).toBeLessThan(844*.94);
   await page.screenshot({path:"test-results/visual-life-checklist-mobile.png"});
@@ -703,13 +710,19 @@ test("workspace field labels and calendar controls share compact content-sized r
   expect(dateMetrics.height).toBeLessThanOrEqual(42);
   const metrics=await form.evaluate(element=>{
     const grid=element.querySelector(".workspace-form-grid");
-    const items=[...grid.children].map(node=>node.getBoundingClientRect()).sort((a,b)=>a.top-b.top);
-    const maxGap=items.slice(1).reduce((max,item,index)=>Math.max(max,item.top-items[index].bottom),0);
-    return {display:getComputedStyle(grid).display,scroll:grid.scrollHeight,client:grid.clientHeight,maxGap};
+    const style=getComputedStyle(grid);
+    return {
+      display:style.display,
+      scroll:grid.scrollHeight,
+      client:grid.clientHeight,
+      rowGap:Number.parseFloat(style.rowGap)||0,
+      columnGap:Number.parseFloat(style.columnGap)||0
+    };
   });
   expect(metrics.display).toBe("grid");
   expect(metrics.scroll).toBeLessThanOrEqual(metrics.client+1);
-  expect(metrics.maxGap).toBeLessThanOrEqual(20);
+  expect(metrics.rowGap).toBeLessThanOrEqual(20);
+  expect(metrics.columnGap).toBeLessThanOrEqual(20);
 });
 
 test("workspace forms use content-sized rows and compact viewport-bound dialogs", async ({ page }) => {

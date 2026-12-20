@@ -454,3 +454,14 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
   transition:none!important;
  }
 }
+
+
+/* Long multiselects scroll internally; labels and the submit action remain reachable. */
+.modal-backdrop>.workspace-dialog .workspace-option-grid{
+  box-sizing:border-box!important;
+  max-height:min(280px,34dvh)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;
+}
