@@ -829,3 +829,23 @@ test("checkbox labels stay beside their controls and preset work fields are sele
   });
   expect(geometry.labelLeft).toBeGreaterThanOrEqual(geometry.inputRight);
 });
+
+test("operational forms protect unsaved work and provide an accessible modal focus loop",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ await page.locator("#menu-toggle").click();
+ await page.locator('#command-content .command-module-card[data-module="commitments"]').click();
+ await page.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]').click();
+ const form=page.locator("#workspace-form");
+ await expect(form).toBeVisible();
+ await expect(form).toHaveAttribute("aria-modal","true");
+ await form.locator('[name="title"]').fill("Registo que ainda não quero perder");
+ await form.locator("#workspace-close").click();
+ await expect(form.locator("#workspace-discard-confirm")).toBeVisible();
+ await form.locator("#workspace-keep-editing").click();
+ await expect(form.locator("#workspace-discard-confirm")).toBeHidden();
+ await form.locator("#workspace-close").click();
+ await form.locator("#workspace-discard-changes").click();
+ await expect(page.locator("#workspace-modal")).toHaveCount(0);
+ await expect(page.locator("#main-content")).toBeFocused();
+});
