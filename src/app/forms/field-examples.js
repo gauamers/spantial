@@ -16,9 +16,9 @@ const WRITABLE_FIELD_SELECTOR = [
 export function exampleForField(fieldLabel, input) {
   const label = String(fieldLabel || "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   const type = (input?.type || "text").toLowerCase();
 
