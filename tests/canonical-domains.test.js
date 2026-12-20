@@ -92,3 +92,23 @@ test("save rejects malformed states and restore validates before replacing exist
   assert.equal(JSON.parse(storage.getItem("financial-power.v1")).schemaVersion, 4);
   assert.equal(createAccount({id:"bank",name:"Banco",type:"bank"}).openingBalanceCents, 0);
 });
+
+test("schema migration reports the real source version and does not rewrite an already canonical state",()=>{
+  const storage=memoryStorage();
+  const old={schemaVersion:2,accounts:[{id:"cash",name:"Carteira",type:"cash",openingBalanceCents:0}],transactions:[],incomeSources:[],incomeOccurrences:[],commitments:[],recurrenceRules:[],creditCards:[],assets:[],budgets:[],shoppingLists:[],goals:[],projects:[],protectionPlans:[],auditLog:[],settings:{discipline:"balanced"}};
+  storage.setItem("financial-power.v1",JSON.stringify(old));
+  const migrated=loadState(storage);
+  assert.equal(migrated.status,"migrated");
+  const canonical=JSON.stringify(migrated.state);
+  storage.setItem("financial-power.v1",canonical);
+  let writes=0;
+  const tracked={getItem:storage.getItem,setItem:(key,value)=>{writes++;storage.setItem(key,value);}};
+  assert.equal(loadState(tracked).status,"loaded");
+  assert.equal(writes,0);
+});
+test("storage rejects non-transfer destination references rather than accepting hidden ledger corruption",()=>{
+  const storage=memoryStorage();
+  const state=createEmptyState();
+  state.transactions=[{id:"bad",type:"expense",status:"confirmed",amountCents:100,date:"2026-12-01",accountId:"cash",destinationAccountId:"cash"}];
+  assert.throws(()=>saveState(state,storage),/não é transferência/i);
+});
