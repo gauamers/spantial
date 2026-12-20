@@ -6,6 +6,7 @@ import { createWorkspaceFormController } from "./app/forms/workspace-form-contro
 import { createEntryOperationsController } from "./app/entry-operations.js";
 import { createWorkspaceActionController } from "./app/workspace-action-controller.js";
 import { createGlobalSettingsRenderer } from "./app/settings/global-settings-renderer.js";
+import { createBackupImportController } from "./app/backup/import-controller.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
@@ -498,6 +499,20 @@ const entryOperations = createEntryOperationsController({
 });
 const { openForm, openQuickAction } = entryOperations;
 
+const importFile = createBackupImportController({
+  restoreBackup,
+  previewLegacyImport,
+  validateLegacyImport,
+  saveState,
+  setState: value => { state = value; },
+  setRecoveryBlocked: value => { recoveryBlocked = value; },
+  setActive: value => { active = value; },
+  save,
+  render,
+  notify,
+  storage: window.localStorage
+});
+
 const renderGlobalSettings = createGlobalSettingsRenderer({
   readFinancialProfile,
   employmentTypes: EMPLOYMENT_TYPES,
@@ -536,28 +551,3 @@ function render(){
  $("#month-filter").value=month;
  $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
 }
-async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
-observeWritingFields();
-observeModalPageLock();
-initialiseReadabilityControls();
-$("#menu-toggle").addEventListener("click",openCommandCenter);
-$("#command-close").addEventListener("click",()=>closeCommandCenter(true));
-$("#nav-scrim").addEventListener("click",()=>closeCommandCenter(true));
-$("#command-content").addEventListener("click",handleCommandContentClick);
-view.addEventListener("click",handleLearningModuleClick);
-view.addEventListener("input",handleLearningModuleInput);
-document.addEventListener("keydown",event=>{
- if(!document.body.classList.contains("command-menu-open"))return;
- if(event.key==="Escape"){event.preventDefault();closeCommandCenter(true);return;}
- if(event.key==="Tab"){
-  const focusable=[...$("#command-center").querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(item=>item.offsetParent!==null);
-  if(!focusable.length)return;
-  const first=focusable[0],last=focusable[focusable.length-1];
-  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
- }
-});
-$("#month-filter").value=month;$("#month-filter").addEventListener("change",e=>{month=e.target.value||month;render();});
-$("#today").textContent=new Intl.DateTimeFormat("pt-BR",{dateStyle:"medium"}).format(new Date());
-if(loaded.status==="legacy-imported"||loaded.status==="migrated")$("#storage-status").textContent="Dados migrados";
-render();
