@@ -29,7 +29,7 @@ export function buildFinancialSnapshot(state, { asOf, month } = {}) {
     throw new TypeError("Estado financeiro incompleto: contas e livro são obrigatórios.");
   }
   if (!isISODate(asOf)) throw new TypeError("A data de referência da fotografia é inválida.");
-  if (typeof month !== "string" || !/^\d{4}-\d{2}$/.test(month)) throw new TypeError("O mês de referência é inválido.");
+  if (!isISOMonth(month)) throw new TypeError("O mês de referência é inválido.");
 
   const confirmed = state.transactions.filter(tx => tx?.status === "confirmed");
   const balances = calculateBalances(state.accounts, confirmed, asOf);
