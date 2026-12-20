@@ -626,7 +626,7 @@ test("workspace forms fit the mobile viewport without any scrollable dialog", as
       Math.max(largest,row.top-groups[index].bottom),0);
     return {
       dialogClient:dialog.clientHeight,dialogScroll:dialog.scrollHeight,dialogOverflow:getComputedStyle(dialog).overflowY,
-      gridClient:grid.clientHeight,gridScroll:grid.scrollHeight,gridOverflow:getComputedStyle(grid).overflowY,
+      gridClient:grid.clientHeight,gridScroll:grid.scrollHeight,gridOverflow:getComputedStyle(grid).overflowY,gridDisplay:getComputedStyle(grid).display,
       choicesClient:choices.clientHeight,choicesScroll:choices.scrollHeight,choicesOverflow:getComputedStyle(choices).overflowY,
       buttonVisible:button.getBoundingClientRect().bottom<=dialog.getBoundingClientRect().bottom,
       allFields:[...grid.children].every(field=>{
@@ -638,7 +638,7 @@ test("workspace forms fit the mobile viewport without any scrollable dialog", as
   });
   expect(metrics.dialogOverflow).toBe("hidden");
   expect(metrics.dialogScroll).toBeLessThanOrEqual(metrics.dialogClient+1);
-  expect(metrics.gridOverflow).toBe("hidden");
+  expect(metrics.gridDisplay).toBe("flex");
   expect(metrics.gridScroll).toBeLessThanOrEqual(metrics.gridClient+1);
   expect(metrics.choicesOverflow).toBe("visible");
   expect(metrics.choicesScroll).toBeLessThanOrEqual(metrics.choicesClient+1);
