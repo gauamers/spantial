@@ -34,3 +34,16 @@ A folha combina regras-base e várias revisões posteriores dos mesmos component
 7. Manter as excepções restantes documentadas.
 
 Foi acrescentado `scripts/check-css-guardrails.js`, que impede o total de ocorrências de ultrapassar a baseline auditada de 1.574, exige um único bloco `:root` e impede o reaparecimento dos selectores de navegação legada identificados. A regra é uma trava contra regressão, não uma alegação de que a dívida foi eliminada. Nenhuma declaração `!important` foi removida nesta tranche. Uma remoção em massa seria uma alteração cega e insegura.
+
+
+## Inventário por ocorrência (20/12/2026)
+
+Foi criado `SPANTIAL_IMPORTANT_INVENTORY.csv`, com **1.574 linhas de ocorrência** e os campos de ocorrência, linha, selector identificado, declaração, motivo, conflito, solução e estado de verificação. A geração preserva uma distinção essencial: o inventário é uma extracção estática, não uma auditoria causal concluída.
+
+- Ocorrências inventariadas: 1.574.
+- Declarações removidas nesta etapa: 0.
+- Ocorrências com motivo original validado por reprodução: 0.
+- Ocorrências com solução verificada em browser: 0.
+- Estado: **inventariado, auditoria individual pendente**.
+
+O parser não conseguiu associar automaticamente alguns casos a um selector concreto (por exemplo, declarações em contextos aninhados de `@media`). Essas linhas permanecem explicitamente marcadas como contexto indisponível em vez de receberem um selector inventado. O campo de motivo não foi preenchido por suposição. Cada linha precisa de análise da regra, cascata concorrente, estados e resultado visual antes de qualquer remoção.
