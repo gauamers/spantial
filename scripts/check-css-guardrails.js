@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 const stylesheetPath = "src/styles.css";
 const baselineImportantCount = 1574;
 const stylesheet = await readFile(stylesheetPath, "utf8");
-const importantCount = (stylesheet.match(/!important\\b/g) || []).length;
+const importantCount = (stylesheet.match(/!important\b/g) || []).length;
 const legacyNavigationSelectors = [
   ".module-drawer",
   ".module-nav",
@@ -11,7 +11,7 @@ const legacyNavigationSelectors = [
   ".side-nav"
 ];
 const legacyMatches = legacyNavigationSelectors.filter(selector => stylesheet.includes(selector));
-const rootTokenBlocks = (stylesheet.match(/:root\\b/g) || []).length;
+const rootTokenBlocks = (stylesheet.match(/:root\b/g) || []).length;
 
 let failed = false;
 if (importantCount > baselineImportantCount) {
