@@ -954,11 +954,21 @@ test("adaptive workspace dialogs stay inside narrow, zoomed, landscape and deskt
     const geometry=await modal.evaluate(element=>{
       const dialog=element.querySelector(".dialog"),grid=element.querySelector(".workspace-form-grid"),submit=element.querySelector('button[type="submit"]');
       const r=dialog.getBoundingClientRect(),g=grid.getBoundingClientRect(),b=submit.getBoundingClientRect();
+      const controls=[...grid.querySelectorAll('.workspace-field>input:not([type="checkbox"]):not([type="hidden"]),.workspace-field>textarea,.custom-select-trigger,.custom-date-display,.custom-month-display')];
+      const textFits=controls.map(control=>{
+        const style=getComputedStyle(control);
+        const lineHeight=Number.parseFloat(style.lineHeight);
+        const padding=Number.parseFloat(style.paddingTop)+Number.parseFloat(style.paddingBottom);
+        const border=Number.parseFloat(style.borderTopWidth)+Number.parseFloat(style.borderBottomWidth);
+        return !Number.isFinite(lineHeight)||lineHeight+padding+border<=control.getBoundingClientRect().height+1;
+      });
       return {
         viewport:{width:document.documentElement.clientWidth,height:window.innerHeight},
         dialog:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},
         grid:{height:g.height,overflow:getComputedStyle(grid).overflowY},
-        submit:{top:b.top,bottom:b.bottom}
+        submit:{top:b.top,bottom:b.bottom},
+        controls:controls.length,
+        textFits:textFits.every(Boolean)
       };
     });
     expect(geometry.dialog.left).toBeGreaterThanOrEqual(-1);
@@ -969,6 +979,8 @@ test("adaptive workspace dialogs stay inside narrow, zoomed, landscape and deskt
     expect(geometry.submit.bottom).toBeLessThanOrEqual(geometry.dialog.bottom+1);
     expect(geometry.grid.overflow).toBe("auto");
     expect(geometry.grid.height).toBeGreaterThan(0);
+    expect(geometry.controls).toBeGreaterThan(0);
+    expect(geometry.textFits).toBeTruthy();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBeTruthy();
   }
 
