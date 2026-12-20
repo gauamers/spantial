@@ -3,7 +3,7 @@ import { MODULE_CONTENT } from "./module-content-map.js";
 import { getCardCycleStatements, analyseSeasonalSpending, inventoryExpiryReport } from "../domain/operations/reconciliation.js";
 import { calculateBalances } from "../domain/core/ledger.js";
 
-import { WORKSPACE_PANELS } from "./workspace-panels.js?v=200-areas-20261218-r3";
+import { WORKSPACE_PANELS } from "./workspace-panels.js?v=checkbox-grid-modal-20261220-r1";
 import { TRANSACTION_CATEGORIES } from "../domain/finance-catalog.js";
 export { WORKSPACE_PANELS };
 
