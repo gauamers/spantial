@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { MODULES } from "../src/app/module-registry.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
 
@@ -91,9 +91,7 @@ for (const module of MODULES) {
 const sharedCollections = [...collectionOwners.entries()]
   .filter(([, owners]) => owners.length > 1)
   .map(([key, areaIds]) => ({ key, areaIds }));
-const rendererSource = await (await import("node:fs/promises")).readFile(
-  new URL("../src/app/module-renderer.js", import.meta.url), "utf8"
-);
+const rendererSource = await readFile(new URL("../src/app/module-renderer.js", import.meta.url), "utf8");
 const sharedContracts = [
   "src/app/workspace-ui.js",
   "src/app/forms/workspace-form-controller.js",
@@ -107,22 +105,11 @@ const modules = MODULES.map(module => {
   for (const area of areas) {
     for (const field of area.form.fields) types.set(field.type, (types.get(field.type) ?? 0) + 1);
   }
-  const explicitRenderer = new RegExp('id\\s*===\\s*["\\']' + module.id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const summary = {
-  generatedAt: new Date().toISOString(),
-  registryModules: MODULES.length,
-  modulesWithPanels: Object.keys(WORKSPACE_PANELS).length,
-  operationalAreas: rows.length,
-  areasWithForms: rows.filter(row => row.form.exists).length,
-  fields: rows.reduce((sum, row) => sum + row.form.fieldCount, 0),
-  fieldTypes: Object.fromEntries([...fieldTypes.entries()].sort(([a], [b]) => a.localeCompare(b))),
-  invalidFieldDefinitions,
-  areasWithoutCollection: missingCollections,
-  unknownModules,
-  missingModules,
-  sharedCollections,
-  areas: rows
-};
-console.log(JSON.stringify(summary, null, 2));") + '["\\']').test(rendererSource);
+  const explicitRenderer =
+    rendererSource.includes('id==="' + module.id + '"') ||
+    rendererSource.includes('id === "' + module.id + '"') ||
+    rendererSource.includes("id==='" + module.id + "'") ||
+    rendererSource.includes("id === '" + module.id + "'");
   return {
     id: module.id,
     name: module.label,
@@ -158,7 +145,7 @@ const summary = {
   areas: rows
 };
 const inventoryPath = new URL("../SPANTIAL_OPERATIONAL_AREAS.json", import.meta.url);
-await writeFile(inventoryPath, JSON.stringify(summary, null, 2) + "\\n", "utf8");
+await writeFile(inventoryPath, JSON.stringify(summary, null, 2) + String.fromCharCode(10), "utf8");
 console.log(JSON.stringify({
   generatedAt: summary.generatedAt,
   registryModules: summary.registryModules,
