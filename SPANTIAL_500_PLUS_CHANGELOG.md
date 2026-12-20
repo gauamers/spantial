@@ -4,12 +4,12 @@ Data: 20 de Dezembro de 2026
 Ramo: `main`  
 Escopo: melhorias implementadas nesta tranche de reengenharia. Melhorias entregues antes desta iniciativa não são recontadas.
 
-**Total nesta tranche: 58 melhorias implementadas.**  
-**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `febcfb24e2421eee8a2329728e90341ed80c15a1` passou 137 testes unitários/regressão e a compilação Pages; Playwright ainda aguarda resultado.
+**Total nesta tranche: 59 melhorias implementadas.**  
+**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `eca875d1eecf7fffa28134277dbb0b2061c05df9` passou 138 testes unitários/regressão e a compilação Pages; Playwright ainda aguarda resultado.
 
 Legenda de estado:
 - **Implementada · testes de domínio aprovados:** mudança no código coberta pelo último conjunto de testes já concluído.
-- **Implementada · testes unitários/regressão aprovados:** código e teste adicionados, mas o pipeline do HEAD mais recente ainda não terminou.
+- **Implementada · testes unitários/regressão aprovados:** código e regressões passaram em `npm test` no HEAD indicado.
 - **Implementada · E2E pendente:** teste de navegador foi escrito; a execução real ainda aguarda resultado final.
 
 ## E. Sistema financeiro, saldos e datas
@@ -104,12 +104,13 @@ Legenda de estado:
 | IMP-056 | `src/domain/credit/advanced-finance.js` | Quantidades fraccionárias são aceites com até três casas decimais para kg, litros e unidades equivalentes. | Teste com 1,25. | Implementada · testes de domínio aprovados |
 | IMP-057 | `src/domain/credit/advanced-finance.js` | Total da linha usa `BigInt` e arredonda uma vez para centavos inteiros, evitando subtotal fraccionário. | Teste 550 centavos × 1,25 = 688 centavos. | Implementada · testes de domínio aprovados |
 | IMP-058 | `src/domain/credit/advanced-finance.js` | Compra de lista não pode ser liquidada directamente numa conta do tipo crédito, evitando contornar o fluxo de compra/factura do cartão. | Teste de conta de crédito recusada. | Implementada · testes de domínio aprovados |
+| IMP-059 | `src/domain/credit/advanced-finance.js` | IDs de transacção de compras de listas passaram a incluir ID da lista e do produto, evitando colisão quando listas diferentes reutilizam o mesmo ID de item. | Teste compra em duas listas com o mesmo ID de produto; valida IDs distintos. | Implementada · testes unitários/regressão aprovados |
 
 ## Limites e pendências
 
-- A contagem de 58 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
+- A contagem de 59 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
 - 500 melhorias ainda não foram atingidas.
 - O motor de retenção/arquivo efectivo de 36 meses continua pendente.
 - A validação semântica completa de cada um dos 200 tipos de formulário e todas as referências cruzadas continua pendente.
 - A execução E2E do fluxo de resgate permanece pendente de conclusão do workflow Playwright no HEAD mais recente.
-- A validação estrutural em `financialWorkspace` passou na suíte de 137 testes do commit `febcfb24e2421eee8a2329728e90341ed80c15a1`.
+- A validação estrutural e a colisão entre IDs de produto passaram na suíte de 138 testes do commit `eca875d1eecf7fffa28134277dbb0b2061c05df9`.

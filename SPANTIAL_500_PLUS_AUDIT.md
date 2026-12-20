@@ -8,7 +8,7 @@ Ramo auditado: `main`
 
 A revisão examinou a árvore completa do repositório (75 ficheiros), os 15 módulos de utilizador, o catálogo de 200 áreas operacionais, camadas de domínio/aplicação/infraestrutura, interface, estilos, documentação, testes unitários e fluxos E2E existentes.
 
-**A meta de 500 melhorias não foi alcançada.** Esta tranche regista 58 alterações funcionais e distintas. Não foram contadas repetições de CSS por selector, alterações de formatação ou linhas de documentação como melhorias independentes. O número é deliberadamente inferior à meta e não constitui aprovação final do produto.
+**A meta de 500 melhorias não foi alcançada.** Esta tranche regista 59 alterações funcionais e distintas. Não foram contadas repetições de CSS por selector, alterações de formatação ou linhas de documentação como melhorias independentes. O número é deliberadamente inferior à meta e não constitui aprovação final do produto.
 
 A arquitectura de exactamente 15 módulos foi preservada. Nenhum módulo operacional foi criado ou removido.
 
