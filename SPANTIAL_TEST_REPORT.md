@@ -1,0 +1,31 @@
+# SPANTIAL_TEST_REPORT
+
+## Execuções conhecidas antes desta tranche
+
+O relatório de auditoria anterior registou 141 testes unitários/regressivos aprovados e validação sintáctica concluída para o código daquela revisão. Esse resultado não é automaticamente transferível para os commits desta refactorização.
+
+## Testes adicionados nesta tranche
+
+- `tests/field-examples.test.js`: exemplos por semântica do rótulo, tipo nativo, campos numéricos, normalização de acentos e fallback.
+- O teste é executado pelo comando existente `npm test` (`node --test tests/*.test.js`).
+
+## Testes requeridos ainda não comprovados
+
+- E2E para persistência A-/A+ após reload.
+- E2E para bloqueio e restauração do scroll em modal.
+- E2E de foco, Escape e submissão de formulários.
+- Playwright nos fluxos de criação/edição/exclusão das 15 áreas de módulo.
+- Testes de browser Firefox e WebKit.
+- Auditoria automatizada WCAG/axe.
+- Verificação completa de listeners e observers em fluxos repetidos.
+
+## Ferramentas disponíveis
+
+- `npm test`: Node test runner.
+- `npm run check`: `node --check` sobre JavaScript em src/tests/e2e.
+- `npm run test:e2e`: Playwright.
+- Não existe ESLint, Prettier, Stylelint ou TypeScript configurado em `package.json`. Não foram instalados nesta tranche; a adopção deve ocorrer após definir configuração compatível e baseline, não por instalação indiscriminada.
+
+## Estado
+
+A verificação dos commits desta tranche depende da conclusão dos workflows GitHub Actions. Até lá, os novos testes são **adicionados, mas não declarados aprovados**.
