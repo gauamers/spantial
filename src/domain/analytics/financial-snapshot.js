@@ -40,7 +40,7 @@ export function buildFinancialSnapshot(state, { asOf, month } = {}) {
   for (const tx of monthRows) {
     if (tx.type !== "expense") continue;
     const key = tx.categoryId || "uncategorised";
-    expensesByCategory.set(key, (expensesByCategory.get(key) ?? 0) + tx.amountCents);
+    expensesByCategory.set(key, assertSafeIntegerCents((expensesByCategory.get(key) ?? 0) + tx.amountCents));
   }
   const pendingIncomeCents = sum((state.incomeOccurrences ?? state.pendingIncome ?? [])
     .filter(item => ["pending","forecast"].includes(item?.status) && isISODate(item.expectedDate ?? item.date))
