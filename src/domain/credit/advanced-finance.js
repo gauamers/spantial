@@ -1,10 +1,14 @@
-import { isISODate } from "../core/ledger.js";
-import { assertCents } from "../core/money.js";
+import { isISODate, isISOMonth } from "../core/ledger.js";
+import { assertCents, assertSafeIntegerCents } from "../core/money.js";
 
 const id = () => crypto.randomUUID();
 const text = (v, label) => { if (typeof v !== "string" || !v.trim()) throw new TypeError(label + " obrigatório."); return v.trim(); };
 const cents = (v) => { const n = assertCents(v); if (n <= 0) throw new RangeError("O valor deve ser maior que zero."); return n; };
 const date = (v) => { if (!isISODate(v)) throw new TypeError("Data inválida."); return v; };
+const sumCents = (rows, predicate = () => true) => rows.filter(predicate).reduce((sum, row) => {
+  const value = assertCents(row.amountCents);
+  return assertSafeIntegerCents(sum + value);
+}, 0);
 
 export function createCreditCard(input) {
   const limitCents = cents(input.limitCents);
@@ -32,10 +36,24 @@ export function createCreditCard(input) {
   };
 }
 export function cardAvailableLimit(card, transactions) {
-  const used = transactions.filter(t => t.cardId === card.id && t.status === "confirmed" && t.type === "expense").reduce((n,t)=>n+t.amountCents,0);
-  const payments = transactions.filter(t => t.cardId === card.id && t.cardPayment === true && t.status === "confirmed").reduce((n,t)=>n+t.amountCents,0);
-  const reserved = transactions.filter(t => t.cardId === card.id && t.status === "pending" && t.type === "expense" && t.installmentPlanId).reduce((n,t)=>n+t.amountCents,0);
-  return Math.max(0, card.limitCents - Math.max(0, used-payments) - reserved);
+  if (!card || !Number.isSafeInteger(card.limitCents) || card.limitCents < 0) {
+    throw new RangeError("O limite do cartão precisa ser um inteiro não negativo em centavos.");
+  }
+  if (!Array.isArray(transactions)) throw new TypeError("A lista de movimentações do cartão é inválida.");
+  const belongsToCard = transaction => transaction.cardId === card.id;
+  const used = sumCents(transactions, transaction =>
+    belongsToCard(transaction) && transaction.status === "confirmed" && transaction.type === "expense"
+  );
+  const payments = sumCents(transactions, transaction =>
+    belongsToCard(transaction) && transaction.cardPayment === true && transaction.status === "confirmed"
+  );
+  const reserved = sumCents(transactions, transaction =>
+    belongsToCard(transaction) && transaction.status === "pending" &&
+    transaction.type === "expense" && Boolean(transaction.installmentPlanId)
+  );
+  const netUsed = Math.max(0, used - payments);
+  const available = BigInt(card.limitCents) - BigInt(netUsed) - BigInt(reserved);
+  return available > 0n ? Number(available) : 0;
 }
 export function createAsset(input) {
   return { id: input.id ?? id(), name: text(input.name,"Nome do activo"), kind: input.kind ?? "other", acquiredAt: date(input.acquiredAt), acquisitionValueCents: cents(input.acquisitionValueCents), currentValueCents: cents(input.currentValueCents ?? input.acquisitionValueCents), notes: String(input.notes ?? "").slice(0,500), active: input.active !== false };
@@ -68,15 +86,36 @@ export function cardStatementForDate(card, transactions, purchaseDate) {
   const cycle = cardCycleForDate(card, purchaseDate);
   const purchases = transactions.filter(tx => tx.cardId === card.id && tx.type === "expense" &&
     tx.status === "confirmed" && tx.date >= cycle.startDate && tx.date <= cycle.closingDate)
-    .reduce((sum, tx) => sum + tx.amountCents, 0);
+    .reduce((sum, tx) => assertSafeIntegerCents(sum + tx.amountCents), 0);
   return { ...cycle, purchasesCents: purchases, availableLimitCents: cardAvailableLimit(card, transactions) };
 }
-export function cardStatement(card,transactions,month){
-  if(!/^\d{4}-\d{2}$/.test(month)) throw new TypeError("Mês da factura inválido.");
-  const purchases=transactions.filter(t=>t.cardId===card.id&&t.type==="expense"&&t.status==="confirmed"&&t.date.slice(0,7)===month).reduce((n,t)=>n+t.amountCents,0);
-  const payments=transactions.filter(t=>t.cardId===card.id&&t.cardPayment&&t.status==="confirmed"&&t.date.slice(0,7)===month).reduce((n,t)=>n+t.amountCents,0);
-  const outstanding=transactions.filter(t=>t.cardId===card.id&&t.type==="expense"&&t.status==="confirmed"&&t.date.slice(0,7)<=month).reduce((n,t)=>n+t.amountCents,0)-transactions.filter(t=>t.cardId===card.id&&t.cardPayment&&t.status==="confirmed"&&t.date.slice(0,7)<=month).reduce((n,t)=>n+t.amountCents,0);
-  return {month,purchasesCents:purchases,paymentsCents:payments,outstandingCents:Math.max(0,outstanding),availableLimitCents:cardAvailableLimit(card,transactions)};
+export function cardStatement(card, transactions, month) {
+  if (!isISOMonth(month)) throw new TypeError("Mês da factura inválido.");
+  if (!Array.isArray(transactions)) throw new TypeError("A lista de movimentações da factura é inválida.");
+  const forCard = transaction => transaction.cardId === card.id;
+  const confirmedPurchase = transaction =>
+    forCard(transaction) && transaction.type === "expense" && transaction.status === "confirmed";
+  const confirmedPayment = transaction =>
+    forCard(transaction) && transaction.cardPayment === true && transaction.status === "confirmed";
+  const purchases = sumCents(transactions, transaction =>
+    confirmedPurchase(transaction) && transaction.date.slice(0, 7) === month
+  );
+  const payments = sumCents(transactions, transaction =>
+    confirmedPayment(transaction) && transaction.date.slice(0, 7) === month
+  );
+  const purchasesToDate = sumCents(transactions, transaction =>
+    confirmedPurchase(transaction) && transaction.date.slice(0, 7) <= month
+  );
+  const paymentsToDate = sumCents(transactions, transaction =>
+    confirmedPayment(transaction) && transaction.date.slice(0, 7) <= month
+  );
+  return {
+    month,
+    purchasesCents: purchases,
+    paymentsCents: payments,
+    outstandingCents: Math.max(0, purchasesToDate - paymentsToDate),
+    availableLimitCents: cardAvailableLimit(card, transactions)
+  };
 }
 export function createRecurrenceRule(input) {
   const frequency = input.frequency ?? "monthly";

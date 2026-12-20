@@ -43,3 +43,24 @@ test("monthly card statement separates purchases and payments without changing a
   assert.equal(statement.outstandingCents, 15000);
   assert.equal(cardAvailableLimit(card, transactions), 85000);
 });
+
+test("card available limit rejects unsafe aggregate totals rather than rounding silently",()=>{
+  const card={id:"large",limitCents:Number.MAX_SAFE_INTEGER};
+  const transactions=[
+    {cardId:"large",type:"expense",status:"confirmed",amountCents:Number.MAX_SAFE_INTEGER},
+    {cardId:"large",type:"expense",status:"confirmed",amountCents:1}
+  ];
+  assert.throws(()=>cardAvailableLimit(card,transactions),/inteiro seguro/i);
+});
+test("card statement requires a real calendar month",()=>{
+  const card={id:"card-1",limitCents:100000};
+  assert.throws(()=>cardStatement(card,[],"2026-13"),/Mês da factura inválido/);
+});
+test("card statement protects accumulated purchases against cent overflow",()=>{
+  const card={id:"card-1",limitCents:Number.MAX_SAFE_INTEGER};
+  const transactions=[
+    {cardId:"card-1",type:"expense",status:"confirmed",amountCents:Number.MAX_SAFE_INTEGER,date:"2026-12-01"},
+    {cardId:"card-1",type:"expense",status:"confirmed",amountCents:1,date:"2026-12-02"}
+  ];
+  assert.throws(()=>cardStatement(card,transactions,"2026-12"),/inteiro seguro/i);
+});
