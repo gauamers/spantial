@@ -1968,11 +1968,25 @@ label.workspace-choice>span{
 
 /* Operational workspace forms: natural row height replaces the old equal-height stretching. */
 .modal-backdrop>.workspace-dialog>.workspace-form-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- grid-auto-rows:min-content!important;grid-template-rows:none!important;
- align-content:start!important;align-items:start!important;
+ display:flex!important;flex-flow:row wrap!important;
+ align-content:flex-start!important;align-items:flex-start!important;
+ justify-content:flex-start!important;
  flex:0 0 auto!important;min-height:0!important;height:auto!important;
  gap:9px 12px!important;overflow:visible!important;
+}
+.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field{
+ flex:0 0 calc(50% - 6px)!important;width:calc(50% - 6px)!important;
+ max-width:calc(50% - 6px)!important;align-self:flex-start!important;
+}
+.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field:has(textarea),
+.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-multiselect{
+ flex-basis:100%!important;width:100%!important;max-width:100%!important;
+}
+.modal-backdrop>.workspace-dialog .workspace-field input[type="date"],
+.modal-backdrop>.workspace-dialog .workspace-field input[type="month"],
+.modal-backdrop>.workspace-dialog .workspace-field input[type="time"]{
+ position:static!important;inset:auto!important;align-self:start!important;
+ display:block!important;margin:0!important;transform:none!important;
 }
 .modal-backdrop>.workspace-dialog .workspace-field{
  display:grid!important;grid-template-rows:auto auto!important;
@@ -2082,6 +2096,8 @@ label.workspace-choice>span{
 @media(max-width:420px){
  .modal-backdrop>.dialog{padding:11px!important}
  .modal-backdrop>.workspace-dialog>.workspace-form-grid{gap:8px 8px!important}
+ .modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field{flex-basis:calc(50% - 4px)!important;width:calc(50% - 4px)!important;max-width:calc(50% - 4px)!important}
+ .modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field:has(textarea),.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-multiselect{flex-basis:100%!important;width:100%!important;max-width:100%!important}
  .modal-backdrop>.workspace-dialog .workspace-field{font-size:calc(11px * var(--spatial-text-scale))!important}
  .modal-backdrop>.workspace-dialog .workspace-field input:not([type="checkbox"]),
  .modal-backdrop>.workspace-dialog .workspace-field select{font-size:calc(12px * var(--spatial-text-scale))!important}
@@ -2091,6 +2107,8 @@ label.workspace-choice>span{
  .modal-backdrop>.dialog{padding:9px!important}
  .modal-backdrop>.dialog>.panel-head{margin-bottom:6px!important;padding-bottom:6px!important}
  .modal-backdrop>.workspace-dialog>.workspace-form-grid{gap:6px 9px!important}
+ .modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field{flex-basis:calc(50% - 5px)!important;width:calc(50% - 5px)!important;max-width:calc(50% - 5px)!important}
+ .modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field:has(textarea),.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-multiselect{flex-basis:100%!important;width:100%!important;max-width:100%!important}
  .modal-backdrop>.workspace-dialog .workspace-field input:not([type="checkbox"]),
  .modal-backdrop>.workspace-dialog .workspace-field select{height:33px!important;min-height:33px!important}
  .modal-backdrop>.workspace-dialog .workspace-field textarea{height:40px!important;min-height:40px!important;max-height:44px!important}
