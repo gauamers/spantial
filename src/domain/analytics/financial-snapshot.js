@@ -1,6 +1,7 @@
-import { calculateBalances, isISODate, summarize } from "../core/ledger.js";
+import { calculateBalances, isISODate, isISOMonth, summarize } from "../core/ledger.js";
+import { assertSafeIntegerCents } from "../core/money.js";
 
-const sum = values => values.reduce((total, value) => total + value, 0);
+const sum = values => values.reduce((total, value) => assertSafeIntegerCents(total + value), 0);
 
 function collectQualityIssues(transactions) {
   const issues = [];
