@@ -135,7 +135,7 @@ test("backup envelope metadata cannot be overwritten by state properties",async(
   state.app="tampered";
   state.format="wrong";
   const backup=JSON.parse(await exportBackup(state).text());
-  assert.equal(backup.app,"FINANCIAL Power");
+  assert.equal(backup.app,"SPANTIAL");
   assert.equal(backup.format,"financial-power-backup");
   assert.ok(backup.exportedAt);
 });
