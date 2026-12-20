@@ -106,3 +106,23 @@ test("cash-flow forecast derives opening liquidity from ledger entries only thro
  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
  assert.equal(result.projection[0].projectedBalanceCents - result.projection[0].netCents,50000);
 });
+
+
+test("installment capacity is released by confirmed card payments before a new plan",()=>{
+ let state=addCreditCard(createEmptyState(),{id:"paid-card",name:"Cartão",limitCents:100000,closingDay:20,dueDay:5});
+ const accountId=state.creditCards[0].accountId;
+ state.transactions=[
+  {id:"purchase",type:"expense",status:"confirmed",amountCents:80000,date:"2026-12-01",accountId,cardId:"paid-card"},
+  {id:"payment",type:"transfer",status:"confirmed",amountCents:60000,date:"2026-12-10",accountId:"cash",destinationAccountId:accountId,cardId:"paid-card",cardPayment:true}
+ ];
+ state=createInstallmentPlan(state,{id:"new-plan",cardId:"paid-card",description:"Compra nova",totalCents:70000,installmentCount:2,firstDueDate:"2027-01-05"});
+ assert.equal(state.financialWorkspace.purchasePlans.at(-1).id,"new-plan");
+});
+
+test("installment plans reject unsafe totals, blank descriptions and duplicate identifiers",()=>{
+ const state=addCreditCard(createEmptyState(),{id:"safe-card",name:"Cartão",limitCents:Number.MAX_SAFE_INTEGER,closingDay:20,dueDay:5});
+ assert.throws(()=>createInstallmentPlan(state,{id:"huge",cardId:"safe-card",description:"Excesso",totalCents:Number.MAX_SAFE_INTEGER,installmentCount:60,monthlyInterestPercent:100,firstDueDate:"2027-01-05"}),/inteiro seguro/i);
+ assert.throws(()=>createInstallmentPlan(state,{id:"blank",cardId:"safe-card",description:"  ",totalCents:1000,installmentCount:2,firstDueDate:"2027-01-05"}),/descrição/i);
+ const once=createInstallmentPlan(state,{id:"unique",cardId:"safe-card",description:"Plano",totalCents:1000,installmentCount:2,firstDueDate:"2027-01-05"});
+ assert.throws(()=>createInstallmentPlan(once,{id:"unique",cardId:"safe-card",description:"Outro",totalCents:1000,installmentCount:2,firstDueDate:"2027-01-05"}),/identificador/i);
+});
