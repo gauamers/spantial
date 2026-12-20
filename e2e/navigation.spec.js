@@ -387,7 +387,7 @@ test("30-option checklist uses the full modal width in a balanced three-column g
     const caption=first.querySelector("span");
     const f=fieldset.getBoundingClientRect(),g=grid.getBoundingClientRect();
     const i=input.getBoundingClientRect(),t=caption.getBoundingClientRect();
-    const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\\s+/).length;
+    const columns=getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
     return {
       modal:element.getBoundingClientRect().toJSON(),
       fieldsetWidth:f.width,gridWidth:g.width,gridLeft:g.left,fieldsetLeft:f.left,
