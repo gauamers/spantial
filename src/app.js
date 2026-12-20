@@ -451,17 +451,7 @@ function runForecast(){
  const rows=result.projection.map(row=>'<tr><td>'+esc(row.month)+'</td><td class="right">'+money(row.netCents)+'</td><td class="right">'+money(row.projectedBalanceCents)+'</td></tr>');
  $("#forecast-result").innerHTML='<div class="workspace-result-metrics"><span>Rendimento médio <b>'+money(result.averageIncomeCents)+'</b></span><span>Despesa média <b>'+money(result.averageExpenseCents)+'</b></span><span>Saldo final <b>'+money(result.finalBalanceCents)+'</b></span></div><div class="table-wrap"><table><thead><tr><th>Mês</th><th class="right">Resultado</th><th class="right">Saldo projectado</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div><small>Base de rendimento: '+(result.incomeBasis==="profile"?"referência do perfil":"histórico confirmado")+' · Confiança: '+(result.confidence==="moderate"?"moderada":result.confidence==="low"?"baixa":"insuficiente")+' · '+result.sampleMonths+' meses com actividade nos últimos 12. Só entram movimentos confirmados; transferências e previsões são excluídas.</small>';
 }
-const workspaceActionController = createWorkspaceActionController({
- view, $, getState: () => state, setState: value => { state = value; },
- save, render, notify, openWorkspaceForm, openWorkspaceDelete,
- openUtilityPaymentForm, openMeterReadingForm, openInventoryBatchForm,
- openInventoryConsumptionForm, openTransactionAuditForm, runForecast,
- openProjectExpenseForm, openAssetRevaluationForm, openStockMovementForm,
- openInstallmentPlanForm, rolloverOverdueUtilityBills, applyCardFinanceCharges,
- generateAllDueRecurrences, simulateDebtAmortization, setCreditCardActive,
- toCents, money, esc
-});
-const { wireWorkspaceActions } = workspaceActionController;
+
 
 const workspaceFormController = createWorkspaceFormController({
   root: document,
@@ -480,6 +470,18 @@ const workspaceFormController = createWorkspaceFormController({
   render
 });
 const { openWorkspaceForm, openWorkspaceDelete } = workspaceFormController;
+
+const workspaceActionController = createWorkspaceActionController({
+ view, $, getState: () => state, setState: value => { state = value; },
+ save, render, notify, openWorkspaceForm, openWorkspaceDelete,
+ openUtilityPaymentForm, openMeterReadingForm, openInventoryBatchForm,
+ openInventoryConsumptionForm, openTransactionAuditForm, runForecast,
+ openProjectExpenseForm, openAssetRevaluationForm, openStockMovementForm,
+ openInstallmentPlanForm, rolloverOverdueUtilityBills, applyCardFinanceCharges,
+ generateAllDueRecurrences, simulateDebtAmortization, setCreditCardActive,
+ toCents, money, esc
+});
+const { wireWorkspaceActions } = workspaceActionController;
 
 const entryOperations = createEntryOperationsController({
   getState: () => state,
