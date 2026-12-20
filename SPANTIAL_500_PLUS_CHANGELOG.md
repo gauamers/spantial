@@ -5,7 +5,7 @@ Ramo: `main`
 Escopo: melhorias implementadas nesta tranche de reengenharia. Melhorias entregues antes desta iniciativa não são recontadas.
 
 **Total nesta tranche: 65 melhorias implementadas.**  
-**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O HEAD `79f847a5ecdad5c03594340f85886c59d9638ff3` inclui cinco novas regressões para previsão de fluxo de caixa e capacidade de parcelamento; a execução CI deste HEAD está pendente.
+**Meta de 500: não atingida.** O projecto não deve ser considerado concluído. O código no HEAD `79f847a5ecdad5c03594340f85886c59d9638ff3` passou `npm test` com **141 testes aprovados e 0 falhas**, além da verificação sintáctica. A execução Playwright/CI continua em andamento.
 
 Legenda de estado:
 - **Implementada · testes de domínio aprovados:** mudança no código coberta pelo último conjunto de testes já concluído.
@@ -105,14 +105,16 @@ Legenda de estado:
 | IMP-057 | `src/domain/credit/advanced-finance.js` | Total da linha usa `BigInt` e arredonda uma vez para centavos inteiros, evitando subtotal fraccionário. | Teste 550 centavos × 1,25 = 688 centavos. | Implementada · testes de domínio aprovados |
 | IMP-058 | `src/domain/credit/advanced-finance.js` | Compra de lista não pode ser liquidada directamente numa conta do tipo crédito, evitando contornar o fluxo de compra/factura do cartão. | Teste de conta de crédito recusada. | Implementada · testes de domínio aprovados |
 | IMP-059 | `src/domain/credit/advanced-finance.js` | IDs de transacção de compras de listas passaram a incluir ID da lista e do produto, evitando colisão quando listas diferentes reutilizam o mesmo ID de item. | Teste compra em duas listas com o mesmo ID de produto; valida IDs distintos. | Implementada · testes unitários/regressão aprovados |
-| IMP-060 | `src/domain/operations/advanced-operations.js` | Previsão de fluxo de caixa passou a aceitar uma data de referência explícita e validada, tornando a janela histórica reproduzível e adequada a auditoria. | Teste com data de referência fixa e validação de data impossível. | Implementada · CI pendente |
-| IMP-061 | `src/domain/operations/advanced-operations.js` | Histórico da previsão ignora movimentações futuras, mesmo quando marcadas como confirmadas antecipadamente. | Regressão com receitas e despesas posteriores à data de referência. | Implementada · CI pendente |
-| IMP-062 | `src/domain/operations/advanced-operations.js` | Saldo inicial projectado é derivado do livro-razão até à data de referência; agregações e projecções rejeitam overflow de centavos. | Regressões para saldo futuro, pendentes e overflow inteiro seguro. | Implementada · CI pendente |
-| IMP-063 | `src/domain/operations/advanced-operations.js` | Capacidade de novos parcelamentos considera pagamentos confirmados já realizados, libertando limite efectivamente pago. | Regressão: compra de 800, pagamento de 600 e novo plano de 700 num limite de 1.000. | Implementada · CI pendente |
-| IMP-064 | `src/domain/operations/advanced-operations.js` | Total com juros é validado como inteiro seguro em centavos antes de gerar parcelas ou persistir o plano. | Regressão com principal e taxa que excedem a precisão segura. | Implementada · CI pendente |
-| IMP-065 | `src/domain/operations/advanced-operations.js` | Plano exige descrição não vazia e identificador exclusivo, evitando planos ambíguos e colisões de parcelas. | Regressões para descrição vazia e ID repetido. | Implementada · CI pendente |
+| IMP-060 | `src/domain/operations/advanced-operations.js` | Previsão de fluxo de caixa passou a aceitar uma data de referência explícita e validada, tornando a janela histórica reproduzível e adequada a auditoria. | Teste com data de referência fixa e validação de data impossível. | Implementada · testes unitários/regressão aprovados |
+| IMP-061 | `src/domain/operations/advanced-operations.js` | Histórico da previsão ignora movimentações futuras, mesmo quando marcadas como confirmadas antecipadamente. | Regressão com receitas e despesas posteriores à data de referência. | Implementada · testes unitários/regressão aprovados |
+| IMP-062 | `src/domain/operations/advanced-operations.js` | Saldo inicial projectado é derivado do livro-razão até à data de referência; agregações e projecções rejeitam overflow de centavos. | Regressões para saldo futuro, pendentes e overflow inteiro seguro. | Implementada · testes unitários/regressão aprovados |
+| IMP-063 | `src/domain/operations/advanced-operations.js` | Capacidade de novos parcelamentos considera pagamentos confirmados já realizados, libertando limite efectivamente pago. | Regressão: compra de 800, pagamento de 600 e novo plano de 700 num limite de 1.000. | Implementada · testes unitários/regressão aprovados |
+| IMP-064 | `src/domain/operations/advanced-operations.js` | Total com juros é validado como inteiro seguro em centavos antes de gerar parcelas ou persistir o plano. | Regressão com principal e taxa que excedem a precisão segura. | Implementada · testes unitários/regressão aprovados |
+| IMP-065 | `src/domain/operations/advanced-operations.js` | Plano exige descrição não vazia e identificador exclusivo, evitando planos ambíguos e colisões de parcelas. | Regressões para descrição vazia e ID repetido. | Implementada · testes unitários/regressão aprovados |
 
 ## Limites e pendências
+
+- O workflow Playwright/CI para o código no HEAD `79f847a5ecdad5c03594340f85886c59d9638ff3` ainda não concluiu; os testes de navegador não são declarados aprovados.
 
 - A contagem de 65 refere-se a alterações implementadas nesta tranche, não à totalidade histórica do projecto.
 - 500 melhorias ainda não foram atingidas.
