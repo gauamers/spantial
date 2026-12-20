@@ -206,6 +206,9 @@ test("overview reserve gauge excludes confirmed transactions dated after the loc
   const futureDate=currentLocalISODate(future);
   state.transactions=[{id:"future-reserve",type:"income",status:"confirmed",amountCents:90000,date:futureDate,accountId:"reserve"}];
   const html=renderWorkspace(state,"overview",currentLocalISODate().slice(0,7));
-  assert.match(html,/--gauge-value:10\.00%/);
-  assert.doesNotMatch(html,/--gauge-value:100\.00%/);
+  const gauges=[...html.matchAll(/<div class="visual-gauge ([^"]+)" style="([^"]+)" role="img" aria-label="([^"]+)"/g)];
+  assert.equal(gauges.length,2);
+  assert.match(gauges[1][1],/tone-blue/);
+  assert.match(gauges[1][2],/--gauge-value:10\.00%/);
+  assert.match(gauges[1][3],/^Meta de reservas: 10%$/);
 });
