@@ -985,6 +985,10 @@ test("adaptive workspace dialogs stay inside narrow, zoomed, landscape and deskt
   expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
   expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
   await menu.locator('[role="option"]').first().click();
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
   await page.locator("#workspace-close").click();
   await page.locator("#workspace-discard-changes").click();
 });
@@ -1009,6 +1013,11 @@ test("date and month pickers float above dialogs instead of being clipped",async
   expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
   expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
   await page.keyboard.press("Escape");
+  await expect(calendar).toBeHidden();
+  await form.locator(".custom-date-trigger").first().click();
+  await expect(calendar).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(calendar).toBeHidden();
   await page.locator("#workspace-close").click();
 
   const monthDisplay=page.locator(".custom-month-display").first();
@@ -1024,6 +1033,11 @@ test("date and month pickers float above dialogs instead of being clipped",async
   expect(monthBounds.right).toBeLessThanOrEqual(monthBounds.width+1);
   expect(monthBounds.bottom).toBeLessThanOrEqual(monthBounds.height+1);
   await page.keyboard.press("Escape");
+  await expect(monthCalendar).toBeHidden();
+  await monthDisplay.click();
+  await expect(monthCalendar).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(monthCalendar).toBeHidden();
 });
 
 test("checkbox-only fields render as one aligned row without an orphan square",async({page})=>{

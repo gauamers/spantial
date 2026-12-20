@@ -242,7 +242,7 @@ function createViewportPopover(anchor,popup,controls=[],options={}){
  const close=()=>{
   if(!opened)return;
   opened=false;stopTracking();popup.hidden=true;setExpanded(false);clearPosition();
-  if(marker.parentNode){marker.parentNode.insertBefore(popup,marker);marker.remove();}
+  if(marker.parentNode)marker.parentNode.insertBefore(popup,marker);
   else popup.remove();
  };
  const dispose=()=>{
