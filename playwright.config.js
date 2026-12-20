@@ -14,16 +14,25 @@ export default defineConfig({
   projects: [
     {
       name: "desktop-chromium",
-      use: { viewport: { width: 1365, height: 900 } }
+      use: { browserName: "chromium", viewport: { width: 1365, height: 900 } }
     },
     {
       name: "mobile-chromium",
       use: {
+        browserName: "chromium",
         viewport: { width: 390, height: 844 },
         deviceScaleFactor: 2,
         isMobile: true,
         hasTouch: true
       }
+    },
+    {
+      name: "desktop-firefox",
+      use: { browserName: "firefox", viewport: { width: 1365, height: 900 } }
+    },
+    {
+      name: "desktop-webkit",
+      use: { browserName: "webkit", viewport: { width: 1365, height: 900 } }
     }
   ],
   webServer: {
