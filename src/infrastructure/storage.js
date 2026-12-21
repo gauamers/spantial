@@ -229,7 +229,7 @@ export function diagnoseState(state) {
     }
     if (!isPaymentMethod(tx.paymentMethod ?? null)) report("error", "invalid-payment-method", "Meio de pagamento inválido.", tx.id);
     if (!isISODate(tx.date) || !Number.isSafeInteger(tx.amountCents) || tx.amountCents <= 0) continue;
-    const key = [tx.type, tx.date, tx.amountCents, tx.accountId, tx.destinationAccountId ?? "", String(tx.description ?? "").trim().toLocaleLowerCase("pt-BR")].join("|");
+    const key = [tx.type, tx.date, tx.amountCents, tx.accountId, tx.destinationAccountId ?? "", String(tx.description ?? "").trim().toLocaleLowerCase("en-CA")].join("|");
     if (fingerprints.has(key)) report("warning", "possible-duplicate", "Possível duplicidade: " + fingerprints.get(key) + " / " + tx.id, tx.id);
     else fingerprints.set(key, tx.id);
   }
