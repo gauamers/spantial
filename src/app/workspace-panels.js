@@ -69,7 +69,7 @@ const LEGACY_WORKSPACE_PANELS = Object.freeze({
     PANEL("Propostas e contratos", "Compare propostas por remuneração, benefícios, custos e carga horária.", "jobOffers", [
       F("company", "Empresa ou cliente", "text", null, true), F("role", "Cargo ou serviço", "text", null, true),
       F("netPayCents", "Remuneração líquida", "money", null, true), F("hoursPerWeek", "Horas por semana", "number"),
-      F("benefits", "Benefícios oferecidos", "multiselect", [["meal","Vale-refeição ou alimentação"],["transport","Vale-transporte"],["health","Plano de saúde"],["dental","Plano odontológico"],["childcare","Auxílio-creche"],["commission","Comissão"],["bonus","Bónus ou participação nos resultados"],["overtime","Horas extras remuneradas"],["insurance","Seguro de vida"],["education","Auxílio-educação"],["other","Outro, detalhar abaixo"]]), F("benefitsNotes", "Outros benefícios e condições", "textarea"), F("transportCostCents", "Custo de transporte", "money"),
+      F("benefits", "Benefício oferecido", "select", [["meal","Vale-refeição ou alimentação"],["transport","Vale-transporte"],["health","Plano de saúde"],["dental","Plano odontológico"],["childcare","Auxílio-creche"],["commission","Comissão"],["bonus","Bónus ou participação nos resultados"],["overtime","Horas extras remuneradas"],["insurance","Seguro de vida"],["education","Auxílio-educação"],["other","Outro, detalhar abaixo"]]), F("benefitsNotes", "Outros benefícios e condições", "textarea"), F("transportCostCents", "Custo de transporte", "money"),
       F("status", "Situação", "select", [["considering","Em análise"],["accepted","Aceita"],["declined","Recusada"]]),
       F("notes", "Condições e observações", "textarea")
     ]),
