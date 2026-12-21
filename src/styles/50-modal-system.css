@@ -162,11 +162,13 @@
 .sp-modal-dialog.workspace-dialog .custom-month-field { position: relative; min-width: 0; }
 .sp-modal-dialog.workspace-dialog .custom-select-menu { z-index: 1500; max-height: min(340px, 45dvh); overflow-y: auto; }
 .sp-modal-dialog.workspace-dialog .custom-calendar { z-index: 1500; max-width: min(320px, calc(100vw - 36px)); }
-.sp-modal-dialog.workspace-dialog .custom-date-field {
+.sp-modal-dialog .custom-date-field {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
 }
 .sp-modal-dialog.workspace-dialog .custom-date-field > .custom-date-display,
 .sp-modal-dialog.workspace-dialog .custom-date-field > .custom-date-trigger { min-width: 0; min-height: 46px; }
