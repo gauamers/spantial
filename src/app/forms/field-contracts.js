@@ -18,7 +18,7 @@ function fieldOptions(field, options = {}) {
 export function validateFieldDefinitions(fields) {
   if (!Array.isArray(fields)) throw new TypeError("O formulário precisa de uma lista de campos.");
   const keys = new Set();
-  const context = { hasUnit: fields.some(field => field?.key === "unit") };
+  const context = { hasUnit: fields.some(field => field?.key === "unit"), parentOptions: [] };
   for (const [index, originalField] of fields.entries()) {
     if (!originalField || typeof originalField !== "object" || Array.isArray(originalField)) {
       throw new TypeError("Definição de campo inválida na posição " + index + ".");
@@ -153,12 +153,13 @@ export function normalizeFieldValue(originalField, rawValue, options = {}) {
 export function normalizeFormData(fields, rawValues, options = {}) {
   validateFieldDefinitions(fields);
   const result = {};
-  const context = { hasUnit: fields.some(field => field?.key === "unit"), unitValue: rawValues.unit };
+  const context = { ...options, hasUnit: fields.some(field => field?.key === "unit"), unitValue: rawValues.unit };
   for (const field of fields) {
     const resolved = resolveFieldControl(field, context);
     result[field.key] = normalizeFieldValue(resolved, rawValues[field.key], {
       toCents: options.toCents,
       transactionCategories: options.transactionCategories,
+      parentOptions: options.parentOptions,
       hasUnit: context.hasUnit,
       existingValue: options.existingRecord?.[field.key]
     });
