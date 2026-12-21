@@ -1,4 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
+import { observeCanadianEnglishUI } from "./app/localization.js";
 import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
@@ -32,6 +33,7 @@ let active="overview";
 let learningOpen=false;
 let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
+observeCanadianEnglishUI(document);
 const view=$("#view");
 const money=n=>formatMoney(n);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
