@@ -21,7 +21,8 @@ export function createWorkspaceFormController(dependencies) {
 
   function workspaceField(originalField, record = {}, allFields = []) {
     const field = resolveFieldControl(originalField, {
-      hasUnit: allFields.some(item => item?.key === "unit")
+      hasUnit: allFields.some(item => item?.key === "unit"),
+      unitValue: record.unit
     });
     const value = record[field.key] ?? field.defaultValue ??
       (field.type === "checkbox" ? false : "");
@@ -108,6 +109,23 @@ export function createWorkspaceFormController(dependencies) {
     view.insertAdjacentHTML("afterbegin", modalMarkup);
 
     const modal = $("#workspace-modal"), form = $("#workspace-form"), discard = $("#workspace-discard-confirm");
+    const unitInput = form.elements.namedItem("unit");
+    if (unitInput) {
+      unitInput.addEventListener("change", () => {
+        for (const field of spec.fields) {
+          if (!["quantity", "minimumQuantity"].includes(field.key)) continue;
+          const input = form.elements.namedItem(field.key);
+          if (!input) continue;
+          const currentValue = input.value;
+          const wrapper = input.closest(".workspace-field");
+          if (!wrapper) continue;
+          wrapper.insertAdjacentHTML("beforebegin", workspaceField(field, {
+            ...(record ?? {}), [field.key]: currentValue, unit: unitInput.value
+          }, spec.fields));
+          wrapper.remove();
+        }
+      });
+    }
     const initialValues = () => spec.fields.map(field => {
       const input = form.elements.namedItem(field.key);
       if (field.type === "checkbox") return Boolean(input?.checked);
