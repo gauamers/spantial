@@ -84,8 +84,11 @@ function mountModalShell(options){
    if(event.defaultPrevented)return;
    event.preventDefault();event.stopPropagation();mounted.onRequestClose();return;
   }
-  if(event.key!=="Tab"||document.activeElement?.closest?.("[data-viewport-popover='true']"))return;
-  const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')]
+  if(event.key!=="Tab")return;
+  const focusableSelector='button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
+  const dialogFocusable=[...dialog.querySelectorAll(focusableSelector)];
+  const popoverFocusable=[...root.querySelectorAll('[data-viewport-popover="true"] '+focusableSelector)];
+  const focusable=[...dialogFocusable,...popoverFocusable]
    .filter(item=>!item.hidden&&item.getClientRects().length);
   if(!focusable.length)return;
   const first=focusable[0],last=focusable[focusable.length-1];

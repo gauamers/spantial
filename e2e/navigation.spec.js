@@ -1071,6 +1071,11 @@ test("date and month pickers are button controls and remain unclipped",async({pa
   await expect(dateDisplay).toHaveJSProperty("tagName","BUTTON");
   await dateDisplay.click();
   await expect(calendar).toBeVisible();
+  await calendar.locator("[data-calendar-clear]").focus();
+  await page.keyboard.press("Tab");
+  await expect(form.locator(".sp-modal-close")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(calendar.locator("[data-calendar-clear]")).toBeFocused();
   const dateState=await page.evaluate(()=>{
     const active=document.activeElement;
     const dialog=document.querySelector("#workspace-form");
