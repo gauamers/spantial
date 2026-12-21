@@ -1,39 +1,39 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#080808">
-  <meta name="description" content="SPANTIAL, sistema pessoal de organização financeira.">
+  <meta name="description" content="SPANTIAL, a personal finance workspace.">
   <title>SPANTIAL · 1.0</title>
   <link rel="stylesheet" href="./src/styles.css?v=spantial-command-density-20261221-r1">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand-group"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu principal" aria-controls="command-center" aria-expanded="false"><span></span><span></span><span></span></button><a class="brand" href="#resumo" aria-label="SPANTIAL início"><span>SPANTIAL</span></a></div>
-      <div class="topbar-utilities"><div class="readability-controls" role="group" aria-label="Ajustar tamanho do texto"><button id="text-size-down" type="button" aria-label="Diminuir tamanho do texto" title="Diminuir letra">A−</button><span id="text-size-current" class="readability-sr-only" aria-live="polite">Texto grande</span><button id="text-size-up" type="button" aria-label="Aumentar tamanho do texto" title="Aumentar letra">A+</button></div><div class="topbar-meta"><span class="status-dot"></span><span id="storage-status">Dados locais</span><time id="today"></time></div></div>
+      <div class="brand-group"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open the main menu" aria-controls="command-center" aria-expanded="false"><span></span><span></span><span></span></button><a class="brand" href="#resumo" aria-label="SPANTIAL home"><span>SPANTIAL</span></a></div>
+      <div class="topbar-utilities"><div class="readability-controls" role="group" aria-label="Adjust text size"><button id="text-size-down" type="button" aria-label="Decrease text size" title="Make text smaller">A−</button><span id="text-size-current" class="readability-sr-only" aria-live="polite">Large text</span><button id="text-size-up" type="button" aria-label="Increase text size" title="Make text larger">A+</button></div><div class="topbar-meta"><span class="status-dot"></span><span id="storage-status">Data stored on this device</span><time id="today"></time></div></div>
     </header>
     <main id="main-content" tabindex="-1">
-      <section class="page-heading"><div><p class="eyebrow">PAINEL FINANCEIRO</p><h1 id="page-title">Resumo</h1><p class="muted" id="page-subtitle">Uma leitura clara da sua situação financeira.</p></div><label class="month-picker">Período <input id="month-filter" type="month"></label></section>
+      <section class="page-heading"><div><p class="eyebrow">FINANCIAL DASHBOARD</p><h1 id="page-title">Overview</h1><p class="muted" id="page-subtitle">A clear picture of where your finances stand.</p></div><label class="month-picker">Time frame <input id="month-filter" type="month"></label></section>
       <section id="view" aria-live="polite"></section>
     </main>
-    <footer><span>SPANTIAL <b>1.0.0</b></span><span>Processamento local · Sem conta · Sem sincronização externa</span></footer>
+    <footer><span>SPANTIAL <b>1.0.0</b></span><span>Stored locally · No account · No external sync</span></footer>
   </div>
   <div class="command-layer" id="command-layer" aria-hidden="true">
-    <button class="command-backdrop" id="nav-scrim" type="button" aria-label="Fechar menu principal"></button>
+    <button class="command-backdrop" id="nav-scrim" type="button" aria-label="Close the main menu"></button>
     <section class="command-center" id="command-center" role="dialog" aria-modal="true" aria-labelledby="command-heading" aria-hidden="true">
       <header class="command-header">
         <div class="command-heading-group">
           
-          <div><p class="command-overline">SPANTIAL · CENTRAL DE COMANDO</p><h2 id="command-heading">O que deseja fazer?</h2><p id="command-subheading">Escolha um módulo, continue de onde parou ou aprenda cada etapa.</p></div>
+          <div><p class="command-overline">SPANTIAL · COMMAND CENTRE</p><h2 id="command-heading">What would you like to do?</h2><p id="command-subheading">Jump into a module, pick up where you left off, or learn as you go.</p></div>
         </div>
         <button class="command-close" id="command-close" type="button" aria-label="Fechar menu principal">×</button>
       </header>
       <div class="command-content" id="command-content"></div>
-      <footer class="command-footer"><span><i></i> Seus dados permanecem neste dispositivo</span><span>SPANTIAL · ORGANIZAÇÃO FINANCEIRA</span></footer>
+      <footer class="command-footer"><span><i></i> Your data stays on this device</span><span>SPANTIAL · PERSONAL FINANCE</span></footer>
     </section>
   </div>
   <script type="module" src="./src/app.js?v=spantial-runtime-20261220-r8"></script>
