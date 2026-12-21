@@ -55,7 +55,12 @@ export function fromCents(cents) {
 
 export function formatMoney(cents, currency = "BRL") {
   if (!Number.isSafeInteger(cents)) throw new TypeError("Saldo monetário inválido.");
-  return new Intl.NumberFormat("en-CA", { style: "currency", currency }).format(cents / 100);
+  const parts = new Intl.NumberFormat("en-CA", { style: "currency", currency }).formatToParts(cents / 100);
+  return parts.map((part, index) => (
+    part.type === "currency" && parts[index + 1]?.type !== "literal"
+      ? part.value + "\\u00a0"
+      : part.value
+  )).join("");
 }
 
 export function assertSafeIntegerCents(cents) {
