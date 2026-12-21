@@ -19,8 +19,10 @@ export function createWorkspaceFormController(dependencies) {
   } = dependencies;
   const $ = (selector, scope = root) => scope.querySelector(selector);
 
-  function workspaceField(originalField, record = {}) {
-    const field = resolveFieldControl(originalField);
+  function workspaceField(originalField, record = {}, allFields = []) {
+    const field = resolveFieldControl(originalField, {
+      hasUnit: allFields.some(item => item?.key === "unit")
+    });
     const value = record[field.key] ?? field.defaultValue ??
       (field.type === "checkbox" ? false : "");
     const legacyMultiSelection = field.type === "select" && Array.isArray(value) && value.length > 1;
@@ -90,7 +92,7 @@ export function createWorkspaceFormController(dependencies) {
       dialogClass: "workspace-dialog",
       density,
       body: '<div class="workspace-form-grid">' +
-        spec.fields.map(field => workspaceField(field, record ?? {})).join("") +
+        spec.fields.map(field => workspaceField(field, record ?? {}, spec.fields)).join("") +
       "</div>",
       footer:
         '<p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p>' +
