@@ -11,7 +11,14 @@ test("workspace forms keep text entry guarded while date and choice controls rem
   const calendarForm = page.locator("#workspace-form");
   await expect(calendarForm).toBeVisible();
   await expect(page.locator("#workspace-close")).toBeFocused();
-  await expect(calendarForm.locator('input:not([type="hidden"]):not([type="checkbox"])').first()).not.toBeFocused();
+  const titleField = calendarForm.locator('input[name="title"]');
+  const titleLabel = calendarForm.locator('label[for="workspace-field-title"]');
+  await titleLabel.click();
+  await expect(titleField).not.toBeFocused();
+  await expect(titleField).toHaveAttribute("data-writing-armed", "true");
+  await titleLabel.click();
+  await expect(titleField).toBeFocused();
+  await titleField.blur();
 
   const dateDisplay = calendarForm.locator(".custom-date-display").first();
   await dateDisplay.click();
