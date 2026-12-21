@@ -73,7 +73,7 @@ export function createWorkspaceFormController(dependencies) {
       control = '<input id="' + id + '" name="' + field.key + '" type="' + type +
         '" value="' + escapeHTML(shown) + '"' +
         (field.type === "money" ? ' min="0" step="0.01" inputmode="decimal"' : "") +
-        (field.type === "number" ? ' step="any"' : "") +
+        (field.type === "number" ? ' step="' + (field.step ?? "any") + '"' : "") +
       (Number.isFinite(field.min) ? ' min="' + field.min + '"' : "") +
       (Number.isFinite(field.max) ? ' max="' + field.max + '"' : "") + required + ">";
     }
