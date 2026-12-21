@@ -10,7 +10,7 @@ Um campo operacional requer:
 - opções válidas e únicas para select de escolha única;
 - limites e defaults somente quando aplicáveis ao tipo.
 
-Tipos aceites: `text`, `textarea`, `money`, `number`, `date`, `month`, `time`, `select`, `multiselect`, `checkbox`, `category`, `email`, `tel` e `url`.
+Tipos aceites: `text`, `textarea`, `money`, `number`, `date`, `month`, `time`, `select`, `checkbox`, `category`, `email`, `tel` e `url`.
 
 ## Normalização
 
