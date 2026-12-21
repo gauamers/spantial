@@ -87,7 +87,7 @@ const MONTH_SPAN_OPTIONS = Object.freeze(
 );
 
 const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory"]);
-const DISCRETE_UNIT_KEYS = new Set(["unit", "pack", "box", "pair", "dozen", "bottle", "can", "bag", "roll", "sheet", "portion"]);
+const DISCRETE_UNIT_KEYS = new Set(["unit", "un", "unid", "pcs", "piece", "pieces", "pack", "box", "pair", "dozen", "bottle", "can", "bag", "roll", "sheet", "portion"]);
 
 export function resolveFieldControl(field, context = {}) {
   if (!field || typeof field !== "object" || Array.isArray(field)) return field;
