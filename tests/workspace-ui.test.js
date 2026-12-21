@@ -84,10 +84,12 @@ test("the dedicated life checklist owns a 30-option single-choice selector inste
     assert.ok(Array.isArray(state.financialWorkspace[collection]));
   }
   const lifeChecklist = getWorkspacePanel("workspace.lifeAdminChecklist");
-  const multi = lifeChecklist.fields.find(field => field.key === "checklistTags");
-  assert.ok(multi, "dedicated life checklist should expose its classification options");
-  assert.equal(multi.type, "multiselect");
-  assert.equal(multi.options.length, 30);
+  const classification = lifeChecklist.fields.find(field => field.key === "checklistTags");
+  assert.ok(classification, "dedicated life checklist should expose its classification options");
+  assert.equal(classification.type, "select");
+  assert.equal(classification.options.length, 30);
+  assert.equal(Object.values(WORKSPACE_PANELS).flat().some(panel => panel.fields.some(field => field.type === "multiselect")), false,
+    "no operational area should expose a multi-select checkbox grid");
   for (const collection of ["monthClosures","upcomingExpenseRegister","analysisReviews","jobOffers","cashPositionChecks","decisionComparisons"]) {
     const panel = getWorkspacePanel("workspace." + collection);
     assert.ok(panel, "missing panel " + collection);
