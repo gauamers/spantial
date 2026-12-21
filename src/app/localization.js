@@ -2173,10 +2173,65 @@ const FINAL_UI_TRANSLATIONS = Object.freeze({
   "Data de referência": "Reference date"
 });
 
+
+const LAST_UI_TRANSLATIONS = Object.freeze({
+  "Painel legado não encontrado: ": "Legacy panel not found: ",
+  "Planos de protecção": "Protection plans",
+  "Orçamentos": "Budgets",
+  "Recorrências": "Recurring entries",
+  "Cartões": "Cards",
+  "Nome do cartão": "Card name",
+  "Não foi possível guardar os dados neste dispositivo. A última versão salva foi preservada. ": "Couldn't save your data on this device. Your last saved version is still intact. ",
+  "Seleccionar opção": "Choose an option",
+  "Seleccione uma opção.": "Choose an option.",
+  " Use «Adicionar» para criar um registo, «Editar» para corrigir um existente e «Excluir» apenas depois de conferir que ele não é mais necessário. Seleccione as opções predefinidas sempre que estiverem disponíveis.": " Use “Add” to create an entry, “Edit” to update an existing one, and “Delete” only when you're sure you no longer need it. Choose a preset option whenever one is available.",
+  "Exemplo ilustrativo. Registe os factos, critérios e elementos necessários.": "Illustrative example. Record the relevant facts, criteria, and details.",
+  "Organização demonstrativa": "Sample setup",
+  "Transporte e alimentação (exemplo)": "Transportation and groceries (sample)",
+  "esta área": "this section",
+  " · Já pago ": " · Already paid ",
+  "Reverter movimentação": "Reverse transaction",
+  "referência do perfil": "profile reference",
+  "histórico confirmado": "confirmed history",
+  " ocorrência(s) pendente(s) gerada(s).": " pending entry/entries generated.",
+  "1 mês": "1 month",
+  "Percurso completo, secção a secção e campo a campo.": "A complete walkthrough, section by section and field by field.",
+  "Biblioteca de tutoriais, guias por módulo e explicações das áreas operacionais.": "A library of tutorials, module guides, and walkthroughs for each workspace.",
+  "Recuperação": "Recovery",
+  "Os dados guardados não passaram na validação.": "The saved data didn't pass validation.",
+  "Dados ligados ao mesmo livro financeiro e estado canónico.": "Data connected to the same financial ledger and canonical state.",
+  "Recuperação necessária": "Recovery required",
+  "Nome do activo": "Asset name",
+  "O que pode registar aqui": "What you can keep track of here",
+  "Esta área organiza": "This section keeps track of",
+  " através destes dados:": " using the following details:",
+  "Pronto para começar": "Ready when you are",
+  "Use “Adicionar” para criar o primeiro registo. Os dados ficarão organizados nesta área.": "Use “Add” to create your first entry. Everything will be kept together in this section.",
+  "Registar": "Record",
+  "Organizar": "Organize",
+  "Acompanhar": "Keep tabs on",
+  "MÓDULO RESERVADO": "LEARNING CENTRE",
+  "CENTRO DE OPERAÇÕES": "OPERATIONS CENTRE",
+  "ÁREA OPERACIONAL": "WORKSPACE",
+  "SECÇÃO OPERACIONAL": "WORKSPACE SECTION",
+  "LEITURA VISUAL": "AT A GLANCE",
+  "EVOLUÇÃO DE OBJECTIVOS": "GOAL PROGRESS",
+  "RASCUNHO DE DEMONSTRAÇÃO": "SAMPLE PREVIEW",
+  "EXEMPLO ILUSTRATIVO": "ILLUSTRATIVE EXAMPLE",
+  "Cenário de demonstração": "Sample scenario",
+  "Categoria predefinida": "Default category",
+  "Data de revisão": "Review date",
+  "Prazo": "Deadline",
+  "Meta ou objectivo": "Goal",
+  "Por que importa": "Why it matters",
+  "Valor-alvo": "Target amount",
+  "Valor já alcançado": "Amount reached so far"
+});
+
 export function translateUiText(value) {
   const original = String(value ?? "");
   const normalized = original.trim().replace(/\s+/g, " ");
-  const translated = UI_TRANSLATIONS[normalized] ?? ADDITIONAL_TRANSLATIONS[normalized] ?? MORE_TRANSLATIONS[normalized] ?? RUNTIME_TRANSLATIONS[normalized] ?? DASHBOARD_TRANSLATIONS[normalized] ?? FINAL_UI_TRANSLATIONS[normalized];
+  const translated = UI_TRANSLATIONS[normalized] ?? ADDITIONAL_TRANSLATIONS[normalized] ?? MORE_TRANSLATIONS[normalized] ?? RUNTIME_TRANSLATIONS[normalized] ?? DASHBOARD_TRANSLATIONS[normalized] ?? FINAL_UI_TRANSLATIONS[normalized] ?? LAST_UI_TRANSLATIONS[normalized];
   if (!translated) return original;
   const leading = original.match(/^\s*/)?.[0] ?? "";
   const trailing = original.match(/\s*$/)?.[0] ?? "";
