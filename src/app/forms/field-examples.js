@@ -82,6 +82,23 @@ export function applyWritingExamples(root = document) {
 
 export function observeWritingFields(root = document) {
   applyWritingExamples(root);
+
+  // First pointer tap arms the field without focusing it. The next tap may
+  // focus it and summon the mobile keyboard. Keyboard users retain Tab access.
+  const onPointerDown = event => {
+    const field = event.target.closest?.(WRITABLE_FIELD_SELECTOR);
+    if (!field || field.readOnly || field.disabled || field.dataset.calendarReady === "true") return;
+    if (document.activeElement === field || field.dataset.writingArmed === "true") return;
+    event.preventDefault();
+    field.dataset.writingArmed = "true";
+  };
+  const onFocusOut = event => {
+    const field = event.target;
+    if (field?.matches?.(WRITABLE_FIELD_SELECTOR)) delete field.dataset.writingArmed;
+  };
+  root.addEventListener("pointerdown", onPointerDown, true);
+  root.addEventListener("focusout", onFocusOut, true);
+
   const observer = new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.addedNodes) {
@@ -90,5 +107,9 @@ export function observeWritingFields(root = document) {
     }
   });
   observer.observe(root.body || root, { childList: true, subtree: true });
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    root.removeEventListener("pointerdown", onPointerDown, true);
+    root.removeEventListener("focusout", onFocusOut, true);
+  };
 }

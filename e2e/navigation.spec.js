@@ -1070,3 +1070,48 @@ test("checkbox-only fields render as one aligned row without an orphan square",a
   expect(Math.abs((geometry.control.top+geometry.control.bottom)/2-(geometry.text.top+geometry.text.bottom)/2)).toBeLessThanOrEqual(3);
   expect(geometry.control.right).toBeLessThan(geometry.field.right);
 });
+
+test("writing fields require a deliberate second tap and reset after leaving",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="commitments"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.upcomingExpenseRegister"]');
+  await card.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]').click();
+  const form=page.locator("#workspace-form");
+  const field=form.locator('input[name="title"]');
+  await expect(field).toBeVisible();
+  await field.click();
+  await expect(field).not.toBeFocused();
+  await expect(field).toHaveAttribute("data-writing-armed","true");
+  await field.click();
+  await expect(field).toBeFocused();
+  await field.fill("Despesa de teste");
+  await expect(field).toHaveValue("Despesa de teste");
+  await form.locator("label").first().click();
+  await expect(field).not.toHaveAttribute("data-writing-armed","true");
+  await field.click();
+  await expect(field).not.toBeFocused();
+  await field.click();
+  await expect(field).toBeFocused();
+});
+
+test("date fields open only the calendar and contain no orphan calendar button",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
+  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
+  const form=page.locator("#workspace-form");
+  const date=form.locator(".custom-date-display").first();
+  await expect(date).toHaveAttribute("readonly","");
+  await expect(date).toHaveAttribute("inputmode","none");
+  await expect(form.locator(".custom-date-trigger")).toHaveCount(0);
+  await date.click();
+  const calendar=page.locator("body>.custom-calendar[data-viewport-popover='true']");
+  await expect(calendar).toBeVisible();
+  await expect(date).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(calendar).toBeHidden();
+});

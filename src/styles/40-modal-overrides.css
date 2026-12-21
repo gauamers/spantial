@@ -476,3 +476,42 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 }
 .modal-backdrop>.workspace-dialog{container-type:inline-size}
 .dialog-form-fields{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+
+
+/* Date fields use one input-like surface. The calendar glyph is decorative,
+   not a second button that can drift to another grid row. */
+.modal-backdrop .workspace-field>.custom-date-field{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:42px!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:0!important;
+}
+.modal-backdrop .workspace-field>.custom-date-field>.custom-date-display{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:42px!important;
+  max-height:none!important;
+  padding-right:48px!important;
+  cursor:pointer!important;
+  caret-color:transparent!important;
+}
+.modal-backdrop .workspace-field>.custom-date-field::after{
+  content:"▦";
+  position:absolute;
+  z-index:1;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--muted,#bdbdbd);
+  font-size:17px;
+  line-height:1;
+  pointer-events:none;
+}
+.modal-backdrop .workspace-field>.custom-date-field>.custom-date-trigger{
+  display:none!important;
+}

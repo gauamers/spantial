@@ -293,20 +293,20 @@ function enhanceDateInputs(root=document){
    dateLabel.htmlFor=display.id;
    display.setAttribute("aria-labelledby",dateLabel.id);
   }
-  display.required=wasRequired;display.autocomplete="off";
-  const trigger=document.createElement("button");
-  trigger.type="button";trigger.className="custom-date-trigger";trigger.setAttribute("aria-label","Abrir calendário");trigger.innerHTML='<span aria-hidden="true">▦</span>';
+  display.required=wasRequired;display.autocomplete="off";display.readOnly=true;
+  display.setAttribute("aria-haspopup","dialog");
+  display.setAttribute("aria-expanded","false");
+  display.setAttribute("inputmode","none");
   const popup=document.createElement("div");popup.className="custom-calendar";popup.hidden=true;
   const sync=()=>{display.value=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"";display.setCustomValidity(wasRequired&&!input.value?"Seleccione uma data.":"");};
   input.type="hidden";input.required=false;input.tabIndex=-1;input.setAttribute("aria-hidden","true");
-  wrapper.append(display,trigger,popup);sync();
-  display.setAttribute("aria-haspopup","dialog");
-  trigger.setAttribute("aria-haspopup","dialog");
-  trigger.setAttribute("aria-expanded","false");
-  const popover=createViewportPopover(display,popup,[trigger],{matchAnchor:false,minWidth:270,maxWidth:340,maxHeight:400});
-  const closeDatePopoverOnEscape=event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();trigger.focus({preventScroll:true});}};
-  display.addEventListener("keydown",closeDatePopoverOnEscape);
-  trigger.addEventListener("keydown",closeDatePopoverOnEscape);
+  wrapper.append(display,popup);sync();
+  const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:340,maxHeight:400});
+  const closeDatePopoverOnEscape=event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}};
+  display.addEventListener("keydown",event=>{
+   closeDatePopoverOnEscape(event);
+   if((event.key==="Enter"||event.key===" ")&&!popover.isOpen){event.preventDefault();open();}
+  });
   let shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);
   const paint=()=>{
    const year=shown.getFullYear(),month=shown.getMonth();
@@ -321,8 +321,7 @@ function enhanceDateInputs(root=document){
    popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
   };
   const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
-  trigger.addEventListener("click",()=>popover.toggle());
-  display.addEventListener("click",open);
+  display.addEventListener("click",()=>popover.toggle());
   popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();trigger.focus({preventScroll:true});}});
   popup.addEventListener("click",event=>{
    const step=event.target.closest("[data-calendar-step]");
