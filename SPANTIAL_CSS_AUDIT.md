@@ -22,7 +22,7 @@ Medição no código de `main` após a separação física e a correcção sint�
 | `src/styles/30-readability-responsive.css` | 48.397 | 223 | 773 | 16 |
 | `src/styles/40-modal-overrides.css` | 33,057 | 479 | 676 | 8 |
 | `src/styles.css` (imports) | 482 | 9 | 0 | 0 |
-| **Total** | **167,411** | | **1.571** | **63** |
+| **Total** | **167,411** | | **1.561** | **63** |
 
 ## Divisão sem alteração da cascata
 
@@ -77,10 +77,10 @@ As folhas responsiva e de modais concentram 1.449 das 1.561 declarações (773 +
 - O botão `#nav-scrim` tem `z-index:1!important` e o diálogo central `z-index:2!important`; o elemento recebe cliques acima do pseudo-elemento.
 - As declarações de sizing para `#command-layer` e `.command-center` usam a cascata normal, não aumentam a contagem `!important`.
 - O `.workspace-option-grid` substituiu as declarações `max-height:none!important` e `overflow:visible!important` por `max-height:min(280px,34dvh)!important` e `overflow-y:auto!important`, mantendo a contagem global.
-- Métrica actual depois dos ajustes: **166.223 bytes**, **1.571** declarações, 63 media queries, uma raiz `:root`, nenhuma sequência literal `\\n`.
+- Métrica actual depois dos ajustes: **167,411 bytes**, **1.561** declarações, 63 media queries, uma raiz `:root`, nenhuma sequência literal `\\n`.
 
 
 ## Ajuste de checkbox e baseline
 - O selector `.workspace-field-checkbox` passou de layout flex com regras sobrepostas para uma grelha explícita de duas colunas: controlo e legenda.
-- Uma declaração `!important` redundante deixou de ser necessária; total global actualizado para **1.571**.
+- Dez declarações `!important` do botão de calendário separado foram eliminadas; o total global actualizado é **1.561**.
 - O guardrail foi actualizado para a contagem efectivamente medida, sem aumento de baseline.
