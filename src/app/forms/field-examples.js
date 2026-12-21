@@ -90,7 +90,12 @@ export function observeWritingFields(root = document) {
   // First pointer tap arms the field without focusing it. The next tap may
   // focus it and summon the mobile keyboard. Keyboard users retain Tab access.
   const onPointerDown = event => {
-    const field = event.target.closest?.(WRITABLE_FIELD_SELECTOR);
+    const label = event.target.closest?.("label");
+    const labelledField = label?.htmlFor
+      ? label.ownerDocument?.getElementById(label.htmlFor)
+      : label?.querySelector?.(WRITABLE_FIELD_SELECTOR);
+    const field = event.target.closest?.(WRITABLE_FIELD_SELECTOR)
+      || (labelledField?.matches?.(WRITABLE_FIELD_SELECTOR) ? labelledField : null);
     if (!field || field.readOnly || field.disabled || field.dataset.calendarReady === "true" ||
         field.classList.contains("custom-date-display") || field.closest(".custom-date-field")) return;
     if (document.activeElement === field || field.dataset.writingArmed === "true") return;
