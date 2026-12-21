@@ -19,6 +19,7 @@
 | `src/app/entry-operations.js` | diálogos de criação de registos-base e operações rápidas, com comandos injectados |
 | `src/app/forms/workspace-form-controller.js` | abrir, criar, editar, excluir, cancelar, foco e ciclo de vida de formulários operacionais |
 | `src/app/forms/field-contracts.js` | validação de esquemas, normalização e validação de valores |
+| `src/app/forms/field-catalogs.js` | catálogos partilhados de unidades e selecções numéricas limitadas |
 | `src/app/forms/native-controls.js` | enhancers de select, date e month, com dismiss delegado e cleanup |
 | `src/app/feedback/notifications.js` | criação de notificações e ciclo de vida de timers |
 | `src/app/accessibility/readability.js` | preferência de legibilidade e controlos A-/A+ |
