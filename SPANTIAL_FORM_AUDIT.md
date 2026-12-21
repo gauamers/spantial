@@ -70,7 +70,7 @@ As dependências de estado, persistência, auditoria, contrato e renderização 
 ## Metadados por área
 Cada linha de `SPANTIAL_OPERATIONAL_AREAS.json` passou a registar:
 - componentes reais do workspace (`renderWorkspace`, `renderPanel`, cartão, toolbar, preview, lista e acções de registo);
-- controlos concretos derivados do tipo de cada campo (input, textarea, select personalizado, date/month, checkbox ou fieldset de multiselect);
+- controlos concretos derivados do tipo de cada campo (input, textarea, select personalizado de escolha única, date/month ou checkbox);
 - dependências comuns por camada, estado persistido em `financialWorkspace.<collection>` e uso de `appendAudit`;
 - achados de schema, correcções (vazio quando nenhuma foi aplicada), validação de schema e cobertura E2E programada.
 A dependência de storage é registada como contrato partilhado. O campo continua a distinguir schema-valid de uma auditoria comportamental.
