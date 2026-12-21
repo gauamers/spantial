@@ -1,4 +1,5 @@
 import { renderModalShell } from "./modal-shell.js";
+import { resolveFieldControl } from "./field-catalogs.js";
 export function createWorkspaceFormController(dependencies) {
   const {
     root = document,
@@ -18,7 +19,8 @@ export function createWorkspaceFormController(dependencies) {
   } = dependencies;
   const $ = (selector, scope = root) => scope.querySelector(selector);
 
-  function workspaceField(field, record = {}) {
+  function workspaceField(originalField, record = {}) {
+    const field = resolveFieldControl(originalField);
     const value = record[field.key] ?? field.defaultValue ??
       (field.type === "checkbox" ? false : "");
     const legacyMultiSelection = field.type === "select" && Array.isArray(value) && value.length > 1;
@@ -26,23 +28,22 @@ export function createWorkspaceFormController(dependencies) {
     const id = "workspace-field-" + field.key;
     let control = "";
 
-    if (field.type === "category" ||
-        (["category", "categoryId", "categoryName", "expenseCategory"].includes(field.key) &&
-         !(field.type === "select" && field.options?.length))) {
-      const known = transactionCategories.some(option => String(option[0]) === String(value));
+    if (field.type === "category") {
+      const options = field.options ?? transactionCategories;
+      const known = options.some(option => String(option[0]) === String(value));
       control = '<select id="' + id + '" name="' + field.key + '"' + required +
         '><option value="">Seleccionar categoria</option>' +
         (!known && value ? '<option value="' + escapeHTML(value) + '" selected>Valor anterior: ' + escapeHTML(value) + '</option>' : "") +
-        transactionCategories.map(option => '<option value="' + escapeHTML(option[0]) + '"' +
+        options.map(option => '<option value="' + escapeHTML(option[0]) + '"' +
           (String(value) === String(option[0]) ? " selected" : "") + " >" + escapeHTML(option[1]) + "</option>").join("") +
         "</select>";
-    } else if (field.type === "select") {
+    } else if (field.type === "select" || field.type === "quantity") {
       const options = field.options ?? [];
       const selectedValue = Array.isArray(value) ? (value.length === 1 ? value[0] : "") : value;
       const known = options.some(option => String(option[0]) === String(selectedValue));
       control = '<select id="' + id + '" name="' + field.key + '"' + required +
         '><option value="">Seleccionar uma opção</option>' +
-        (!known && selectedValue ? '<option value="' + escapeHTML(selectedValue) + '" selected>Valor anterior: ' + escapeHTML(selectedValue) + "</option>" : "") +
+        (!known && selectedValue !== "" && selectedValue != null ? '<option value="' + escapeHTML(selectedValue) + '" selected>Valor anterior: ' + escapeHTML(selectedValue) + "</option>" : "") +
         options.map(option => '<option value="' + escapeHTML(option[0]) + '"' +
           (String(selectedValue) === String(option[0]) ? " selected" : "") + ">" + escapeHTML(option[1]) + "</option>").join("") +
         "</select>";
@@ -160,7 +161,7 @@ export function createWorkspaceFormController(dependencies) {
           if (field.type === "checkbox") rawValues[field.key] = Boolean(input?.checked);
           else rawValues[field.key] = input?.value ?? "";
         }
-        const data = normalizeFormData(spec.fields, rawValues, { toCents, existingRecord: record ?? {} });
+        const data = normalizeFormData(spec.fields, rawValues, { toCents, transactionCategories, existingRecord: record ?? {} });
         const id = record?.id ?? root.defaultView.crypto.randomUUID();
         const nextRecord = {
           ...(record ?? {}), ...data, id,
