@@ -1,5 +1,7 @@
+import { resolveFieldControl } from "./field-catalogs.js";
+
 const SUPPORTED_FIELD_TYPES = new Set([
-  "text", "textarea", "money", "number", "date", "month", "time",
+  "text", "textarea", "money", "number", "quantity", "date", "month", "time",
   "select", "checkbox", "category", "email", "tel", "url"
 ]);
 
@@ -7,13 +9,20 @@ function fieldError(field, message) {
   return new TypeError("Campo " + field.label + ": " + message);
 }
 
+function fieldOptions(field, options = {}) {
+  if (Array.isArray(field.options)) return field.options;
+  if (field.type === "category") return options.transactionCategories ?? [];
+  return [];
+}
+
 export function validateFieldDefinitions(fields) {
   if (!Array.isArray(fields)) throw new TypeError("O formulário precisa de uma lista de campos.");
   const keys = new Set();
-  for (const [index, field] of fields.entries()) {
-    if (!field || typeof field !== "object" || Array.isArray(field)) {
+  for (const [index, originalField] of fields.entries()) {
+    if (!originalField || typeof originalField !== "object" || Array.isArray(originalField)) {
       throw new TypeError("Definição de campo inválida na posição " + index + ".");
     }
+    const field = resolveFieldControl(originalField);
     if (typeof field.key !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(field.key)) {
       throw new TypeError("Chave inválida no campo da posição " + index + ".");
     }
@@ -32,7 +41,7 @@ export function validateFieldDefinitions(fields) {
     if (field.required != null && typeof field.required !== "boolean") {
       throw new TypeError("A propriedade obrigatória de " + field.key + " precisa ser booleana.");
     }
-    if (field.type === "select" && !Array.isArray(field.options)) {
+    if (["select", "quantity"].includes(field.type) && !Array.isArray(field.options)) {
       throw new TypeError("O campo " + field.label + " precisa de opções definidas.");
     }
     if (Array.isArray(field.options)) {
@@ -67,7 +76,8 @@ function isEmpty(value) {
     (Array.isArray(value) && value.length === 0);
 }
 
-export function normalizeFieldValue(field, rawValue, options = {}) {
+export function normalizeFieldValue(originalField, rawValue, options = {}) {
+  const field = resolveFieldControl(originalField);
   const existingValue = options.existingValue;
   const toCents = options.toCents;
   const raw = rawValue ?? (field.type === "checkbox" ? false : "");
@@ -78,11 +88,27 @@ export function normalizeFieldValue(field, rawValue, options = {}) {
       if (typeof raw !== "boolean") throw fieldError(field, "estado inválido.");
       value = raw;
       break;
-    case "select": {
+    case "select":
+    case "category": {
       value = String(raw).trim();
-      const allowed = new Set((field.options ?? []).map(option => String(option[0])));
-      if (value && !allowed.has(value) && String(existingValue ?? "") !== value) {
+      const configuredOptions = fieldOptions(field, options);
+      const allowed = new Set(configuredOptions.map(option => String(option[0])));
+      if (value && configuredOptions.length && !allowed.has(value) &&
+          String(existingValue ?? "") !== value) {
         throw fieldError(field, "seleccione uma das opções disponíveis.");
+      }
+      break;
+    }
+    case "quantity": {
+      if (String(raw).trim() === "") {
+        value = null;
+        break;
+      }
+      value = Number(raw);
+      if (!Number.isInteger(value)) throw fieldError(field, "seleccione uma quantidade inteira.");
+      const allowed = new Set((field.options ?? []).map(option => Number(option[0])));
+      if (allowed.size && !allowed.has(value) && Number(existingValue) !== value) {
+        throw fieldError(field, "seleccione uma quantidade disponível.");
       }
       break;
     }
@@ -127,8 +153,10 @@ export function normalizeFormData(fields, rawValues, options = {}) {
   validateFieldDefinitions(fields);
   const result = {};
   for (const field of fields) {
-    result[field.key] = normalizeFieldValue(field, rawValues[field.key], {
+    const resolved = resolveFieldControl(field);
+    result[field.key] = normalizeFieldValue(resolved, rawValues[field.key], {
       toCents: options.toCents,
+      transactionCategories: options.transactionCategories,
       existingValue: options.existingRecord?.[field.key]
     });
   }
