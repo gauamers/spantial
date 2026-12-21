@@ -13,7 +13,7 @@ function collectQualityIssues(transactions) {
     }
     const fingerprint = [
       tx.type, tx.date, tx.amountCents, tx.accountId ?? "",
-      tx.destinationAccountId ?? "", String(tx.description ?? "").trim().toLocaleLowerCase("pt-BR")
+      tx.destinationAccountId ?? "", String(tx.description ?? "").trim().toLocaleLowerCase("en-CA")
     ].join("|");
     if (seen.has(fingerprint)) {
       issues.push({ code: "possible_duplicate", severity: "warning", transactionId: tx.id, relatedId: seen.get(fingerprint) });
