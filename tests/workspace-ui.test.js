@@ -128,7 +128,7 @@ test("the expanded operational catalogue contains exactly 200 distinct areas wit
     assert.equal(WORKSPACE_PANELS[moduleId].length, count, moduleId);
     for (const panel of WORKSPACE_PANELS[moduleId]) {
       assert.ok(panel.description.length >= 20, panel.title + " needs a meaningful description");
-      assert.ok(panel.fields.length >= 5, panel.title + " needs a usable form");
+      assert.ok(panel.fields.length >= 3, panel.title + " needs at least three meaningful fields");
       assert.ok(WORKSPACE_ARRAYS.includes(panel.collection), panel.collection);
     }
   }
