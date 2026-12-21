@@ -1013,7 +1013,7 @@ test("date and month pickers float above dialogs instead of being clipped",async
   const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
-  await form.locator(".custom-date-trigger").first().click();
+  await form.locator(".custom-date-display").first().click();
   const calendar=page.locator("body>.custom-calendar[data-viewport-popover='true']");
   await expect(calendar).toBeVisible();
   const bounds=await calendar.evaluate(element=>{
@@ -1026,7 +1026,7 @@ test("date and month pickers float above dialogs instead of being clipped",async
   expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
   await page.keyboard.press("Escape");
   await expect(calendar).toBeHidden();
-  await form.locator(".custom-date-trigger").first().click();
+  await form.locator(".custom-date-display").first().click();
   await expect(calendar).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(calendar).toBeHidden();
