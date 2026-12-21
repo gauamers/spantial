@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeFieldValue, normalizeFormData, validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
-import { MEASUREMENT_UNIT_OPTIONS, QUANTITY_OPTIONS, resolveFieldControl } from "../src/app/forms/field-catalogs.js";
+import { MEASUREMENT_UNIT_OPTIONS, QUANTITY_OPTIONS, nameOptionsFrom, resolveFieldControl } from "../src/app/forms/field-catalogs.js";
 
 const toCents = value => Math.round(Number(value) * 100);
 
@@ -120,7 +120,16 @@ test("bounded day, usefulness and installment fields become fixed selectors", ()
   assert.equal(resolveFieldControl({ key: "dueDay", label: "Dia de vencimento", type: "number" }).options.length, 31);
   assert.equal(resolveFieldControl({ key: "usefulness", label: "Utilidade (1 a 5)", type: "number" }).options.length, 5);
   assert.equal(resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" }).type, "quantity");
-  assert.equal(resolveFieldControl({ key: "hoursPerWeek", label: "Horas por semana", type: "number" }).options.length, 60);
+  const weeklyHours = resolveFieldControl({ key: "hoursPerWeek", label: "Horas por semana", type: "number" });
+  assert.equal(weeklyHours.type, "number");
+  assert.equal(weeklyHours.min, 0);
+  assert.equal(weeklyHours.max, 168);
+  assert.equal(resolveFieldControl({ key: "horizonMonths", label: "Horizonte (meses)", type: "number" }).options.length, 5);
+  assert.equal(resolveFieldControl({ key: "monthsCoverage", label: "Meses de cobertura", type: "number" }).options.length, 8);
+  const duration = resolveFieldControl({ key: "durationMonths", label: "Duração (meses)", type: "number" });
+  assert.equal(duration.type, "number");
+  assert.equal(duration.min, 1);
+  assert.equal(duration.max, 600);
 });
 
 test("category and parent fields are selector-backed and reject new freeform values", () => {
@@ -218,4 +227,42 @@ test("shared form normalization keeps discrete unit quantities integer-only", ()
     /quantidade inteira/
   );
   assert.equal(normalizeFormData(fields, { quantity: "1.5", unit: "kg" }, { toCents }).quantity, 1.5);
+});
+
+
+test("catalog-backed product and income-source fields become selectors only when their catalogues exist", () => {
+  const productField = { key: "productName", label: "Produto", type: "text", required: true };
+  const sourceField = { key: "source", label: "Fonte de rendimento", type: "text", required: true };
+  assert.equal(resolveFieldControl(productField).type, "text");
+  assert.equal(resolveFieldControl(sourceField).type, "text");
+
+  const productOptions = [["Arroz", "Arroz"], ["Feijão", "Feijão"]];
+  const incomeSourceOptions = [["Emprego", "Emprego"], ["Freelance", "Freelance"]];
+  const product = resolveFieldControl(productField, { productOptions });
+  const source = resolveFieldControl(sourceField, { incomeSourceOptions });
+  assert.equal(product.type, "select");
+  assert.deepEqual(product.options, productOptions);
+  assert.equal(source.type, "select");
+  assert.deepEqual(source.options, incomeSourceOptions);
+
+  assert.equal(normalizeFormData([productField, sourceField], {
+    productName: "Arroz",
+    source: "Emprego"
+  }, { productOptions, incomeSourceOptions, toCents }).productName, "Arroz");
+  assert.throws(() => normalizeFormData([productField], {
+    productName: "Produto inventado"
+  }, { productOptions, toCents }), /opções disponíveis/);
+  assert.throws(() => normalizeFormData([sourceField], {
+    source: "Fonte inventada"
+  }, { incomeSourceOptions, toCents }), /opções disponíveis/);
+});
+
+test("catalogue name options are unique, trimmed and sorted for stable selectors", () => {
+  assert.deepEqual(nameOptionsFrom([
+    { name: " Arroz " },
+    { name: "arroz" },
+    { name: "Feijão" },
+    { name: "" },
+    null
+  ]), [["Arroz", "Arroz"], ["Feijão", "Feijão"]]);
 });
