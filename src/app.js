@@ -1167,6 +1167,14 @@ function inventoryQuantityField(label,name,unit,options={}){
  }
  return '<label data-quantity-field="'+name+'">'+esc(label)+'<input name="'+name+'" type="number" min="'+(name==="minimum"?"0":"0.001")+'" step="any"'+(value!==""?' value="'+esc(value)+'"':"")+(options.required?" required":"")+'></label>';
 }
+function normaliseInventoryQuantity(raw,name,label,unit){
+ const key=name==="minimum"?"minimumQuantity":"quantity";
+ const field=resolveFieldControl({
+  key,label,type:"number",required:name!=="minimum",
+  min:name==="minimum"?0:0.001
+ },{hasUnit:true,unitValue:unit});
+ return normalizeFieldValue(field,raw,{hasUnit:true,unitValue:unit});
+}
 function bindInventoryUnitQuantities(form,products,fields){
  const productInput=form.elements.namedItem("productId");
  if(!productInput)return;
@@ -1216,7 +1224,7 @@ mounted.dialog.onsubmit=event=>{
    const v=Object.fromEntries(new FormData(mounted.dialog).entries());
    const product=products.find(item=>item.id===v.productId);
    if(!product)throw new Error("Seleccione um produto válido.");
-   state=receiveInventoryBatch(state,{productId:product.id,productName:product.name,batchCode:v.batchCode,quantity:Number(v.quantity),unit:product.unit??"un",receivedDate:v.receivedDate,expiryDate:v.expiryDate,unitCostCents:toCents(v.unitCost),store:v.store,accountId:v.accountId,minimumQuantity:Number(v.minimum)});
+   state=receiveInventoryBatch(state,{productId:product.id,productName:product.name,batchCode:v.batchCode,quantity:normaliseInventoryQuantity(v.quantity,"quantity","Quantidade recebida",product.unit??"unit"),unit:product.unit??"un",receivedDate:v.receivedDate,expiryDate:v.expiryDate,unitCostCents:toCents(v.unitCost),store:v.store,accountId:v.accountId,minimumQuantity:normaliseInventoryQuantity(v.minimum??"0","minimum","Stock mínimo",product.unit??"unit")});
    delete state.result;mounted.close();save();render();
   }catch(error){mounted.dialog.querySelector("#batch-error").textContent=error.message;}
  };
@@ -1236,7 +1244,7 @@ mounted.dialog.onsubmit=event=>{
   footer:'<p class="form-error" id="consume-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Consumir pelo lote mais próximo da validade</button>'
  });
  bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade a consumir",required:true}]);
-mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:Number(v.quantity),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
+mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:normaliseInventoryQuantity(v.quantity,"quantity","Quantidade a consumir",products.find(item=>item.productId===v.productId)?.unit??"unit"),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
 }function openTransactionAuditForm(transactionId,mode){
  const tx=state.transactions.find(item=>item.id===transactionId);if(!tx)return;
  const editing=mode==="edit";
@@ -1261,7 +1269,7 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
  const fields=
   '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
   inventoryQuantityField("Quantidade","quantity",products[0]?.unit??"unit",{required:true})+
-  '<label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label>'+
+  inventoryQuantityField("Stock mínimo","minimum",products[0]?.unit??"unit",{value:"0"})+
   '<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
   (purchase?'<label>Preço unitário (R$)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Loja<input name="store"></label><label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>':"");
  const mounted=mountModalShell({
@@ -1272,7 +1280,7 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
   footer:'<p class="form-error" id="stock-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar movimento</button>'
  });
  bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade",required:true},{name:"minimum",label:"Stock mínimo",required:false}]);
-mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const product=products.find(item=>item.id===v.productId);if(!product)throw new Error("Seleccione um produto válido.");state=recordStockMovement(state,{productId:product.id,productName:product.name,quantity:Number(v.quantity),movement,minimumQuantity:Number(v.minimum),unit:product.unit,date:v.date,unitPriceCents:purchase?toCents(v.price):null,store:v.store??"",accountId:v.accountId??null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#stock-error").textContent=error.message;}};
+mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const product=products.find(item=>item.id===v.productId);if(!product)throw new Error("Seleccione um produto válido.");state=recordStockMovement(state,{productId:product.id,productName:product.name,quantity:normaliseInventoryQuantity(v.quantity,"quantity","Quantidade",product.unit??"unit"),movement,minimumQuantity:normaliseInventoryQuantity(v.minimum??"0","minimum","Stock mínimo",product.unit??"unit"),unit:product.unit,date:v.date,unitPriceCents:purchase?toCents(v.price):null,store:v.store??"",accountId:v.accountId??null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#stock-error").textContent=error.message;}};
 }function openInstallmentPlanForm(cardId){
  const card=state.creditCards.find(item=>item.id===cardId);if(!card)return;
  const mounted=mountModalShell({
