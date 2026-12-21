@@ -85,23 +85,23 @@ export function resolveFieldControl(field) {
   }
 
   if (key === "usefulness" && /1\s*a\s*5/i.test(label)) {
-    return { ...field, type: "select", options: USEFULNESS_OPTIONS };
+    return { ...field, type: "quantity", options: USEFULNESS_OPTIONS };
   }
 
   if (["expectedDay", "closingDay", "dueDay"].includes(key)) {
-    return { ...field, type: "select", options: DAY_OPTIONS };
+    return { ...field, type: "quantity", options: DAY_OPTIONS };
   }
 
   if (key === "installments") {
-    return { ...field, type: "select", options: INSTALLMENT_OPTIONS };
+    return { ...field, type: "quantity", options: INSTALLMENT_OPTIONS };
   }
 
   if (["advanceDays", "noticeDays"].includes(key)) {
-    return { ...field, type: "select", options: ADVANCE_DAY_OPTIONS };
+    return { ...field, type: "quantity", options: ADVANCE_DAY_OPTIONS };
   }
 
   if (["monthsCoverage", "horizonMonths", "durationMonths"].includes(key)) {
-    return { ...field, type: "select", options: MONTH_SPAN_OPTIONS };
+    return { ...field, type: "quantity", options: MONTH_SPAN_OPTIONS };
   }
 
   return field;
