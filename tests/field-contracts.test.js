@@ -251,7 +251,7 @@ test("shared form normalization keeps discrete unit quantities integer-only", ()
   assert.equal(normalizeFormData(fields, { quantity: "12", unit: "unit" }, { toCents }).quantity, 12);
   assert.throws(
     () => normalizeFormData(fields, { quantity: "1.5", unit: "unit" }, { toCents }),
-    /quantidade inteira/
+    /número inteiro/
   );
   assert.equal(normalizeFormData(fields, { quantity: "1.5", unit: "kg" }, { toCents }).quantity, 1.5);
 });
