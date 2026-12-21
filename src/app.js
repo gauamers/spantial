@@ -745,7 +745,8 @@ function handleLearningModuleInput(event){
 
 function workspaceField(field,record={}){
  const value=record[field.key]??(field.key==="benefitsNotes"&&typeof record.benefits==="string"?record.benefits:field.type==="multiselect"?[]:"");
- const required=field.required?" required":"";
+ const legacyMultiSelection=field.type==="select"&&Array.isArray(value)&&value.length>1;
+ const required=field.required||legacyMultiSelection?" required":"";
  const id="workspace-field-"+field.key;
  let control="";
  if(field.type==="category"||(["category","categoryId","categoryName","expenseCategory"].includes(field.key)&&!(field.type==="select"&&field.options?.length))){const known=TRANSACTION_CATEGORIES.some(option=>String(option[0])===String(value));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar categoria</option>'+(!known&&value?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+TRANSACTION_CATEGORIES.map(option=>'<option value="'+esc(option[0])+'"'+(String(value)===String(option[0])?" selected":"")+' >'+esc(option[1])+'</option>').join("")+'</select>';}
