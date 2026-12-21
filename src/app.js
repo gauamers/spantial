@@ -1,4 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
+import { resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
@@ -146,13 +147,16 @@ if(!recoveryBlocked){
 }
 function panel(title,body,action=""){return '<section class="panel"><div class="panel-head"><h2>'+title+'</h2>'+action+'</div>'+body+'</section>';}
 function rows(items,kind){if(!items?.length)return '<p class="empty-state">Ainda não há registos nesta área.</p>';return items.map(x=>'<div class="data-row"><div><b>'+esc(x.name??x.description??x.id)+'</b><small>'+esc([x.date??x.dueDate??x.expectedDate??x.frequency??x.kind??x.status??null,x.categoryId?TRANSACTION_CATEGORIES.find(([id])=>id===x.categoryId)?.[1]:null,x.paymentMethod?PAYMENT_METHODS.find(([id])=>id===x.paymentMethod)?.[1]:null].filter(Boolean).join(" · ")||"Registo")+'</small></div><strong>'+((x.amountCents??x.targetCents??x.limitCents??x.currentValueCents)!=null?money(x.amountCents??x.targetCents??x.limitCents??x.currentValueCents):"")+'</strong></div>').join("");}
-function fieldHtml([key,label,type,opts]){
+function fieldHtml([key,label,originalType,originalOptions]){
+ const field=resolveFieldControl({key,label,type:originalType,options:originalOptions});
+ const type=field.type??"text";
+ const opts=field.options??originalOptions;
  const id="entry-field-"+key;
  let input="";
  if(type==="category"){
   input='<select id="'+id+'" name="'+key+'" required><option value="">Seleccionar categoria</option>'+
    TRANSACTION_CATEGORIES.map(([value,title])=>'<option value="'+esc(value)+'">'+esc(title)+'</option>').join("")+'</select>';
- }else if(type==="select"){
+ }else if(type==="select"||type==="quantity"){
   input='<select id="'+id+'" name="'+key+'" required><option value="">Seleccionar uma opção</option>'+
    (opts??[]).map(([value,title])=>'<option value="'+esc(value)+'">'+esc(title)+'</option>').join("")+'</select>';
  }else if(type==="account"){
