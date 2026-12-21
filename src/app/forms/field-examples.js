@@ -284,9 +284,8 @@ export function observeWritingFields(root = document) {
           clearArmedField(armedField);
         }
         if (activeField && (node === activeField || node.contains?.(activeField))) {
-          clearIdleTimer();
-          delete activeField.dataset.writingActive;
-          activeField = null;
+          // A detached field must not survive as an unlocked orphan if it is later reinserted.
+          lockActiveField(activeField, { blur: false });
         }
       }
       for (const node of record.addedNodes) {
@@ -310,5 +309,20 @@ export function observeWritingFields(root = document) {
     if (armedField) clearArmedField(armedField);
     if (activeField) lockActiveField(activeField);
     activeField = null;
+
+    const managed = [
+      ...(root.querySelectorAll?.('[data-writing-locked="true"], [data-writing-active="true"], [data-writing-armed="true"]') || [])
+    ];
+    for (const field of managed) {
+      field.readOnly = false;
+      delete field.dataset.writingLocked;
+      delete field.dataset.writingActive;
+      delete field.dataset.writingArmed;
+      restorePlaceholder(field);
+      restoreOriginalDescription(field);
+      delete field.dataset.writingOriginalPlaceholder;
+      delete field.dataset.writingHadAriaDescription;
+      delete field.dataset.writingOriginalAriaDescription;
+    }
   };
 }

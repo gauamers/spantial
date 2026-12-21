@@ -234,7 +234,9 @@ test("rapid field switching never leaves stale fields permanently unlocked or ar
 
   await company.click();
   await expect(company).toHaveJSProperty("readOnly", false);
+  const detachedCompany = await company.elementHandle();
   await page.locator("#workspace-close").click();
   await expect(form).toHaveCount(0);
+  await expect.poll(() => detachedCompany.evaluate(field => field.readOnly)).toBe(true);
   await page.waitForTimeout(25);
 });
