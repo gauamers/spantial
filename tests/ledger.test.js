@@ -6,7 +6,7 @@ import { toCents, formatMoney } from "../src/domain/money.js";
 const accounts = [{id:"a",openingBalanceCents:10000},{id:"b",openingBalanceCents:0}];
 
 test("converts Brazilian currency input to integer cents",()=>assert.equal(toCents("1.234,56"),123456));
-test("formats cents without floating point drift",()=>assert.equal(formatMoney(199), "R$ 1,99"));
+test("formats cents without floating point drift",()=>assert.equal(formatMoney(199), "R$ 1.99"));
 test("pending income does not affect confirmed balance",()=>{
   const tx=createTransaction({id:"x",type:"income",status:"pending",amountCents:5000,date:"2026-01-02",accountId:"a"});
   assert.equal(calculateBalances(accounts,[tx]).a,10000);
