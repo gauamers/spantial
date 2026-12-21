@@ -71,7 +71,7 @@ test("intelligence module renders actionable spending analysis from confirmed ex
   assert.match(html, /Ranking de categorias/);
   assert.match(html, /Resumo semanal/);
   assert.match(html, /Evolução das despesas/);
-  assert.match(html, /R\$\s?60,00|60,00/);
+  assert.match(html, /R\$\s?60\\.00|60,00/);
   assert.doesNotMatch(html, /99,00/);
 });
 
@@ -154,7 +154,7 @@ test("financial chart summaries exclude pending transactions and transfers", () 
   ];
   const html = renderWorkspace(state, "overview", "2026-12");
   assert.match(html, /R\$\s?1\.000,00/);
-  assert.match(html, /R\$\s?250,00/);
+  assert.match(html, /R\$\s?250\\.00/);
   assert.doesNotMatch(html, /9\.000,00|5\.000,00/);
 });
 
@@ -227,9 +227,9 @@ test("goal progress visual is derived from confirmed internal transfers, not man
   ];
   const html=renderWorkspace(state,"goals-projects","2026-12");
   assert.match(html,/data-ledger-goal-progress/);
-  assert.match(html,/R\$\s?250,00\s*\/\s*R\$\s?1\.000,00/);
+  assert.match(html,/R\$\s?250\\.00\s*\/\s*R\$\s?1\.000,00/);
   assert.match(html,/width:25\.00%/);
-  assert.match(html,/restante R\$\s?750,00/);
+  assert.match(html,/remaining R\$\s?750\\.00/);
   const progressPanel=html.slice(html.indexOf('<section class="workspace-card visual-progress-panel"'),html.indexOf('<div class="workspace-groups">'));
   assert.doesNotMatch(progressPanel,/Plano paralelo/);
   assert.match(html,/Plano paralelo/);
