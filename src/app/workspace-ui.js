@@ -193,7 +193,10 @@ function displayValue(record, field) {
     if (!Array.isArray(value)) return String(value);
     return value.map(item => field.options.find(option => option[0] === item)?.[1] ?? item).join(", ");
   }
-  if (field.type === "select" && field.options) return field.options.find(option => option[0] === value)?.[1] ?? value;
+  if (field.type === "select" && field.options) {
+    const values = Array.isArray(value) ? value : [value];
+    return values.map(item => field.options.find(option => option[0] === item)?.[1] ?? item).join(", ");
+  }
   return String(value);
 }
 
