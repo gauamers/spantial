@@ -939,7 +939,10 @@ function handleLearningModuleInput(event){
 
 function workspaceField(originalField,record={},allFields=[]){
  const hasUnit=allFields.some(item=>item?.key==="unit");
- const field=resolveFieldControl(originalField,{hasUnit,unitValue:record.unit});
+ const parentOptions=(state.financialWorkspace?.categories??[])
+  .filter(item=>item.name&&item.id!==record.id)
+  .map(item=>[String(item.name),String(item.name)]);
+ const field=resolveFieldControl(originalField,{hasUnit,unitValue:record.unit,parentOptions});
  const value=record[field.key]??"";
  const legacyMultiSelection=field.type==="select"&&Array.isArray(value)&&value.length>1;
  const required=field.required||legacyMultiSelection?" required":"";
@@ -1024,14 +1027,18 @@ function openWorkspaceForm(collection,recordId=null){
   try{
    validateFieldDefinitions(spec.fields);
    const hasUnit=spec.fields.some(field=>field?.key==="unit");
+   const parentOptions=(state.financialWorkspace?.categories??[])
+    .filter(item=>item.name&&item.id!==record?.id)
+    .map(item=>[String(item.name),String(item.name)]);
    const data={};
    for(const originalField of spec.fields){
-    const field=resolveFieldControl(originalField,{hasUnit,unitValue:form.elements.namedItem("unit")?.value});
+    const field=resolveFieldControl(originalField,{hasUnit,unitValue:form.elements.namedItem("unit")?.value,parentOptions});
     const input=form.elements.namedItem(field.key);if(!input)continue;
     const raw=field.type==="checkbox"?Boolean(input.checked):(input.value??"");
     data[field.key]=normalizeFieldValue(field,raw,{
      toCents,
      transactionCategories:TRANSACTION_CATEGORIES,
+     parentOptions,
      existingValue:record?.[field.key],
      unitValue:form.elements.namedItem("unit")?.value,
      hasUnit
