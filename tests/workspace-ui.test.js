@@ -75,7 +75,7 @@ test("intelligence module renders actionable spending analysis from confirmed ex
   assert.doesNotMatch(html, /99,00/);
 });
 
-test("the dedicated life checklist owns the 30-option multi-select instead of injecting it into every form", () => {
+test("the dedicated life checklist owns a 30-option single-choice selector instead of injecting it into every form", () => {
   const state = createEmptyState();
   const expected = ["lifeAdminChecklist","decisionComparisons","cashPositionChecks","sideGigCatalogue","interviewPreparation","contingencyPlans","savingRules","householdProviders","annualRenewalTracker","schoolCalendarItems","productComparisons","reserveLayers","goalActionPlans","creditOfferComparisons","archiveIndex"];
   for (const collection of expected) {
