@@ -22,6 +22,7 @@ test("all composed operational areas render a labelled, openable and dismissible
 
       const form = page.locator("#workspace-form");
       await expect(form, "form for " + areaId).toBeVisible();
+      await expect(page.locator("#workspace-close"), "opening " + areaId + " must not focus a text-entry field").toBeFocused();
       await expect(form.locator(".workspace-field")).toHaveCount(panel.fields.length);
 
       const fieldAudit = await form.locator(".workspace-field").evaluateAll(nodes => nodes.map(node => {
