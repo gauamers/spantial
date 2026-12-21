@@ -58,7 +58,7 @@ export function formatMoney(cents, currency = "BRL") {
   const parts = new Intl.NumberFormat("en-CA", { style: "currency", currency }).formatToParts(cents / 100);
   return parts.map((part, index) => (
     part.type === "currency" && parts[index + 1]?.type !== "literal"
-      ? part.value + "\\u00a0"
+      ? part.value + " "
       : part.value
   )).join("");
 }
