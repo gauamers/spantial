@@ -473,3 +473,54 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 }
 .modal-backdrop>.workspace-dialog{container-type:inline-size}
 .dialog-form-fields{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+
+/* Unified compact fields for every legacy and quick-action modal. */
+.dialog-form-fields{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-content:start!important;
+ align-items:start!important;
+ gap:9px 12px!important;
+ min-width:0!important;
+}
+.dialog-form-fields>.dialog-field,
+.dialog-form-fields>label{
+ display:grid!important;
+ grid-template-rows:auto auto!important;
+ align-content:start!important;
+ align-items:start!important;
+ gap:5px!important;
+ min-width:0!important;
+ width:100%!important;
+ margin:0!important;
+ padding:0!important;
+ color:var(--muted)!important;
+ font-size:calc(12px * var(--spatial-text-scale))!important;
+ line-height:1.3!important;
+}
+.dialog-form-fields>.dialog-field>label{
+ display:block!important;
+ margin:0!important;
+ padding:0!important;
+}
+.dialog-form-fields :is(input:not([type="checkbox"]),select,textarea,.custom-select-field,.custom-date-field,.custom-month-field){
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ margin:0!important;
+}
+.dialog-form-fields>.dialog-field:has(textarea),
+.dialog-form-fields>label:has(textarea){grid-column:1/-1!important}
+.dialog-form-fields .custom-select-trigger{
+ min-height:42px!important;
+ height:auto!important;
+ padding:8px 10px!important;
+}
+.dialog-form-fields :is(input:not([type="checkbox"]),select){
+ min-height:42px!important;
+ height:auto!important;
+}
+@media(max-width:460px){
+ .dialog-form-fields{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+}
