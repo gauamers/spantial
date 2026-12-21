@@ -575,7 +575,6 @@ function tutorialSample(field,index){
  if(field.type==="time"||/hora/.test(key))return index%2?"18:00":"08:00";
  if(field.type==="number"||/quantidade|horas|percentual|percentagem|meses|parcelas|dia/.test(key))return /hora/.test(key)?"30":"12";
  if(field.type==="checkbox")return "Marcado · exemplo";
- if(field.type==="multiselect")return (field.options??[]).slice(0,2).map(option=>option[1]).join(" · ")||"Opções demonstrativas";
  if(field.type==="select"||field.type==="category"||["category","categoryId","categoryName","expenseCategory"].includes(field.key))return field.options?.[0]?.[1]||TRANSACTION_CATEGORIES[0]?.[1]||"Categoria predefinida";
  if(field.type==="textarea")return "Exemplo ilustrativo. Registe aqui o contexto, os detalhes e as observações relevantes.";
  if(/empresa|cliente|origem|fonte/.test(key))return "Organização demonstrativa";
