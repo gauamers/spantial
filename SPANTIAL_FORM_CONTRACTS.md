@@ -7,7 +7,7 @@ Um campo operacional requer:
 - `label` não vazia;
 - tipo suportado;
 - `required` booleano quando fornecido;
-- opções válidas e únicas para select/multiselect;
+- opções válidas e únicas para select de escolha única;
 - limites e defaults somente quando aplicáveis ao tipo.
 
 Tipos aceites: `text`, `textarea`, `money`, `number`, `date`, `month`, `time`, `select`, `multiselect`, `checkbox`, `category`, `email`, `tel` e `url`.
