@@ -981,11 +981,11 @@ const UI_TRANSLATIONS = Object.freeze({
 
 export function translateUiText(value) {
   const original = String(value ?? "");
-  const normalized = original.trim().replace(/\\s+/g, " ");
+  const normalized = original.trim().replace(/\s+/g, " ");
   const translated = UI_TRANSLATIONS[normalized];
   if (!translated) return original;
-  const leading = original.match(/^\\s*/)?.[0] ?? "";
-  const trailing = original.match(/\\s*$/)?.[0] ?? "";
+  const leading = original.match(/^\s*/)?.[0] ?? "";
+  const trailing = original.match(/\s*$/)?.[0] ?? "";
   return leading + translated + trailing;
 }
 
