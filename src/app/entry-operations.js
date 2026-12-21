@@ -73,7 +73,7 @@ function openQuickAction(kind,id){
  };
  $("#quick-close").onclick=close;
  document.addEventListener("keydown",onQuickKeydown);
- requestAnimationFrame(()=>form.querySelector('input:not([type="hidden"]),select,textarea')?.focus({preventScroll:true}));
+ $("#quick-close").focus({preventScroll:true});
  form.onsubmit=e=>{e.preventDefault();try{
   const v=Object.fromEntries(new FormData(e.currentTarget).entries());
   if(kind==="commitment")state=payCommitment(state,id,{accountId:v.accountId,date:v.date});
