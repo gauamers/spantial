@@ -41,7 +41,7 @@ html{scroll-behavior:smooth}body{
 }.workspace-record:hover{transform:translateY(-2px);border-color:var(--accent)}#view > *{animation:content-arrive 380ms var(--motion-ease) both}#view > *:nth-child(2){animation-delay:35ms}#view > *:nth-child(3){animation-delay:70ms}#view > *:nth-child(4){animation-delay:105ms}#view > *:nth-child(5){animation-delay:140ms}#view :where(h1,h2,h3,h4,p,small,label,th,td){transition:color var(--motion-base) var(--motion-ease)}#view :where(h2,h3):hover{color:var(--accent)}input,select,textarea{
   transition:border-color var(--motion-base) var(--motion-ease),
   background-color var(--motion-base) var(--motion-ease),
-  box-shadow var(--motion-base) var(--motion-ease),
+  box-shadow var(--motion-base) var(--motion-ease);
   transform:none;
 }input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}input:focus,select:focus,textarea:focus{
   border-color:var(--accent);background-color:var(--surface);
