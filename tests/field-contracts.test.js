@@ -189,3 +189,19 @@ test("stock minimum accepts zero while ordinary item quantity starts at one", ()
   assert.throws(() => normalizeFieldValue(minimum, "51"), /quantidade disponível/);
   assert.throws(() => normalizeFieldValue(quantity, "0"), /quantidade disponível/);
 });
+
+
+test("fractional measurement quantities enforce positive stock and non-negative minimums", () => {
+  const quantity = resolveFieldControl(
+    { key: "quantity", label: "Quantidade", type: "number" },
+    { hasUnit: true, unitValue: "kg" }
+  );
+  const minimum = resolveFieldControl(
+    { key: "minimumQuantity", label: "Nível mínimo", type: "number" },
+    { hasUnit: true, unitValue: "kg" }
+  );
+  assert.equal(normalizeFieldValue(quantity, "1.25"), 1.25);
+  assert.throws(() => normalizeFieldValue(quantity, "-0.5"), /abaixo do mínimo/);
+  assert.equal(normalizeFieldValue(minimum, "0"), 0);
+  assert.throws(() => normalizeFieldValue(minimum, "-0.1"), /abaixo do mínimo/);
+});
