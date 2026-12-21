@@ -1195,7 +1195,7 @@ function openInventoryBatchForm(){
  const fields=
   '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
   '<label>Código do lote<input name="batchCode" required></label>'+
-  '<label>Quantidade recebida<input name="quantity" type="number" min="0.001" step="any" required></label>'+
+  inventoryQuantityField("Quantidade recebida","quantity",products[0]?.unit??"unit",{required:true})+
   '<label>Data de recebimento<input name="receivedDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
   '<label>Data de validade<input name="expiryDate" type="date" required></label>'+
   '<label>Custo unitário (R$)<input name="unitCost" type="number" min="0" step="0.01" required></label>'+
@@ -1209,7 +1209,8 @@ function openInventoryBatchForm(){
   body:modalFields(fields),
   footer:'<p class="form-error" id="batch-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar lote e despesa</button>'
  });
- mounted.dialog.onsubmit=event=>{
+ bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade recebida",required:true},{name:"minimum",label:"Stock mínimo",required:false}]);
+mounted.dialog.onsubmit=event=>{
   event.preventDefault();
   try{
    const v=Object.fromEntries(new FormData(mounted.dialog).entries());
@@ -1227,10 +1228,15 @@ function openInventoryBatchForm(){
   backdropId:"consume-modal",dialogId:"consume-form",closeId:"consume-close",
   title:"Consumir inventário",titleId:"consume-heading",
   dialogTag:"form",dialogClass:"inventory-consumption-dialog",density:"compact",
-  body:modalFields('<label>Produto<select name="productId">'+options+'</select></label>"+inventoryQuantityField("Quantidade a consumir","quantity",products[0]?.unit??"unit",{required:true})+"<label><label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  body:modalFields(
+   '<label>Produto<select name="productId">'+options+'</select></label>'+
+   inventoryQuantityField("Quantidade a consumir","quantity",products[0]?.unit??"unit",{required:true})+
+   '<label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'
+  ),
   footer:'<p class="form-error" id="consume-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Consumir pelo lote mais próximo da validade</button>'
  });
- mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:Number(v.quantity),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
+ bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade a consumir",required:true}]);
+mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:Number(v.quantity),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
 }function openTransactionAuditForm(transactionId,mode){
  const tx=state.transactions.find(item=>item.id===transactionId);if(!tx)return;
  const editing=mode==="edit";
@@ -1265,7 +1271,8 @@ function openInventoryBatchForm(){
   body:modalFields(fields),
   footer:'<p class="form-error" id="stock-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar movimento</button>'
  });
- mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const product=products.find(item=>item.id===v.productId);if(!product)throw new Error("Seleccione um produto válido.");state=recordStockMovement(state,{productId:product.id,productName:product.name,quantity:Number(v.quantity),movement,minimumQuantity:Number(v.minimum),unit:product.unit,date:v.date,unitPriceCents:purchase?toCents(v.price):null,store:v.store??"",accountId:v.accountId??null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#stock-error").textContent=error.message;}};
+ bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade",required:true},{name:"minimum",label:"Stock mínimo",required:false}]);
+mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const product=products.find(item=>item.id===v.productId);if(!product)throw new Error("Seleccione um produto válido.");state=recordStockMovement(state,{productId:product.id,productName:product.name,quantity:Number(v.quantity),movement,minimumQuantity:Number(v.minimum),unit:product.unit,date:v.date,unitPriceCents:purchase?toCents(v.price):null,store:v.store??"",accountId:v.accountId??null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#stock-error").textContent=error.message;}};
 }function openInstallmentPlanForm(cardId){
  const card=state.creditCards.find(item=>item.id===cardId);if(!card)return;
  const mounted=mountModalShell({
