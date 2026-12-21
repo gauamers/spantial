@@ -10,7 +10,7 @@ export const MEASUREMENT_UNIT_OPTIONS = Object.freeze([
   ["cm", "Centímetro (cm)"],
   ["m", "Metro (m)"],
   ["m2", "Metro quadrado (m²)"],
-  ["m3", "Metro cúbico (m³)"],
+  ["m³", "Metro cúbico (m³)"],
   ["kwh", "Quilowatt-hora (kWh)"],
   ["pack", "Pacote"],
   ["box", "Caixa"],
@@ -65,7 +65,7 @@ const MONTH_SPAN_OPTIONS = Object.freeze(
 
 const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory", "parent"]);
 
-export function resolveFieldControl(field) {
+export function resolveFieldControl(field, context = {}) {
   if (!field || typeof field !== "object" || Array.isArray(field)) return field;
   const key = String(field.key ?? "");
   const label = String(field.label ?? "");
@@ -79,8 +79,8 @@ export function resolveFieldControl(field) {
     return { ...field, type: "category" };
   }
 
-  if (["quantity", "minimumQuantity"].includes(key) ||
-      /quantidade disponível|nível mínimo/i.test(label)) {
+  if ((["quantity", "minimumQuantity"].includes(key) ||
+      /quantidade disponível|nível mínimo/i.test(label)) && !context.hasUnit) {
     return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
   }
 
