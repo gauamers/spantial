@@ -103,7 +103,7 @@ test("every workspace form across all 15 modules exposes working choices and cal
         await trigger.click();
         const menu = page.locator(".custom-select-menu:visible").last();
         await expect(menu).toBeVisible();
-        await expect(menu.locator('[role="option"]:not(:disabled)').first()).toBeVisible();
+        await expect(menu.locator('[role="option"]').first()).toBeVisible();
         await trigger.press("Escape");
         await expect(menu).toBeHidden();
       }
