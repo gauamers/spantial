@@ -1,3 +1,4 @@
+import { renderModalShell } from "./forms/modal-shell.js";
 // Coordinates create-entry and quick financial action dialogs. Domain rules remain in application/domain commands.
 export function createEntryOperationsController(dependencies) {
   const {
@@ -14,7 +15,28 @@ export function createEntryOperationsController(dependencies) {
   let state = getState();
 
 function openForm(kind){
-  state = getState();const d=descriptors[kind];if(!d)return;const form='<div class="modal-backdrop" id="modal"><form class="dialog" id="record-form"><div class="panel-head"><h2>Novo registo</h2><button type="button" class="icon-button" id="close-modal">×</button></div>'+d.fields.map(fieldHtml).join("")+'<p class="form-error" id="form-error"></p><button class="primary-button block">Guardar</button></form></div>';view.insertAdjacentHTML("afterbegin",form);const transactionType=$("#record-form [name=type]");const transactionCategory=$("#record-form [name=categoryId]");const destinationAccount=$("#record-form [name=destinationAccountId]");const paymentMethod=$("#record-form [name=paymentMethod]");if(transactionType&&transactionCategory){const updateCategoryOptions=()=>{const transfer=transactionType.value==="transfer";transactionCategory.closest("label").hidden=transfer;if(paymentMethod?.closest("label"))paymentMethod.closest("label").hidden=transfer;if(transfer&&paymentMethod){paymentMethod.value="";paymentMethod.dispatchEvent(new Event("change",{bubbles:true}));}if(destinationAccount?.closest("label"))destinationAccount.closest("label").hidden=!transfer;const choices=transactionType.value==="income"?INCOME_CATEGORIES:EXPENSE_CATEGORIES;transactionCategory.innerHTML='<option value="">Seleccionar categoria</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");transactionCategory.value="";transactionCategory.dispatchEvent(new Event("change",{bubbles:true}));};transactionType.addEventListener("change",updateCategoryOptions);updateCategoryOptions();}$("#close-modal").onclick=()=>$("#modal").remove();$("#record-form").onsubmit=e=>{e.preventDefault();try{const f=new FormData(e.currentTarget),v=Object.fromEntries(f.entries());const cents=k=>toCents(v[k]??"0");let next=state;
+  state = getState();
+  const descriptor=descriptors[kind];
+  if(!descriptor)return;
+  const returnFocus=document.activeElement;
+  const density=descriptor.fields.length<=4?"compact":descriptor.fields.length<=8?"standard":"wide";
+  const markup=renderModalShell({
+    backdropId:"modal",
+    dialogId:"record-form",
+    closeId:"close-modal",
+    title:"Novo registo",
+    titleId:"record-form-heading",
+    dialogTag:"form",
+    dialogClass:"entry-record-dialog",
+    density,
+    body:descriptor.fields.map(fieldHtml).join(""),
+    footer:'<p class="form-error" id="form-error" role="alert" aria-live="polite"></p>' +
+      '<button type="submit" class="primary-button block">Guardar</button>'
+  });
+  view.insertAdjacentHTML("afterbegin",markup);
+  const modal=$("#modal");
+  const form=$("#record-form");
+  const transactionType=$("#record-form [name=type]");const transactionCategory=$("#record-form [name=categoryId]");const destinationAccount=$("#record-form [name=destinationAccountId]");const paymentMethod=$("#record-form [name=paymentMethod]");if(transactionType&&transactionCategory){const updateCategoryOptions=()=>{const transfer=transactionType.value==="transfer";transactionCategory.closest("label").hidden=transfer;if(paymentMethod?.closest("label"))paymentMethod.closest("label").hidden=transfer;if(transfer&&paymentMethod){paymentMethod.value="";paymentMethod.dispatchEvent(new Event("change",{bubbles:true}));}if(destinationAccount?.closest("label"))destinationAccount.closest("label").hidden=!transfer;const choices=transactionType.value==="income"?INCOME_CATEGORIES:EXPENSE_CATEGORIES;transactionCategory.innerHTML='<option value="">Seleccionar categoria</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");transactionCategory.value="";transactionCategory.dispatchEvent(new Event("change",{bubbles:true}));};transactionType.addEventListener("change",updateCategoryOptions);updateCategoryOptions();}$("#close-modal").onclick=()=>{modal.remove();returnFocus?.focus?.({preventScroll:true});};$("#record-form").onsubmit=e=>{e.preventDefault();try{const f=new FormData(e.currentTarget),v=Object.fromEntries(f.entries());const cents=k=>toCents(v[k]??"0");let next=state;
 switch(d.kind || kind){
 case"transaction":next=addTransaction(state,{type:v.type,status:v.status,description:v.description,categoryId:v.categoryId||null,paymentMethod:v.paymentMethod||null,amountCents:cents("amount"),date:v.date,accountId:v.accountId,destinationAccountId:v.type==="transfer"?v.destinationAccountId:null});break;
 case"incomeOccurrence":next=addIncomeForecast(state,{sourceId:v.sourceId,expectedDate:v.expectedDate,amountCents:cents("amount"),});break;
@@ -54,8 +76,23 @@ function openQuickAction(kind,id){
  if(["goal","goal-withdraw","card-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
  if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
  const title=kind==="goal-withdraw"?"Resgatar da meta":"Confirmar operação";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="quick-modal"><form class="dialog" id="quick-form" role="dialog" aria-modal="true" aria-labelledby="quick-heading"><div class="panel-head"><h2 id="quick-heading">'+title+'</h2><button type="button" class="icon-button" id="quick-close" aria-label="Fechar operação">×</button></div>'+fields+'<p class="form-error" id="quick-error" role="alert" aria-live="assertive" tabindex="-1"></p><button type="submit" class="primary-button block">Confirmar</button></form></div>');
- const modal=$("#quick-modal"),form=$("#quick-form"),returnFocus=document.activeElement;
+ const returnFocus=document.activeElement;
+ const density=fields.match(/<label\b/g)?.length>4?"standard":"compact";
+ const markup=renderModalShell({
+  backdropId:"quick-modal",
+  dialogId:"quick-form",
+  closeId:"quick-close",
+  title,
+  titleId:"quick-heading",
+  dialogTag:"form",
+  dialogClass:"quick-action-dialog",
+  density,
+  body:fields,
+  footer:'<p class="form-error" id="quick-error" role="alert" aria-live="assertive" tabindex="-1"></p>' +
+   '<button type="submit" class="primary-button block">Confirmar</button>'
+ });
+ view.insertAdjacentHTML("afterbegin",markup);
+ const modal=$("#quick-modal"),form=$("#quick-form");
  const close=()=>{
   setState(state);
   document.removeEventListener("keydown",onQuickKeydown);

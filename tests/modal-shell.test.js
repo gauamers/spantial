@@ -26,6 +26,7 @@ test("renders a semantic, content-sized dialog shell", () => {
   assert.match(markup, /data-density="wide"/);
   assert.match(markup, /class="sp-modal-body"/);
   assert.match(markup, /class="sp-modal-footer"/);
+  assert.match(markup, /id="workspace-form-close"/);
   assert.match(markup, /<form/);
 });
 
