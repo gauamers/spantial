@@ -87,7 +87,7 @@ function mountModalShell(options){
   if(event.key!=="Tab")return;
   const focusableSelector='button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
   const dialogFocusable=[...dialog.querySelectorAll(focusableSelector)];
-  const popoverFocusable=[...root.querySelectorAll('[data-viewport-popover="true"] '+focusableSelector)];
+  const popoverFocusable=[...document.querySelectorAll('[data-viewport-popover="true"] '+focusableSelector)];
   const focusable=[...dialogFocusable,...popoverFocusable]
    .filter(item=>!item.hidden&&item.getClientRects().length);
   if(!focusable.length)return;
