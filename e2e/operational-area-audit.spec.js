@@ -135,19 +135,18 @@ test("all operational forms pass responsive geometry and interaction audits", as
         const dateDisplays = form.locator(".custom-date-display");
         for (let index = 0; index < await dateDisplays.count(); index++) {
           const display = dateDisplays.nth(index);
-          const wrapper = display.locator("xpath=..");
-          const popup = wrapper.locator(".custom-calendar:not(.custom-month-calendar)");
+          const popup = page.locator("body>.custom-calendar[data-viewport-popover='true']:not(.custom-month-calendar)");
           await expect(display).toHaveJSProperty("tagName", "BUTTON");
           await display.click();
           await expect(popup, "date calendar opens without a text input in " + areaId).toBeVisible();
-          await wrapper.locator(".custom-date-trigger").click();
+          await display.press("Escape");
           await expect(popup).toBeHidden();
         }
 
         const monthDisplays = form.locator(".custom-month-display");
         for (let index = 0; index < await monthDisplays.count(); index++) {
           const display = monthDisplays.nth(index);
-          const popup = display.locator("xpath=following-sibling::*[contains(@class,'custom-month-calendar')]");
+          const popup = page.locator("body>.custom-calendar.custom-month-calendar[data-viewport-popover='true']");
           await display.click();
           await expect(popup, "month picker opens in " + areaId).toBeVisible();
           await display.click();

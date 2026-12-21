@@ -16,11 +16,11 @@ async function fillField(locator, value) {
 
 import { test, expect } from "@playwright/test";
 
-async function fillCustomDate(scope, selector, isoDate) {
+async function fillCustomDate(page, scope, selector, isoDate) {
   const hidden=scope.locator(selector);
   const wrapper=hidden.locator("xpath=..");
   const display=wrapper.locator(".custom-date-display");
-  const popup=wrapper.locator(".custom-calendar:not(.custom-month-calendar)");
+  const popup=page.locator("body>.custom-calendar[data-viewport-popover='true']:not(.custom-month-calendar)");
   const [year,month,day]=isoDate.split("-");
   await display.click();
   await expect(popup).toBeVisible();
@@ -59,7 +59,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   await chooseCustomSelect(meterDialog, '[name="utility"]', "water");
   await fillField(meterDialog.locator('[name="meterId"]'), "contador-casa");
   await fillField(meterDialog.locator('[name="readingValue"]'), "125");
-  await fillCustomDate(meterDialog, '[name="readingDate"]', "2026-12-16");
+  await fillCustomDate(page, meterDialog, '[name="readingDate"]', "2026-12-16");
   await fillField(meterDialog.locator('[name="unit"]'), "m³");
   await meterDialog.locator("button.primary-button").click();
   await expect(page.locator("#view")).toContainText("Leituras e reconciliação de consumo");
@@ -78,8 +78,8 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   expect(batchBounds.width).toBeLessThanOrEqual(390);
   await fillField(batchDialog.locator('[name="batchCode"]'), "LOTE-MOBILE-01");
   await fillField(batchDialog.locator('[name="quantity"]'), "3");
-  await fillCustomDate(batchDialog, '[name="receivedDate"]', "2026-12-16");
-  await fillCustomDate(batchDialog, '[name="expiryDate"]', "2027-12-31");
+  await fillCustomDate(page, batchDialog, '[name="receivedDate"]', "2026-12-16");
+  await fillCustomDate(page, batchDialog, '[name="expiryDate"]', "2027-12-31");
   await fillField(batchDialog.locator('[name="unitCost"]'), "4.50");
   await chooseCustomSelect(batchDialog, '[name="accountId"]', "cash");
   await batchDialog.locator("button.primary-button").click();

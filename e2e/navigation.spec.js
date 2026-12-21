@@ -17,11 +17,11 @@ async function fillField(locator, value) {
 import { test, expect } from "@playwright/test";
 import { createEmptyState } from "../src/domain/core/financial-state.js";
 
-async function fillCustomDate(scope, selector, isoDate) {
+async function fillCustomDate(page, scope, selector, isoDate) {
   const hidden=scope.locator(selector);
   const wrapper=hidden.locator("xpath=..");
   const display=wrapper.locator(".custom-date-display");
-  const popup=wrapper.locator(".custom-calendar:not(.custom-month-calendar)");
+  const popup=page.locator("body>.custom-calendar[data-viewport-popover='true']:not(.custom-month-calendar)");
   const [year,month,day]=isoDate.split("-");
   await display.click();
   await expect(popup).toBeVisible();
@@ -303,13 +303,13 @@ test("project expenses and asset revaluations are available as domain operations
   await page.locator("[data-add-project]").click();
   await fillField(page.locator('#record-form [name="name"]'), "Reforma da cozinha");
   await fillField(page.locator('#record-form [name="budget"]'), "500");
-  await fillCustomDate(page.locator("#record-form"), '[name="startDate"]', "2026-12-01");
-  await fillCustomDate(page.locator("#record-form"), '[name="targetDate"]', "2027-02-01");
+  await fillCustomDate(page, page.locator("#record-form"), '[name="startDate"]', "2026-12-01");
+  await fillCustomDate(page, page.locator("#record-form"), '[name="targetDate"]', "2027-02-01");
   await page.locator("#record-form .primary-button").click();
 
   await page.locator("[data-project-expense]").click();
   await fillField(page.locator('#project-expense-form [name="amount"]'), "75");
-  await fillCustomDate(page.locator("#project-expense-form"), '[name="date"]', "2026-12-16");
+  await fillCustomDate(page, page.locator("#project-expense-form"), '[name="date"]', "2026-12-16");
   await fillField(page.locator('#project-expense-form [name="description"]'), "Materiais iniciais");
   await page.locator("#project-expense-form .primary-button").click();
   await expect(page.locator("#view")).toContainText("Consumido: R$ 75,00");
@@ -319,7 +319,7 @@ test("project expenses and asset revaluations are available as domain operations
   await page.locator("[data-add-asset]").click();
   await fillField(page.locator('#record-form [name="name"]'), "Computador");
   await chooseCustomSelect(page.locator("#record-form"), '[name="kind"]', "equipment");
-  await fillCustomDate(page.locator("#record-form"), '[name="acquiredAt"]', "2026-11-01");
+  await fillCustomDate(page, page.locator("#record-form"), '[name="acquiredAt"]', "2026-11-01");
   await fillField(page.locator('#record-form [name="acquisitionValue"]'), "2500");
   await fillField(page.locator('#record-form [name="currentValue"]'), "2500");
   await chooseCustomSelect(page.locator("#record-form"), '[name="accountId"]', "cash");
@@ -327,7 +327,7 @@ test("project expenses and asset revaluations are available as domain operations
 
   await page.locator("[data-revalue-asset]").click();
   await fillField(page.locator('#asset-revalue-form [name="value"]'), "2200");
-  await fillCustomDate(page.locator("#asset-revalue-form"), '[name="date"]', "2026-12-16");
+  await fillCustomDate(page, page.locator("#asset-revalue-form"), '[name="date"]', "2026-12-16");
   await page.locator("#asset-revalue-form .primary-button").click();
 
   const audit = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")).auditLog.map(entry => entry.action));
@@ -340,7 +340,7 @@ test("recurrence batch generation creates pending occurrences only once", async 
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="routines"]').click();
  await expect(page.locator("[data-generate-due-recurrences]")).toBeVisible();
- await fillCustomDate(page, "#recurrence-through-date", "2026-12-16");
+ await fillCustomDate(page, page, "#recurrence-through-date", "2026-12-16");
  await page.locator("[data-generate-due-recurrences]").click();
  await expect(page.locator("#recurrence-generation-result")).toContainText("ocorrência(s) pendente(s)");
 });
@@ -356,7 +356,7 @@ test("shopping stock purchase writes a ledger expense and price history", async 
  await page.locator("[data-stock-purchase]").click();
  await fillField(page.locator('#stock-form [name="quantity"]'), "2");
  await fillField(page.locator('#stock-form [name="price"]'), "5.50");
- await fillCustomDate(page.locator("#stock-form"), '[name="date"]', "2026-12-16");
+ await fillCustomDate(page, page.locator("#stock-form"), '[name="date"]', "2026-12-16");
  await page.locator("#stock-form .primary-button").click();
  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")));
  expect(stored.transactions.some(tx => tx.stockProductId && tx.amountCents === 1100)).toBeTruthy();
@@ -378,7 +378,7 @@ test("credit card installment plan reserves capacity and creates pending instalm
  await fillField(page.locator('#installment-form [name="total"]'), "300");
  await fillField(page.locator('#installment-form [name="count"]'), "3");
  await fillField(page.locator('#installment-form [name="interest"]'), "1");
- await fillCustomDate(page.locator("#installment-form"), '[name="date"]', "2026-12-20");
+ await fillCustomDate(page, page.locator("#installment-form"), '[name="date"]', "2026-12-20");
  await page.locator('#installment-form .primary-button').click();
  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")));
  expect(stored.transactions.filter(tx => tx.installmentPlanId)).toHaveLength(3);
@@ -1067,8 +1067,7 @@ test("date and month pickers are button controls and remain unclipped",async({pa
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
   const dateDisplay=form.locator(".custom-date-display").first();
-  const dateWrapper=dateDisplay.locator("xpath=..");
-  const calendar=dateWrapper.locator(".custom-calendar:not(.custom-month-calendar)");
+  const calendar=page.locator("body>.custom-calendar[data-viewport-popover='true']:not(.custom-month-calendar)");
   await expect(dateDisplay).toHaveJSProperty("tagName","BUTTON");
   await dateDisplay.click();
   await expect(calendar).toBeVisible();
@@ -1085,11 +1084,11 @@ test("date and month pickers are button controls and remain unclipped",async({pa
   });
   expect(calendarBounds.left).toBeGreaterThanOrEqual(0);
   expect(calendarBounds.right).toBeLessThanOrEqual(calendarBounds.width+1);
-  await dateWrapper.locator(".custom-date-trigger").click();
+  await dateDisplay.press("Escape");
   await expect(calendar).toBeHidden();
 
   const monthDisplay=form.locator(".custom-month-display").first();
-  const monthCalendar=monthDisplay.locator("xpath=following-sibling::*[contains(@class,'custom-month-calendar')]");
+  const monthCalendar=page.locator("body>.custom-calendar.custom-month-calendar[data-viewport-popover='true']");
   await monthDisplay.click();
   await expect(monthCalendar).toBeVisible();
   const monthBounds=await monthCalendar.evaluate(element=>{
@@ -1163,13 +1162,13 @@ test("date fields open only the calendar and contain no orphan calendar button",
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
   const date=form.locator(".custom-date-display").first();
-  await expect(date).toHaveAttribute("readonly","");
-  await expect(date).toHaveAttribute("inputmode","none");
+  await expect(date).toHaveJSProperty("tagName","BUTTON");
+  await expect(date).not.toHaveAttribute("inputmode");
   await expect(form.locator(".custom-date-trigger")).toHaveCount(0);
   await date.click();
   const calendar=page.locator("body>.custom-calendar[data-viewport-popover='true']");
   await expect(calendar).toBeVisible();
   await expect(date).toBeFocused();
-  await page.keyboard.press("Escape");
+  await date.press("Escape");
   await expect(calendar).toBeHidden();
 });
