@@ -382,7 +382,7 @@ function enhanceDateInputs(root=document){
   display.type="button";
   display.className="custom-date-display";
   display.id=input.id?input.id+"-display":"custom-date-display-"+Math.random().toString(36).slice(2);
-  display.setAttribute("aria-label","Escolher data");
+  display.setAttribute("aria-label","Choose a date");
   display.setAttribute("aria-haspopup","dialog");
   if(wasRequired)display.setAttribute("aria-required","true");
 
@@ -399,7 +399,7 @@ function enhanceDateInputs(root=document){
   const error=document.createElement("span");
   error.className="custom-date-error";
   error.setAttribute("role","alert");
-  error.textContent="Escolha uma data para continuar.";
+  error.textContent="Choose a date to continue.";
   error.hidden=true;
 
   input.type="hidden";
@@ -410,7 +410,7 @@ function enhanceDateInputs(root=document){
 
   let attempted=false;
   const sync=()=>{
-   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"Selecionar data";
+   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("en-CA"):"Select a date";
    const invalid=attempted&&wasRequired&&!input.value;
    wrapper.classList.toggle("is-invalid",invalid);
    display.setAttribute("aria-invalid",String(invalid));
@@ -431,7 +431,7 @@ function enhanceDateInputs(root=document){
     const cls=[key===selected?"is-selected":"",year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?"is-today":""].filter(Boolean).join(" ");
     cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+"</button>");
    }
-   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
+   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong>'+shown.toLocaleDateString("en-CA",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-clear>Clear</button></div>';
   };
   const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
   display.addEventListener("click",()=>popover.isOpen?popover.close():open());
@@ -522,7 +522,7 @@ function enhanceMonthInputs(root=document){
   display.type="button";
   display.className="custom-month-display";
   display.id=input.id?input.id+"-display":"custom-month-display-"+Math.random().toString(36).slice(2);
-  display.setAttribute("aria-label","Escolher mês de referência");
+  display.setAttribute("aria-label","Choose a reference month");
   display.setAttribute("aria-haspopup","dialog");
   if(wasRequired)display.setAttribute("aria-required","true");
 
@@ -541,7 +541,7 @@ function enhanceMonthInputs(root=document){
   const error=document.createElement("span");
   error.className="custom-date-error custom-month-error";
   error.setAttribute("role","alert");
-  error.textContent="Escolha um mês para continuar.";
+  error.textContent="Choose a month to continue.";
   error.hidden=true;
 
   input.type="hidden";
@@ -551,10 +551,10 @@ function enhanceMonthInputs(root=document){
 
   let attempted=false;
   let year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
-  const names=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const sync=()=>{
    const parts=input.value.split("-");
-   display.textContent=parts.length===2?names[Number(parts[1])-1]+" de "+parts[0]:"Escolher período";
+   display.textContent=parts.length===2?names[Number(parts[1])-1]+" "+parts[0]:"Choose a time frame";
    const invalid=attempted&&wasRequired&&!input.value;
    wrapper.classList.toggle("is-invalid",invalid);
    display.setAttribute("aria-invalid",String(invalid));
@@ -562,7 +562,7 @@ function enhanceMonthInputs(root=document){
   };
   const paint=()=>{
    const selected=input.value;
-   popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Ano anterior">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Próximo ano">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Mês actual</button></div>';
+   popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Previous year">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Next year">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Current month</button></div>';
   };
   const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:320,maxHeight:350});
   display.addEventListener("keydown",event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}});
@@ -700,7 +700,7 @@ function tutorialCard(kind,item){
  const tag=kind==="module"?"GUIA DE MÓDULO":kind==="topic"?"TUTORIAL PRÁTICO":"GUIA DE ÁREA";
  const panels=kind==="module"?(item.panels??[]):[item.panel].filter(Boolean);
  const steps=2+panels.reduce((sum,panel)=>sum+1+(panel.fields?.length||0),0);
- return '<button type="button" class="command-tutorial-card" data-tutorial-kind="'+kind+'" data-tutorial-id="'+esc(item.id)+'" data-searchable="'+esc((item.title+" "+item.summary+" "+(module?.label||"")).toLocaleLowerCase("pt-BR"))+'">'+
+ return '<button type="button" class="command-tutorial-card" data-tutorial-kind="'+kind+'" data-tutorial-id="'+esc(item.id)+'" data-searchable="'+esc((item.title+" "+item.summary+" "+(module?.label||"")).toLocaleLowerCase("en-CA"))+'">'+
   '<span class="command-tutorial-card-top"><span class="command-tutorial-symbol">'+(kind==="module"?"▦":kind==="topic"?"✧":"⌁")+'</span><span class="command-tutorial-tag">'+tag+'</span><span class="command-tutorial-arrow">↗</span></span>'+
   '<strong>'+esc(item.title)+'</strong><small>'+esc(item.summary||"Percurso guiado para compreender esta parte do sistema.")+'</small>'+
   '<span class="command-tutorial-meta"><span>'+esc(module?.label||"SPANTIAL")+'</span><span>'+steps+' etapas</span></span></button>';
@@ -765,7 +765,7 @@ function tutorialSteps(tutorial){
  return steps;
 }
 function tutorialSample(field,index){
- const key=(String(field.key||"")+" "+String(field.label||"")).toLocaleLowerCase("pt-BR");
+ const key=(String(field.key||"")+" "+String(field.label||"")).toLocaleLowerCase("en-CA");
  if(field.type==="money"||/amount|price|cost|balance|limit|target|value|income|expense|valor|preço|custo|renda|salário|saldo|limite|montante|despesa|receita/i.test(key))return "R$ "+(index%2?"1.250,00":"1.850,00");
  if(field.type==="date"||/data|prazo|vencimento/.test(key))return "18/12/2026";
  if(field.type==="month"||/mês/.test(key))return "Dezembro de 2026";
@@ -776,7 +776,7 @@ function tutorialSample(field,index){
  if(field.type==="textarea")return "Exemplo ilustrativo. Registe os factos, critérios e elementos necessários."
  if(/empresa|cliente|origem|fonte/.test(key))return "Organização demonstrativa";
  if(/cargo|função|serviço|profissão/.test(key))return "Assistente administrativo";
- if(/nome|descrição|título|identificação|produto/.test(key))return "Exemplo de "+String(field.label||"registo").toLocaleLowerCase("pt-BR");
+ if(/nome|descrição|título|identificação|produto/.test(key))return "Exemplo de "+String(field.label||"registo").toLocaleLowerCase("en-CA");
  if(/benefício/.test(key))return "Transporte e alimentação (exemplo)";
  return "Texto demonstrativo";
 }
@@ -897,7 +897,7 @@ function launchTutorialModule(){
  }
 }
 function filterTutorialCards(query){
- const term=String(query||"").trim().toLocaleLowerCase("pt-BR");let visible=0;
+ const term=String(query||"").trim().toLocaleLowerCase("en-CA");let visible=0;
  document.querySelectorAll("#command-tutorial-grid .command-tutorial-card").forEach(card=>{
   const show=!term||card.dataset.searchable.includes(term);card.hidden=!show;if(show)visible++;
  });
@@ -1365,7 +1365,7 @@ function render(){
  $("#export")?.addEventListener("click",()=>{const url=URL.createObjectURL(exportBackup(state));const anchor=document.createElement("a");anchor.href=url;anchor.download="spantial-backup.json";anchor.click();URL.revokeObjectURL(url);});
  $("#import-file")?.addEventListener("change",importFile);
  $("#month-filter").value=month;
- $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+ $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("en-CA",{month:"long",year:"numeric"});
 }
 async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
 observeWritingFields();
@@ -1389,6 +1389,6 @@ document.addEventListener("keydown",event=>{
  }
 });
 $("#month-filter").value=month;$("#month-filter").addEventListener("change",e=>{month=e.target.value||month;render();});
-$("#today").textContent=new Intl.DateTimeFormat("pt-BR",{dateStyle:"medium"}).format(new Date());
+$("#today").textContent=new Intl.DateTimeFormat("en-CA",{dateStyle:"medium"}).format(new Date());
 if(loaded.status==="legacy-imported"||loaded.status==="migrated")$("#storage-status").textContent="Dados migrados";
 render();
