@@ -25,17 +25,6 @@ export const MEASUREMENT_UNIT_OPTIONS = Object.freeze([
   ["other", "Outra"]
 ]);
 
-const MINIMUM_QUANTITY_OPTIONS = Object.freeze(
-  Array.from({ length: 51 }, (_, value) => [String(value), String(value)])
-);
-
-export const QUANTITY_OPTIONS = Object.freeze(
-  Array.from({ length: 50 }, (_, index) => {
-    const value = index + 1;
-    return [String(value), String(value)];
-  })
-);
-
 const DAY_OPTIONS = Object.freeze(
   Array.from({ length: 31 }, (_, index) => {
     const value = index + 1;
@@ -50,26 +39,11 @@ const USEFULNESS_OPTIONS = Object.freeze(
   })
 );
 
-const INSTALLMENT_OPTIONS = Object.freeze([
-  ...Array.from({ length: 12 }, (_, index) => [String(index + 1), String(index + 1)]),
-  ["15", "15"], ["18", "18"], ["24", "24"], ["30", "30"], ["36", "36"], ["48", "48"]
-]);
-
-const ADVANCE_DAY_OPTIONS = Object.freeze(
-  [0, 1, 2, 3, 5, 7, 10, 14, 15, 21, 30, 45, 60, 90]
-    .map(value => [String(value), value === 0 ? "No próprio dia" : value + (value === 1 ? " dia" : " dias")])
-);
-
 const WEEK_NUMBER_OPTIONS = Object.freeze(
   Array.from({ length: 5 }, (_, index) => {
     const value = index + 1;
     return [String(value), "Semana " + value];
   })
-);
-
-const BREAK_MINUTES_OPTIONS = Object.freeze(
-  [0, 15, 30, 45, 60, 90, 120, 180, 240]
-    .map(value => [String(value), value === 0 ? "Sem intervalo" : value + " min"])
 );
 
 const FORECAST_HORIZON_OPTIONS = Object.freeze(
@@ -124,17 +98,24 @@ export function resolveFieldControl(field, context = {}) {
   }
 
   if (key === "minimumQuantity" || /nível mínimo/i.test(label)) {
-    if (!context.hasUnit || DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""))) {
-      return { ...field, type: "quantity", options: MINIMUM_QUANTITY_OPTIONS };
-    }
-    return { ...field, type: "number", min: field.min ?? 0 };
+    const discreteUnit = context.hasUnit && DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""));
+    return {
+      ...field,
+      type: "number",
+      min: field.min ?? 0,
+      step: discreteUnit ? 1 : "any"
+    };
   }
 
   if (key === "quantity" || /quantidade disponível/i.test(label)) {
-    if (!context.hasUnit || DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""))) {
-      return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
-    }
-    return { ...field, type: "number", min: key === "minimumQuantity" || /nível mínimo/i.test(label) ? 0 : (field.min ?? 0.001) };
+    const discreteUnit = context.hasUnit && DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""));
+    const measuredUnit = context.hasUnit && !discreteUnit;
+    return {
+      ...field,
+      type: "number",
+      ...(discreteUnit ? { min: field.min ?? 1, step: 1 } :
+        measuredUnit ? { min: field.min ?? 0.001, step: "any" } : {})
+    };
   }
 
   if (key === "usefulness" && /1\s*a\s*5/i.test(label)) {
@@ -154,15 +135,15 @@ export function resolveFieldControl(field, context = {}) {
   }
 
   if (key === "breakMinutes") {
-    return { ...field, type: "quantity", options: BREAK_MINUTES_OPTIONS };
+    return { ...field, type: "number", min: field.min ?? 0, max: field.max ?? 1440, step: 1 };
   }
 
   if (key === "installments") {
-    return { ...field, type: "quantity", options: INSTALLMENT_OPTIONS };
+    return { ...field, type: "number", min: field.min ?? 1, max: field.max ?? 60, step: 1 };
   }
 
   if (["advanceDays", "noticeDays"].includes(key)) {
-    return { ...field, type: "quantity", options: ADVANCE_DAY_OPTIONS };
+    return { ...field, type: "number", min: field.min ?? 0, max: field.max ?? 365, step: 1 };
   }
 
   if (key === "horizonMonths") {
