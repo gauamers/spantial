@@ -20,7 +20,8 @@ export function createWorkspaceFormController(dependencies) {
   function workspaceField(field, record = {}) {
     const value = record[field.key] ?? field.defaultValue ??
       (field.type === "checkbox" ? false : field.type === "multiselect" ? [] : "");
-    const required = field.required ? " required" : "";
+    const legacyMultiSelection = field.type === "select" && Array.isArray(value) && value.length > 1;
+    const required = field.required || legacyMultiSelection ? " required" : "";
     const id = "workspace-field-" + field.key;
     let control = "";
 
