@@ -46,14 +46,6 @@ const WEEK_NUMBER_OPTIONS = Object.freeze(
   })
 );
 
-const FORECAST_HORIZON_OPTIONS = Object.freeze(
-  [3, 6, 12, 18, 24].map(value => [String(value), value + " meses"])
-);
-
-const MONTH_COVERAGE_OPTIONS = Object.freeze(
-  [1, 2, 3, 6, 9, 12, 18, 24].map(value => [String(value), value + " meses"])
-);
-
 export function nameOptionsFrom(records, property = "name") {
   const names = new Map();
   for (const record of Array.isArray(records) ? records : []) {
@@ -143,15 +135,11 @@ export function resolveFieldControl(field, context = {}) {
   }
 
   if (["advanceDays", "noticeDays"].includes(key)) {
-    return { ...field, type: "number", min: field.min ?? 0, max: field.max ?? 365, step: 1 };
+    return { ...field, type: "number", min: field.min ?? 0, step: 1 };
   }
 
-  if (key === "horizonMonths") {
-    return { ...field, type: "quantity", options: FORECAST_HORIZON_OPTIONS };
-  }
-
-  if (key === "monthsCoverage") {
-    return { ...field, type: "quantity", options: MONTH_COVERAGE_OPTIONS };
+  if (["horizonMonths", "monthsCoverage"].includes(key)) {
+    return { ...field, type: "number", min: field.min ?? 1, max: field.max ?? 600, step: 1 };
   }
 
   if (key === "durationMonths") {
