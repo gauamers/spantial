@@ -80,7 +80,7 @@ test("every workspace form across all 15 modules exposes working choices and cal
 
       const noteLabels = await form.locator("textarea").evaluateAll(fields =>
         fields.map(field => field.closest(".workspace-field")?.querySelector("label")?.textContent || "")
-          .filter(label => /observaç|anotaç|\\bnotes?\\b/i.test(label))
+          .filter(label => /observaç|anotaç|notes?/i.test(label))
       );
       expect(noteLabels).toEqual([]);
 
