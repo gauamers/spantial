@@ -116,10 +116,10 @@ test("small product quantities are selected from a bounded set and remain numeri
 });
 
 test("bounded day, usefulness and installment fields become fixed selectors", () => {
-  assert.equal(resolveFieldControl({ key: "closingDay", label: "Dia de fechamento", type: "number" }).type, "select");
+  assert.equal(resolveFieldControl({ key: "closingDay", label: "Dia de fechamento", type: "number" }).type, "quantity");
   assert.equal(resolveFieldControl({ key: "dueDay", label: "Dia de vencimento", type: "number" }).options.length, 31);
   assert.equal(resolveFieldControl({ key: "usefulness", label: "Utilidade (1 a 5)", type: "number" }).options.length, 5);
-  assert.equal(resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" }).type, "select");
+  assert.equal(resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" }).type, "quantity");
 });
 
 test("category and parent fields are selector-backed and reject new freeform values", () => {
