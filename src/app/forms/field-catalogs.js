@@ -51,11 +51,11 @@ export function nameOptionsFrom(records, property = "name") {
   for (const record of Array.isArray(records) ? records : []) {
     const name = String(record?.[property] ?? "").trim();
     if (!name) continue;
-    const identity = name.toLocaleLowerCase("pt-BR");
+    const identity = name.toLocaleLowerCase("en-CA);
     if (!names.has(identity)) names.set(identity, name);
   }
   return [...names.values()]
-    .sort((left, right) => left.localeCompare(right, "pt-BR"))
+    .sort((left, right) => left.localeCompare(right, "en-CA))
     .map(name => [name, name]);
 }
 
