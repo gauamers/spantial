@@ -411,7 +411,7 @@ test("credit card installment plan reserves capacity and creates pending instalm
  await page.locator("[data-installment-card]").click();
  await fillField(page.locator('#installment-form [name="description"]'), "Computador");
  await fillField(page.locator('#installment-form [name="total"]'), "300");
- await chooseCustomSelect(page.locator("#installment-form"), '[name="count"]', "3");
+ await fillField(page.locator('#installment-form [name="count"]'), "3");
  await fillField(page.locator('#installment-form [name="interest"]'), "1");
  await fillCustomDate(page, page.locator("#installment-form"), '[name="date"]', "2026-12-20");
  await page.locator('#installment-form .primary-button').click();
