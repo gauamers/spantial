@@ -970,7 +970,9 @@ function workspaceField(originalField,record={},allFields=[]){
   const shown=field.type==="money"?(value===""?"":(Number(value)/100).toFixed(2)):value;
   control='<input id="'+id+'" name="'+field.key+'" type="'+type+'" value="'+esc(shown)+'"'+
    (field.type==="money"?' min="0" step="0.01" inputmode="decimal"':"")+
-   (field.type==="number"?' step="any"':"")+required+'>';
+   (field.type==="number"?' step="any"':"")+
+   (Number.isFinite(field.min)?' min="'+field.min+'"':"")+
+   (Number.isFinite(field.max)?' max="'+field.max+'"':"")+required+'>';
  }
  return '<div class="workspace-field"><label for="'+id+'">'+esc(field.label)+'</label>'+control+'</div>';
 }
