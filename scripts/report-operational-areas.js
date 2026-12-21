@@ -128,13 +128,17 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
       componentSet.add(".workspace-field");
     }
     for (const field of fields) {
+      if (["product", "productName", "source", "sourceName"].includes(field.key)) {
+        componentSet.add("catalog-backed selector (when catalogue is populated)");
+        componentSet.add("enhanceSelectInputs (when catalogue is populated)");
+      }
       if (componentForField[field.type]) componentSet.add(componentForField[field.type]);
       if (["select", "quantity", "category"].includes(field.type)) componentSet.add("enhanceSelectInputs");
       if (field.type === "date") componentSet.add("enhanceDateInputs");
       if (field.type === "month") componentSet.add("enhanceMonthInputs");
     }
     const nativeControlTypes = new Set(["select", "quantity", "category", "date", "month"]);
-    const usesNativeControls = fields.some(field => nativeControlTypes.has(field.type));
+    const usesNativeControls = fields.some(field => nativeControlTypes.has(field.type) || ["product", "productName", "source", "sourceName"].includes(field.key));
     const dependencies = [
       { layer: "module-presentation", file: "src/app/module-renderer.js", role: "module-specific or descriptor renderer" },
       { layer: "workspace-view", file: "src/app/workspace-ui.js", role: "renderWorkspace and renderPanel" },
