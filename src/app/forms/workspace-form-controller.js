@@ -1,5 +1,5 @@
 import { renderModalShell } from "./modal-shell.js";
-import { resolveFieldControl } from "./field-catalogs.js";
+import { nameOptionsFrom, resolveFieldControl } from "./field-catalogs.js";
 export function createWorkspaceFormController(dependencies) {
   const {
     root = document,
@@ -20,13 +20,18 @@ export function createWorkspaceFormController(dependencies) {
   const $ = (selector, scope = root) => scope.querySelector(selector);
 
   function workspaceField(originalField, record = {}, allFields = []) {
-    const parentOptions = (getState().financialWorkspace?.categories ?? [])
-      .filter(item => item.name && item.id !== record.id)
-      .map(item => [String(item.name), String(item.name)]);
+    const currentState = getState();
+    const parentOptions = nameOptionsFrom(
+      (currentState.financialWorkspace?.categories ?? []).filter(item => item.id !== record.id)
+    );
+    const productOptions = nameOptionsFrom(currentState.financialWorkspace?.marketProducts ?? []);
+    const incomeSourceOptions = nameOptionsFrom(currentState.incomeSources ?? []);
     const field = resolveFieldControl(originalField, {
       hasUnit: allFields.some(item => item?.key === "unit"),
       unitValue: record.unit,
-      parentOptions
+      parentOptions,
+      productOptions,
+      incomeSourceOptions
     });
     const value = record[field.key] ?? field.defaultValue ??
       (field.type === "checkbox" ? false : "");
@@ -187,11 +192,15 @@ export function createWorkspaceFormController(dependencies) {
           if (field.type === "checkbox") rawValues[field.key] = Boolean(input?.checked);
           else rawValues[field.key] = input?.value ?? "";
         }
-        const parentOptions = (getState().financialWorkspace?.categories ?? [])
-          .filter(item => item.name && item.id !== record?.id)
-          .map(item => [String(item.name), String(item.name)]);
+        const currentState = getState();
+        const parentOptions = nameOptionsFrom(
+          (currentState.financialWorkspace?.categories ?? []).filter(item => item.id !== record?.id)
+        );
+        const productOptions = nameOptionsFrom(currentState.financialWorkspace?.marketProducts ?? []);
+        const incomeSourceOptions = nameOptionsFrom(currentState.incomeSources ?? []);
         const data = normalizeFormData(spec.fields, rawValues, {
-          toCents, transactionCategories, parentOptions, existingRecord: record ?? {}
+          toCents, transactionCategories, parentOptions, productOptions, incomeSourceOptions,
+          existingRecord: record ?? {}
         });
         const id = record?.id ?? root.defaultView.crypto.randomUUID();
         const nextRecord = {
