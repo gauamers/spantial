@@ -158,3 +158,23 @@ test("discrete stock units use count selectors while mass and volume retain frac
   assert.equal(normalizeFormData([quantity, unit], { quantity: "1.25", unit: "kg" }, { toCents }).quantity, 1.25);
   assert.throws(() => normalizeFormData([quantity, unit], { quantity: "1.25", unit: "unit" }, { toCents }), /quantidade inteira/);
 });
+
+
+test("subcategory parent values are selected from the saved category catalogue", () => {
+  const parent = resolveFieldControl(
+    { key: "parent", label: "Categoria superior", type: "text" },
+    { parentOptions: [["home", "Casa"], ["food", "Alimentação"]] }
+  );
+  assert.equal(parent.type, "select");
+  assert.deepEqual(parent.options, [["home", "Casa"], ["food", "Alimentação"]]);
+  assert.equal(normalizeFieldValue(
+    { key: "parent", label: "Categoria superior", type: "text" },
+    "food",
+    { parentOptions: [["home", "Casa"], ["food", "Alimentação"]] }
+  ), "food");
+  assert.throws(() => normalizeFieldValue(
+    { key: "parent", label: "Categoria superior", type: "text" },
+    "livre",
+    { parentOptions: [["home", "Casa"], ["food", "Alimentação"]] }
+  ), /opções disponíveis/);
+});
