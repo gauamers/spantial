@@ -68,7 +68,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const fields = sourceFields.map((rawField, fieldIndex) => {
       const raw = rawField && typeof rawField === "object" && !Array.isArray(rawField) ? rawField : {};
       const field = resolveFieldControl(raw, { hasUnit });
-      if (field !== rawField) {
+      if (raw !== rawField) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, issue: "field-definition-not-object" });
       }
       const type = field.type ?? "text";
