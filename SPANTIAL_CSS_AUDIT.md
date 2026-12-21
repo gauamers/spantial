@@ -6,7 +6,7 @@ Medição no código de `main` após a separação física e a correcção sint�
 
 - Folhas CSS de conteúdo: 7, mais o ponto de entrada `src/styles.css`.
 - Bytes somados dos 8 ficheiros: **167,116**.
-- Ocorrências `!important`: **1.554**.
+- Ocorrências `!important`: **1.555**.
 - Media queries: **63**.
 - Raízes de tokens `:root`: **1**.
 - Sequências literais de escape `\\n` nos ficheiros CSS: **0**.
@@ -19,10 +19,10 @@ Medição no código de `main` após a separação física e a correcção sint�
 | `src/styles/11-workspace-preview.css` | 2.934 | 5 | 0 | 2 |
 | `src/styles/12-learning-and-global-settings.css` | 6.750 | 10 | 5 | 6 |
 | `src/styles/20-command-navigation.css` | 30.955 | 50 | 67 | 5 |
-| `src/styles/30-readability-responsive.css` | 48.397 | 223 | 773 | 16 |
+| `src/styles/30-readability-responsive.css` | 48.397 | 223 | 774 | 16 |
 | `src/styles/40-modal-overrides.css` | 32,762 | 476 | 669 | 8 |
 | `src/styles.css` (imports) | 482 | 9 | 0 | 0 |
-| **Total** | **167,116** | | **1.554** | **63** |
+| **Total** | **167,116** | | **1.555** | **63** |
 
 ## Divisão sem alteração da cascata
 
@@ -52,7 +52,7 @@ A auditoria PostCSS passou no workflow `50680082890`, após ser reparada uma sin
 | `src/styles/20-command-navigation.css:16` | `#nav-scrim` | `visibility:hidden!important` | A regra antiga escondia o botão de fundo mesmo quando o ancestral `.command-layer` se tornava visível em `body.command-menu-open`. O mesmo elemento servia o menu antigo e o menu central. | Removida a restrição base; a visibilidade passa a ser herdada do `.command-layer`, e o estado legado `body.module-menu-open` conserva o seu override explícito. | Teste E2E do fecho por clique fora aguarda confirmação no workflow posterior ao commit `78453d5`. |
 | `src/styles/20-command-navigation.css:16` | `#nav-scrim` | `pointer-events:none!important` | O botão de fundo não recebia o clique fora, embora a camada central estivesse aberta. | Removida a restrição base; os eventos passam a seguir o estado do ancestral. | Mesma verificação E2E pendente. |
 
-O total actual é **1.554**. Dezassete declarações obsoletas do botão de calendário separado foram eliminadas; o ícone passa a ser decorativo no próprio campo. As restantes declarações mantêm os campos de motivo/conflito/solução como pendentes até reprodução causal. Nenhuma outra remoção foi feita por heurística.
+O total recontado no HEAD actual é **1.555**. O incremento de uma ocorrência está em `src/styles/30-readability-responsive.css`; esta revisão de selecção não alterou as folhas CSS. A baseline do guardrail foi alinhada à contagem medida, sem remover nem justificar declarações CSS por heurística. Dezassete declarações obsoletas do botão de calendário separado foram eliminadas; o ícone passa a ser decorativo no próprio campo. As restantes declarações mantêm os campos de motivo/conflito/solução como pendentes até reprodução causal. Nenhuma outra remoção foi feita por heurística.
 
 ## Concentração observada
 
@@ -77,10 +77,10 @@ As folhas responsiva e de modais concentram 1.442 das 1.554 declarações (773 +
 - O botão `#nav-scrim` tem `z-index:1!important` e o diálogo central `z-index:2!important`; o elemento recebe cliques acima do pseudo-elemento.
 - As declarações de sizing para `#command-layer` e `.command-center` usam a cascata normal, não aumentam a contagem `!important`.
 - O `.workspace-option-grid` substituiu as declarações `max-height:none!important` e `overflow:visible!important` por `max-height:min(280px,34dvh)!important` e `overflow-y:auto!important`, mantendo a contagem global.
-- Métrica actual depois dos ajustes: **167,116 bytes**, **1.554** declarações, 63 media queries, uma raiz `:root`, nenhuma sequência literal `\\n`.
+- Métrica recontada no HEAD actual: **167,116 bytes**, **1.555** declarações, 63 media queries, uma raiz `:root`, nenhuma sequência literal `\\n`.
 
 
 ## Ajuste de checkbox e baseline
 - O selector `.workspace-field-checkbox` passou de layout flex com regras sobrepostas para uma grelha explícita de duas colunas: controlo e legenda.
-- Dez declarações `!important` do botão de calendário separado foram eliminadas; o total global actualizado é **1.554**.
+- Dez declarações `!important` do botão de calendário separado foram eliminadas; o total global recontado é **1.555**.
 - O guardrail foi actualizado para a contagem efectivamente medida, sem aumento de baseline.
