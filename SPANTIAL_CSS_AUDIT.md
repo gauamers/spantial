@@ -5,8 +5,8 @@
 Medição no código de `main` após a separação física e a correcção sintáctica:
 
 - Folhas CSS de conteúdo: 7, mais o ponto de entrada `src/styles.css`.
-- Bytes somados dos 8 ficheiros: **166.223**.
-- Ocorrências `!important`: **1.571**.
+- Bytes somados dos 8 ficheiros: **167,411**.
+- Ocorrências `!important`: **1.561**.
 - Media queries: **63**.
 - Raízes de tokens `:root`: **1**.
 - Sequências literais de escape `\\n` nos ficheiros CSS: **0**.
@@ -20,9 +20,9 @@ Medição no código de `main` após a separação física e a correcção sint�
 | `src/styles/12-learning-and-global-settings.css` | 6.750 | 10 | 5 | 6 |
 | `src/styles/20-command-navigation.css` | 30.955 | 50 | 67 | 5 |
 | `src/styles/30-readability-responsive.css` | 48.397 | 223 | 773 | 16 |
-| `src/styles/40-modal-overrides.css` | 31.952 | 462 | 687 | 8 |
+| `src/styles/40-modal-overrides.css` | 33,057 | 479 | 676 | 8 |
 | `src/styles.css` (imports) | 482 | 9 | 0 | 0 |
-| **Total** | **166.223** | | **1.571** | **63** |
+| **Total** | **167,411** | | **1.571** | **63** |
 
 ## Divisão sem alteração da cascata
 
@@ -52,11 +52,11 @@ A auditoria PostCSS passou no workflow `50680082890`, após ser reparada uma sin
 | `src/styles/20-command-navigation.css:16` | `#nav-scrim` | `visibility:hidden!important` | A regra antiga escondia o botão de fundo mesmo quando o ancestral `.command-layer` se tornava visível em `body.command-menu-open`. O mesmo elemento servia o menu antigo e o menu central. | Removida a restrição base; a visibilidade passa a ser herdada do `.command-layer`, e o estado legado `body.module-menu-open` conserva o seu override explícito. | Teste E2E do fecho por clique fora aguarda confirmação no workflow posterior ao commit `78453d5`. |
 | `src/styles/20-command-navigation.css:16` | `#nav-scrim` | `pointer-events:none!important` | O botão de fundo não recebia o clique fora, embora a camada central estivesse aberta. | Removida a restrição base; os eventos passam a seguir o estado do ancestral. | Mesma verificação E2E pendente. |
 
-O total actual é **1.571**. As restantes declarações mantêm os campos de motivo/conflito/solução como pendentes até reprodução causal. Nenhuma outra remoção foi feita por heurística.
+O total actual é **1.561**. Dez declarações obsoletas do botão de calendário separado foram eliminadas; o ícone passa a ser decorativo no próprio campo. As restantes declarações mantêm os campos de motivo/conflito/solução como pendentes até reprodução causal. Nenhuma outra remoção foi feita por heurística.
 
 ## Concentração observada
 
-As folhas responsiva e de modais concentram 1.460 das 1.574 declarações (773 + 687). Estas folhas devem ser priorizadas na revisão causal por componente, viewport e estado. A contagem não permite concluir que cada ocorrência seja desnecessária ou redundante.
+As folhas responsiva e de modais concentram 1.449 das 1.561 declarações (773 + 676). Estas folhas devem ser priorizadas na revisão causal por componente, viewport e estado. A contagem não permite concluir que cada ocorrência seja desnecessária ou redundante.
 
 ## Guardrails
 

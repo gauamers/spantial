@@ -399,20 +399,20 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
  margin:0!important;align-self:stretch!important;justify-self:stretch!important;
  grid-column:auto!important;
 }.modal-backdrop .workspace-field>.custom-date-field{
- display:grid!important;
- grid-template-columns:minmax(0,1fr) 42px!important;
- gap:6px!important;
+ display:block!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:0!important;
  height:auto!important;min-height:42px!important;
  align-items:center!important;
 }.modal-backdrop .workspace-field>.custom-date-field>.custom-date-display{
  display:block!important;min-width:0!important;width:100%!important;
  height:auto!important;min-height:42px!important;max-height:none!important;
- margin:0!important;padding:7px 9px!important;
-}.modal-backdrop .workspace-field>.custom-date-field>.custom-date-trigger{
- display:grid!important;place-items:center!important;justify-self:end!important;
- width:42px!important;height:42px!important;min-width:42px!important;
- min-height:42px!important;max-height:none!important;
- margin:0!important;padding:0!important;
+ margin:0!important;padding:7px 48px 7px 9px!important;
+ cursor:pointer;caret-color:transparent;
+}.modal-backdrop .workspace-field>.custom-date-field::after{
+ content:"▦";position:absolute;z-index:1;right:14px;top:50%;
+ transform:translateY(-50%);color:var(--muted,#bdbdbd);
+ font-size:17px;line-height:1;pointer-events:none;
 }.modal-backdrop .workspace-field>.custom-select-field>.custom-select-trigger{
  display:flex!important;align-items:center!important;justify-content:space-between!important;
  width:100%!important;min-width:0!important;max-width:100%!important;
@@ -476,42 +476,3 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 }
 .modal-backdrop>.workspace-dialog{container-type:inline-size}
 .dialog-form-fields{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
-
-
-/* Date fields use one input-like surface. The calendar glyph is decorative,
-   not a second button that can drift to another grid row. */
-.modal-backdrop .workspace-field>.custom-date-field{
-  display:block!important;
-  position:relative!important;
-  width:100%!important;
-  height:auto!important;
-  min-height:42px!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  gap:0!important;
-}
-.modal-backdrop .workspace-field>.custom-date-field>.custom-date-display{
-  display:block!important;
-  width:100%!important;
-  min-width:0!important;
-  height:auto!important;
-  min-height:42px!important;
-  max-height:none!important;
-  padding-right:48px!important;
-  cursor:pointer!important;
-  caret-color:transparent!important;
-}
-.modal-backdrop .workspace-field>.custom-date-field::after{
-  content:"▦";
-  position:absolute;
-  z-index:1;
-  right:14px;
-  top:50%;
-  transform:translateY(-50%);
-  color:var(--muted,#bdbdbd);
-  font-size:17px;
-  line-height:1;
-  pointer-events:none;
-}
-.modal-backdrop .workspace-field>.custom-date-field>.custom-date-trigger{
-  display:none!important;
-}
