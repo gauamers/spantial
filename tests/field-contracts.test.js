@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeFieldValue, normalizeFormData, validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
-import { MEASUREMENT_UNIT_OPTIONS, QUANTITY_OPTIONS, nameOptionsFrom, resolveFieldControl } from "../src/app/forms/field-catalogs.js";
+import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "../src/app/forms/field-catalogs.js";
 
 const toCents = value => Math.round(Number(value) * 100);
 
@@ -104,22 +104,36 @@ test("shared unit fields always use the canonical measurement catalogue", () => 
   assert.throws(() => normalizeFieldValue(resolved, "litros"), /opções disponíveis/);
 });
 
-test("small product quantities are selected from a bounded set and remain numeric", () => {
-  const resolved = resolveFieldControl({ key: "quantity", label: "Quantidade", type: "number" });
-  assert.equal(resolved.type, "quantity");
-  assert.deepEqual(resolved.options, QUANTITY_OPTIONS);
-  assert.equal(QUANTITY_OPTIONS.length, 50);
-  assert.equal(normalizeFieldValue(resolved, "12"), 12);
-  assert.equal(normalizeFieldValue(resolved, "50"), 50);
-  assert.throws(() => normalizeFieldValue(resolved, "51"), /quantidade disponível/);
-  assert.throws(() => normalizeFieldValue(resolved, "2.5"), /quantidade inteira/);
+test("stock quantities remain numeric because their possible values are not a fixed list", () => {
+  const discrete = resolveFieldControl(
+    { key: "quantity", label: "Quantidade", type: "number" },
+    { hasUnit: true, unitValue: "unit" }
+  );
+  assert.equal(discrete.type, "number");
+  assert.equal(discrete.min, 1);
+  assert.equal(discrete.step, 1);
+  assert.equal(normalizeFieldValue(discrete, "125"), 125);
+  assert.throws(() => normalizeFieldValue(discrete, "1.5"), /número inteiro/);
+
+  const measured = resolveFieldControl(
+    { key: "quantity", label: "Quantidade", type: "number" },
+    { hasUnit: true, unitValue: "kg" }
+  );
+  assert.equal(measured.type, "number");
+  assert.equal(measured.min, 0.001);
+  assert.equal(measured.step, "any");
+  assert.equal(normalizeFieldValue(measured, "1.25"), 1.25);
 });
 
 test("bounded day, usefulness and installment fields become fixed selectors", () => {
   assert.equal(resolveFieldControl({ key: "closingDay", label: "Dia de fechamento", type: "number" }).type, "quantity");
   assert.equal(resolveFieldControl({ key: "dueDay", label: "Dia de vencimento", type: "number" }).options.length, 31);
   assert.equal(resolveFieldControl({ key: "usefulness", label: "Utilidade (1 a 5)", type: "number" }).options.length, 5);
-  assert.equal(resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" }).type, "quantity");
+  const installments = resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" });
+  assert.equal(installments.type, "number");
+  assert.equal(installments.min, 1);
+  assert.equal(installments.max, 60);
+  assert.equal(installments.step, 1);
   const weeklyHours = resolveFieldControl({ key: "hoursPerWeek", label: "Horas por semana", type: "number" });
   assert.equal(weeklyHours.type, "number");
   assert.equal(weeklyHours.min, 0);
@@ -144,29 +158,31 @@ test("category and parent fields are selector-backed and reject new freeform val
 });
 
 
-test("week number and predefined break duration use finite numeric selectors", () => {
-  assert.equal(normalizeFieldValue(resolveFieldControl({
-    key: "weekNumber", label: "Semana do mês", type: "number"
-  }), "5"), 5);
-  assert.equal(normalizeFieldValue(resolveFieldControl({
-    key: "breakMinutes", label: "Intervalo em minutos", type: "number"
-  }), "30"), 30);
-  assert.throws(() => normalizeFieldValue(resolveFieldControl({
-    key: "breakMinutes", label: "Intervalo em minutos", type: "number"
-  }), "27"), /quantidade disponível/);
+test("week number remains a finite selector while break duration is a bounded number", () => {
+  const week = resolveFieldControl({ key: "weekNumber", label: "Semana do mês", type: "number" });
+  assert.equal(week.type, "quantity");
+  assert.equal(normalizeFieldValue(week, "5"), 5);
+
+  const breakMinutes = resolveFieldControl({ key: "breakMinutes", label: "Intervalo em minutos", type: "number" });
+  assert.equal(breakMinutes.type, "number");
+  assert.equal(breakMinutes.min, 0);
+  assert.equal(breakMinutes.max, 1440);
+  assert.equal(normalizeFieldValue(breakMinutes, "27"), 27);
+  assert.throws(() => normalizeFieldValue(breakMinutes, "-1"), /abaixo do mínimo/);
+  assert.throws(() => normalizeFieldValue(breakMinutes, "1441"), /ultrapassa o máximo/);
 });
 
 
-test("discrete stock units use count selectors while mass and volume retain fractional inputs", () => {
+test("stock countable units require integers while measured units permit fractions", () => {
   const quantity = { key: "quantity", label: "Quantidade disponível", type: "number" };
   const unit = { key: "unit", label: "Unidade", type: "text" };
-  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "unit" }).type, "quantity");
-  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "pack" }).type, "quantity");
-  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "kg" }).type, "number");
+  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "unit" }).type, "number");
+  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "pack" }).step, 1);
+  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "kg" }).step, "any");
 
-  assert.equal(normalizeFormData([quantity, unit], { quantity: "12", unit: "unit" }, { toCents }).quantity, 12);
+  assert.equal(normalizeFormData([quantity, unit], { quantity: "125", unit: "unit" }, { toCents }).quantity, 125);
   assert.equal(normalizeFormData([quantity, unit], { quantity: "1.25", unit: "kg" }, { toCents }).quantity, 1.25);
-  assert.throws(() => normalizeFormData([quantity, unit], { quantity: "1.25", unit: "unit" }, { toCents }), /quantidade inteira/);
+  assert.throws(() => normalizeFormData([quantity, unit], { quantity: "1.5", unit: "unit" }, { toCents }), /número inteiro/);
 });
 
 
@@ -190,13 +206,18 @@ test("subcategory parent values are selected from the saved category catalogue",
 });
 
 
-test("stock minimum accepts zero while ordinary item quantity starts at one", () => {
-  const minimum = resolveFieldControl({ key: "minimumQuantity", label: "Nível mínimo", type: "number" });
-  const quantity = resolveFieldControl({ key: "quantity", label: "Quantidade", type: "number" });
+test("stock minimum accepts zero and countable item quantities start at one", () => {
+  const context = { hasUnit: true, unitValue: "unit" };
+  const minimum = resolveFieldControl({ key: "minimumQuantity", label: "Nível mínimo", type: "number" }, context);
+  const quantity = resolveFieldControl({ key: "quantity", label: "Quantidade", type: "number" }, context);
+  assert.equal(minimum.type, "number");
+  assert.equal(minimum.min, 0);
+  assert.equal(quantity.type, "number");
+  assert.equal(quantity.min, 1);
   assert.equal(normalizeFieldValue(minimum, "0"), 0);
-  assert.equal(normalizeFieldValue(minimum, "50"), 50);
-  assert.throws(() => normalizeFieldValue(minimum, "51"), /quantidade disponível/);
-  assert.throws(() => normalizeFieldValue(quantity, "0"), /quantidade disponível/);
+  assert.equal(normalizeFieldValue(minimum, "125", context), 125);
+  assert.throws(() => normalizeFieldValue(minimum, "-1"), /abaixo do mínimo/);
+  assert.throws(() => normalizeFieldValue(quantity, "0"), /abaixo do mínimo/);
 });
 
 
