@@ -236,6 +236,8 @@ function renderEditorField(originalField, record = {}, allFields = []) {
     control = '<input id="' + id + '" name="' + field.key + '" type="' + inputType + '"' +
       (field.type === "money" ? ' inputmode="decimal" min="0" step="0.01"' :
         field.type === "number" ? ' step="any"' : "") +
+      (Number.isFinite(field.min) ? ' min="' + field.min + '"' : "") +
+      (Number.isFinite(field.max) ? ' max="' + field.max + '"' : "") +
       ' value="' + esc(inputValue) + '"' + required + ">";
   }
   return '<label class="workspace-field" for="' + id + '">' + esc(field.label) + control + "</label>";
