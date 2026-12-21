@@ -19,7 +19,7 @@ export function createWorkspaceFormController(dependencies) {
 
   function workspaceField(field, record = {}) {
     const value = record[field.key] ?? field.defaultValue ??
-      (field.type === "checkbox" ? false : field.type === "multiselect" ? [] : "");
+      (field.type === "checkbox" ? false : "");
     const legacyMultiSelection = field.type === "select" && Array.isArray(value) && value.length > 1;
     const required = field.required || legacyMultiSelection ? " required" : "";
     const id = "workspace-field-" + field.key;
@@ -45,16 +45,6 @@ export function createWorkspaceFormController(dependencies) {
         options.map(option => '<option value="' + escapeHTML(option[0]) + '"' +
           (String(selectedValue) === String(option[0]) ? " selected" : "") + ">" + escapeHTML(option[1]) + "</option>").join("") +
         "</select>";
-    } else if (field.type === "multiselect") {
-      const selected = new Set(Array.isArray(value) ? value : []);
-      control = '<div class="workspace-choice-list workspace-option-grid" role="group" aria-label="' +
-        escapeHTML(field.label) + '">' +
-        (field.options ?? []).map((option, index) =>
-          '<label class="workspace-choice workspace-option" for="' + id + "-" + index + '">' +
-          '<input id="' + id + "-" + index + '" type="checkbox" name="' + field.key +
-          '" value="' + escapeHTML(option[0]) + '"' + (selected.has(option[0]) ? " checked" : "") +
-          "><span>" + escapeHTML(option[1]) + "</span></label>"
-        ).join("") + "</div>";
     } else if (field.type === "checkbox") {
       return '<label class="workspace-field workspace-field-checkbox"><input id="' + id +
         '" name="' + field.key + '" type="checkbox" value="true"' + (value ? " checked" : "") +
@@ -71,9 +61,7 @@ export function createWorkspaceFormController(dependencies) {
         (field.type === "money" ? ' min="0" step="0.01" inputmode="decimal"' : "") +
         (field.type === "number" ? ' step="any"' : "") + required + ">";
     }
-    return field.type === "multiselect"
-      ? '<fieldset class="workspace-field workspace-multiselect"><legend>' + escapeHTML(field.label) + "</legend>" + control + "</fieldset>"
-      : '<div class="workspace-field"><label for="' + id + '">' + escapeHTML(field.label) + "</label>" + control + "</div>";
+    return '<div class="workspace-field"><label for="' + id + '">' + escapeHTML(field.label) + "</label>" + control + "</div>";
   }
 
   function openWorkspaceForm(collection, recordId = null) {
@@ -100,10 +88,6 @@ export function createWorkspaceFormController(dependencies) {
 
     const modal = $("#workspace-modal"), form = $("#workspace-form"), discard = $("#workspace-discard-confirm");
     const initialValues = () => spec.fields.map(field => {
-      if (field.type === "multiselect") {
-        return [...form.querySelectorAll('input[name="' + CSS.escape(field.key) + '"]:checked')]
-          .map(input => input.value).sort();
-      }
       const input = form.elements.namedItem(field.key);
       if (field.type === "checkbox") return Boolean(input?.checked);
       return String(input?.value ?? "");
@@ -155,10 +139,7 @@ export function createWorkspaceFormController(dependencies) {
         const rawValues = {};
         for (const field of spec.fields) {
           const input = form.elements.namedItem(field.key);
-          if (field.type === "multiselect") {
-            rawValues[field.key] = [...form.querySelectorAll('input[name="' + CSS.escape(field.key) + '"]:checked')]
-              .map(option => option.value);
-          } else if (field.type === "checkbox") rawValues[field.key] = Boolean(input?.checked);
+          if (field.type === "checkbox") rawValues[field.key] = Boolean(input?.checked);
           else rawValues[field.key] = input?.value ?? "";
         }
         const data = normalizeFormData(spec.fields, rawValues, { toCents, existingRecord: record ?? {} });
