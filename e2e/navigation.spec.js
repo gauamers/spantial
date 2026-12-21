@@ -1177,3 +1177,49 @@ test("date fields open only the calendar and contain no orphan calendar button",
   await date.press("Escape");
   await expect(calendar).toBeHidden();
 });
+
+
+test("learning centre hides the financial month selector and restores it on exit",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ const monthPicker=page.locator(".page-heading .month-picker");
+ await expect(monthPicker).toBeVisible();
+ const originalMonth=await page.locator("#month-filter").inputValue();
+ await page.locator("#menu-toggle").click();
+ await page.locator("#command-content [data-command-open-learning]").click();
+ await expect(page.locator("#page-title")).toHaveText("Centro de aprendizagem");
+ await expect(monthPicker).toBeHidden();
+ await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
+ await page.locator('[data-learning-action="dashboard"]').click();
+ await expect(monthPicker).toBeVisible();
+ await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
+});
+
+test("command menu uses compact content height and non-stretched module rows",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ await page.locator("#menu-toggle").click();
+ const menu=page.locator("#command-center");
+ const geometry=await menu.evaluate(element=>{
+  const content=element.querySelector("#command-content");
+  const grid=element.querySelector(".command-module-grid-compact");
+  const cards=[...grid.querySelectorAll(".command-module-card")];
+  const first=cards[0].getBoundingClientRect(),second=cards[2].getBoundingClientRect();
+  const contentRect=content.getBoundingClientRect(),gridRect=grid.getBoundingClientRect();
+  return {
+   menuHeight:element.getBoundingClientRect().height,
+   viewportHeight:innerHeight,
+   gridHeight:gridRect.height,
+   contentHeight:contentRect.height,
+   rowGap:Math.round(second.top-first.top),
+   cardHeight:first.height,
+   recentTop:element.querySelector(".command-recent-strip").getBoundingClientRect().top,
+   gridBottom:gridRect.bottom
+  };
+ });
+ expect(geometry.menuHeight).toBeLessThan(geometry.viewportHeight-80);
+ expect(geometry.cardHeight).toBeLessThanOrEqual(62);
+ expect(geometry.rowGap).toBeLessThanOrEqual(72);
+ expect(geometry.recentTop).toBeGreaterThan(geometry.gridBottom);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBeTruthy();
+});
