@@ -145,10 +145,7 @@ export function createWorkspaceFormController(dependencies) {
     };
     $("#workspace-discard-changes").onclick = () => { modal.remove(); cleanup(); };
     root.addEventListener("keydown", onModalKeydown);
-    (root.defaultView?.requestAnimationFrame ?? requestAnimationFrame)(() =>
-      form.querySelector('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')
-        ?.focus({ preventScroll: true })
-    );
+    $("#workspace-close").focus({ preventScroll: true });
 
     form.onsubmit = event => {
       event.preventDefault();
