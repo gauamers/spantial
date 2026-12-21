@@ -200,8 +200,22 @@ test("fractional measurement quantities enforce positive stock and non-negative 
     { key: "minimumQuantity", label: "Nível mínimo", type: "number" },
     { hasUnit: true, unitValue: "kg" }
   );
-  assert.equal(normalizeFieldValue(quantity, "1.25"), 1.25);
-  assert.throws(() => normalizeFieldValue(quantity, "-0.5"), /abaixo do mínimo/);
-  assert.equal(normalizeFieldValue(minimum, "0"), 0);
-  assert.throws(() => normalizeFieldValue(minimum, "-0.1"), /abaixo do mínimo/);
+  assert.equal(normalizeFieldValue(quantity, "1.25", { hasUnit: true, unitValue: "kg" }), 1.25);
+  assert.throws(() => normalizeFieldValue(quantity, "-0.5", { hasUnit: true, unitValue: "kg" }), /abaixo do mínimo/);
+  assert.equal(normalizeFieldValue(minimum, "0", { hasUnit: true, unitValue: "kg" }), 0);
+  assert.throws(() => normalizeFieldValue(minimum, "-0.1", { hasUnit: true, unitValue: "kg" }), /abaixo do mínimo/);
+});
+
+
+test("shared form normalization keeps discrete unit quantities integer-only", () => {
+  const fields = [
+    { key: "quantity", label: "Quantidade", type: "number", required: true },
+    { key: "unit", label: "Unidade", type: "text", required: true }
+  ];
+  assert.equal(normalizeFormData(fields, { quantity: "12", unit: "unit" }, { toCents }).quantity, 12);
+  assert.throws(
+    () => normalizeFormData(fields, { quantity: "1.5", unit: "unit" }, { toCents }),
+    /quantidade inteira/
+  );
+  assert.equal(normalizeFormData(fields, { quantity: "1.5", unit: "kg" }, { toCents }).quantity, 1.5);
 });
