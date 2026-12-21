@@ -71,8 +71,47 @@ test("all operational forms pass responsive geometry and interaction audits", as
               const box = field.getBoundingClientRect();
               return box.left < rect.left - 1 || box.right > rect.right + 1;
             }).length;
+            const fieldMetrics = visibleFields.map(field => {
+              const box = field.getBoundingClientRect();
+              const label = field.matches("label")
+                ? field
+                : field.querySelector(":scope > label, :scope > legend");
+              const controls = [...field.querySelectorAll("input, select, textarea, button")]
+                .filter(control => control.getClientRects().length && getComputedStyle(control).display !== "none");
+              return {
+                left: box.left,
+                right: box.right,
+                width: box.width,
+                height: box.height,
+                labelFontSize: label ? Number.parseFloat(getComputedStyle(label).fontSize) : 0,
+                controls: controls.map(control => {
+                  const controlBox = control.getBoundingClientRect();
+                  return {
+                    tag: control.tagName,
+                    type: control.type || "",
+                    left: controlBox.left,
+                    right: controlBox.right,
+                    width: controlBox.width,
+                    height: controlBox.height,
+                    fontSize: Number.parseFloat(getComputedStyle(control).fontSize) || 0
+                  };
+                })
+              };
+            });
             const backdrop = dialog.closest(".sp-modal-backdrop");
+            const body = dialog.querySelector(".sp-modal-body");
+            const footer = dialog.querySelector(".sp-modal-footer");
+            const bodyRect = body.getBoundingClientRect();
+            const footerRect = footer.getBoundingClientRect();
             return {
+              bodyScrollWidth: body.scrollWidth,
+              bodyClientWidth: body.clientWidth,
+              bodyOverflowY: getComputedStyle(body).overflowY,
+              bodyLeft: bodyRect.left,
+              bodyRight: bodyRect.right,
+              footerBottom: footerRect.bottom,
+              footerRight: footerRect.right,
+              fieldMetrics,
               left: rect.left,
               right: rect.right,
               width: rect.width,
@@ -102,6 +141,29 @@ test("all operational forms pass responsive geometry and interaction audits", as
           expect(geometry.backdropOverflowY, areaId + " backdrop vertical scrolling at " + viewport.name + "/" + textSize).toBe("auto");
           expect(geometry.dialogMaxHeight, areaId + " content-driven height at " + viewport.name + "/" + textSize).toBe("none");
           expect(geometry.dialogOverflowY, areaId + " no nested dialog scroll at " + viewport.name + "/" + textSize).toBe("visible");
+          expect(geometry.bodyScrollWidth, areaId + " modal body horizontal overflow at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(geometry.bodyClientWidth + 1);
+          expect(geometry.bodyOverflowY, areaId + " modal body must not clip content at " + viewport.name + "/" + textSize).toBe("visible");
+          expect(geometry.bodyLeft, areaId + " modal body left boundary at " + viewport.name + "/" + textSize).toBeGreaterThanOrEqual(geometry.left - 1);
+          expect(geometry.bodyRight, areaId + " modal body right boundary at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(geometry.right + 1);
+          expect(geometry.footerRight, areaId + " footer right boundary at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(geometry.right + 1);
+          expect(geometry.footerBottom, areaId + " footer remains inside dialog at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(geometry.bottom + 1);
+          expect(geometry.fieldMetrics, "individual field metrics in " + areaId).toHaveLength(panel.fields.length);
+          for (const [fieldIndex, field] of geometry.fieldMetrics.entries()) {
+            const fieldLabel = panel.fields[fieldIndex]?.label || panel.fields[fieldIndex]?.key || "field " + fieldIndex;
+            expect(field.width, areaId + "/" + fieldLabel + " width at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+            expect(field.height, areaId + "/" + fieldLabel + " height at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+            expect(field.left, areaId + "/" + fieldLabel + " left boundary at " + viewport.name + "/" + textSize).toBeGreaterThanOrEqual(geometry.left - 1);
+            expect(field.right, areaId + "/" + fieldLabel + " right boundary at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(geometry.right + 1);
+            expect(field.labelFontSize, areaId + "/" + fieldLabel + " label font at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+            expect(field.controls.length, areaId + "/" + fieldLabel + " visible controls at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+            for (const control of field.controls) {
+              expect(control.width, areaId + "/" + fieldLabel + " control width at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+              expect(control.height, areaId + "/" + fieldLabel + " control height at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+              expect(control.left, areaId + "/" + fieldLabel + " control left at " + viewport.name + "/" + textSize).toBeGreaterThanOrEqual(field.left - 1);
+              expect(control.right, areaId + "/" + fieldLabel + " control right at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(field.right + 1);
+              expect(control.fontSize, areaId + "/" + fieldLabel + " control font at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+            }
+          }
           results.push({ areaId, viewport: viewport.name, textSize, geometry });
         }
 
