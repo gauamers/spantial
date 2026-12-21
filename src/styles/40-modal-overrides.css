@@ -214,9 +214,6 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 }.modal-backdrop>.workspace-dialog .custom-date-field>input[type="hidden"]{display:none!important}.modal-backdrop>.workspace-dialog .custom-date-field>.custom-date-display{
  display:block!important;width:100%!important;height:38px!important;min-height:38px!important;
  margin:0!important;padding:7px 9px!important;font-size:calc(13px * var(--spatial-text-scale))!important;
-}.modal-backdrop>.workspace-dialog .custom-date-field>.custom-date-trigger{
- display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
- min-height:38px!important;margin:0!important;padding:0!important;
 }.modal-backdrop>.workspace-dialog .workspace-multiselect{
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
  width:100%!important;height:max-content!important;min-width:0!important;min-height:0!important;
@@ -251,7 +248,7 @@ label[hidden],.modal-backdrop label[hidden],.modal-backdrop [hidden]{
 }
 @media(max-width:420px){.modal-backdrop>.workspace-dialog>.workspace-form-grid{gap:8px 8px!important}.modal-backdrop>.workspace-dialog .workspace-field>label,.modal-backdrop>.workspace-dialog .workspace-multiselect legend{font-size:calc(11px * var(--spatial-text-scale))!important}.modal-backdrop>.workspace-dialog .workspace-field>input:not([type="checkbox"]),.modal-backdrop>.workspace-dialog .workspace-field>select,.modal-backdrop>.workspace-dialog .custom-date-display{font-size:calc(12px * var(--spatial-text-scale))!important}
 }
-@media(max-height:760px){.modal-backdrop>.workspace-dialog{padding:9px!important}.modal-backdrop>.workspace-dialog>.panel-head{margin-bottom:6px!important;padding-bottom:6px!important}.modal-backdrop>.workspace-dialog>.workspace-form-grid{gap:6px 9px!important}.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field>input:not([type="checkbox"]),.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field>select,.modal-backdrop>.workspace-dialog .custom-date-field,.modal-backdrop>.workspace-dialog .custom-date-display,.modal-backdrop>.workspace-dialog .custom-date-trigger{height:auto!important;min-height:42px!important;max-height:none!important}.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field>textarea{height:auto!important;min-height:64px!important;max-height:180px!important}.modal-backdrop>.workspace-dialog .workspace-choice{min-height:28px!important;padding:3px 6px!important}.modal-backdrop>.workspace-dialog>button[type="submit"]{height:36px!important;min-height:36px!important;margin-top:6px!important}
+@media(max-height:760px){.modal-backdrop>.workspace-dialog{padding:9px!important}.modal-backdrop>.workspace-dialog>.panel-head{margin-bottom:6px!important;padding-bottom:6px!important}.modal-backdrop>.workspace-dialog>.workspace-form-grid{gap:6px 9px!important}.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field>input:not([type="checkbox"]),.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field>select,.modal-backdrop>.workspace-dialog .custom-date-field,.modal-backdrop>.workspace-dialog .custom-date-display{height:auto!important;min-height:42px!important;max-height:none!important}.modal-backdrop>.workspace-dialog>.workspace-form-grid>.workspace-field>textarea{height:auto!important;min-height:64px!important;max-height:180px!important}.modal-backdrop>.workspace-dialog .workspace-choice{min-height:28px!important;padding:3px 6px!important}.modal-backdrop>.workspace-dialog>button[type="submit"]{height:36px!important;min-height:36px!important;margin-top:6px!important}
 }/* SPANTIAL 2026.12 modal scale + balanced checkbox grid. */
 .modal-backdrop{
  padding:22px 14px!important;

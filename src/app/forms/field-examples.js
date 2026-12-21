@@ -10,6 +10,10 @@ const WRITABLE_FIELD_SELECTOR = [
   ':not([type="month"])',
   ':not([type="time"])',
   ':not([type="color"])',
+  ':not([type="range"])',
+  ':not([type="image"])',
+  ':not([type="week"])',
+  ':not([type="datetime-local"])',
   ', textarea'
 ].join("");
 

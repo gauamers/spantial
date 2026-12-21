@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const baselineImportantCount = 1561;
+const baselineImportantCount = 1554;
 const stylesheetFiles = ["src/styles.css"];
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
