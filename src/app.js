@@ -939,7 +939,7 @@ function handleLearningModuleInput(event){
 
 function workspaceField(originalField,record={},allFields=[]){
  const hasUnit=allFields.some(item=>item?.key==="unit");
- const field=resolveFieldControl(originalField,{hasUnit});
+ const field=resolveFieldControl(originalField,{hasUnit,unitValue:record.unit});
  const value=record[field.key]??"";
  const legacyMultiSelection=field.type==="select"&&Array.isArray(value)&&value.length>1;
  const required=field.required||legacyMultiSelection?" required":"";
@@ -1000,6 +1000,23 @@ function openWorkspaceForm(collection,recordId=null){
   mounted.close();
  };
  mounted.onRequestClose=requestClose;
+ const unitInput=form.elements.namedItem("unit");
+ if(unitInput){
+  unitInput.addEventListener("change",()=>{
+   for(const originalField of spec.fields){
+    if(!["quantity","minimumQuantity"].includes(originalField.key))continue;
+    const resolved=resolveFieldControl(originalField,{hasUnit:true,unitValue:unitInput.value});
+    const oldInput=form.elements.namedItem(originalField.key);
+    if(!oldInput)continue;
+    const currentValue=oldInput.value;
+    const nextMarkup=workspaceField(originalField,{...(record??{}),[originalField.key]:currentValue,unit:unitInput.value},spec.fields);
+    const currentWrapper=oldInput.closest(".workspace-field");
+    if(!currentWrapper)continue;
+    currentWrapper.insertAdjacentHTML("beforebegin",nextMarkup);
+    currentWrapper.remove();
+   }
+  });
+ }
  form.querySelector("#workspace-keep-editing").onclick=()=>{discard.hidden=true;form.querySelector("#workspace-close").focus({preventScroll:true});};
  form.querySelector("#workspace-discard-changes").onclick=()=>mounted.close();
  form.onsubmit=event=>{
@@ -1009,13 +1026,14 @@ function openWorkspaceForm(collection,recordId=null){
    const hasUnit=spec.fields.some(field=>field?.key==="unit");
    const data={};
    for(const originalField of spec.fields){
-    const field=resolveFieldControl(originalField,{hasUnit});
+    const field=resolveFieldControl(originalField,{hasUnit,unitValue:form.elements.namedItem("unit")?.value});
     const input=form.elements.namedItem(field.key);if(!input)continue;
     const raw=field.type==="checkbox"?Boolean(input.checked):(input.value??"");
     data[field.key]=normalizeFieldValue(field,raw,{
      toCents,
      transactionCategories:TRANSACTION_CATEGORIES,
      existingValue:record?.[field.key],
+     unitValue:form.elements.namedItem("unit")?.value,
      hasUnit
     });
    }
