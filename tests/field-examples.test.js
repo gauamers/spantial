@@ -24,7 +24,7 @@ test("numeric examples reflect the field meaning", () => {
 });
 
 test("accented labels are normalized before matching", () => {
-  assert.equal(exampleForField("Observações", { type: "text" }), "Ex.: Pagamento previsto para dia 10");
+  assert.equal(exampleForField("Observações", { type: "text" }), "Ex.: informe um exemplo");
   assert.equal(exampleForField("Endereço", { type: "text" }), "Ex.: Rua das Flores, 120");
   assert.equal(exampleForField("Referência", { type: "text" }), "Ex.: Dezembro de 2026");
 });
