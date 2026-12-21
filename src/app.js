@@ -744,18 +744,18 @@ function handleLearningModuleInput(event){
 
 
 function workspaceField(field,record={}){
- const value=record[field.key]??(field.key==="benefitsNotes"&&typeof record.benefits==="string"?record.benefits:field.type==="multiselect"?[]:"");
+ const value=record[field.key]??(field.key==="benefitsNotes"&&typeof record.benefits==="string"?record.benefits:"");
  const legacyMultiSelection=field.type==="select"&&Array.isArray(value)&&value.length>1;
  const required=field.required||legacyMultiSelection?" required":"";
  const id="workspace-field-"+field.key;
  let control="";
  if(field.type==="category"||(["category","categoryId","categoryName","expenseCategory"].includes(field.key)&&!(field.type==="select"&&field.options?.length))){const known=TRANSACTION_CATEGORIES.some(option=>String(option[0])===String(value));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar categoria</option>'+(!known&&value?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+TRANSACTION_CATEGORIES.map(option=>'<option value="'+esc(option[0])+'"'+(String(value)===String(option[0])?" selected":"")+' >'+esc(option[1])+'</option>').join("")+'</select>';}
  else if(field.type==="select"){const options=field.options??[];const selectedValue=Array.isArray(value)?(value.length===1?value[0]:""):value;const known=options.some(option=>String(option[0])===String(selectedValue));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar uma opção</option>'+(!known&&selectedValue?'<option value="'+esc(selectedValue)+'" selected>Valor anterior: '+esc(selectedValue)+'</option>':"")+options.map(o=>'<option value="'+esc(o[0])+'"'+(String(selectedValue)===String(o[0])?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';}
- else if(field.type==="multiselect"){const selected=new Set(Array.isArray(value)?value:[]);control='<div class="workspace-choice-list workspace-option-grid" role="group" aria-label="'+esc(field.label)+'">'+(field.options??[]).map((o,index)=>'<label class="workspace-choice workspace-option" for="'+id+'-'+index+'"><input id="'+id+'-'+index+'" type="checkbox" name="'+field.key+'" value="'+esc(o[0])+'"'+(selected.has(o[0])?" checked":"")+'><span>'+esc(o[1])+'</span></label>').join("")+'</div>';}
+
  else if(field.type==="checkbox")return '<label class="workspace-field workspace-field-checkbox"><input id="'+id+'" name="'+field.key+'" type="checkbox" value="true"'+(value?" checked":"")+'><span>'+esc(field.label)+'</span></label>';
  else if(field.type==="textarea")control='<textarea id="'+id+'" name="'+field.key+'" rows="3"'+required+'>'+esc(value)+'</textarea>';
  else {const type=field.type==="money"?"number":(["date","month","number","time"].includes(field.type)?field.type:"text");const shown=field.type==="money"?(value===""?"":(Number(value)/100).toFixed(2)):value;control='<input id="'+id+'" name="'+field.key+'" type="'+type+'" value="'+esc(shown)+'"'+(field.type==="money"?' min="0" step="0.01" inputmode="decimal"':"")+(field.type==="number"?' step="any"':"")+required+'>';}
- return field.type==="multiselect"?'<fieldset class="workspace-field workspace-multiselect"><legend>'+esc(field.label)+'</legend>'+control+'</fieldset>':'<div class="workspace-field"><label for="'+id+'">'+esc(field.label)+'</label>'+control+'</div>';
+ return '<div class="workspace-field"><label for="'+id+'">'+esc(field.label)+'</label>'+control+'</div>';
 }
 function openWorkspaceForm(collection,recordId=null){
  const spec=getWorkspacePanel(collection);if(!spec)throw new Error("Formulário operacional não encontrado.");
@@ -766,7 +766,6 @@ function openWorkspaceForm(collection,recordId=null){
  view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-modal"><form class="dialog workspace-dialog" id="workspace-form" role="dialog" aria-modal="true" aria-labelledby="workspace-form-title" aria-describedby="workspace-form-description"><div class="panel-head"><div><h2 id="workspace-form-title">'+heading+'</h2><p class="muted" id="workspace-form-description">'+esc(spec.title)+'</p></div><button type="button" class="icon-button" id="workspace-close" aria-label="Fechar formulário">×</button></div><div class="workspace-form-grid">'+spec.fields.map(field=>workspaceField(field,record??{})).join("")+'</div><p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p><div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden><p>Existem alterações ainda não guardadas.</p><div class="action-row"><button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button><button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button></div></div><button type="submit" class="primary-button block">Guardar registo</button></form></div>');
  const modal=$("#workspace-modal"),form=$("#workspace-form"),discard=$("#workspace-discard-confirm");
  const initialValues=()=>spec.fields.map(field=>{
-  if(field.type==="multiselect")return [...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(input=>input.value).sort();
   const input=form.elements.namedItem(field.key);
   if(field.type==="checkbox")return Boolean(input?.checked);
   return String(input?.value??"");
@@ -799,15 +798,14 @@ function openWorkspaceForm(collection,recordId=null){
  form.onsubmit=e=>{e.preventDefault();try{
   const data={};
   for(const field of spec.fields){const input=form.elements.namedItem(field.key);if(!input)continue;let value;
-   if(field.type==="multiselect")value=[...form.querySelectorAll('input[name="'+CSS.escape(field.key)+'"]:checked')].map(option=>option.value);
-   else if(field.type==="checkbox")value=input.checked;
+   if(field.type==="checkbox")value=input.checked;
    else if(field.type==="money")value=String(input.value).trim()===""?0:toCents(input.value);
    else if(field.type==="number"){
     value=input.value===""?null:Number(input.value);
     if(value!==null&&!Number.isFinite(value))throw new Error("O campo "+field.label+" precisa conter um número válido.");
    }
    else value=String(input.value??"").trim();
-   if(field.required&&(value===null||value===""||(field.type==="money"&&value<=0)||(field.type==="multiselect"&&value.length===0)))throw new Error("Preencha correctamente o campo "+field.label+".");
+   if(field.required&&(value===null||value===""||(field.type==="money"&&value<=0)))throw new Error("Preencha correctamente o campo "+field.label+".");
    data[field.key]=value;
   }
   const id=record?.id??crypto.randomUUID();const nextRecord={...(record??{}),...data,id,createdAt:record?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()};
