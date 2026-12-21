@@ -976,7 +976,7 @@ function workspaceField(originalField,record={},allFields=[]){
   const shown=field.type==="money"?(value===""?"":(Number(value)/100).toFixed(2)):value;
   control='<input id="'+id+'" name="'+field.key+'" type="'+type+'" value="'+esc(shown)+'"'+
    (field.type==="money"?' min="0" step="0.01" inputmode="decimal"':"")+
-   (field.type==="number"?' step="any"':"")+
+   (field.type==="number"?' step="'+(field.step??"any")+'"':"")+
    (Number.isFinite(field.min)?' min="'+field.min+'"':"")+
    (Number.isFinite(field.max)?' max="'+field.max+'"':"")+required+'>';
  }
@@ -1164,22 +1164,16 @@ function inventoryQuantityField(label,name,unit,options={}){
  const required=options.required?" required":"";
  const value=options.value??"";
  const field=resolveFieldControl({key,label,type:"number"}, {hasUnit:true,unitValue:unit});
- if(field.type==="quantity"){
-  const hasValue=value!==""&&value!==null&&value!==undefined;
-  const known=field.options.some(option=>String(option[0])===String(value));
-  return '<label data-quantity-field="'+name+'">'+esc(label)+'<select name="'+name+'"'+required+'>'+
-   (options.required?'<option value="">Seleccionar quantidade</option>':"")+
-   (hasValue&&!known?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+
-   field.options.map(([optionValue,optionLabel])=>'<option value="'+esc(optionValue)+'"'+(String(value)===String(optionValue)?" selected":"")+'>'+esc(optionLabel)+'</option>').join("")+
-   '</select></label>';
- }
- return '<label data-quantity-field="'+name+'">'+esc(label)+'<input name="'+name+'" type="number" min="'+(name==="minimum"?"0":"0.001")+'" step="any"'+(value!==""?' value="'+esc(value)+'"':"")+(options.required?" required":"")+'></label>';
+ const minimum=Number.isFinite(field.min)?field.min:(name==="minimum"?0:0.001);
+ const step=field.step??"any";
+ return '<label data-quantity-field="'+name+'">'+esc(label)+'<input name="'+name+'" type="number" min="'+minimum+'" step="'+step+'"'+
+  (value!==""?' value="'+esc(value)+'"':"")+(options.required?" required":"")+'></label>';
 }
 function normaliseInventoryQuantity(raw,name,label,unit){
  const key=name==="minimum"?"minimumQuantity":"quantity";
  const field=resolveFieldControl({
   key,label,type:"number",required:name!=="minimum",
-  min:name==="minimum"?0:0.001
+  ...(name==="minimum"?{min:0}:{})
  },{hasUnit:true,unitValue:unit});
  const normalizedRaw=name==="minimum"&&String(raw??"").trim()===""?"0":raw;
  return normalizeFieldValue(field,normalizedRaw,{hasUnit:true,unitValue:unit});
