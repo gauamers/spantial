@@ -15,7 +15,6 @@ const componentForField = {
   month: "custom-month-field",
   time: "input[type=time]",
   select: "custom-select-field",
-  multiselect: "workspace-multiselect + workspace-option-grid",
   checkbox: "input[type=checkbox]",
   category: "category-select",
   email: "input[type=email]",
