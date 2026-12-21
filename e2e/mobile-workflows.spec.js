@@ -11,7 +11,7 @@ async function fillField(locator, value) {
     await locator.click();
     await expect(locator).not.toHaveAttribute("data-writing-locked", "true");
   }
-  await fillField(locator, value);
+  await locator.fill(value);
 }
 
 import { test, expect } from "@playwright/test";
