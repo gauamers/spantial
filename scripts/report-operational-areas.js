@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { MODULES } from "../src/app/module-registry.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
 import { validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
+import { resolveFieldControl } from "../src/app/forms/field-catalogs.js";
 
 const moduleById = new Map(MODULES.map(module => [module.id, module]));
 const rows = [];
@@ -11,6 +12,7 @@ const componentForField = {
   textarea: "textarea",
   money: "input[type=number] (normalised to integer cents)",
   number: "input[type=number]",
+  quantity: "custom-select-field (bounded numeric options)",
   date: "custom-date-field",
   month: "custom-month-field",
   time: "input[type=time]",
@@ -54,6 +56,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     if (!collection) missingCollections.push(id);
     const seenFieldKeys = new Set();
     const sourceFields = Array.isArray(panel.fields) ? panel.fields : [];
+    const hasUnit = sourceFields.some(field => field?.key === "unit");
     if (panel.fields != null && !Array.isArray(panel.fields)) {
       invalidFieldDefinitions.push({ areaId: id, issue: "fields-not-array" });
     }
@@ -63,7 +66,8 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
       invalidFieldDefinitions.push({ areaId: id, issue: "shared-form-contract", message: error.message });
     }
     const fields = sourceFields.map((rawField, fieldIndex) => {
-      const field = rawField && typeof rawField === "object" && !Array.isArray(rawField) ? rawField : {};
+      const raw = rawField && typeof rawField === "object" && !Array.isArray(rawField) ? rawField : {};
+      const field = resolveFieldControl(raw, { hasUnit });
       if (field !== rawField) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, issue: "field-definition-not-object" });
       }
@@ -81,7 +85,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, fieldKey: field.key ?? null, issue: "required-is-not-boolean" });
       }
       const options = Array.isArray(field.options) ? field.options : [];
-      if (type === "select" && !options.length) {
+      if (["select", "quantity"].includes(type) && !options.length) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, fieldKey: field.key ?? null, issue: "select-without-options" });
       }
       if (options.length) {
@@ -124,11 +128,11 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     }
     for (const field of fields) {
       if (componentForField[field.type]) componentSet.add(componentForField[field.type]);
-      if (field.type === "select" || field.type === "category") componentSet.add("enhanceSelectInputs");
+      if (["select", "quantity", "category"].includes(field.type)) componentSet.add("enhanceSelectInputs");
       if (field.type === "date") componentSet.add("enhanceDateInputs");
       if (field.type === "month") componentSet.add("enhanceMonthInputs");
     }
-    const nativeControlTypes = new Set(["select", "category", "date", "month"]);
+    const nativeControlTypes = new Set(["select", "quantity", "category", "date", "month"]);
     const usesNativeControls = fields.some(field => nativeControlTypes.has(field.type));
     const dependencies = [
       { layer: "module-presentation", file: "src/app/module-renderer.js", role: "module-specific or descriptor renderer" },
