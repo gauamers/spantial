@@ -275,7 +275,7 @@ test("workspace records can be created, edited and deleted with an audit trail",
   await fillField(page.locator('#workspace-form [name="name"]'), "Teste de queda de renda");
   await fillField(page.locator('#workspace-form [name="incomePercent"]'), "-25");
   await fillField(page.locator('#workspace-form [name="expensePercent"]'), "8");
-  await chooseCustomSelect(page.locator("#workspace-form"), '[name="horizonMonths"]', "6");
+  await fillField(page.locator('#workspace-form [name="horizonMonths"]'), "6");
   await page.locator('#workspace-form button[type="submit"]').click();
   await expect(scenarios.locator(".workspace-record")).toContainText("Teste de queda de renda");
 
