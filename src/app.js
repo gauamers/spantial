@@ -179,7 +179,7 @@ function openQuickAction(kind,id){
  };
  $("#quick-close").onclick=close;
  document.addEventListener("keydown",onQuickKeydown);
- requestAnimationFrame(()=>form.querySelector('input:not([type="hidden"]),select,textarea')?.focus({preventScroll:true}));
+ $("#quick-close").focus({preventScroll:true});
  form.onsubmit=e=>{e.preventDefault();try{
   const v=Object.fromEntries(new FormData(e.currentTarget).entries());
   if(kind==="commitment")state=payCommitment(state,id,{accountId:v.accountId,date:v.date});
@@ -749,7 +749,7 @@ function workspaceField(field,record={}){
  const id="workspace-field-"+field.key;
  let control="";
  if(field.type==="category"||(["category","categoryId","categoryName","expenseCategory"].includes(field.key)&&!(field.type==="select"&&field.options?.length))){const known=TRANSACTION_CATEGORIES.some(option=>String(option[0])===String(value));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar categoria</option>'+(!known&&value?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+TRANSACTION_CATEGORIES.map(option=>'<option value="'+esc(option[0])+'"'+(String(value)===String(option[0])?" selected":"")+' >'+esc(option[1])+'</option>').join("")+'</select>';}
- else if(field.type==="select"){const options=field.options??[];const known=options.some(option=>String(option[0])===String(value));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar</option>'+(!known&&value?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+options.map(o=>'<option value="'+esc(o[0])+'"'+(String(value)===String(o[0])?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';}
+ else if(field.type==="select"){const options=field.options??[];const selectedValue=Array.isArray(value)?(value.length===1?value[0]:""):value;const known=options.some(option=>String(option[0])===String(selectedValue));control='<select id="'+id+'" name="'+field.key+'"'+required+'><option value="">Seleccionar uma opção</option>'+(!known&&selectedValue?'<option value="'+esc(selectedValue)+'" selected>Valor anterior: '+esc(selectedValue)+'</option>':"")+options.map(o=>'<option value="'+esc(o[0])+'"'+(String(selectedValue)===String(o[0])?" selected":"")+'>'+esc(o[1])+'</option>').join("")+'</select>';}
  else if(field.type==="multiselect"){const selected=new Set(Array.isArray(value)?value:[]);control='<div class="workspace-choice-list workspace-option-grid" role="group" aria-label="'+esc(field.label)+'">'+(field.options??[]).map((o,index)=>'<label class="workspace-choice workspace-option" for="'+id+'-'+index+'"><input id="'+id+'-'+index+'" type="checkbox" name="'+field.key+'" value="'+esc(o[0])+'"'+(selected.has(o[0])?" checked":"")+'><span>'+esc(o[1])+'</span></label>').join("")+'</div>';}
  else if(field.type==="checkbox")return '<label class="workspace-field workspace-field-checkbox"><input id="'+id+'" name="'+field.key+'" type="checkbox" value="true"'+(value?" checked":"")+'><span>'+esc(field.label)+'</span></label>';
  else if(field.type==="textarea")control='<textarea id="'+id+'" name="'+field.key+'" rows="3"'+required+'>'+esc(value)+'</textarea>';
@@ -794,7 +794,7 @@ function openWorkspaceForm(collection,recordId=null){
  $("#workspace-keep-editing").onclick=()=>{discard.hidden=true;$("#workspace-close").focus({preventScroll:true});};
  $("#workspace-discard-changes").onclick=()=>{modal.remove();cleanup();};
  document.addEventListener("keydown",onModalKeydown);
- requestAnimationFrame(()=>form.querySelector('input:not([type="hidden"]):not([disabled]),select:not([disabled]),textarea:not([disabled])')?.focus({preventScroll:true}));
+ $("#workspace-close").focus({preventScroll:true});
  form.onsubmit=e=>{e.preventDefault();try{
   const data={};
   for(const field of spec.fields){const input=form.elements.namedItem(field.key);if(!input)continue;let value;
