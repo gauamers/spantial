@@ -41,4 +41,4 @@ Este contrato aplica-se ao workspace genérico. Formulários de operações espe
 
 ## Testes
 
-`tests/field-contracts.test.js` cobre schema, options, money, number, date/month/time, legacy select, multiselect e normalização. `scripts/report-operational-areas.js` valida cada schema composto contra este contrato durante o inventário.
+`tests/field-contracts.test.js` cobre schema, options, money, number, date/month/time, legacy select e normalização. `scripts/report-operational-areas.js` valida cada schema composto contra este contrato durante o inventário.
