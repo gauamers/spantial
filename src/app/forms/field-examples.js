@@ -18,49 +18,61 @@ const WRITABLE_FIELD_SELECTOR = [
 ].join("");
 
 export function exampleForField(fieldLabel, input) {
-  const label = String(fieldLabel || "")
+  const label = [fieldLabel, input?.name, input?.id]
+    .filter(Boolean)
+    .join(" ")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   const type = (input?.type || "text").toLowerCase();
 
-  if (type === "email" || /e-mail|email/.test(label)) return "Ex.: nome@exemplo.com";
-  if (type === "tel" || /telefone|celular|whatsapp|contato/.test(label)) return "Ex.: (84) 99999-9999";
-  if (type === "url" || /site|website|link|url/.test(label)) return "Ex.: https://exemplo.com";
+  if (type === "email" || /e mail|email/.test(label)) return "e.g. alex.morgan@example.ca";
+  if (type === "tel" || /phone|telephone|mobile|whatsapp|contact/.test(label)) return "e.g. (416) 555-0134";
+  if (type === "url" || /website|site|link|url/.test(label)) return "e.g. https://example.ca";
+  if (type === "search") return "Search...";
 
   if (type === "number") {
-    if (/percent|taxa|juros|multa|desconto/.test(label)) return "Ex.: 5";
-    if (/quantidade|qtd|unidades|parcelas|meses|dias/.test(label)) return "Ex.: 2";
-    if (/ano/.test(label)) return "Ex.: 2026";
-    return "Ex.: 150";
+    if (/percent|rate|interest|penalty|discount|margin|share/.test(label)) return "e.g. 5";
+    if (/quantity|qty|units|instalments|installments|months|days|hours|people|count|observations/.test(label)) return "e.g. 2";
+    if (/year/.test(label)) return "e.g. 2026";
+    if (/limit|amount|total|balance|price|cost|income|pay|salary|budget|value|target|payment|contribution|rent|expense|spent|credit|saving|reserve/.test(label)) return "e.g. 150.00";
+    return "e.g. 12";
   }
 
-  if (/nome da conta|conta/.test(label)) return "Ex.: Conta principal";
-  if (/empresa|empregador|organizacao|instituicao/.test(label)) return "Ex.: Mercado Central";
-  if (/cargo|funcao|profissao|ocupacao/.test(label)) return "Ex.: Operador de caixa";
-  if (/nome/.test(label)) return "Ex.: Maria Silva";
-  if (/descricao|detalhes|historico/.test(label)) return "Ex.: Compra de supermercado";
-  if (/categoria/.test(label)) return "Ex.: Alimentação";
-  if (/produto|item|bem|servico/.test(label)) return "Ex.: Cadeira de escritório";
-  if (/fornecedor|loja|estabelecimento/.test(label)) return "Ex.: Papelaria Central";
-  if (/marca/.test(label)) return "Ex.: Samsung";
-  if (/modelo/.test(label)) return "Ex.: Galaxy A55";
-  if (/endereco|logradouro/.test(label)) return "Ex.: Rua das Flores, 120";
-  if (/cidade/.test(label)) return "Ex.: Mossoró";
-  if (/cep/.test(label)) return "Ex.: 59600-000";
-  if (/codigo|identificador/.test(label)) return "Ex.: REF-001";
-  if (/valor|preco|custo|salario|renda|receita|despesa|limite|saldo|montante|orcamento/.test(label)) return "Ex.: 150,00";
-  if (/titulo/.test(label)) return "Ex.: Reserva de emergência";
-  if (/apelido/.test(label)) return "Ex.: Minha reserva";
-  if (/banco|instituicao financeira/.test(label)) return "Ex.: Banco do Brasil";
-  if (/chave/.test(label)) return "Ex.: email@exemplo.com";
-  if (/responsavel/.test(label)) return "Ex.: Maria Silva";
-  if (/motivo|finalidade|objetivo/.test(label)) return "Ex.: Organizar despesas mensais";
-  if (/referencia|mes de referencia|competencia/.test(label)) return "Ex.: Dezembro de 2026";
-  if (type === "search") return "Pesquisar...";
-  return "Ex.: informe um exemplo";
+  if (/limit name|limitname|spending cap|personal limit/.test(label)) return "e.g. Coffee and takeout cap";
+  if (/plan|profile|budget plan/.test(label)) return "e.g. Monthly essentials plan";
+  if (/account name|account/.test(label)) return "e.g. Everyday chequing account";
+  if (/company|employer|organization|institution/.test(label)) return "e.g. North Shore Market";
+  if (/role|job title|position|occupation|profession/.test(label)) return "e.g. Retail sales associate";
+  if (/description|details|history|note|observation|comment|explanation/.test(label) || type === "textarea") return "e.g. Set this amount aside for next month's bills.";
+  if (/category/.test(label)) return "e.g. Groceries";
+  if (/product|item|asset|service|purchase/.test(label)) return "e.g. Office chair";
+  if (/supplier|store|vendor|business/.test(label)) return "e.g. Maple Stationery";
+  if (/brand/.test(label)) return "e.g. Samsung";
+  if (/model/.test(label)) return "e.g. Galaxy A55";
+  if (/address|street/.test(label)) return "e.g. 120 King Street West";
+  if (/city|town/.test(label)) return "e.g. Toronto";
+  if (/postal code|postcode|zip/.test(label)) return "e.g. K1A 0B1";
+  if (/code|identifier|reference id/.test(label)) return "e.g. REF-001";
+  if (/title/.test(label)) return "e.g. Emergency fund";
+  if (/nickname/.test(label)) return "e.g. Rainy-day fund";
+  if (/bank|financial institution/.test(label)) return "e.g. Royal Bank of Canada";
+  if (/key/.test(label)) return "e.g. alex.morgan@example.ca";
+  if (/person responsible|responsible|person|contact name/.test(label)) return "e.g. Alex Morgan";
+  if (/reason|purpose|goal|objective/.test(label)) return "e.g. Build a three-month emergency fund";
+  if (/reference|reference month|reporting period/.test(label)) return "e.g. December 2026";
+  if (/source|income/.test(label)) return "e.g. Full-time job";
+  if (/frequency/.test(label)) return "e.g. Every two weeks";
+  if (/provider|insurer/.test(label)) return "e.g. Maple Insurance";
+  if (/shift|schedule/.test(label)) return "e.g. Evening shift";
+  if (/course|qualification|training/.test(label)) return "e.g. Excel fundamentals";
+  if (/project/.test(label)) return "e.g. Laptop savings plan";
+  if (/scenario/.test(label)) return "e.g. Reduced monthly income";
+
+  return "e.g. A short note about this entry";
 }
 
 export function applyWritingExamples(root = document) {
@@ -97,8 +109,8 @@ export function applyWritingExamples(root = document) {
 export const WRITING_ARM_TIMEOUT_MS = 3000;
 export const WRITING_IDLE_TIMEOUT_MS = 20000;
 
-const LOCKED_HINT = "Toque duas vezes para escrever.";
-const ARMED_HINT = "Toque novamente em até 3 segundos para escrever.";
+const LOCKED_HINT = "Double-tap to edit.";
+const ARMED_HINT = "Tap again within 3 seconds to start typing.";
 
 export function observeWritingFields(root = document) {
   applyWritingExamples(root);
@@ -183,7 +195,7 @@ export function observeWritingFields(root = document) {
   const armField = field => {
     if (armedField && armedField !== field) clearArmedField(armedField);
     field.dataset.writingArmed = "true";
-    field.placeholder = "Toque novamente para escrever";
+    field.placeholder = "Tap again to start typing";
     field.setAttribute("aria-description", ARMED_HINT);
     armedField = field;
     clearArmedTimer();
