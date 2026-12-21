@@ -1175,11 +1175,11 @@ function normaliseInventoryQuantity(raw,name,label,unit){
  },{hasUnit:true,unitValue:unit});
  return normalizeFieldValue(field,raw,{hasUnit:true,unitValue:unit});
 }
-function bindInventoryUnitQuantities(form,products,fields){
+function bindInventoryUnitQuantities(form,products,fields,productKey="id"){
  const productInput=form.elements.namedItem("productId");
  if(!productInput)return;
  productInput.addEventListener("change",()=>{
-  const product=products.find(item=>item.id===productInput.value);
+  const product=products.find(item=>item[productKey]===productInput.value);
   if(!product)return;
   for(const field of fields){
    const wrapper=form.querySelector('[data-quantity-field="'+field.name+'"]');
@@ -1243,7 +1243,7 @@ mounted.dialog.onsubmit=event=>{
   ),
   footer:'<p class="form-error" id="consume-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Consumir pelo lote mais próximo da validade</button>'
  });
- bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade a consumir",required:true}]);
+ bindInventoryUnitQuantities(mounted.dialog,products,[{name:"quantity",label:"Quantidade a consumir",required:true}],"productId");
 mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:normaliseInventoryQuantity(v.quantity,"quantity","Quantidade a consumir",products.find(item=>item.productId===v.productId)?.unit??"unit"),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
 }function openTransactionAuditForm(transactionId,mode){
  const tx=state.transactions.find(item=>item.id===transactionId);if(!tx)return;
