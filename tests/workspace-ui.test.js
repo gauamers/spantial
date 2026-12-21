@@ -230,6 +230,7 @@ test("goal progress visual is derived from confirmed internal transfers, not man
   assert.match(html,/R\$\s?250\.00\s*\/\s*R\$\s?1,000\.00/);
   assert.match(html,/width:25\.00%/);
   assert.match(html,/remaining R\$\s?750\.00/);
+  assert.match(html,/25% reached · remaining R\$\s?750\.00 · deadline 2027-06-01/);
   const progressPanel=html.slice(html.indexOf('<section class="workspace-card visual-progress-panel"'),html.indexOf('<div class="workspace-groups">'));
   assert.doesNotMatch(progressPanel,/Plano paralelo/);
   assert.match(html,/Plano paralelo/);
