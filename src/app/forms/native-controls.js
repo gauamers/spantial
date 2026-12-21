@@ -16,7 +16,7 @@ export function enhanceSelectInputs(root=document){
   const popup=document.createElement("div");popup.className="custom-select-menu";popup.setAttribute("role","listbox");popup.hidden=true;
   if(select.id)trigger.setAttribute("aria-controls",select.id+"-options");
   popup.id=(select.id||("select-"+Math.random().toString(36).slice(2)))+"-options";
-  const sync=()=>{const option=select.selectedOptions[0];trigger.innerHTML='<span>'+((option?.textContent||"Seleccionar").trim())+'</span><span class="custom-select-chevron" aria-hidden="true">⌄</span>';popup.querySelectorAll("[role=option]").forEach(item=>{const active=item.dataset.value===select.value;item.classList.toggle("is-selected",active);item.setAttribute("aria-selected",String(active));});};
+  const sync=()=>{const option=select.selectedOptions[0];trigger.innerHTML='<span>'+((option?.textContent||"Choose").trim())+'</span><span class="custom-select-chevron" aria-hidden="true">⌄</span>';popup.querySelectorAll("[role=option]").forEach(item=>{const active=item.dataset.value===select.value;item.classList.toggle("is-selected",active);item.setAttribute("aria-selected",String(active));});};
   const wasRequired=select.required;select.required=false;select.classList.add("native-select-source");
   select.tabIndex=-1;select.setAttribute("aria-hidden","true");select.hidden=true;
   const fieldLabel=select.id
@@ -27,10 +27,10 @@ export function enhanceSelectInputs(root=document){
    fieldLabel.removeAttribute("for");
    trigger.setAttribute("aria-labelledby",fieldLabel.id);
   }else{
-   trigger.setAttribute("aria-label",select.getAttribute("aria-label")||select.name||"Seleccionar opção");
+   trigger.setAttribute("aria-label",select.getAttribute("aria-label")||select.name||"Choose an option");
   }
   if(select.id)trigger.id=select.id+"-trigger";
-  const error=document.createElement("span");error.className="custom-select-error";error.textContent="Seleccione uma opção.";
+  const error=document.createElement("span");error.className="custom-select-error";error.textContent="Choose an option.";
   wrapper.append(trigger,popup,error);
   const paint=()=>{popup.innerHTML=[...select.options].map((option,index)=>'<button type="button" role="option" aria-selected="'+(option.selected?"true":"false")+'" class="custom-select-option '+(option.selected?"is-selected":"")+'" data-value="'+escapeHTML(option.value)+'" '+(option.disabled?"disabled":"")+'><span>'+escapeHTML(option.textContent.trim())+'</span>'+(option.selected?'<span class="custom-option-check" aria-hidden="true">✓</span>':"")+'</button>').join("");};
   const open=()=>{paint();popup.hidden=false;trigger.setAttribute("aria-expanded","true");};
@@ -81,11 +81,11 @@ export function enhanceDateInputs(root=document){
   const error=document.createElement("span");
   error.className="custom-date-error";
   error.setAttribute("role","alert");
-  error.textContent="Escolha uma data para continuar.";
+  error.textContent="Choose a date to continue.";
   error.hidden=true;
 
   const sync=()=>{
-   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"Selecionar data";
+   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("en-CA"):"Select a date";
    const invalid=attempted&&wasRequired&&!input.value;
    wrapper.classList.toggle("is-invalid",invalid);
    display.setAttribute("aria-invalid",String(invalid));
@@ -111,7 +111,7 @@ export function enhanceDateInputs(root=document){
     const cls=[key===selected?"is-selected":"",year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?"is-today":""].filter(Boolean).join(" ");
     cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+"</button>");
    }
-   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
+   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong>'+shown.toLocaleDateString("en-CA",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-clear>Clear</button></div>';
   };
   const open=()=>{
    shown=new Date(input.value?input.value+"T12:00:00":Date.now());
@@ -180,9 +180,9 @@ export function enhanceMonthInputs(root=document){
   input.type="hidden";input.tabIndex=-1;input.setAttribute("aria-hidden","true");
   wrapper.append(display,popup);
   let year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
-  const names=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const names=["January","February","March","April","May","June","July","August","September","October","November","December"];
   const sync=()=>{const parts=input.value.split("-");display.textContent=parts.length===2?names[Number(parts[1])-1]+" de "+parts[0]:"Escolher período";};
-  const paint=()=>{const selected=input.value;popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Ano anterior">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Próximo ano">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Mês actual</button></div>';};
+  const paint=()=>{const selected=input.value;popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Previous year">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Next year">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Current month</button></div>';};
   display.addEventListener("click",()=>{year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));paint();popup.hidden=!popup.hidden;});
   popup.addEventListener("click",event=>{const step=event.target.closest("[data-year]");if(step){year+=Number(step.dataset.year);paint();return;}const month=event.target.closest("[data-month]");if(month){input.value=month.dataset.month;sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;return;}if(event.target.closest("[data-current-month]")){input.value=new Date().toISOString().slice(0,7);sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;}});
   sync();
