@@ -1,6 +1,6 @@
 const SUPPORTED_FIELD_TYPES = new Set([
   "text", "textarea", "money", "number", "date", "month", "time",
-  "select", "multiselect", "checkbox", "category", "email", "tel", "url"
+  "select", "checkbox", "category", "email", "tel", "url"
 ]);
 
 function fieldError(field, message) {
@@ -28,7 +28,7 @@ export function validateFieldDefinitions(fields) {
     if (field.required != null && typeof field.required !== "boolean") {
       throw new TypeError("A propriedade obrigatória de " + field.key + " precisa ser booleana.");
     }
-    if (["select", "multiselect"].includes(field.type) && !Array.isArray(field.options)) {
+    if (field.type === "select" && !Array.isArray(field.options)) {
       throw new TypeError("O campo " + field.label + " precisa de opções definidas.");
     }
     if (Array.isArray(field.options)) {
@@ -66,7 +66,7 @@ function isEmpty(value) {
 export function normalizeFieldValue(field, rawValue, options = {}) {
   const existingValue = options.existingValue;
   const toCents = options.toCents;
-  const raw = rawValue ?? (field.type === "checkbox" ? false : field.type === "multiselect" ? [] : "");
+  const raw = rawValue ?? (field.type === "checkbox" ? false : "");
   let value;
 
   switch (field.type ?? "text") {
@@ -74,16 +74,6 @@ export function normalizeFieldValue(field, rawValue, options = {}) {
       if (typeof raw !== "boolean") throw fieldError(field, "estado inválido.");
       value = raw;
       break;
-    case "multiselect": {
-      if (!Array.isArray(raw)) throw fieldError(field, "seleccione uma lista de opções.");
-      const selected = raw.map(String);
-      if (new Set(selected).size !== selected.length) throw fieldError(field, "contém opções repetidas.");
-      const allowed = new Set((field.options ?? []).map(option => String(option[0])));
-      const legacy = Array.isArray(existingValue) && JSON.stringify([...existingValue].map(String).sort()) === JSON.stringify([...selected].sort());
-      if (!legacy && selected.some(item => !allowed.has(item))) throw fieldError(field, "contém uma opção desconhecida.");
-      value = selected;
-      break;
-    }
     case "select": {
       value = String(raw).trim();
       const allowed = new Set((field.options ?? []).map(option => String(option[0])));
