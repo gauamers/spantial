@@ -161,6 +161,7 @@ export function normalizeFormData(fields, rawValues, options = {}) {
       transactionCategories: options.transactionCategories,
       parentOptions: options.parentOptions,
       hasUnit: context.hasUnit,
+      unitValue: context.unitValue,
       existingValue: options.existingRecord?.[field.key]
     });
   }
