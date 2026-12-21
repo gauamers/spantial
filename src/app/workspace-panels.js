@@ -18,7 +18,8 @@ const LEGACY_WORKSPACE_PANELS = Object.freeze({
     ]),
     PANEL("Fecho mensal", "Guarde uma fotografia do mês, compare o resultado com o planeado e registe as divergências.", "monthClosures", [
       F("month", "Mês de referência", "month", null, true), F("incomeCents", "Receitas confirmadas", "money", null, true),
-      F("expenseCents", "Despesas confirmadas", "money", null, true), F("cashBalanceCents", "Saldo contado", "money")
+      F("expenseCents", "Despesas confirmadas", "money", null, true), F("cashBalanceCents", "Saldo contado", "money"),
+      F("plannedBalanceCents", "Saldo planeado", "money")
     ]),
     PANEL("Acontecimentos financeiros", "Registe mudanças relevantes que ajudam a explicar variações no mês.", "reviewLogs", [
       F("title", "Acontecimento", "text", null, true), F("date", "Data", "date", null, true),
