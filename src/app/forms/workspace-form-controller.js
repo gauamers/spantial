@@ -20,9 +20,13 @@ export function createWorkspaceFormController(dependencies) {
   const $ = (selector, scope = root) => scope.querySelector(selector);
 
   function workspaceField(originalField, record = {}, allFields = []) {
+    const parentOptions = (getState().financialWorkspace?.categories ?? [])
+      .filter(item => item.name && item.id !== record.id)
+      .map(item => [String(item.name), String(item.name)]);
     const field = resolveFieldControl(originalField, {
       hasUnit: allFields.some(item => item?.key === "unit"),
-      unitValue: record.unit
+      unitValue: record.unit,
+      parentOptions
     });
     const value = record[field.key] ?? field.defaultValue ??
       (field.type === "checkbox" ? false : "");
@@ -181,7 +185,12 @@ export function createWorkspaceFormController(dependencies) {
           if (field.type === "checkbox") rawValues[field.key] = Boolean(input?.checked);
           else rawValues[field.key] = input?.value ?? "";
         }
-        const data = normalizeFormData(spec.fields, rawValues, { toCents, transactionCategories, existingRecord: record ?? {} });
+        const parentOptions = (getState().financialWorkspace?.categories ?? [])
+          .filter(item => item.name && item.id !== record?.id)
+          .map(item => [String(item.name), String(item.name)]);
+        const data = normalizeFormData(spec.fields, rawValues, {
+          toCents, transactionCategories, parentOptions, existingRecord: record ?? {}
+        });
         const id = record?.id ?? root.defaultView.crypto.randomUUID();
         const nextRecord = {
           ...(record ?? {}), ...data, id,
