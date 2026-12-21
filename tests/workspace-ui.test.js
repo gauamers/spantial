@@ -268,6 +268,6 @@ test("inactive goals with remaining confirmed funds remain visible for withdrawa
   state.transactions=[{id:"contribution",goalId:"closed-goal",type:"transfer",status:"confirmed",amountCents:15000,date:"2026-12-01",accountId:"cash",destinationAccountId:"reserve"}];
   const html=renderWorkspace(state,"goals-projects","2026-12");
   assert.match(html,/Meta encerrada/);
-  assert.match(html,/meta inactiva/);
+  assert.match(html,/inactive goal/);
   assert.match(html,/data-quick="goal-withdraw" data-id="closed-goal"/);
 });
