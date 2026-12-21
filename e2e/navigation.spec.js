@@ -1098,7 +1098,7 @@ test("date and month pickers are button controls and remain unclipped",async({pa
   await expect(monthCalendar).toBeVisible();
   const monthBounds=await monthCalendar.evaluate(element=>{
     const r=element.getBoundingClientRect();
-    return {left:r.left,right:r.right,width:innerWidth,dialogOverflow:getComputedStyle(element.closest(".dialog")).overflowY};
+    return {left:r.left,right:r.right,width:innerWidth,dialogOverflow:getComputedStyle(document.querySelector("#workspace-form")).overflowY};
   });
   expect(monthBounds.left).toBeGreaterThanOrEqual(0);
   expect(monthBounds.right).toBeLessThanOrEqual(monthBounds.width+1);
