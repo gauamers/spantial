@@ -353,6 +353,17 @@ test("shopping stock purchase writes a ledger expense and price history", async 
  await fillField(page.locator('#workspace-form [name="name"]'), "Arroz");
  await chooseCustomSelect(page.locator("#workspace-form"), '[name="unit"]', "kg");
  await page.locator('#workspace-form button[type="submit"]').click();
+
+ const stockPanel=page.locator('[data-workspace-collection="workspace.productStock"]');
+ await stockPanel.locator('[data-workspace-add="workspace.productStock"]').click();
+ const stockForm=page.locator("#workspace-form");
+ await chooseCustomSelect(stockForm,'[name="productName"]',"Arroz");
+ await chooseCustomSelect(stockForm,'[name="unit"]',"kg");
+ await fillField(stockForm.locator('[name="quantity"]'),"3.5");
+ await fillField(stockForm.locator('[name="minimumQuantity"]'),"0.5");
+ await stockForm.locator('button[type="submit"]').click();
+ await expect(stockPanel.locator(".workspace-record")).toContainText("Arroz");
+
  await page.locator("[data-stock-purchase]").click();
  await fillField(page.locator('#stock-form [name="quantity"]'), "2");
  await fillField(page.locator('#stock-form [name="price"]'), "5.50");
