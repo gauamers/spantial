@@ -291,3 +291,90 @@
 @media (max-width: 620px) {
   .sp-modal-dialog.quick-action-dialog .sp-modal-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+
+/* Active application entry: rebuilt modal bodies and button-based date controls. */
+.sp-modal-dialog .sp-modal-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 16px 18px;
+  width: 100%;
+  min-width: 0;
+}
+.sp-modal-dialog .sp-modal-form-grid > label {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(.88rem * var(--spatial-text-scale));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sp-modal-dialog .sp-modal-form-grid > label :is(input:not([type="checkbox"]):not([type="hidden"]), select, textarea, .custom-select-field, .custom-date-field, .custom-month-field) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.sp-modal-dialog .sp-modal-form-grid > label :is(input:not([type="checkbox"]):not([type="hidden"]), select, textarea) {
+  min-height: 46px;
+  height: auto;
+  padding: 11px 12px;
+  font-size: calc(.94rem * var(--spatial-text-scale));
+  line-height: 1.4;
+}
+.sp-modal-dialog .sp-modal-form-grid > label:has(textarea) { grid-column: 1 / -1; }
+.sp-modal-dialog .sp-modal-context {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: calc(.92rem * var(--spatial-text-scale));
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.sp-modal-dialog .custom-date-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+.sp-modal-dialog .custom-date-display {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #212121, #181818);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.sp-modal-dialog .custom-date-display[aria-invalid="true"],
+.sp-modal-dialog .custom-date-field.is-invalid .custom-date-display {
+  border-color: var(--red);
+}
+.sp-modal-dialog .custom-date-error {
+  display: block;
+  margin-top: 3px;
+  color: var(--red);
+  font-size: calc(.82rem * var(--spatial-text-scale));
+  line-height: 1.4;
+}
+.sp-modal-dialog .custom-date-error[hidden] { display: none; }
+.sp-modal-dialog .custom-select-field,
+.sp-modal-dialog .custom-month-field { min-width: 0; width: 100%; }
+.sp-modal-dialog .custom-select-trigger,
+.sp-modal-dialog .custom-month-display { min-height: 46px; max-width: 100%; }
+.sp-modal-dialog .sp-modal-footer .form-error { margin: 0; }
+@media (max-width: 620px) {
+  .sp-modal-dialog .sp-modal-form-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .sp-modal-dialog .sp-modal-form-grid > label:has(textarea) { grid-column: 1; }
+}

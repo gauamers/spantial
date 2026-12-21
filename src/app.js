@@ -1,4 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
+import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
@@ -57,6 +58,50 @@ function notify(message,kind="info"){
   setTimeout(()=>{notice.hidden=true;notice.classList.remove("is-leaving");},220);
  },4200);
 }
+
+function modalDensity(fieldCount){
+ return fieldCount<=4?"compact":fieldCount<=8?"standard":"wide";
+}
+function mountModalShell(options){
+ const {onRequestClose,...shellOptions}=options;
+ const returnFocus=document.activeElement;
+ view.insertAdjacentHTML("afterbegin",renderModalShell(shellOptions));
+ const modal=view.querySelector("#"+CSS.escape(shellOptions.backdropId));
+ const dialog=modal?.querySelector("#"+CSS.escape(shellOptions.dialogId));
+ if(!modal||!dialog){modal?.remove();throw new Error("Não foi possível montar a janela solicitada.");}
+ let closed=false;
+ const close=()=>{
+  if(closed)return;
+  closed=true;
+  document.removeEventListener("keydown",onKeydown);
+  modal.remove();
+  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+ };
+ const mounted={modal,dialog,close,returnFocus,onRequestClose:null};
+ mounted.onRequestClose=()=>{if(typeof onRequestClose==="function")onRequestClose(mounted);else close();};
+ const onKeydown=event=>{
+  if(event.key==="Escape"){
+   if(event.defaultPrevented)return;
+   event.preventDefault();event.stopPropagation();mounted.onRequestClose();return;
+  }
+  if(event.key!=="Tab"||document.activeElement?.closest?.("[data-viewport-popover='true']"))return;
+  const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')]
+   .filter(item=>!item.hidden&&item.getClientRects().length);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus({preventScroll:true});}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus({preventScroll:true});}
+ };
+ document.addEventListener("keydown",onKeydown);
+ modal.addEventListener("click",event=>{if(event.target===modal)mounted.onRequestClose();});
+ dialog.querySelector("[data-modal-close]")?.addEventListener("click",()=>mounted.onRequestClose());
+ dialog.querySelector("[data-modal-close]")?.focus({preventScroll:true});
+ return mounted;
+}
+function modalFields(markup){
+ return '<div class="sp-modal-form-grid">'+markup+"</div>";
+}
+
 
 const navIcons=["⌂","◈","⇄","＋","▤","⬡","▦","◷","↻","▦","▱","▣","◎","▤","⚙"];
 const descriptors={
@@ -121,24 +166,61 @@ function fieldHtml([key,label,type,opts]){
  }
  return '<div class="dialog-field"><label for="'+id+'">'+esc(label)+'</label>'+input+'</div>';
 }
-function openForm(kind){const d=descriptors[kind];if(!d)return;const form='<div class="modal-backdrop" id="modal"><form class="dialog" id="record-form"><div class="panel-head"><h2>Novo registo</h2><button type="button" class="icon-button" id="close-modal">×</button></div><div class="dialog-form-fields">'+d.fields.map(fieldHtml).join("")+'</div><p class="form-error" id="form-error"></p><button class="primary-button block">Guardar</button></form></div>';view.insertAdjacentHTML("afterbegin",form);const transactionType=$("#record-form [name=type]");const transactionCategory=$("#record-form [name=categoryId]");const destinationAccount=$("#record-form [name=destinationAccountId]");const paymentMethod=$("#record-form [name=paymentMethod]");if(transactionType&&transactionCategory){const updateCategoryOptions=()=>{const transfer=transactionType.value==="transfer";transactionCategory.closest("label").hidden=transfer;if(paymentMethod?.closest("label"))paymentMethod.closest("label").hidden=transfer;if(transfer&&paymentMethod){paymentMethod.value="";paymentMethod.dispatchEvent(new Event("change",{bubbles:true}));}if(destinationAccount?.closest("label"))destinationAccount.closest("label").hidden=!transfer;const choices=transactionType.value==="income"?INCOME_CATEGORIES:EXPENSE_CATEGORIES;transactionCategory.innerHTML='<option value="">Seleccionar categoria</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");transactionCategory.value="";transactionCategory.dispatchEvent(new Event("change",{bubbles:true}));};transactionType.addEventListener("change",updateCategoryOptions);updateCategoryOptions();}$("#close-modal").onclick=()=>$("#modal").remove();$("#record-form").onsubmit=e=>{e.preventDefault();try{const f=new FormData(e.currentTarget),v=Object.fromEntries(f.entries());const cents=k=>toCents(v[k]??"0");let next=state;
-switch(d.kind || kind){
-case"transaction":next=addTransaction(state,{type:v.type,status:v.status,description:v.description,categoryId:v.categoryId||null,paymentMethod:v.paymentMethod||null,amountCents:cents("amount"),date:v.date,accountId:v.accountId,destinationAccountId:v.type==="transfer"?v.destinationAccountId:null});break;
-case"incomeOccurrence":next=addIncomeForecast(state,{sourceId:v.sourceId,expectedDate:v.expectedDate,amountCents:cents("amount"),});break;
-case"incomeSource":next=addIncomeSource(state,{name:v.name,kind:v.kind,frequency:v.frequency,expectedAmountCents:cents("expectedAmount"),expectedDay:v.expectedDay?Number(v.expectedDay):null});break;
-case"protection":next=addProtectionPlan(state,{name:v.name,targetCents:cents("target"),reserveAccountId:v.reserveAccountId,monthlyEssentialCents:cents("monthlyEssential")});break;
-case"budget":next=addBudget(state,{name:v.name,categoryId:v.categoryId,limitCents:cents("limit"),month:v.month});break;
-case"commitment":next=addCommitment(state,{name:v.name,amountCents:cents("amount"),dueDate:v.dueDate,categoryId:v.categoryId,accountId:v.accountId});break;
-case"recurrence":next=addRecurrence(state,{name:v.name,type:v.type,amountCents:cents("amount"),accountId:v.accountId,frequency:v.frequency,startDate:v.startDate});break;
-case"shopping":next=addShoppingList(state,{name:v.name,items:v.itemName?[{name:v.itemName,quantity:Number(v.quantity)||1,estimatedUnitCents:cents("unitPrice")}]:[]});break;
-case"account":next={...state,accounts:[...state.accounts,createAccount({name:v.name,type:v.type,openingBalanceCents:cents("balance")})]};break;
-case"goal":next=addGoal(state,{name:v.name,targetCents:cents("target"),reserveAccountId:v.reserveAccountId,deadline:v.deadline||null});break;
-case"card":next=addCreditCard(state,{name:v.name,issuer:v.issuer,purpose:v.purpose,isPrimary:v.isPrimary==="true",limitCents:cents("limit"),closingDay:Number(v.closingDay),dueDay:Number(v.dueDay),revolvingMonthlyPercent:Number(v.revolvingMonthlyPercent||0),lateFeeCents:cents("lateFee")});break;
-case"asset":next=acquireAsset(state,{name:v.name,kind:v.kind,acquiredAt:v.acquiredAt,acquisitionValueCents:cents("acquisitionValue"),currentValueCents:cents("currentValue"),accountId:v.accountId});break;
-case"project":next=addProject(state,{name:v.name,budgetCents:cents("budget"),startDate:v.startDate,targetDate:v.targetDate||null});break;
-
-}state=next;save();render();}catch(err){$("#form-error").textContent=err.message;}};}
-function moduleContent(id){
+function openForm(kind){
+ const d=descriptors[kind];if(!d)return;
+ const mounted=mountModalShell({
+  backdropId:"modal",dialogId:"record-form",closeId:"close-modal",
+  title:"Novo registo",titleId:"record-form-heading",
+  dialogTag:"form",dialogClass:"entry-record-dialog",
+  density:modalDensity(d.fields.length),
+  body:modalFields(d.fields.map(fieldHtml).join("")),
+  footer:'<p class="form-error" id="form-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar</button>'
+ });
+ const form=mounted.dialog;
+ const transactionType=form.querySelector('[name="type"]');
+ const transactionCategory=form.querySelector('[name="categoryId"]');
+ const destinationAccount=form.querySelector('[name="destinationAccountId"]');
+ const paymentMethod=form.querySelector('[name="paymentMethod"]');
+ if(transactionType&&transactionCategory){
+  const updateCategoryOptions=()=>{
+   const transfer=transactionType.value==="transfer";
+   if(transactionCategory.closest("label"))transactionCategory.closest("label").hidden=transfer;
+   if(paymentMethod?.closest("label"))paymentMethod.closest("label").hidden=transfer;
+   if(transfer&&paymentMethod){paymentMethod.value="";paymentMethod.dispatchEvent(new Event("change",{bubbles:true}));}
+   if(destinationAccount?.closest("label"))destinationAccount.closest("label").hidden=!transfer;
+   const choices=transactionType.value==="income"?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
+   transactionCategory.innerHTML='<option value="">Seleccionar categoria</option>'+choices.map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");
+   transactionCategory.value="";
+   transactionCategory.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  transactionType.addEventListener("change",updateCategoryOptions);
+  updateCategoryOptions();
+ }
+ form.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const values=Object.fromEntries(new FormData(form).entries());
+   const cents=key=>toCents(values[key]??"0");
+   let next=state;
+   switch(d.kind||kind){
+    case "transaction":next=addTransaction(state,{type:values.type,status:values.status,description:values.description,categoryId:values.categoryId||null,paymentMethod:values.paymentMethod||null,amountCents:cents("amount"),date:values.date,accountId:values.accountId,destinationAccountId:values.type==="transfer"?values.destinationAccountId:null});break;
+    case "incomeOccurrence":next=addIncomeForecast(state,{sourceId:values.sourceId,expectedDate:values.expectedDate,amountCents:cents("amount")});break;
+    case "incomeSource":next=addIncomeSource(state,{name:values.name,kind:values.kind,frequency:values.frequency,expectedAmountCents:cents("expectedAmount"),expectedDay:values.expectedDay?Number(values.expectedDay):null});break;
+    case "protection":next=addProtectionPlan(state,{name:values.name,targetCents:cents("target"),reserveAccountId:values.reserveAccountId,monthlyEssentialCents:cents("monthlyEssential")});break;
+    case "budget":next=addBudget(state,{name:values.name,categoryId:values.categoryId,limitCents:cents("limit"),month:values.month});break;
+    case "commitment":next=addCommitment(state,{name:values.name,amountCents:cents("amount"),dueDate:values.dueDate,categoryId:values.categoryId,accountId:values.accountId});break;
+    case "recurrence":next=addRecurrence(state,{name:values.name,type:values.type,amountCents:cents("amount"),accountId:values.accountId,frequency:values.frequency,startDate:values.startDate});break;
+    case "shopping":next=addShoppingList(state,{name:values.name,items:values.itemName?[{name:values.itemName,quantity:Number(values.quantity)||1,estimatedUnitCents:cents("unitPrice")}]:[]});break;
+    case "account":next={...state,accounts:[...state.accounts,createAccount({name:values.name,type:values.type,openingBalanceCents:cents("balance")})]};break;
+    case "goal":next=addGoal(state,{name:values.name,targetCents:cents("target"),reserveAccountId:values.reserveAccountId,deadline:values.deadline||null});break;
+    case "card":next=addCreditCard(state,{name:values.name,issuer:values.issuer,purpose:values.purpose,isPrimary:values.isPrimary==="true",limitCents:cents("limit"),closingDay:Number(values.closingDay),dueDay:Number(values.dueDay),revolvingMonthlyPercent:Number(values.revolvingMonthlyPercent||0),lateFeeCents:cents("lateFee")});break;
+    case "asset":next=acquireAsset(state,{name:values.name,kind:values.kind,acquiredAt:values.acquiredAt,acquisitionValueCents:cents("acquisitionValue"),currentValueCents:cents("currentValue"),accountId:values.accountId});break;
+    case "project":next=addProject(state,{name:values.name,budgetCents:cents("budget"),startDate:values.startDate,targetDate:values.targetDate||null});break;
+   }
+   state=next;save();mounted.close();render();
+  }catch(error){form.querySelector("#form-error").textContent=error.message;}
+ };
+}function moduleContent(id){
 const bal=calculateBalances(state.accounts,state.transactions);const total=Object.values(bal).reduce((a,b)=>a+b,0);
 if(id==="overview"){const t=summarize(state.transactions,month);const snapshot=buildFinancialSnapshot(state,{asOf:new Date().toISOString().slice(0,10),month});return '<div class="metrics">'+metric("SALDO LÍQUIDO",money(total),"Contas e passivos registados")+metric("ENTRADAS",money(t.income),"Confirmadas no mês")+metric("SAÍDAS",money(t.expense),"Confirmadas no mês")+metric("RESULTADO",money(t.net),"Sem transferências internas")+'</div>'+panel("Contas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))) ,'<button class="primary-button" data-add="vault">Nova conta</button>')+panel("Compromissos em aberto",rows(state.commitments.filter(c=>c.status!=="paid")));}
 if(id==="intelligence"){const d=diagnoseState(state);return '<div class="metrics">'+metric("MOVIMENTAÇÕES",state.transactions.length,"Livro universal")+metric("COMPROMISSOS",state.commitments.filter(x=>x.status!=="paid").length,"Em aberto")+metric("METAS",state.goals.length,"Objectivos registados")+metric("ALERTAS",d.issues.length,"Diagnóstico actual")+'</div>'+panel("Diagnóstico de integridade",d.issues.length?d.issues.map(x=>'<div class="data-row"><b>'+esc(x.severity)+'</b><span>'+esc(x.message)+'</span></div>').join(""):'<p class="success-text">Nenhuma inconsistência estrutural detectada.</p>');}
@@ -168,12 +250,8 @@ function openQuickAction(kind,id){
  const accountChoices=kind==="goal-withdraw"?accounts.filter(account=>account.id!==goal.reserveAccountId):accounts;
  const options=accountChoices.map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
  let fields='<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>';
- if(["commitment","income","shopping","goal","card-payment"].includes(kind)){
-  fields='<label>Conta<select name="accountId" required>'+options+'</select></label>'+fields;
- }
- if(kind==="goal-withdraw"){
-  fields='<label>Conta de destino<select name="accountId" required>'+options+'</select></label>'+fields;
- }
+ if(["commitment","income","shopping","goal","card-payment"].includes(kind))fields='<label>Conta<select name="accountId" required>'+options+'</select></label>'+fields;
+ if(kind==="goal-withdraw")fields='<label>Conta de destino<select name="accountId" required>'+options+'</select></label>'+fields;
  if(kind==="card-payment"){
   const card=state.creditCards.find(item=>item.id===id);
   const statements=card?getCardCycleStatements(card,state.transactions):[];
@@ -182,45 +260,30 @@ function openQuickAction(kind,id){
  if(["goal","goal-withdraw","card-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
  if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
  const title=kind==="goal-withdraw"?"Resgatar da meta":"Confirmar operação";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="quick-modal"><form class="dialog" id="quick-form" role="dialog" aria-modal="true" aria-labelledby="quick-heading"><div class="panel-head"><h2 id="quick-heading">'+title+'</h2><button type="button" class="icon-button" id="quick-close" aria-label="Fechar operação">×</button></div><div class="dialog-form-fields">'+fields+'</div><p class="form-error" id="quick-error" role="alert" aria-live="assertive" tabindex="-1"></p><button type="submit" class="primary-button block">Confirmar</button></form></div>');
- const modal=$("#quick-modal"),form=$("#quick-form"),returnFocus=document.activeElement;
- const close=()=>{
-  document.removeEventListener("keydown",onQuickKeydown);
-  modal.remove();
-  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+ const mounted=mountModalShell({
+  backdropId:"quick-modal",dialogId:"quick-form",closeId:"quick-close",
+  title,titleId:"quick-heading",dialogTag:"form",dialogClass:"quick-action-dialog",
+  density:modalDensity((fields.match(/<label\b/g)||[]).length),
+  body:modalFields(fields),
+  footer:'<p class="form-error" id="quick-error" role="alert" aria-live="assertive" tabindex="-1"></p><button type="submit" class="primary-button block">Confirmar</button>'
+ });
+ const form=mounted.dialog;
+ form.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const values=Object.fromEntries(new FormData(form).entries());
+   if(kind==="commitment")state=payCommitment(state,id,{accountId:values.accountId,date:values.date});
+   if(kind==="income")state=confirmIncomeOccurrence(state,id,{accountId:values.accountId,date:values.date});
+   if(kind==="recurrence")state=generateRecurringTransaction(state,id,values.date);
+   if(kind==="shopping"){const pair=id.split("|");state=purchaseShoppingItem(state,pair[0],pair[1],{accountId:values.accountId,date:values.date});}
+   if(kind==="goal")state=contributeToGoal(state,id,{fromAccountId:values.accountId,amountCents:toCents(values.amount),date:values.date});
+   if(kind==="goal-withdraw")state=withdrawFromGoal(state,id,{toAccountId:values.accountId,amountCents:toCents(values.amount),date:values.date});
+   if(kind==="card-payment")state=payCreditCard(state,id,{fromAccountId:values.accountId,amountCents:toCents(values.amount),date:values.date,statementCycleId:values.statementCycleId||null});
+   if(kind==="card-purchase")state=purchaseOnCreditCard(state,id,{amountCents:toCents(values.amount),date:values.date,description:values.description});
+   mounted.close();save();render();
+  }catch(error){form.querySelector("#quick-error").textContent=error.message;form.querySelector("#quick-error").focus({preventScroll:true});}
  };
- const onQuickKeydown=event=>{
-  if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return;}
-  if(event.key!=="Tab")return;
-  const focusable=[...form.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')].filter(element=>element.getClientRects().length);
-  if(!focusable.length)return;
-  const first=focusable[0],last=focusable[focusable.length-1];
-  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
- };
- $("#quick-close").onclick=close;
- document.addEventListener("keydown",onQuickKeydown);
- $("#quick-close").focus({preventScroll:true});
- form.onsubmit=e=>{e.preventDefault();try{
-  const v=Object.fromEntries(new FormData(e.currentTarget).entries());
-  if(kind==="commitment")state=payCommitment(state,id,{accountId:v.accountId,date:v.date});
-  if(kind==="income")state=confirmIncomeOccurrence(state,id,{accountId:v.accountId,date:v.date});
-  if(kind==="recurrence")state=generateRecurringTransaction(state,id,v.date);
-  if(kind==="shopping"){const pair=id.split("|");state=purchaseShoppingItem(state,pair[0],pair[1],{accountId:v.accountId,date:v.date});}
-  if(kind==="goal")state=contributeToGoal(state,id,{fromAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date});
-  if(kind==="goal-withdraw")state=withdrawFromGoal(state,id,{toAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date});
-  if(kind==="card-payment")state=payCreditCard(state,id,{fromAccountId:v.accountId,amountCents:toCents(v.amount),date:v.date,statementCycleId:v.statementCycleId||null});
-  if(kind==="card-purchase")state=purchaseOnCreditCard(state,id,{amountCents:toCents(v.amount),date:v.date,description:v.description});
-  document.removeEventListener("keydown",onQuickKeydown);
-  modal.remove();
-  save();render();
- }catch(err){$("#quick-error").textContent=err.message;$("#quick-error").focus({preventScroll:true});}};
-}
-
-
-/* Calendário próprio: mantém o valor ISO no formulário sem abrir o selector do navegador. */
-/* Portal for viewport-aware custom selects and calendars. */
-function createViewportPopover(anchor,popup,controls=[],options={}){
+}function createViewportPopover(anchor,popup,controls=[],options={}){
  const marker=document.createComment("spantial-popover-anchor");
  const originalParent=popup.parentNode;
  if(!originalParent)throw new Error("O controlo flutuante precisa de um elemento de origem.");
@@ -303,59 +366,94 @@ function enhanceDateInputs(root=document){
   wrapper.className="custom-date-field";
   input.parentNode.insertBefore(wrapper,input);
   wrapper.append(input);
-  const display=document.createElement("input");
+
   const wasRequired=input.required;
-  display.type="text";display.className="custom-date-display";
+  const display=document.createElement("button");
+  display.type="button";
+  display.className="custom-date-display";
   display.id=input.id?input.id+"-display":"custom-date-display-"+Math.random().toString(36).slice(2);
-  display.placeholder="Selecionar data";display.setAttribute("aria-label","Data seleccionada");
+  display.setAttribute("aria-label","Escolher data");
+  display.setAttribute("aria-haspopup","dialog");
+  if(wasRequired)display.setAttribute("aria-required","true");
+
   const dateLabel=input.id?document.querySelector('label[for="'+CSS.escape(input.id)+'"]'):input.closest("label");
   if(dateLabel){
    if(!dateLabel.id)dateLabel.id=display.id+"-label";
    dateLabel.htmlFor=display.id;
    display.setAttribute("aria-labelledby",dateLabel.id);
   }
-  display.required=wasRequired;display.autocomplete="off";display.readOnly=true;
-  display.setAttribute("aria-haspopup","dialog");
-  display.setAttribute("aria-expanded","false");
-  display.setAttribute("inputmode","none");
-  const popup=document.createElement("div");popup.className="custom-calendar";popup.hidden=true;
-  const sync=()=>{display.value=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"";display.setCustomValidity(wasRequired&&!input.value?"Seleccione uma data.":"");};
-  input.type="hidden";input.required=false;input.tabIndex=-1;input.setAttribute("aria-hidden","true");
-  wrapper.append(display,popup);sync();
+
+  const popup=document.createElement("div");
+  popup.className="custom-calendar";
+  popup.hidden=true;
+  const error=document.createElement("span");
+  error.className="custom-date-error";
+  error.setAttribute("role","alert");
+  error.textContent="Escolha uma data para continuar.";
+  error.hidden=true;
+
+  input.type="hidden";
+  input.required=false;
+  input.tabIndex=-1;
+  input.setAttribute("aria-hidden","true");
+  wrapper.append(display,popup,error);
+
+  let attempted=false;
+  const sync=()=>{
+   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"Selecionar data";
+   const invalid=attempted&&wasRequired&&!input.value;
+   wrapper.classList.toggle("is-invalid",invalid);
+   display.setAttribute("aria-invalid",String(invalid));
+   error.hidden=!invalid;
+  };
+  sync();
+
   const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:340,maxHeight:400});
-  const closeDatePopoverOnEscape=event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}};
-  display.addEventListener("keydown",event=>{
-   closeDatePopoverOnEscape(event);
-   if((event.key==="Enter"||event.key===" ")&&!popover.isOpen){event.preventDefault();open();}
-  });
-  let shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);
+  let shown=new Date(input.value?input.value+"T12:00:00":Date.now());
+  shown.setDate(1);
   const paint=()=>{
    const year=shown.getFullYear(),month=shown.getMonth();
    const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
-   const today=new Date();const selected=input.value;
+   const today=new Date(),selected=input.value;
    const cells=Array.from({length:offset},()=>'<span class="calendar-blank"></span>');
    for(let day=1;day<=days;day++){
     const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
     const cls=[key===selected?"is-selected":"",year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?"is-today":""].filter(Boolean).join(" ");
-    cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+'</button>');
+    cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+"</button>");
    }
    popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
   };
   const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
-  display.addEventListener("click",()=>{if(popover.isOpen){popover.close();return;}open();});
-  popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();display.focus({preventScroll:true});}});
+  display.addEventListener("click",()=>popover.isOpen?popover.close():open());
+  popup.addEventListener("keydown",event=>{
+   if(event.key==="Escape"){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}
+  });
   popup.addEventListener("click",event=>{
    const step=event.target.closest("[data-calendar-step]");
    if(step){shown.setMonth(shown.getMonth()+Number(step.dataset.calendarStep));paint();return;}
    const day=event.target.closest("[data-date]");
-   if(day){input.value=day.dataset.date;sync();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();return;}
-   if(event.target.closest("[data-calendar-today]")){const d=new Date();input.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();return;}
-   if(event.target.closest("[data-calendar-clear]")){input.value="";sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();}
+   if(day){
+    input.value=day.dataset.date;attempted=false;sync();
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    popover.close();display.focus({preventScroll:true});return;
+   }
+   if(event.target.closest("[data-calendar-today]")){
+    const d=new Date();input.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    attempted=false;sync();input.dispatchEvent(new Event("change",{bubbles:true}));
+    popover.close();display.focus({preventScroll:true});return;
+   }
+   if(event.target.closest("[data-calendar-clear]")){
+    input.value="";sync();input.dispatchEvent(new Event("change",{bubbles:true}));
+    popover.close();display.focus({preventScroll:true});
+   }
   });
   input.addEventListener("change",sync);
   const form=input.closest("form");
-  display.addEventListener("change",()=>{const match=display.value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(match){const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]);const candidate=new Date(year,month-1,day);if(candidate.getFullYear()===year&&candidate.getMonth()===month-1&&candidate.getDate()===day){input.value=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");sync();return;}}if(display.value.trim()){display.setCustomValidity("Use o formato DD/MM/AAAA ou escolha uma data no calendário.");}});
-  if(form)form.addEventListener("submit",event=>{sync();if(wasRequired&&!input.value){event.preventDefault();display.focus();display.reportValidity();}},true);
+  if(form&&wasRequired)form.addEventListener("submit",event=>{
+   attempted=true;sync();
+   if(!input.value){event.preventDefault();display.focus({preventScroll:true});}
+  },true);
  });
 }
 
@@ -781,10 +879,19 @@ function openWorkspaceForm(collection,recordId=null){
  const spec=getWorkspacePanel(collection);if(!spec)throw new Error("Formulário operacional não encontrado.");
  const record=recordId?getWorkspaceItems(state,collection).find(item=>item.id===recordId):null;
  if(recordId&&!record)throw new Error("Registo não encontrado.");
- const returnFocus=document.activeElement;
  const heading=record?"Editar registo":"Novo registo";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-modal"><form class="dialog workspace-dialog" id="workspace-form" role="dialog" aria-modal="true" aria-labelledby="workspace-form-title" aria-describedby="workspace-form-description"><div class="panel-head"><div><h2 id="workspace-form-title">'+heading+'</h2><p class="muted" id="workspace-form-description">'+esc(spec.title)+'</p></div><button type="button" class="icon-button" id="workspace-close" aria-label="Fechar formulário">×</button></div><div class="workspace-form-grid">'+spec.fields.map(field=>workspaceField(field,record??{})).join("")+'</div><p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p><div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden><p>Existem alterações ainda não guardadas.</p><div class="action-row"><button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button><button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button></div></div><button type="submit" class="primary-button block">Guardar registo</button></form></div>');
- const modal=$("#workspace-modal"),form=$("#workspace-form"),discard=$("#workspace-discard-confirm");
+ const mounted=mountModalShell({
+  backdropId:"workspace-modal",dialogId:"workspace-form",closeId:"workspace-close",
+  title:heading,titleId:"workspace-form-title",
+  description:spec.title,descriptionId:"workspace-form-description",
+  dialogTag:"form",dialogClass:"workspace-dialog",density:modalDensity(spec.fields.length),
+  body:'<div class="workspace-form-grid">'+spec.fields.map(field=>workspaceField(field,record??{})).join("")+'</div>',
+  footer:
+   '<p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p>'+
+   '<div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden><p>Existem alterações ainda não guardadas.</p><div class="action-row"><button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button><button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button></div></div>'+
+   '<button type="submit" class="primary-button block">Guardar registo</button>'
+ });
+ const modal=mounted.modal,form=mounted.dialog,discard=form.querySelector("#workspace-discard-confirm");
  const initialValues=()=>spec.fields.map(field=>{
   const input=form.elements.namedItem(field.key);
   if(field.type==="checkbox")return Boolean(input?.checked);
@@ -792,134 +899,226 @@ function openWorkspaceForm(collection,recordId=null){
  });
  const initialSnapshot=JSON.stringify(initialValues());
  const hasChanges=()=>JSON.stringify(initialValues())!==initialSnapshot;
- const cleanup=()=>{
-  document.removeEventListener("keydown",onModalKeydown);
-  if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
-  else $("#main-content")?.focus({preventScroll:true});
+ const requestClose=()=>{
+  if(hasChanges()){discard.hidden=false;form.querySelector("#workspace-keep-editing").focus({preventScroll:true});return;}
+  mounted.close();
  };
- const close=()=>{
-  if(hasChanges()){discard.hidden=false;$("#workspace-keep-editing").focus({preventScroll:true});return;}
-  modal.remove();cleanup();
- };
- const onModalKeydown=event=>{
-  if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return;}
-  if(event.key!=="Tab")return;
-  const focusable=[...form.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(item=>!item.hidden&&item.getClientRects().length);
-  if(!focusable.length)return;
-  const first=focusable[0],last=focusable[focusable.length-1];
-  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
- };
- $("#workspace-close").onclick=close;
- $("#workspace-keep-editing").onclick=()=>{discard.hidden=true;$("#workspace-close").focus({preventScroll:true});};
- $("#workspace-discard-changes").onclick=()=>{modal.remove();cleanup();};
- document.addEventListener("keydown",onModalKeydown);
- $("#workspace-close").focus({preventScroll:true});
- form.onsubmit=e=>{e.preventDefault();try{
-  const data={};
-  for(const field of spec.fields){const input=form.elements.namedItem(field.key);if(!input)continue;let value;
-   if(field.type==="checkbox")value=input.checked;
-   else if(field.type==="money")value=String(input.value).trim()===""?0:toCents(input.value);
-   else if(field.type==="number"){
-    value=input.value===""?null:Number(input.value);
-    if(value!==null&&!Number.isFinite(value))throw new Error("O campo "+field.label+" precisa conter um número válido.");
+ mounted.onRequestClose=requestClose;
+ form.querySelector("#workspace-keep-editing").onclick=()=>{discard.hidden=true;form.querySelector("#workspace-close").focus({preventScroll:true});};
+ form.querySelector("#workspace-discard-changes").onclick=()=>mounted.close();
+ form.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const data={};
+   for(const field of spec.fields){
+    const input=form.elements.namedItem(field.key);if(!input)continue;
+    let value;
+    if(field.type==="checkbox")value=input.checked;
+    else if(field.type==="money")value=String(input.value).trim()===""?0:toCents(input.value);
+    else if(field.type==="number"){
+     value=input.value===""?null:Number(input.value);
+     if(value!==null&&!Number.isFinite(value))throw new Error("O campo "+field.label+" precisa conter um número válido.");
+    }else value=String(input.value??"").trim();
+    if(field.required&&(value===null||value===""||(field.type==="money"&&value<=0)))throw new Error("Preencha correctamente o campo "+field.label+".");
+    data[field.key]=value;
    }
-   else value=String(input.value??"").trim();
-   if(field.required&&(value===null||value===""||(field.type==="money"&&value<=0)))throw new Error("Preencha correctamente o campo "+field.label+".");
-   data[field.key]=value;
-  }
-  const id=record?.id??crypto.randomUUID();const nextRecord={...(record??{}),...data,id,createdAt:record?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()};
-  const isWorkspace=collection.startsWith("workspace.");const key=isWorkspace?collection.slice(10):collection;
+   const id=record?.id??crypto.randomUUID();
+   const nextRecord={...(record??{}),...data,id,createdAt:record?.createdAt??new Date().toISOString(),updatedAt:new Date().toISOString()};
+   const isWorkspace=collection.startsWith("workspace."),key=isWorkspace?collection.slice(10):collection;
+   const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);
+   const nextList=record?list.map(item=>item.id===recordId?nextRecord:item):[...list,nextRecord];
+   const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};
+   state=appendAudit(nextState,record?"workspace-record-updated":"workspace-record-created",collection,id,{fields:Object.keys(data)});
+   mounted.close();save();render();
+  }catch(error){form.querySelector("#workspace-error").textContent=error.message;form.querySelector("#workspace-error").focus?.({preventScroll:true});}
+ };
+}function openWorkspaceDelete(collection,recordId){
+ const spec=getWorkspacePanel(collection);
+ const item=getWorkspaceItems(state,collection).find(record=>record.id===recordId);
+ if(!item)return;
+ const mounted=mountModalShell({
+  backdropId:"workspace-delete-modal",dialogId:"workspace-delete-dialog",closeId:"workspace-delete-close",
+  title:"Excluir registo?",titleId:"workspace-delete-title",
+  dialogTag:"section",dialogClass:"workspace-delete-dialog",density:"compact",
+  body:'<p>O registo de <b>'+esc(spec?.title??"esta área")+'</b> será removido desta área. A acção ficará no histórico de auditoria.</p>',
+  footer:'<div class="action-row"><button class="secondary-button" type="button" id="workspace-delete-cancel">Cancelar</button><button class="danger-button" type="button" id="workspace-delete-confirm">Excluir definitivamente</button></div>'
+ });
+ mounted.dialog.querySelector("#workspace-delete-cancel").onclick=()=>mounted.close();
+ mounted.dialog.querySelector("#workspace-delete-confirm").onclick=()=>{
+  const isWorkspace=collection.startsWith("workspace."),key=isWorkspace?collection.slice(10):collection;
   const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);
-  const nextList=record?list.map(item=>item.id===recordId?nextRecord:item):[...list,nextRecord];
-  const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};
-  state=appendAudit(nextState,record?"workspace-record-updated":"workspace-record-created",collection,id,{fields:Object.keys(data)});
-  save();document.removeEventListener("keydown",onModalKeydown);render();
- }catch(error){$("#workspace-error").textContent=error.message;$("#workspace-error").focus?.({preventScroll:true});}};
-}
-function openWorkspaceDelete(collection,recordId){
- const spec=getWorkspacePanel(collection);const item=getWorkspaceItems(state,collection).find(record=>record.id===recordId);if(!item)return;
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="workspace-delete-modal"><section class="dialog"><div class="panel-head"><h2>Excluir registo?</h2><button type="button" class="icon-button" id="workspace-delete-close">×</button></div><p>O registo de <b>'+esc(spec.title)+'</b> será removido desta área. A acção ficará no histórico de auditoria.</p><div class="action-row"><button class="secondary-button" type="button" id="workspace-delete-cancel">Cancelar</button><button class="danger-button" type="button" id="workspace-delete-confirm">Excluir definitivamente</button></div></section></div>');
- const close=()=>$("#workspace-delete-modal")?.remove();$("#workspace-delete-close").onclick=close;$("#workspace-delete-cancel").onclick=close;
- $("#workspace-delete-confirm").onclick=()=>{const isWorkspace=collection.startsWith("workspace.");const key=isWorkspace?collection.slice(10):collection;const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);const nextList=list.filter(record=>record.id!==recordId);const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};state=appendAudit(nextState,"workspace-record-deleted",collection,recordId,{title:item.name??item.title??item.course??item.provider??""});save();render();};
-}
-function openProjectExpenseForm(projectId){
+  const nextList=list.filter(record=>record.id!==recordId);
+  const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList]}:{...state,[key]:nextList};
+  state=appendAudit(nextState,"workspace-record-deleted",collection,recordId,{title:item.name??item.title??item.course??item.provider??""});
+  mounted.close();save();render();
+ };
+}function openProjectExpenseForm(projectId){
  const project=state.projects.find(item=>item.id===projectId);if(!project)return;
  const options=state.accounts.filter(account=>account.type!=="credit").map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="project-expense-modal"><form class="dialog" id="project-expense-form"><div class="panel-head"><h2>Despesa do projecto</h2><button type="button" class="icon-button" id="project-expense-close">×</button></div><p class="muted">'+esc(project.name)+' · orçamento '+money(project.budgetCents)+'</p><label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Conta<select name="accountId" required>'+options+'</select></label><label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><label>Descrição<input name="description" value="'+esc(project.name)+'" required></label><p class="form-error" id="project-expense-error"></p><button class="primary-button block">Registar despesa no livro</button></form></div>');
- $("#project-expense-close").onclick=()=>$("#project-expense-modal").remove();$("#project-expense-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());state=recordProjectExpense(state,projectId,{amountCents:toCents(v.amount),accountId:v.accountId,date:v.date,description:v.description});save();render();}catch(error){$("#project-expense-error").textContent=error.message;}};
-}
-function openAssetRevaluationForm(assetId){
+ const mounted=mountModalShell({
+  backdropId:"project-expense-modal",dialogId:"project-expense-form",closeId:"project-expense-close",
+  title:"Despesa do projecto",titleId:"project-expense-heading",
+  description:project.name+" · orçamento "+money(project.budgetCents),
+  dialogTag:"form",dialogClass:"project-expense-dialog",density:"standard",
+  body:modalFields('<label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Conta<select name="accountId" required>'+options+'</select></label><label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><label>Descrição<input name="description" value="'+esc(project.name)+'" required></label>'),
+  footer:'<p class="form-error" id="project-expense-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Registar despesa no livro</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=recordProjectExpense(state,projectId,{amountCents:toCents(v.amount),accountId:v.accountId,date:v.date,description:v.description});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#project-expense-error").textContent=error.message;}};
+}function openAssetRevaluationForm(assetId){
  const asset=state.assets.find(item=>item.id===assetId);if(!asset)return;
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="asset-revalue-modal"><form class="dialog" id="asset-revalue-form"><div class="panel-head"><h2>Reavaliar activo</h2><button type="button" class="icon-button" id="asset-revalue-close">×</button></div><p class="muted">'+esc(asset.name)+' · valor actual '+money(asset.currentValueCents)+'</p><label>Novo valor actual (R$)<input name="value" type="number" min="0" step="0.01" required></label><label>Data da avaliação<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><p class="form-error" id="asset-revalue-error"></p><button class="primary-button block">Guardar avaliação</button></form></div>');
- $("#asset-revalue-close").onclick=()=>$("#asset-revalue-modal").remove();$("#asset-revalue-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());state=revalueAsset(state,assetId,toCents(v.value),v.date);save();render();}catch(error){$("#asset-revalue-error").textContent=error.message;}};
-}
-
-function openUtilityPaymentForm(billId){
+ const mounted=mountModalShell({
+  backdropId:"asset-revalue-modal",dialogId:"asset-revalue-form",closeId:"asset-revalue-close",
+  title:"Reavaliar activo",titleId:"asset-revalue-heading",
+  description:asset.name+" · valor actual "+money(asset.currentValueCents),
+  dialogTag:"form",dialogClass:"asset-revaluation-dialog",density:"compact",
+  body:modalFields('<label>Novo valor actual (R$)<input name="value" type="number" min="0" step="0.01" required></label><label>Data da avaliação<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  footer:'<p class="form-error" id="asset-revalue-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar avaliação</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=revalueAsset(state,assetId,toCents(v.value),v.date);mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#asset-revalue-error").textContent=error.message;}};
+}function openUtilityPaymentForm(billId){
  const bill=(state.financialWorkspace?.utilityBills??[]).find(item=>item.id===billId);if(!bill)return;
  const paid=(bill.payments??[]).reduce((sum,item)=>sum+Number(item.amountCents||0),0);
- const total=Number(bill.actualAmountCents??bill.amountCents??0);
- const remaining=Math.max(0,total-paid);
+ const total=Number(bill.actualAmountCents??bill.amountCents??0),remaining=Math.max(0,total-paid);
  if(!remaining){notify("Esta conta já está integralmente paga.");return;}
  const sources=[
   ...state.accounts.filter(account=>account.type!=="credit").map(account=>({value:"account:"+account.id,label:"Conta · "+account.name})),
   ...state.creditCards.filter(card=>card.active!==false).map(card=>({value:"card:"+card.id,label:"Cartão · "+card.name}))
  ];
  const options=sources.map(item=>'<option value="'+esc(item.value)+'">'+esc(item.label)+'</option>').join("");
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="utility-payment-modal"><form class="dialog" id="utility-payment-form"><div class="panel-head"><h2>Pagamento da conta doméstica</h2><button type="button" class="icon-button" id="utility-payment-close">×</button></div><p class="muted">'+esc(bill.provider??bill.name??bill.utility??"Conta")+' · Total '+money(total)+' · Já pago '+money(paid)+' · Em aberto '+money(remaining)+'</p><label>Valor a pagar (R$)<input name="amount" type="number" min="0.01" max="'+(remaining/100).toFixed(2)+'" step="0.01" value="'+(remaining/100).toFixed(2)+'" required></label><label>Forma de pagamento<select name="source" required>'+options+'</select></label><label>Data do pagamento<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><p class="form-error" id="utility-payment-error"></p><button class="primary-button block">Confirmar pagamento</button></form></div>');
- $("#utility-payment-close").onclick=()=>$("#utility-payment-modal").remove();
- $("#utility-payment-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());const [kind,id]=v.source.split(":");state=recordUtilityBillPayment(state,billId,{amountCents:toCents(v.amount),date:v.date,accountId:kind==="account"?id:null,cardId:kind==="card"?id:null});save();render();}catch(error){$("#utility-payment-error").textContent=error.message;}};
-}
-
-function openMeterReadingForm(){
+ const mounted=mountModalShell({
+  backdropId:"utility-payment-modal",dialogId:"utility-payment-form",closeId:"utility-payment-close",
+  title:"Pagamento da conta doméstica",titleId:"utility-payment-heading",
+  description:(bill.provider??bill.name??bill.utility??"Conta")+" · Total "+money(total)+" · Já pago "+money(paid)+" · Em aberto "+money(remaining),
+  dialogTag:"form",dialogClass:"utility-payment-dialog",density:"compact",
+  body:modalFields('<label>Valor a pagar (R$)<input name="amount" type="number" min="0.01" max="'+(remaining/100).toFixed(2)+'" step="0.01" value="'+(remaining/100).toFixed(2)+'" required></label><label>Forma de pagamento<select name="source" required>'+options+'</select></label><label>Data do pagamento<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  footer:'<p class="form-error" id="utility-payment-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Confirmar pagamento</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const [kind,id]=v.source.split(":");state=recordUtilityBillPayment(state,billId,{amountCents:toCents(v.amount),date:v.date,accountId:kind==="account"?id:null,cardId:kind==="card"?id:null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#utility-payment-error").textContent=error.message;}};
+}function openMeterReadingForm(){
  const bills=state.financialWorkspace?.utilityBills??[];
  const billOptions='<option value="">Sem factura associada</option>'+bills.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.provider??item.utility)+' · '+esc(item.referenceMonth??item.dueDate??"")+'</option>').join("");
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="meter-modal"><form class="dialog" id="meter-form"><div class="panel-head"><h2>Registar leitura do contador</h2><button type="button" class="icon-button" id="meter-close">×</button></div><label>Serviço<select name="utility"><option value="water">Água</option><option value="electricity">Energia</option><option value="gas">Gás</option></select></label><label>Identificador do contador<input name="meterId" value="principal" required></label><label>Leitura actual<input name="readingValue" type="number" min="0" step="any" required></label><label>Data da leitura<input name="readingDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><label>Unidade<input name="unit" value="m³" required></label><label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.0001"></label><label>Encargos fixos (R$)<input name="fixedCharges" type="number" min="0" step="0.01" value="0"></label><label>Factura associada<select name="billId">'+billOptions+'</select></label><label>Consumo facturado (opcional)<input name="billedConsumption" type="number" min="0" step="any"></label><p class="form-error" id="meter-error"></p><button class="primary-button block">Guardar leitura</button></form></div>');
- $("#meter-close").onclick=()=>$("#meter-modal").remove();
- $("#meter-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());state=recordMeterReading(state,{utility:v.utility,meterId:v.meterId,readingValue:Number(v.readingValue),readingDate:v.readingDate,unit:v.unit,unitPriceCents:v.unitPrice===""?null:Math.round(Number(v.unitPrice)*100),fixedChargesCents:toCents(v.fixedCharges||"0"),billId:v.billId||null});const savedReading=state.result;if(v.billId){const bill=(state.financialWorkspace?.utilityBills??[]).find(item=>item.id===v.billId);state=reconcileUtilityBillToMeter(state,v.billId,savedReading.id,{billedConsumption:v.billedConsumption===""?null:Number(v.billedConsumption),billedAmountCents:Number(bill?.actualAmountCents??bill?.amountCents??0),toleranceCents:100});}delete state.result;save();render();}catch(error){$("#meter-error").textContent=error.message;}};
-}
-function openInventoryBatchForm(){
+ const fields=
+  '<label>Serviço<select name="utility"><option value="water">Água</option><option value="electricity">Energia</option><option value="gas">Gás</option></select></label>'+
+  '<label>Identificador do contador<input name="meterId" value="principal" required></label>'+
+  '<label>Leitura actual<input name="readingValue" type="number" min="0" step="any" required></label>'+
+  '<label>Data da leitura<input name="readingDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
+  '<label>Unidade<input name="unit" value="m³" required></label>'+
+  '<label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.0001"></label>'+
+  '<label>Encargos fixos (R$)<input name="fixedCharges" type="number" min="0" step="0.01" value="0"></label>'+
+  '<label>Factura associada<select name="billId">'+billOptions+'</select></label>'+
+  '<label>Consumo facturado (opcional)<input name="billedConsumption" type="number" min="0" step="any"></label>';
+ const mounted=mountModalShell({
+  backdropId:"meter-modal",dialogId:"meter-form",closeId:"meter-close",
+  title:"Registar leitura do contador",titleId:"meter-heading",
+  dialogTag:"form",dialogClass:"meter-reading-dialog",density:"wide",
+  body:modalFields(fields),
+  footer:'<p class="form-error" id="meter-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar leitura</button>'
+ });
+ mounted.dialog.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const v=Object.fromEntries(new FormData(mounted.dialog).entries());
+   state=recordMeterReading(state,{utility:v.utility,meterId:v.meterId,readingValue:Number(v.readingValue),readingDate:v.readingDate,unit:v.unit,unitPriceCents:v.unitPrice===""?null:Math.round(Number(v.unitPrice)*100),fixedChargesCents:toCents(v.fixedCharges||"0"),billId:v.billId||null});
+   const savedReading=state.result;
+   if(v.billId){
+    const bill=(state.financialWorkspace?.utilityBills??[]).find(item=>item.id===v.billId);
+    state=reconcileUtilityBillToMeter(state,v.billId,savedReading.id,{billedConsumption:v.billedConsumption===""?null:Number(v.billedConsumption),billedAmountCents:Number(bill?.actualAmountCents??bill?.amountCents??0),toleranceCents:100});
+   }
+   delete state.result;mounted.close();save();render();
+  }catch(error){mounted.dialog.querySelector("#meter-error").textContent=error.message;}
+ };
+}function openInventoryBatchForm(){
  const products=state.financialWorkspace?.marketProducts??[];
  const accounts=state.accounts.filter(item=>item.type!=="credit");
  if(!products.length||!accounts.length){notify("Cadastre um produto e uma conta de pagamento antes de receber lotes.");return;}
  const productOptions=products.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>').join("");
  const accountOptions=accounts.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>').join("");
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="batch-modal"><form class="dialog" id="batch-form"><div class="panel-head"><h2>Receber lote de inventário</h2><button type="button" class="icon-button" id="batch-close">×</button></div><label>Produto<select name="productId">'+productOptions+'</select></label><label>Código do lote<input name="batchCode" required></label><label>Quantidade recebida<input name="quantity" type="number" min="0.001" step="any" required></label><label>Data de recebimento<input name="receivedDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><label>Data de validade<input name="expiryDate" type="date" required></label><label>Custo unitário (R$)<input name="unitCost" type="number" min="0" step="0.01" required></label><label>Loja<input name="store"></label><label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label><label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label><p class="form-error" id="batch-error"></p><button class="primary-button block">Guardar lote e despesa</button></form></div>');
- $("#batch-close").onclick=()=>$("#batch-modal").remove();
- $("#batch-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());const product=products.find(item=>item.id===v.productId);state=receiveInventoryBatch(state,{productId:product.id,productName:product.name,batchCode:v.batchCode,quantity:Number(v.quantity),unit:product.unit??"un",receivedDate:v.receivedDate,expiryDate:v.expiryDate,unitCostCents:toCents(v.unitCost),store:v.store,accountId:v.accountId,minimumQuantity:Number(v.minimum)});delete state.result;save();render();}catch(error){$("#batch-error").textContent=error.message;}};
-}
-function openInventoryConsumptionForm(){
+ const fields=
+  '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
+  '<label>Código do lote<input name="batchCode" required></label>'+
+  '<label>Quantidade recebida<input name="quantity" type="number" min="0.001" step="any" required></label>'+
+  '<label>Data de recebimento<input name="receivedDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
+  '<label>Data de validade<input name="expiryDate" type="date" required></label>'+
+  '<label>Custo unitário (R$)<input name="unitCost" type="number" min="0" step="0.01" required></label>'+
+  '<label>Loja<input name="store"></label>'+
+  '<label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label>'+
+  '<label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>';
+ const mounted=mountModalShell({
+  backdropId:"batch-modal",dialogId:"batch-form",closeId:"batch-close",
+  title:"Receber lote de inventário",titleId:"batch-heading",
+  dialogTag:"form",dialogClass:"inventory-batch-dialog",density:"wide",
+  body:modalFields(fields),
+  footer:'<p class="form-error" id="batch-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar lote e despesa</button>'
+ });
+ mounted.dialog.onsubmit=event=>{
+  event.preventDefault();
+  try{
+   const v=Object.fromEntries(new FormData(mounted.dialog).entries());
+   const product=products.find(item=>item.id===v.productId);
+   if(!product)throw new Error("Seleccione um produto válido.");
+   state=receiveInventoryBatch(state,{productId:product.id,productName:product.name,batchCode:v.batchCode,quantity:Number(v.quantity),unit:product.unit??"un",receivedDate:v.receivedDate,expiryDate:v.expiryDate,unitCostCents:toCents(v.unitCost),store:v.store,accountId:v.accountId,minimumQuantity:Number(v.minimum)});
+   delete state.result;mounted.close();save();render();
+  }catch(error){mounted.dialog.querySelector("#batch-error").textContent=error.message;}
+ };
+}function openInventoryConsumptionForm(){
  const products=[...new Map((state.financialWorkspace?.inventoryBatches??[]).filter(item=>item.quantityRemaining>0).map(item=>[item.productId,item])).values()];
  if(!products.length){notify("Não há lotes com stock disponível.");return;}
  const options=products.map(item=>'<option value="'+esc(item.productId)+'">'+esc(item.productName)+'</option>').join("");
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="consume-modal"><form class="dialog" id="consume-form"><div class="panel-head"><h2>Consumir inventário</h2><button type="button" class="icon-button" id="consume-close">×</button></div><label>Produto<select name="productId">'+options+'</select></label><label>Quantidade a consumir<input name="quantity" type="number" min="0.001" step="any" required></label><label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><p class="form-error" id="consume-error"></p><button class="primary-button block">Consumir pelo lote mais próximo da validade</button></form></div>');
- $("#consume-close").onclick=()=>$("#consume-modal").remove();
- $("#consume-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:Number(v.quantity),date:v.date});delete state.result;save();render();}catch(error){$("#consume-error").textContent=error.message;}};
-}
-function openTransactionAuditForm(transactionId,mode){
+ const mounted=mountModalShell({
+  backdropId:"consume-modal",dialogId:"consume-form",closeId:"consume-close",
+  title:"Consumir inventário",titleId:"consume-heading",
+  dialogTag:"form",dialogClass:"inventory-consumption-dialog",density:"compact",
+  body:modalFields('<label>Produto<select name="productId">'+options+'</select></label><label>Quantidade a consumir<input name="quantity" type="number" min="0.001" step="any" required></label><label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  footer:'<p class="form-error" id="consume-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Consumir pelo lote mais próximo da validade</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:Number(v.quantity),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
+}function openTransactionAuditForm(transactionId,mode){
  const tx=state.transactions.find(item=>item.id===transactionId);if(!tx)return;
  const editing=mode==="edit";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="transaction-audit-modal"><form class="dialog" id="transaction-audit-form"><div class="panel-head"><h2>'+(editing?"Editar movimentação":"Reverter movimentação")+'</h2><button type="button" class="icon-button" id="transaction-audit-close">×</button></div><p class="muted">'+esc(tx.description)+' · '+money(tx.amountCents)+'</p>'+(editing?'<label>Descrição<input name="description" value="'+esc(tx.description)+'" required></label><label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" value="'+(tx.amountCents/100).toFixed(2)+'" required></label>':'<p>O registo será cancelado no saldo, mas permanecerá no histórico com a respectiva justificação.</p>')+'<label>Motivo obrigatório<textarea name="reason" minlength="3" required></textarea></label><p class="form-error" id="transaction-audit-error"></p><button class="primary-button block">'+(editing?"Guardar substituição auditada":"Confirmar reversão")+'</button></form></div>');
- $("#transaction-audit-close").onclick=()=>$("#transaction-audit-modal").remove();
- $("#transaction-audit-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());state=editing?editTransactionWithAudit(state,transactionId,{description:v.description,amountCents:toCents(v.amount)},v.reason):reverseTransactionWithAudit(state,transactionId,v.reason);save();render();}catch(error){$("#transaction-audit-error").textContent=error.message;}};
-}
-function openStockMovementForm(movement){
- const products=state.financialWorkspace.marketProducts??[];const accounts=state.accounts.filter(account=>account.type!=="credit");
+ const fields=(editing?'<label>Descrição<input name="description" value="'+esc(tx.description)+'" required></label><label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" value="'+(tx.amountCents/100).toFixed(2)+'" required></label>':"")+
+  '<label>Motivo obrigatório<textarea name="reason" minlength="3" required></textarea></label>';
+ const mounted=mountModalShell({
+  backdropId:"transaction-audit-modal",dialogId:"transaction-audit-form",closeId:"transaction-audit-close",
+  title:editing?"Editar movimentação":"Reverter movimentação",titleId:"transaction-audit-heading",
+  description:tx.description+" · "+money(tx.amountCents),
+  dialogTag:"form",dialogClass:"transaction-audit-dialog",density:editing?"standard":"compact",
+  body:modalFields((editing?"":'<p class="sp-modal-context">O registo será cancelado no saldo, mas permanecerá no histórico com a respectiva justificação.</p>')+fields),
+  footer:'<p class="form-error" id="transaction-audit-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">'+(editing?"Guardar substituição auditada":"Confirmar reversão")+'</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=editing?editTransactionWithAudit(state,transactionId,{description:v.description,amountCents:toCents(v.amount)},v.reason):reverseTransactionWithAudit(state,transactionId,v.reason);mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#transaction-audit-error").textContent=error.message;}};
+}function openStockMovementForm(movement){
+ const products=state.financialWorkspace.marketProducts??[];
+ const accounts=state.accounts.filter(account=>account.type!=="credit");
  if(!products.length){notify("Cadastre primeiro um produto no Catálogo de produtos.");return;}
  const productOptions=products.map(product=>'<option value="'+esc(product.id)+'">'+esc(product.name)+'</option>').join("");
  const accountOptions=accounts.map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
  const purchase=movement==="purchase";
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="stock-modal"><form class="dialog" id="stock-form"><div class="panel-head"><h2>'+(purchase?"Registar abastecimento":"Registar consumo")+'</h2><button type="button" class="icon-button" id="stock-close">×</button></div><label>Produto<select name="productId">'+productOptions+'</select></label><label>Quantidade<input name="quantity" type="number" min="0.001" step="any" required></label><label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label><label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+(purchase?'<label>Preço unitário (R$)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Loja<input name="store"></label><label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>':'')+'<p class="form-error" id="stock-error"></p><button type="submit" class="primary-button block">Guardar movimento</button></form></div>');
- $("#stock-close").onclick=()=>$("#stock-modal").remove();
- $("#stock-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());const product=products.find(item=>item.id===v.productId);state=recordStockMovement(state,{productId:product.id,productName:product.name,quantity:Number(v.quantity),movement,minimumQuantity:Number(v.minimum),unit:product.unit,date:v.date,unitPriceCents:purchase?toCents(v.price):null,store:v.store??"",accountId:v.accountId??null});save();render();}catch(error){$("#stock-error").textContent=error.message;}};
-}
-function openInstallmentPlanForm(cardId){
+ const fields=
+  '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
+  '<label>Quantidade<input name="quantity" type="number" min="0.001" step="any" required></label>'+
+  '<label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label>'+
+  '<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
+  (purchase?'<label>Preço unitário (R$)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Loja<input name="store"></label><label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>':"");
+ const mounted=mountModalShell({
+  backdropId:"stock-modal",dialogId:"stock-form",closeId:"stock-close",
+  title:purchase?"Registar abastecimento":"Registar consumo",titleId:"stock-heading",
+  dialogTag:"form",dialogClass:"stock-movement-dialog",density:modalDensity(purchase?7:4),
+  body:modalFields(fields),
+  footer:'<p class="form-error" id="stock-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar movimento</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const product=products.find(item=>item.id===v.productId);if(!product)throw new Error("Seleccione um produto válido.");state=recordStockMovement(state,{productId:product.id,productName:product.name,quantity:Number(v.quantity),movement,minimumQuantity:Number(v.minimum),unit:product.unit,date:v.date,unitPriceCents:purchase?toCents(v.price):null,store:v.store??"",accountId:v.accountId??null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#stock-error").textContent=error.message;}};
+}function openInstallmentPlanForm(cardId){
  const card=state.creditCards.find(item=>item.id===cardId);if(!card)return;
- view.insertAdjacentHTML("afterbegin",'<div class="modal-backdrop" id="installment-modal"><form class="dialog" id="installment-form"><div class="panel-head"><h2>Parcelar compra</h2><button type="button" class="icon-button" id="installment-close">×</button></div><p class="muted">'+esc(card.name)+' · limite '+money(card.limitCents)+'</p><label>Descrição<input name="description" required></label><label>Valor total (R$)<input name="total" type="number" min="0.01" step="0.01" required></label><label>Número de parcelas<input name="count" type="number" min="2" max="60" value="3" required></label><label>Juros simples ao mês (%)<input name="interest" type="number" min="0" max="100" step="0.01" value="0"></label><label>Vencimento da primeira parcela<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><p class="form-error" id="installment-error"></p><button type="submit" class="primary-button block">Criar plano de parcelas</button></form></div>');
- $("#installment-close").onclick=()=>$("#installment-modal").remove();
- $("#installment-form").onsubmit=e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(e.currentTarget).entries());state=createInstallmentPlan(state,{cardId,description:v.description,totalCents:toCents(v.total),installmentCount:Number(v.count),monthlyInterestPercent:Number(v.interest),firstDueDate:v.date});save();render();}catch(error){$("#installment-error").textContent=error.message;}};
-}
-function runForecast(){
+ const mounted=mountModalShell({
+  backdropId:"installment-modal",dialogId:"installment-form",closeId:"installment-close",
+  title:"Parcelar compra",titleId:"installment-heading",
+  description:card.name+" · limite "+money(card.limitCents),
+  dialogTag:"form",dialogClass:"installment-plan-dialog",density:"standard",
+  body:modalFields('<label>Descrição<input name="description" required></label><label>Valor total (R$)<input name="total" type="number" min="0.01" step="0.01" required></label><label>Número de parcelas<input name="count" type="number" min="2" max="60" value="3" required></label><label>Juros simples ao mês (%)<input name="interest" type="number" min="0" max="100" step="0.01" value="0"></label><label>Vencimento da primeira parcela<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  footer:'<p class="form-error" id="installment-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Criar plano de parcelas</button>'
+ });
+ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=createInstallmentPlan(state,{cardId,description:v.description,totalCents:toCents(v.total),installmentCount:Number(v.count),monthlyInterestPercent:Number(v.interest),firstDueDate:v.date});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#installment-error").textContent=error.message;}};
+}function runForecast(){
  const result=forecastCashFlow(state,{months:Number($("#forecast-horizon")?.value??state.financialWorkspace?.settings?.forecastMonths??6),incomePercent:Number($("#forecast-income")?.value??0),expensePercent:Number($("#forecast-expense")?.value??0),referenceIncomeCents:state.financialWorkspace?.preferences?.referenceNetIncomeCents??null});
  const rows=result.projection.map(row=>'<tr><td>'+esc(row.month)+'</td><td class="right">'+money(row.netCents)+'</td><td class="right">'+money(row.projectedBalanceCents)+'</td></tr>');
  $("#forecast-result").innerHTML='<div class="workspace-result-metrics"><span>Rendimento médio <b>'+money(result.averageIncomeCents)+'</b></span><span>Despesa média <b>'+money(result.averageExpenseCents)+'</b></span><span>Saldo final <b>'+money(result.finalBalanceCents)+'</b></span></div><div class="table-wrap"><table><thead><tr><th>Mês</th><th class="right">Resultado</th><th class="right">Saldo projectado</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div><small>Base de rendimento: '+(result.incomeBasis==="profile"?"referência do perfil":"histórico confirmado")+' · Confiança: '+(result.confidence==="moderate"?"moderada":result.confidence==="low"?"baixa":"insuficiente")+' · '+result.sampleMonths+' meses com actividade nos últimos 12. Só entram movimentos confirmados; transferências e previsões são excluídas.</small>';
