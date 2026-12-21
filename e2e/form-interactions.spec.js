@@ -71,7 +71,7 @@ test("every workspace form across all 15 modules exposes working choices and cal
     await expect(moduleCard).toBeVisible();
     await moduleCard.click();
 
-    const addButtons = page.locator("#view [data-workspace-add]");
+    const addButtons = page.locator("[data-workspace-add]");
     const formCount = await addButtons.count();
     for (let formIndex = 0; formIndex < formCount; formIndex++) {
       await addButtons.nth(formIndex).click();
