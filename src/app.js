@@ -342,8 +342,8 @@ function enhanceDateInputs(root=document){
    popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
   };
   const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
-  display.addEventListener("click",()=>popover.toggle());
-  popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();trigger.focus({preventScroll:true});}});
+  display.addEventListener("click",()=>{if(popover.isOpen){popover.close();return;}open();});
+  popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();display.focus({preventScroll:true});}});
   popup.addEventListener("click",event=>{
    const step=event.target.closest("[data-calendar-step]");
    if(step){shown.setMonth(shown.getMonth()+Number(step.dataset.calendarStep));paint();return;}
@@ -389,7 +389,7 @@ function enhanceSelectInputs(root=document){
   const paint=()=>{popup.innerHTML=[...select.options].map((option,index)=>'<button type="button" role="option" aria-selected="'+(option.selected?"true":"false")+'" class="custom-select-option '+(option.selected?"is-selected":"")+'" data-value="'+esc(option.value)+'" '+(option.disabled?"disabled":"")+'><span>'+esc(option.textContent.trim())+'</span>'+(option.selected?'<span class="custom-option-check" aria-hidden="true">✓</span>':"")+'</button>').join("");};
   const open=()=>{paint();popover.open();};
   const close=()=>popover.close();
-  trigger.addEventListener("click",()=>popover.toggle());
+  trigger.addEventListener("click",()=>{if(popover.isOpen){close();return;}open();});
   popup.addEventListener("click",event=>{const option=event.target.closest("[data-value]");if(!option)return;select.value=option.dataset.value;wrapper.classList.remove("is-invalid");select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));sync();close();trigger.focus();});
   trigger.addEventListener("keydown",event=>{if(event.key==="Escape"){close();return;}if(event.key==="ArrowDown"||event.key==="Enter"||event.key===" "){event.preventDefault();if(popup.hidden)open();popup.querySelector('[role="option"]:not(:disabled)')?.focus();}});
   popup.addEventListener("keydown",event=>{const items=[...popup.querySelectorAll('[role="option"]:not(:disabled)')],index=items.indexOf(document.activeElement);if(event.key==="Escape"){close();trigger.focus();}else if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(items.length-1,index+1)]?.focus();}else if(event.key==="ArrowUp"){event.preventDefault();(items[Math.max(0,index-1)]||trigger).focus();}else if(event.key==="Enter"||event.key===" "){event.preventDefault();document.activeElement?.click();}});
@@ -597,7 +597,7 @@ function tutorialSample(field,index){
  if(field.type==="number"||/quantidade|horas|percentual|percentagem|meses|parcelas|dia/.test(key))return /hora/.test(key)?"30":"12";
  if(field.type==="checkbox")return "Marcado · exemplo";
  if(field.type==="select"||field.type==="category"||["category","categoryId","categoryName","expenseCategory"].includes(field.key))return field.options?.[0]?.[1]||TRANSACTION_CATEGORIES[0]?.[1]||"Categoria predefinida";
- if(field.type==="textarea")return "Exemplo ilustrativo. Registe aqui o contexto, os detalhes e as observações relevantes.";
+ if(field.type==="textarea")return "Exemplo ilustrativo. Registe os factos, critérios e elementos necessários."
  if(/empresa|cliente|origem|fonte/.test(key))return "Organização demonstrativa";
  if(/cargo|função|serviço|profissão/.test(key))return "Assistente administrativo";
  if(/nome|descrição|título|identificação|produto/.test(key))return "Exemplo de "+String(field.label||"registo").toLocaleLowerCase("pt-BR");
@@ -764,7 +764,7 @@ function handleLearningModuleInput(event){
 
 
 function workspaceField(field,record={}){
- const value=record[field.key]??(field.key==="benefitsNotes"&&typeof record.benefits==="string"?record.benefits:"");
+ const value=record[field.key]??"";
  const legacyMultiSelection=field.type==="select"&&Array.isArray(value)&&value.length>1;
  const required=field.required||legacyMultiSelection?" required":"";
  const id="workspace-field-"+field.key;
@@ -774,7 +774,7 @@ function workspaceField(field,record={}){
 
  else if(field.type==="checkbox")return '<label class="workspace-field workspace-field-checkbox"><input id="'+id+'" name="'+field.key+'" type="checkbox" value="true"'+(value?" checked":"")+'><span>'+esc(field.label)+'</span></label>';
  else if(field.type==="textarea")control='<textarea id="'+id+'" name="'+field.key+'" rows="3"'+required+'>'+esc(value)+'</textarea>';
- else {const type=field.type==="money"?"number":(["date","month","number","time"].includes(field.type)?field.type:"text");const shown=field.type==="money"?(value===""?"":(Number(value)/100).toFixed(2)):value;control='<input id="'+id+'" name="'+field.key+'" type="'+type+'" value="'+esc(shown)+'"'+(field.type==="money"?' min="0" step="0.01" inputmode="decimal"':"")+(field.type==="number"?' step="any"':"")+required+'>';}
+ else {const type=field.type==="money"?"number":(["date","month","number","time","email","tel","url"].includes(field.type)?field.type:"text");const shown=field.type==="money"?(value===""?"":(Number(value)/100).toFixed(2)):value;control='<input id="'+id+'" name="'+field.key+'" type="'+type+'" value="'+esc(shown)+'"'+(field.type==="money"?' min="0" step="0.01" inputmode="decimal"':"")+(field.type==="number"?' step="any"':"")+required+'>';}
  return '<div class="workspace-field"><label for="'+id+'">'+esc(field.label)+'</label>'+control+'</div>';
 }
 function openWorkspaceForm(collection,recordId=null){
