@@ -56,7 +56,7 @@ O total recontado no HEAD actual é **1.555**. O incremento de uma ocorrência e
 
 ## Concentração observada
 
-As folhas responsiva e de modais concentram 1.442 das 1.554 declarações (773 + 669). Estas folhas devem ser priorizadas na revisão causal por componente, viewport e estado. A contagem não permite concluir que cada ocorrência seja desnecessária ou redundante.
+As folhas responsiva e de modais concentram 1.443 das 1.555 declarações (774 + 669). Estas folhas devem ser priorizadas na revisão causal por componente, viewport e estado. A contagem não permite concluir que cada ocorrência seja desnecessária ou redundante.
 
 ## Guardrails
 
