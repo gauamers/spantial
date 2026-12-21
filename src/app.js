@@ -1,5 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
-import { resolveFieldControl } from "./app/forms/field-catalogs.js";
+import { MEASUREMENT_UNIT_OPTIONS, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
@@ -1077,7 +1077,7 @@ function openWorkspaceForm(collection,recordId=null){
   '<label>Identificador do contador<input name="meterId" value="principal" required></label>'+
   '<label>Leitura actual<input name="readingValue" type="number" min="0" step="any" required></label>'+
   '<label>Data da leitura<input name="readingDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
-  '<label>Unidade<input name="unit" value="m³" required></label>'+
+  '<label>Unidade<select name="unit" required>'+MEASUREMENT_UNIT_OPTIONS.filter(([value])=>["m³","kwh","l"].includes(value)).map(([value,label])=>'<option value="'+esc(value)+'"'+(value==="m³"?" selected":"")+'>'+esc(label)+'</option>').join("")+'</select></label>'+
   '<label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.0001"></label>'+
   '<label>Encargos fixos (R$)<input name="fixedCharges" type="number" min="0" step="0.01" value="0"></label>'+
   '<label>Factura associada<select name="billId">'+billOptions+'</select></label>'+
