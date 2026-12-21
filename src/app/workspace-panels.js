@@ -153,7 +153,7 @@ const LEGACY_WORKSPACE_PANELS = Object.freeze({
       F("minimumQuantity", "Nível mínimo", "number", null, true), F("unit", "Unidade"), F("location", "Local de armazenamento"),
       F("expiryDate", "Validade", "date")
     ]),
-    PANEL("Histórico de preços", "Guarde observações de preços por loja para acompanhar evolução e inflação pessoal.", "priceHistory", [
+    PANEL("Histórico de preços", "Registe preços por loja para acompanhar a evolução e a inflação pessoal.", "priceHistory", [
       F("productName", "Produto", "text", null, true), F("store", "Loja"), F("observedAt", "Data", "date", null, true),
       F("priceCents", "Preço observado", "money", null, true), F("unit", "Unidade")
     ]),
