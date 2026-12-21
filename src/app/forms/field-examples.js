@@ -42,7 +42,6 @@ export function exampleForField(fieldLabel, input) {
   if (/cargo|funcao|profissao|ocupacao/.test(label)) return "Ex.: Operador de caixa";
   if (/nome/.test(label)) return "Ex.: Maria Silva";
   if (/descricao|detalhes|historico/.test(label)) return "Ex.: Compra de supermercado";
-  if (/observacao|observacoes|anotacao|anotacoes|nota|comentario|comentarios/.test(label)) return "Ex.: Pagamento previsto para dia 10";
   if (/categoria/.test(label)) return "Ex.: Alimentação";
   if (/produto|item|bem|servico/.test(label)) return "Ex.: Cadeira de escritório";
   if (/fornecedor|loja|estabelecimento/.test(label)) return "Ex.: Papelaria Central";
@@ -69,61 +68,96 @@ export function applyWritingExamples(root = document) {
   fields.push(...(root.querySelectorAll?.(WRITABLE_FIELD_SELECTOR) || []));
 
   for (const input of fields) {
-    if (input.hasAttribute("placeholder") || input.dataset.examplePlaceholder === "done") continue;
+    if (!input.hasAttribute("placeholder")) {
+      const labelElement = input.closest("label")
+        || input.closest(".workspace-field")?.querySelector(":scope > label");
+      const label = labelElement?.textContent?.trim()
+        || input.getAttribute("aria-label")
+        || input.name
+        || input.id
+        || "";
+      input.placeholder = exampleForField(label, input);
+    }
 
-    const labelElement = input.closest("label")
-      || input.closest(".workspace-field")?.querySelector(":scope > label");
-    const label = labelElement?.textContent?.trim()
-      || input.getAttribute("aria-label")
-      || input.name
-      || input.id
-      || "";
+    // Keep the real input in place and at its final dimensions. It behaves as
+    // a non-editable control until the second deliberate activation.
+    if (input.dataset.writingLocked === "true" || input.disabled || input.readOnly ||
+        input.dataset.calendarReady === "true" || input.classList.contains("custom-date-display") ||
+        input.closest(".custom-date-field")) continue;
 
-    input.placeholder = exampleForField(label, input);
-    input.dataset.examplePlaceholder = "done";
+    input.dataset.writingLocked = "true";
+    input.dataset.writingPlaceholder = input.placeholder;
+    input.readOnly = true;
+    input.setAttribute("aria-description", "Toque duas vezes para escrever.");
   }
 }
 
 export function observeWritingFields(root = document) {
   applyWritingExamples(root);
 
-  // First pointer tap arms the field without focusing it. The next tap may
-  // focus it and summon the mobile keyboard. Keyboard users retain Tab access.
   let armedField = null;
+  const restorePlaceholder = field => {
+    if (field.dataset.writingPlaceholder !== undefined) {
+      field.placeholder = field.dataset.writingPlaceholder;
+      delete field.dataset.writingPlaceholder;
+    }
+  };
   const clearArmedField = field => {
     if (!field) return;
     delete field.dataset.writingArmed;
+    restorePlaceholder(field);
     if (armedField === field) armedField = null;
   };
-  const onPointerDown = event => {
-    const label = event.target.closest?.("label");
+  const unlockField = field => {
+    clearArmedField(field);
+    field.readOnly = false;
+    delete field.dataset.writingLocked;
+    field.removeAttribute("aria-description");
+    field.focus({ preventScroll: true });
+  };
+  const resolveField = target => {
+    const label = target.closest?.("label");
     const labelledField = label?.htmlFor
       ? label.ownerDocument?.getElementById(label.htmlFor)
       : label?.querySelector?.(WRITABLE_FIELD_SELECTOR);
-    const field = event.target.closest?.(WRITABLE_FIELD_SELECTOR)
+    return target.closest?.(WRITABLE_FIELD_SELECTOR)
       || (labelledField?.matches?.(WRITABLE_FIELD_SELECTOR) ? labelledField : null);
+  };
+  const onPointerDown = event => {
+    const field = resolveField(event.target);
     if (armedField && armedField !== field) clearArmedField(armedField);
-    if (!field || field.readOnly || field.disabled || field.dataset.calendarReady === "true" ||
-        field.classList.contains("custom-date-display") || field.closest(".custom-date-field")) return;
-    if (document.activeElement === field) {
-      clearArmedField(field);
-      return;
-    }
-    if (field.dataset.writingArmed === "true") {
-      if (armedField === field) armedField = null;
-      return;
-    }
-    const previouslyActive = document.activeElement;
-    if (previouslyActive?.matches?.(WRITABLE_FIELD_SELECTOR)) previouslyActive.blur();
+    if (!field || field.disabled || field.dataset.writingLocked !== "true") return;
+
     event.preventDefault();
+    if (armedField === field || field.dataset.writingArmed === "true") {
+      unlockField(field);
+      return;
+    }
+
+    const previouslyActive = document.activeElement;
+    if (previouslyActive?.matches?.(WRITABLE_FIELD_SELECTOR) && previouslyActive !== field) {
+      previouslyActive.blur();
+    }
     field.dataset.writingArmed = "true";
+    field.placeholder = "Toque novamente para escrever";
     armedField = field;
+  };
+  const onKeyDown = event => {
+    const field = event.target;
+    if (!field?.matches?.(WRITABLE_FIELD_SELECTOR) || field.dataset.writingLocked !== "true") return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      unlockField(field);
+    }
   };
   const onFocusOut = event => {
     const field = event.target;
-    if (field?.matches?.(WRITABLE_FIELD_SELECTOR)) clearArmedField(field);
+    if (field?.matches?.(WRITABLE_FIELD_SELECTOR) && field.dataset.writingLocked === "true") {
+      clearArmedField(field);
+    }
   };
   root.addEventListener("pointerdown", onPointerDown, true);
+  root.addEventListener("keydown", onKeyDown, true);
   root.addEventListener("focusout", onFocusOut, true);
 
   const observer = new MutationObserver(records => {
@@ -137,6 +171,7 @@ export function observeWritingFields(root = document) {
   return () => {
     observer.disconnect();
     root.removeEventListener("pointerdown", onPointerDown, true);
+    root.removeEventListener("keydown", onKeyDown, true);
     root.removeEventListener("focusout", onFocusOut, true);
   };
 }
