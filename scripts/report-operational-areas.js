@@ -57,6 +57,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const seenFieldKeys = new Set();
     const sourceFields = Array.isArray(panel.fields) ? panel.fields : [];
     const hasUnit = sourceFields.some(field => field?.key === "unit");
+    const parentOptions = [];
     if (panel.fields != null && !Array.isArray(panel.fields)) {
       invalidFieldDefinitions.push({ areaId: id, issue: "fields-not-array" });
     }
@@ -67,7 +68,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     }
     const fields = sourceFields.map((rawField, fieldIndex) => {
       const raw = rawField && typeof rawField === "object" && !Array.isArray(rawField) ? rawField : {};
-      const field = resolveFieldControl(raw, { hasUnit });
+      const field = resolveFieldControl(raw, { hasUnit, parentOptions });
       if (raw !== rawField) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, issue: "field-definition-not-object" });
       }
