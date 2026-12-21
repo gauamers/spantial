@@ -510,9 +510,19 @@ function enhanceMonthInputs(root=document){
   const display=document.createElement("button");
   display.type="button";
   display.className="custom-month-display";
+  display.id=input.id?input.id+"-display":"custom-month-display-"+Math.random().toString(36).slice(2);
   display.setAttribute("aria-label","Escolher mês de referência");
   display.setAttribute("aria-haspopup","dialog");
   if(wasRequired)display.setAttribute("aria-required","true");
+
+  const monthLabel=input.id
+    ? document.querySelector('label[for="'+CSS.escape(input.id)+'"]')
+    : input.closest("label");
+  if(monthLabel){
+   if(!monthLabel.id)monthLabel.id=display.id+"-label";
+   monthLabel.htmlFor=display.id;
+   display.setAttribute("aria-labelledby",monthLabel.id);
+  }
 
   const popup=document.createElement("div");
   popup.className="custom-calendar custom-month-calendar";
