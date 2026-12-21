@@ -1173,7 +1173,8 @@ function normaliseInventoryQuantity(raw,name,label,unit){
   key,label,type:"number",required:name!=="minimum",
   min:name==="minimum"?0:0.001
  },{hasUnit:true,unitValue:unit});
- return normalizeFieldValue(field,raw,{hasUnit:true,unitValue:unit});
+ const normalizedRaw=name==="minimum"&&String(raw??"").trim()===""?"0":raw;
+ return normalizeFieldValue(field,normalizedRaw,{hasUnit:true,unitValue:unit});
 }
 function bindInventoryUnitQuantities(form,products,fields,productKey="id"){
  const productInput=form.elements.namedItem("productId");
