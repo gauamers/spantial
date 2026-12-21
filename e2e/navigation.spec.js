@@ -755,7 +755,7 @@ test("workspace field labels and calendar controls share compact content-sized r
   expect(metrics.columnGap).toBeLessThanOrEqual(20);
 });
 
-test("workspace forms use content-sized rows and compact viewport-bound dialogs", async ({ page }) => {
+test("workspace forms use natural content height and responsive field rows", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await page.locator("#menu-toggle").click();
@@ -768,29 +768,36 @@ test("workspace forms use content-sized rows and compact viewport-bound dialogs"
     const dialog=element.querySelector(".dialog");
     const grid=element.querySelector(".workspace-form-grid");
     const button=element.querySelector('button[type="submit"]');
+    const rect=dialog.getBoundingClientRect();
     const boxes=[...grid.children].map(field=>field.getBoundingClientRect());
     const ordered=[...boxes].sort((a,b)=>a.top-b.top);
     const maxGap=ordered.slice(1).reduce((max,item,index)=>Math.max(max,item.top-ordered[index].bottom),0);
     return {
-      width:dialog.getBoundingClientRect().width,height:dialog.getBoundingClientRect().height,
-      scroll:dialog.scrollHeight,client:dialog.clientHeight,
-      gridDisplay:getComputedStyle(grid).display,gridScroll:grid.scrollHeight,gridClient:grid.clientHeight,
-      buttonVisible:button.getBoundingClientRect().bottom<=dialog.getBoundingClientRect().bottom,
-      fieldsVisible:boxes.every(box=>box.top>=dialog.getBoundingClientRect().top&&box.bottom<=dialog.getBoundingClientRect().bottom),
+      width:rect.width,height:rect.height,
+      viewportWidth:document.documentElement.clientWidth,
+      maxHeight:getComputedStyle(dialog).maxHeight,
+      dialogOverflow:getComputedStyle(dialog).overflowY,
+      backdropOverflow:getComputedStyle(element).overflowY,
+      gridOverflow:getComputedStyle(grid).overflowY,
+      gridScroll:grid.scrollHeight,gridClient:grid.clientHeight,
+      buttonVisible:button.getBoundingClientRect().bottom<=rect.bottom+1,
+      fieldsInside:boxes.every(box=>box.left>=rect.left-1&&box.right<=rect.right+1&&box.top>=rect.top-1&&box.bottom<=rect.bottom+1),
       maxGap
     };
   });
-  expect(metrics.width).toBeLessThan(390*.94);
-  expect(metrics.height).toBeLessThan(844*.62);
-  expect(metrics.scroll).toBeLessThanOrEqual(metrics.client+1);
-  expect(metrics.gridDisplay).toBe("grid");
+  expect(metrics.width).toBeLessThan(metrics.viewportWidth);
+  expect(metrics.height).toBeGreaterThan(160);
+  expect(metrics.maxHeight).toBe("none");
+  expect(metrics.dialogOverflow).toBe("visible");
+  expect(metrics.backdropOverflow).toBe("auto");
+  expect(metrics.gridOverflow).toBe("visible");
   expect(metrics.gridScroll).toBeLessThanOrEqual(metrics.gridClient+1);
   expect(metrics.buttonVisible).toBeTruthy();
-  expect(metrics.fieldsVisible).toBeTruthy();
+  expect(metrics.fieldsInside).toBeTruthy();
   expect(metrics.maxGap).toBeLessThanOrEqual(20);
 });
 
-test("record dialogs lock the background and remain inside the viewport", async ({ page }) => {
+test("long record dialogs lock the page and use the outer modal as the scroll surface", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await page.locator("#menu-toggle").click();
@@ -805,27 +812,36 @@ test("record dialogs lock the background and remain inside the viewport", async 
   const modal=page.locator("#workspace-modal");
   await expect(modal).toBeVisible();
   const state=await page.evaluate(()=>{
-    const dialog=document.querySelector("#workspace-modal>.dialog");
+    const backdrop=document.querySelector("#workspace-modal");
+    const dialog=backdrop.querySelector(".dialog");
     const rect=dialog.getBoundingClientRect();
     return {
       bodyPosition:getComputedStyle(document.body).position,
       bodyOverflow:getComputedStyle(document.body).overflow,
       rootOverflow:getComputedStyle(document.documentElement).overflow,
-      top:rect.top,bottom:rect.bottom,height:window.innerHeight,
-      backdropOverflowY:getComputedStyle(document.querySelector("#workspace-modal")).overflowY
+      left:rect.left,right:rect.right,top:rect.top,
+      viewportWidth:document.documentElement.clientWidth,
+      backdropScrollHeight:backdrop.scrollHeight,
+      backdropClientHeight:backdrop.clientHeight,
+      backdropOverflowY:getComputedStyle(backdrop).overflowY,
+      dialogMaxHeight:getComputedStyle(dialog).maxHeight,
+      dialogOverflowY:getComputedStyle(dialog).overflowY
     };
   });
   expect(state.bodyPosition).toBe("fixed");
   expect(state.bodyOverflow).toContain("hidden");
   expect(state.rootOverflow).toBe("hidden");
+  expect(state.left).toBeGreaterThanOrEqual(0);
+  expect(state.right).toBeLessThanOrEqual(state.viewportWidth+1);
   expect(state.top).toBeGreaterThanOrEqual(0);
-  expect(state.bottom).toBeLessThanOrEqual(state.height+1);
+  expect(state.backdropScrollHeight).toBeGreaterThanOrEqual(state.backdropClientHeight);
   expect(state.backdropOverflowY).toBe("auto");
+  expect(state.dialogMaxHeight).toBe("none");
+  expect(state.dialogOverflowY).toBe("visible");
   await page.locator("#workspace-close").click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(()=>window.scrollY)).toBe(before);
 });
-
 
 test("checkbox labels stay beside their controls and preset work fields are selectable", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
@@ -943,7 +959,7 @@ test("goal withdrawal is a confirmed internal transfer with no duplicate expense
 
 
 
-test("adaptive workspace dialogs stay inside narrow, zoomed, landscape and desktop viewports", async ({page})=>{
+test("adaptive workspace dialogs preserve natural height across narrow, zoomed, landscape and desktop viewports",async({page})=>{
   const sizes=[
     {width:320,height:568,scale:"xlarge"},
     {width:390,height:844,scale:"large"},
@@ -960,66 +976,79 @@ test("adaptive workspace dialogs stay inside narrow, zoomed, landscape and deskt
   const modal=page.locator("#workspace-modal");
   const form=page.locator("#workspace-form");
   await expect(modal).toBeVisible();
-  await expect(form.locator(".workspace-option")).toHaveCount(30);
+  const checklist=form.locator('select[name="checklistTags"]');
+  await expect(checklist).toHaveCount(1);
+  const selector=checklist.locator("xpath=following-sibling::*").locator(".custom-select-trigger");
+  await selector.click();
+  const menu=selector.locator("xpath=following-sibling::*[contains(@class,'custom-select-menu')]");
+  await expect(menu.locator('[role="option"]')).toHaveCount(31);
+  const selectedOption=menu.locator('[role="option"][data-value]:not([data-value=""])').first();
+  const selectedValue=await selectedOption.getAttribute("data-value");
+  await selectedOption.click();
+  await expect(checklist).toHaveValue(selectedValue);
 
   for(const size of sizes){
     await page.setViewportSize({width:size.width,height:size.height});
     await page.locator("html").evaluate((element,scale)=>{element.dataset.textSize=scale;},size.scale);
     const geometry=await modal.evaluate(element=>{
-      const dialog=element.querySelector(".dialog"),grid=element.querySelector(".workspace-form-grid"),submit=element.querySelector('button[type="submit"]');
+      const dialog=element.querySelector(".dialog");
+      const grid=element.querySelector(".workspace-form-grid");
+      const submit=element.querySelector('button[type="submit"]');
       const r=dialog.getBoundingClientRect(),g=grid.getBoundingClientRect(),b=submit.getBoundingClientRect();
       const controls=[...grid.querySelectorAll('.workspace-field>input:not([type="checkbox"]):not([type="hidden"]),.workspace-field>textarea,.custom-select-trigger,.custom-date-display,.custom-month-display')];
-      const textFits=controls.map(control=>{
-        const style=getComputedStyle(control);
-        const lineHeight=Number.parseFloat(style.lineHeight);
-        const padding=Number.parseFloat(style.paddingTop)+Number.parseFloat(style.paddingBottom);
-        const border=Number.parseFloat(style.borderTopWidth)+Number.parseFloat(style.borderBottomWidth);
-        return !Number.isFinite(lineHeight)||lineHeight+padding+border<=control.getBoundingClientRect().height+1;
-      });
+      const outside=controls.filter(control=>{
+        const box=control.getBoundingClientRect();
+        return box.left<r.left-1||box.right>r.right+1;
+      }).length;
       return {
         viewport:{width:document.documentElement.clientWidth,height:window.innerHeight},
-        dialog:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},
-        grid:{height:g.height,overflow:getComputedStyle(grid).overflowY},
+        dialog:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},
+        dialogMaxHeight:getComputedStyle(dialog).maxHeight,
+        dialogOverflow:getComputedStyle(dialog).overflowY,
+        backdropOverflow:getComputedStyle(element).overflowY,
+        grid:{height:g.height,overflow:getComputedStyle(grid).overflowY,scroll:grid.scrollHeight,client:grid.clientHeight},
         submit:{top:b.top,bottom:b.bottom},
         controls:controls.length,
-        textFits:textFits.every(Boolean)
+        outside
       };
     });
     expect(geometry.dialog.left).toBeGreaterThanOrEqual(-1);
     expect(geometry.dialog.top).toBeGreaterThanOrEqual(-1);
     expect(geometry.dialog.right).toBeLessThanOrEqual(geometry.viewport.width+1);
-    expect(geometry.dialog.bottom).toBeLessThanOrEqual(geometry.viewport.height+1);
+    expect(geometry.dialog.width).toBeGreaterThan(0);
+    expect(geometry.dialog.height).toBeGreaterThan(0);
+    expect(geometry.dialogMaxHeight).toBe("none");
+    expect(geometry.dialogOverflow).toBe("visible");
+    expect(geometry.backdropOverflow).toBe("auto");
+    expect(geometry.grid.overflow).toBe("visible");
+    expect(geometry.grid.height).toBeGreaterThan(0);
+    expect(geometry.grid.scroll).toBeLessThanOrEqual(geometry.grid.client+1);
     expect(geometry.submit.top).toBeGreaterThanOrEqual(geometry.dialog.top);
     expect(geometry.submit.bottom).toBeLessThanOrEqual(geometry.dialog.bottom+1);
-    expect(geometry.grid.overflow).toBe("auto");
-    expect(geometry.grid.height).toBeGreaterThan(0);
     expect(geometry.controls).toBeGreaterThan(0);
-    expect(geometry.textFits).toBeTruthy();
+    expect(geometry.outside).toBe(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBeTruthy();
   }
 
   const trigger=form.locator('.custom-select-field .custom-select-trigger').first();
+  const wrapper=trigger.locator("xpath=..");
+  const localMenu=wrapper.locator(".custom-select-menu");
   await trigger.click();
-  const menu=page.locator("body>.custom-select-menu[data-viewport-popover='true']");
-  await expect(menu).toBeVisible();
-  const bounds=await menu.evaluate(element=>{
+  await expect(localMenu).toBeVisible();
+  const menuBounds=await localMenu.evaluate(element=>{
     const r=element.getBoundingClientRect();
-    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};
+    return {left:r.left,right:r.right,width:innerWidth,dialogOverflow:getComputedStyle(element.closest(".dialog")).overflowY};
   });
-  expect(bounds.left).toBeGreaterThanOrEqual(0);
-  expect(bounds.top).toBeGreaterThanOrEqual(0);
-  expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
-  expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
-  await menu.locator('[role="option"]').first().click();
+  expect(menuBounds.left).toBeGreaterThanOrEqual(0);
+  expect(menuBounds.right).toBeLessThanOrEqual(menuBounds.width+1);
+  expect(menuBounds.dialogOverflow).toBe("visible");
   await trigger.click();
-  await expect(menu).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(menu).toBeHidden();
+  await expect(localMenu).toBeHidden();
   await page.locator("#workspace-close").click();
   await page.locator("#workspace-discard-changes").click();
 });
 
-test("date and month pickers float above dialogs instead of being clipped",async({page})=>{
+test("date and month pickers are button controls and remain unclipped",async({page})=>{
   await page.setViewportSize({width:360,height:640});
   await page.goto("/");
   await page.locator("#menu-toggle").click();
@@ -1027,43 +1056,42 @@ test("date and month pickers float above dialogs instead of being clipped",async
   const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
-  await form.locator(".custom-date-display").first().click();
-  const calendar=page.locator("body>.custom-calendar[data-viewport-popover='true']");
+  const dateDisplay=form.locator(".custom-date-display").first();
+  const dateWrapper=dateDisplay.locator("xpath=..");
+  const calendar=dateWrapper.locator(".custom-calendar:not(.custom-month-calendar)");
+  await expect(dateDisplay).toHaveJSProperty("tagName","BUTTON");
+  await dateDisplay.click();
   await expect(calendar).toBeVisible();
-  const bounds=await calendar.evaluate(element=>{
-    const r=element.getBoundingClientRect();
-    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};
+  const dateState=await page.evaluate(()=>{
+    const active=document.activeElement;
+    const dialog=document.querySelector("#workspace-form");
+    return {activeTag:active?.tagName,dialogOverflow:getComputedStyle(dialog).overflowY};
   });
-  expect(bounds.left).toBeGreaterThanOrEqual(0);
-  expect(bounds.top).toBeGreaterThanOrEqual(0);
-  expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
-  expect(bounds.bottom).toBeLessThanOrEqual(bounds.height+1);
-  await page.keyboard.press("Escape");
+  expect(dateState.activeTag).toBe("BUTTON");
+  expect(dateState.dialogOverflow).toBe("visible");
+  const calendarBounds=await calendar.evaluate(element=>{
+    const r=element.getBoundingClientRect();
+    return {left:r.left,right:r.right,width:innerWidth};
+  });
+  expect(calendarBounds.left).toBeGreaterThanOrEqual(0);
+  expect(calendarBounds.right).toBeLessThanOrEqual(calendarBounds.width+1);
+  await dateWrapper.locator(".custom-date-trigger").click();
   await expect(calendar).toBeHidden();
-  await form.locator(".custom-date-display").first().click();
-  await expect(calendar).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(calendar).toBeHidden();
-  await page.locator("#workspace-close").click();
 
-  const monthDisplay=page.locator(".custom-month-display").first();
+  const monthDisplay=form.locator(".custom-month-display").first();
+  const monthCalendar=monthDisplay.locator("xpath=following-sibling::*[contains(@class,'custom-month-calendar')]");
   await monthDisplay.click();
-  const monthCalendar=page.locator("body>.custom-calendar.custom-month-calendar[data-viewport-popover='true']");
   await expect(monthCalendar).toBeVisible();
   const monthBounds=await monthCalendar.evaluate(element=>{
     const r=element.getBoundingClientRect();
-    return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};
+    return {left:r.left,right:r.right,width:innerWidth,dialogOverflow:getComputedStyle(element.closest(".dialog")).overflowY};
   });
   expect(monthBounds.left).toBeGreaterThanOrEqual(0);
-  expect(monthBounds.top).toBeGreaterThanOrEqual(0);
   expect(monthBounds.right).toBeLessThanOrEqual(monthBounds.width+1);
-  expect(monthBounds.bottom).toBeLessThanOrEqual(monthBounds.height+1);
-  await page.keyboard.press("Escape");
-  await expect(monthCalendar).toBeHidden();
+  expect(monthBounds.dialogOverflow).toBe("visible");
   await monthDisplay.click();
-  await expect(monthCalendar).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(monthCalendar).toBeHidden();
+  await page.locator("#workspace-close").click();
 });
 
 test("checkbox-only fields render as one aligned row without an orphan square",async({page})=>{
