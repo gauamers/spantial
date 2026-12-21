@@ -93,8 +93,7 @@ function mountModalShell(options){
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus({preventScroll:true});}
  };
  document.addEventListener("keydown",onKeydown);
- modal.addEventListener("click",event=>{if(event.target===modal)mounted.onRequestClose();});
- dialog.querySelector("[data-modal-close]")?.addEventListener("click",()=>mounted.onRequestClose());
+  dialog.querySelector("[data-modal-close]")?.addEventListener("click",()=>mounted.onRequestClose());
  dialog.querySelector("[data-modal-close]")?.focus({preventScroll:true});
  return mounted;
 }
@@ -452,7 +451,7 @@ function enhanceDateInputs(root=document){
   const form=input.closest("form");
   if(form&&wasRequired)form.addEventListener("submit",event=>{
    attempted=true;sync();
-   if(!input.value){event.preventDefault();display.focus({preventScroll:true});}
+   if(!input.value){event.preventDefault();event.stopImmediatePropagation();display.focus({preventScroll:true});}
   },true);
  });
 }
@@ -490,9 +489,9 @@ function enhanceSelectInputs(root=document){
   trigger.addEventListener("click",()=>{if(popover.isOpen){close();return;}open();});
   popup.addEventListener("click",event=>{const option=event.target.closest("[data-value]");if(!option)return;select.value=option.dataset.value;wrapper.classList.remove("is-invalid");select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));sync();close();trigger.focus();});
   trigger.addEventListener("keydown",event=>{if(event.key==="Escape"){close();return;}if(event.key==="ArrowDown"||event.key==="Enter"||event.key===" "){event.preventDefault();if(popup.hidden)open();popup.querySelector('[role="option"]:not(:disabled)')?.focus();}});
-  popup.addEventListener("keydown",event=>{const items=[...popup.querySelectorAll('[role="option"]:not(:disabled)')],index=items.indexOf(document.activeElement);if(event.key==="Escape"){close();trigger.focus();}else if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(items.length-1,index+1)]?.focus();}else if(event.key==="ArrowUp"){event.preventDefault();(items[Math.max(0,index-1)]||trigger).focus();}else if(event.key==="Enter"||event.key===" "){event.preventDefault();document.activeElement?.click();}});
+  popup.addEventListener("keydown",event=>{const items=[...popup.querySelectorAll('[role="option"]:not(:disabled)')],index=items.indexOf(document.activeElement);if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();trigger.focus();}else if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(items.length-1,index+1)]?.focus();}else if(event.key==="ArrowUp"){event.preventDefault();(items[Math.max(0,index-1)]||trigger).focus();}else if(event.key==="Enter"||event.key===" "){event.preventDefault();document.activeElement?.click();}});
   select.addEventListener("change",()=>{sync();if(select.value)wrapper.classList.remove("is-invalid");if(!popup.hidden)paint();});
-  const form=select.closest("form");if(form&&wasRequired)form.addEventListener("submit",event=>{if(!select.value){event.preventDefault();wrapper.classList.add("is-invalid");trigger.focus();}},true);
+  const form=select.closest("form");if(form&&wasRequired)form.addEventListener("submit",event=>{if(!select.value){event.preventDefault();event.stopImmediatePropagation();wrapper.classList.add("is-invalid");trigger.focus();}},true);
   sync();
  });
 }
@@ -500,24 +499,80 @@ function enhanceSelectInputs(root=document){
 function enhanceMonthInputs(root=document){
  root.querySelectorAll('input[type="month"]:not([data-month-ready])').forEach(input=>{
   input.dataset.monthReady="true";
-  const wrapper=document.createElement("div");wrapper.className="custom-month-field";
-  input.parentNode.insertBefore(wrapper,input);wrapper.append(input);
-  const display=document.createElement("button");display.type="button";display.className="custom-month-display";
+  const wasRequired=input.required;
+  input.required=false;
+  const wrapper=document.createElement("div");
+  wrapper.className="custom-month-field";
+  input.parentNode.insertBefore(wrapper,input);
+  wrapper.append(input);
+
+  const display=document.createElement("button");
+  display.type="button";
+  display.className="custom-month-display";
   display.setAttribute("aria-label","Escolher mês de referência");
-  const popup=document.createElement("div");popup.className="custom-calendar custom-month-calendar";popup.hidden=true;
-  input.type="hidden";input.tabIndex=-1;input.setAttribute("aria-hidden","true");
-  wrapper.append(display,popup);
   display.setAttribute("aria-haspopup","dialog");
-  display.setAttribute("aria-expanded","false");
-  const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:320,maxHeight:350});
-  display.addEventListener("keydown",event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();popover.close();display.focus({preventScroll:true});}});
+  if(wasRequired)display.setAttribute("aria-required","true");
+
+  const popup=document.createElement("div");
+  popup.className="custom-calendar custom-month-calendar";
+  popup.hidden=true;
+  const error=document.createElement("span");
+  error.className="custom-date-error custom-month-error";
+  error.setAttribute("role","alert");
+  error.textContent="Escolha um mês para continuar.";
+  error.hidden=true;
+
+  input.type="hidden";
+  input.tabIndex=-1;
+  input.setAttribute("aria-hidden","true");
+  wrapper.append(display,popup,error);
+
+  let attempted=false;
   let year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
   const names=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  const sync=()=>{const parts=input.value.split("-");display.textContent=parts.length===2?names[Number(parts[1])-1]+" de "+parts[0]:"Escolher período";};
-  const paint=()=>{const selected=input.value;popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Ano anterior">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Próximo ano">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Mês actual</button></div>';};
-  display.addEventListener("click",()=>{if(popover.isOpen){popover.close();return;}year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));paint();popover.open();});
-  popup.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();popover.close();display.focus({preventScroll:true});}});
-  popup.addEventListener("click",event=>{const step=event.target.closest("[data-year]");if(step){year+=Number(step.dataset.year);paint();return;}const month=event.target.closest("[data-month]");if(month){input.value=month.dataset.month;sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();return;}if(event.target.closest("[data-current-month]")){input.value=new Date().toISOString().slice(0,7);sync();input.dispatchEvent(new Event("change",{bubbles:true}));popover.close();}});
+  const sync=()=>{
+   const parts=input.value.split("-");
+   display.textContent=parts.length===2?names[Number(parts[1])-1]+" de "+parts[0]:"Escolher período";
+   const invalid=attempted&&wasRequired&&!input.value;
+   wrapper.classList.toggle("is-invalid",invalid);
+   display.setAttribute("aria-invalid",String(invalid));
+   error.hidden=!invalid;
+  };
+  const paint=()=>{
+   const selected=input.value;
+   popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Ano anterior">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Próximo ano">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Mês actual</button></div>';
+  };
+  const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:320,maxHeight:350});
+  display.addEventListener("click",()=>{
+   if(popover.isOpen){popover.close();return;}
+   year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
+   paint();popover.open();
+  });
+  popup.addEventListener("keydown",event=>{
+   if(event.key==="Escape"){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}
+  });
+  popup.addEventListener("click",event=>{
+   const step=event.target.closest("[data-year]");
+   if(step){year+=Number(step.dataset.year);paint();return;}
+   const month=event.target.closest("[data-month]");
+   if(month){
+    input.value=month.dataset.month;attempted=false;sync();
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    popover.close();display.focus({preventScroll:true});return;
+   }
+   if(event.target.closest("[data-current-month]")){
+    input.value=new Date().toISOString().slice(0,7);attempted=false;sync();
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    popover.close();display.focus({preventScroll:true});
+   }
+  });
+  input.addEventListener("change",sync);
+  const form=input.closest("form");
+  if(form&&wasRequired)form.addEventListener("submit",event=>{
+   attempted=true;sync();
+   if(!input.value){event.preventDefault();event.stopImmediatePropagation();display.focus({preventScroll:true});}
+  },true);
   sync();
  });
 }
