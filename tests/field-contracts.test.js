@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeFieldValue, normalizeFormData, validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
+import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
 
 const toCents = value => Math.round(Number(value) * 100);
 
@@ -51,6 +52,30 @@ test("multi-select definitions are rejected so operational choices remain singul
   assert.throws(() => validateFieldDefinitions([
     { key: "tags", label: "Classificações", type: "multiselect", options: [["one", "Um"], ["two", "Dois"]] }
   ]), /não suportado/);
+});
+
+test("freeform observation and notes fields are rejected", () => {
+  assert.throws(() => validateFieldDefinitions([
+    { key: "observations", label: "Observações", type: "textarea" }
+  ]), /observações não são suportados/);
+  assert.throws(() => validateFieldDefinitions([
+    { key: "notes", label: "Contexto", type: "textarea" }
+  ]), /observações não são suportados/);
+  assert.doesNotThrow(() => validateFieldDefinitions([
+    { key: "observationsCount", label: "Quantidade de observações", type: "number" }
+  ]));
+});
+
+test("every module form definition passes the shared field contract", () => {
+  assert.equal(Object.keys(WORKSPACE_PANELS).length, 15);
+  for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
+    for (const panel of panels) {
+      assert.doesNotThrow(
+        () => validateFieldDefinitions(panel.fields),
+        moduleId + " / " + panel.collection
+      );
+    }
+  }
 });
 
 test("form normalization maps each field once and retains checkbox false", () => {
