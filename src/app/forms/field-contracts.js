@@ -18,11 +18,12 @@ function fieldOptions(field, options = {}) {
 export function validateFieldDefinitions(fields) {
   if (!Array.isArray(fields)) throw new TypeError("O formulário precisa de uma lista de campos.");
   const keys = new Set();
+  const context = { hasUnit: fields.some(field => field?.key === "unit") };
   for (const [index, originalField] of fields.entries()) {
     if (!originalField || typeof originalField !== "object" || Array.isArray(originalField)) {
       throw new TypeError("Definição de campo inválida na posição " + index + ".");
     }
-    const field = resolveFieldControl(originalField);
+    const field = resolveFieldControl(originalField, context);
     if (typeof field.key !== "string" || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(field.key)) {
       throw new TypeError("Chave inválida no campo da posição " + index + ".");
     }
@@ -77,7 +78,7 @@ function isEmpty(value) {
 }
 
 export function normalizeFieldValue(originalField, rawValue, options = {}) {
-  const field = resolveFieldControl(originalField);
+  const field = resolveFieldControl(originalField, options);
   const existingValue = options.existingValue;
   const toCents = options.toCents;
   const raw = rawValue ?? (field.type === "checkbox" ? false : "");
@@ -152,11 +153,13 @@ export function normalizeFieldValue(originalField, rawValue, options = {}) {
 export function normalizeFormData(fields, rawValues, options = {}) {
   validateFieldDefinitions(fields);
   const result = {};
+  const context = { hasUnit: fields.some(field => field?.key === "unit") };
   for (const field of fields) {
-    const resolved = resolveFieldControl(field);
+    const resolved = resolveFieldControl(field, context);
     result[field.key] = normalizeFieldValue(resolved, rawValues[field.key], {
       toCents: options.toCents,
       transactionCategories: options.transactionCategories,
+      hasUnit: context.hasUnit,
       existingValue: options.existingRecord?.[field.key]
     });
   }
