@@ -80,6 +80,7 @@ export function createWorkspaceFormController(dependencies) {
     const modalMarkup = renderModalShell({
       backdropId: "workspace-modal",
       dialogId: "workspace-form",
+      closeId: "workspace-close",
       title: heading,
       titleId: "workspace-form-title",
       description: spec.title,
@@ -195,6 +196,7 @@ export function createWorkspaceFormController(dependencies) {
     const deleteMarkup = renderModalShell({
       backdropId: "workspace-delete-modal",
       dialogId: "workspace-delete-dialog",
+      closeId: "workspace-delete-close",
       title: "Excluir registo?",
       titleId: "workspace-delete-title",
       dialogTag: "section",

@@ -28,6 +28,7 @@
   box-sizing: border-box;
   width: min(100%, 760px);
   max-width: calc(100vw - 24px);
+  max-height: none;
   min-width: 0;
   min-height: 0;
   margin: auto;

@@ -12,6 +12,7 @@ function escapeHTML(value) {
 export function renderModalShell({
   backdropId,
   dialogId,
+  closeId = dialogId + "-close",
   title,
   titleId,
   description = "",
@@ -22,7 +23,7 @@ export function renderModalShell({
   body = "",
   footer = ""
 } = {}) {
-  for (const [name, value] of Object.entries({ backdropId, dialogId, titleId })) {
+  for (const [name, value] of Object.entries({ backdropId, dialogId, closeId, titleId })) {
     if (typeof value !== "string" || !VALID_ID.test(value)) {
       throw new TypeError("Identificador inválido para a estrutura do diálogo: " + name);
     }
@@ -40,7 +41,7 @@ export function renderModalShell({
     throw new TypeError("Classe adicional inválida para o diálogo.");
   }
 
-  const classes = ["sp-modal-dialog", dialogClass].filter(Boolean).join(" ");
+  const classes = ["sp-modal-dialog", "dialog", dialogClass].filter(Boolean).join(" ");
   const descriptionMarkup = description
     ? '<p class="sp-modal-description" id="' + descriptionId + '">' + escapeHTML(description) + "</p>"
     : "";
@@ -55,7 +56,7 @@ export function renderModalShell({
           '<h2 class="sp-modal-title" id="' + titleId + '">' + escapeHTML(title) + "</h2>" +
           descriptionMarkup +
         "</div>" +
-        '<button type="button" class="icon-button sp-modal-close" data-modal-close aria-label="Fechar janela">×</button>' +
+        '<button type="button" class="icon-button sp-modal-close" id="' + closeId + '" data-modal-close aria-label="Fechar janela">×</button>' +
       "</header>" +
       '<div class="sp-modal-body">' + body + "</div>" +
       (footer ? '<footer class="sp-modal-footer">' + footer + "</footer>" : "") +
