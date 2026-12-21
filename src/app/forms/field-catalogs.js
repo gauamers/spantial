@@ -56,6 +56,18 @@ const ADVANCE_DAY_OPTIONS = Object.freeze(
     .map(value => [String(value), value === 0 ? "No próprio dia" : value + (value === 1 ? " dia" : " dias")])
 );
 
+const WEEK_NUMBER_OPTIONS = Object.freeze(
+  Array.from({ length: 5 }, (_, index) => {
+    const value = index + 1;
+    return [String(value), "Semana " + value];
+  })
+);
+
+const BREAK_MINUTES_OPTIONS = Object.freeze(
+  [0, 15, 30, 45, 60, 90, 120, 180, 240]
+    .map(value => [String(value), value === 0 ? "Sem intervalo" : value + " min"])
+);
+
 const MONTH_SPAN_OPTIONS = Object.freeze(
   Array.from({ length: 36 }, (_, index) => {
     const value = index + 1;
@@ -90,6 +102,14 @@ export function resolveFieldControl(field, context = {}) {
 
   if (["expectedDay", "closingDay", "dueDay"].includes(key)) {
     return { ...field, type: "quantity", options: DAY_OPTIONS };
+  }
+
+  if (key === "weekNumber") {
+    return { ...field, type: "quantity", options: WEEK_NUMBER_OPTIONS };
+  }
+
+  if (key === "breakMinutes") {
+    return { ...field, type: "quantity", options: BREAK_MINUTES_OPTIONS };
   }
 
   if (key === "installments") {
