@@ -132,3 +132,16 @@ test("category and parent fields are selector-backed and reject new freeform val
     transactionCategories: [["food", "Alimentação"]]
   }), "food");
 });
+
+
+test("week number and predefined break duration use finite numeric selectors", () => {
+  assert.equal(normalizeFieldValue(resolveFieldControl({
+    key: "weekNumber", label: "Semana do mês", type: "number"
+  }), "5"), 5);
+  assert.equal(normalizeFieldValue(resolveFieldControl({
+    key: "breakMinutes", label: "Intervalo em minutos", type: "number"
+  }), "30"), 30);
+  assert.throws(() => normalizeFieldValue(resolveFieldControl({
+    key: "breakMinutes", label: "Intervalo em minutos", type: "number"
+  }), "27"), /quantidade disponível/);
+});
