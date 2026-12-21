@@ -47,7 +47,7 @@ function amountOf(item) {
   const cents = item.amountCents ?? item.targetCents ?? item.limitCents ??
     item.currentValueCents ?? item.valueCents;
   return Number.isSafeInteger(cents)
-    ? " · " + (cents / 100).toLocaleString("pt-BR", { style:"currency", currency:"BRL" })
+    ? " · " + (cents / 100).toLocaleString("en-CA", { style:"currency", currency:"BRL" })
     : "";
 }
 function countOf(state, keys) {
