@@ -242,7 +242,7 @@ function renderEditorField(originalField, record = {}, allFields = [], state = {
     if (field.type === "money") inputValue = value === "" ? "" : (Number(value) / 100).toFixed(2);
     control = '<input id="' + id + '" name="' + field.key + '" type="' + inputType + '"' +
       (field.type === "money" ? ' inputmode="decimal" min="0" step="0.01"' :
-        field.type === "number" ? ' step="any"' : "") +
+        field.type === "number" ? ' step="' + (field.step ?? "any") + '"' : "") +
       (Number.isFinite(field.min) ? ' min="' + field.min + '"' : "") +
       (Number.isFinite(field.max) ? ' max="' + field.max + '"' : "") +
       ' value="' + esc(inputValue) + '"' + required + ">";
