@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeFieldValue, normalizeFormData, validateFieldDefinitions } from "../src/app/forms/field-contracts.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
+import { MEASUREMENT_UNIT_OPTIONS, QUANTITY_OPTIONS, resolveFieldControl } from "../src/app/forms/field-catalogs.js";
 
 const toCents = value => Math.round(Number(value) * 100);
 
@@ -90,4 +91,44 @@ test("form normalization maps each field once and retains checkbox false", () =>
   assert.deepEqual(normalizeFormData(fields, { name: " Projeto ", active: false, budget: "12.34" }, { toCents }), {
     name: "Projeto", active: false, budget: 1234
   });
+});
+
+
+test("shared unit fields always use the canonical measurement catalogue", () => {
+  const resolved = resolveFieldControl({ key: "unit", label: "Unidade", type: "text" });
+  assert.equal(resolved.type, "select");
+  assert.deepEqual(resolved.options, MEASUREMENT_UNIT_OPTIONS);
+  assert.ok(MEASUREMENT_UNIT_OPTIONS.some(([value]) => value === "mg"));
+  assert.ok(MEASUREMENT_UNIT_OPTIONS.some(([value]) => value === "ml"));
+  assert.ok(MEASUREMENT_UNIT_OPTIONS.some(([value]) => value === "kg"));
+  assert.throws(() => normalizeFieldValue(resolved, "litros"), /opções disponíveis/);
+});
+
+test("small product quantities are selected from a bounded set and remain numeric", () => {
+  const resolved = resolveFieldControl({ key: "quantity", label: "Quantidade", type: "number" });
+  assert.equal(resolved.type, "quantity");
+  assert.deepEqual(resolved.options, QUANTITY_OPTIONS);
+  assert.equal(QUANTITY_OPTIONS.length, 50);
+  assert.equal(normalizeFieldValue(resolved, "12"), 12);
+  assert.equal(normalizeFieldValue(resolved, "50"), 50);
+  assert.throws(() => normalizeFieldValue(resolved, "51"), /quantidade disponível/);
+  assert.throws(() => normalizeFieldValue(resolved, "2.5"), /quantidade inteira/);
+});
+
+test("bounded day, usefulness and installment fields become fixed selectors", () => {
+  assert.equal(resolveFieldControl({ key: "closingDay", label: "Dia de fechamento", type: "number" }).type, "select");
+  assert.equal(resolveFieldControl({ key: "dueDay", label: "Dia de vencimento", type: "number" }).options.length, 31);
+  assert.equal(resolveFieldControl({ key: "usefulness", label: "Utilidade (1 a 5)", type: "number" }).options.length, 5);
+  assert.equal(resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" }).type, "select");
+});
+
+test("category and parent fields are selector-backed and reject new freeform values", () => {
+  const field = resolveFieldControl({ key: "category", label: "Categoria", type: "text" });
+  assert.equal(field.type, "category");
+  assert.throws(() => normalizeFieldValue(field, "categoria inventada", {
+    transactionCategories: [["food", "Alimentação"]]
+  }), /opções disponíveis/);
+  assert.equal(normalizeFieldValue(field, "food", {
+    transactionCategories: [["food", "Alimentação"]]
+  }), "food");
 });
