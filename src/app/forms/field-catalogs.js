@@ -76,6 +76,7 @@ const MONTH_SPAN_OPTIONS = Object.freeze(
 );
 
 const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory", "parent"]);
+const DISCRETE_UNIT_KEYS = new Set(["unit", "pack", "box", "pair", "dozen", "bottle", "can", "bag", "roll", "sheet", "portion"]);
 
 export function resolveFieldControl(field, context = {}) {
   if (!field || typeof field !== "object" || Array.isArray(field)) return field;
@@ -91,9 +92,12 @@ export function resolveFieldControl(field, context = {}) {
     return { ...field, type: "category" };
   }
 
-  if ((["quantity", "minimumQuantity"].includes(key) ||
-      /quantidade disponível|nível mínimo/i.test(label)) && !context.hasUnit) {
-    return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
+  if (["quantity", "minimumQuantity"].includes(key) ||
+      /quantidade disponível|nível mínimo/i.test(label)) {
+    if (!context.hasUnit || DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""))) {
+      return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
+    }
+    return field;
   }
 
   if (key === "usefulness" && /1\s*a\s*5/i.test(label)) {
