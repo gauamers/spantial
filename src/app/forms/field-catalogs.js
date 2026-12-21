@@ -29,13 +29,6 @@ const MINIMUM_QUANTITY_OPTIONS = Object.freeze(
   Array.from({ length: 51 }, (_, value) => [String(value), String(value)])
 );
 
-const HOURS_PER_WEEK_OPTIONS = Object.freeze(
-  Array.from({ length: 60 }, (_, index) => {
-    const value = index + 1;
-    return [String(value), value + (value === 1 ? " hora" : " horas")];
-  })
-);
-
 export const QUANTITY_OPTIONS = Object.freeze(
   Array.from({ length: 50 }, (_, index) => {
     const value = index + 1;
@@ -79,12 +72,26 @@ const BREAK_MINUTES_OPTIONS = Object.freeze(
     .map(value => [String(value), value === 0 ? "Sem intervalo" : value + " min"])
 );
 
-const MONTH_SPAN_OPTIONS = Object.freeze(
-  Array.from({ length: 36 }, (_, index) => {
-    const value = index + 1;
-    return [String(value), value + (value === 1 ? " mês" : " meses")];
-  })
+const FORECAST_HORIZON_OPTIONS = Object.freeze(
+  [3, 6, 12, 18, 24].map(value => [String(value), value + " meses"])
 );
+
+const MONTH_COVERAGE_OPTIONS = Object.freeze(
+  [1, 2, 3, 6, 9, 12, 18, 24].map(value => [String(value), value + " meses"])
+);
+
+export function nameOptionsFrom(records, property = "name") {
+  const names = new Map();
+  for (const record of Array.isArray(records) ? records : []) {
+    const name = String(record?.[property] ?? "").trim();
+    if (!name) continue;
+    const identity = name.toLocaleLowerCase("pt-BR");
+    if (!names.has(identity)) names.set(identity, name);
+  }
+  return [...names.values()]
+    .sort((left, right) => left.localeCompare(right, "pt-BR"))
+    .map(name => [name, name]);
+}
 
 const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory"]);
 const DISCRETE_UNIT_KEYS = new Set(["unit", "un", "unid", "pcs", "piece", "pieces", "pack", "box", "pair", "dozen", "bottle", "can", "bag", "roll", "sheet", "portion"]);
@@ -97,6 +104,15 @@ export function resolveFieldControl(field, context = {}) {
 
   if (key === "unit") {
     return { ...field, type: "select", options: MEASUREMENT_UNIT_OPTIONS };
+  }
+
+  const dynamicCatalog = ["product", "productName"].includes(key)
+    ? context.productOptions
+    : ["source", "sourceName"].includes(key)
+      ? context.incomeSourceOptions
+      : null;
+  if (Array.isArray(dynamicCatalog) && dynamicCatalog.length) {
+    return { ...field, type: "select", options: dynamicCatalog };
   }
 
   if (key === "parent" && Array.isArray(context.parentOptions)) {
@@ -130,7 +146,7 @@ export function resolveFieldControl(field, context = {}) {
   }
 
   if (key === "hoursPerWeek") {
-    return { ...field, type: "quantity", options: HOURS_PER_WEEK_OPTIONS };
+    return { ...field, type: "number", min: field.min ?? 0, max: field.max ?? 168 };
   }
 
   if (key === "weekNumber") {
@@ -149,8 +165,16 @@ export function resolveFieldControl(field, context = {}) {
     return { ...field, type: "quantity", options: ADVANCE_DAY_OPTIONS };
   }
 
-  if (["monthsCoverage", "horizonMonths", "durationMonths"].includes(key)) {
-    return { ...field, type: "quantity", options: MONTH_SPAN_OPTIONS };
+  if (key === "horizonMonths") {
+    return { ...field, type: "quantity", options: FORECAST_HORIZON_OPTIONS };
+  }
+
+  if (key === "monthsCoverage") {
+    return { ...field, type: "quantity", options: MONTH_COVERAGE_OPTIONS };
+  }
+
+  if (key === "durationMonths") {
+    return { ...field, type: "number", min: field.min ?? 1, max: field.max ?? 600 };
   }
 
   return field;
