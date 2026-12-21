@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { exampleForField } from "../src/app/forms/field-examples.js";
+import {
+  exampleForField,
+  WRITING_ARM_TIMEOUT_MS,
+  WRITING_IDLE_TIMEOUT_MS
+} from "../src/app/forms/field-examples.js";
 
 test("examples are selected by semantic field labels", () => {
   assert.equal(exampleForField("Nome da conta", { type: "text" }), "Ex.: Conta principal");
@@ -31,4 +35,10 @@ test("accented labels are normalized before matching", () => {
 
 test("unknown fields receive a neutral, explicit example", () => {
   assert.equal(exampleForField("Campo personalizado", { type: "text" }), "Ex.: informe um exemplo");
+});
+
+test("writing guard timing has an explicit, bounded contract", () => {
+  assert.equal(WRITING_ARM_TIMEOUT_MS, 3000);
+  assert.equal(WRITING_IDLE_TIMEOUT_MS, 20000);
+  assert.ok(WRITING_ARM_TIMEOUT_MS < WRITING_IDLE_TIMEOUT_MS);
 });

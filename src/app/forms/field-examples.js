@@ -86,35 +86,130 @@ export function applyWritingExamples(root = document) {
         input.closest(".custom-date-field")) continue;
 
     input.dataset.writingLocked = "true";
-    input.dataset.writingPlaceholder = input.placeholder;
+    input.dataset.writingOriginalPlaceholder = input.placeholder;
+    input.dataset.writingHadAriaDescription = String(input.hasAttribute("aria-description"));
+    input.dataset.writingOriginalAriaDescription = input.getAttribute("aria-description") ?? "";
     input.readOnly = true;
     input.setAttribute("aria-description", "Toque duas vezes para escrever.");
   }
 }
 
+export const WRITING_ARM_TIMEOUT_MS = 3000;
+export const WRITING_IDLE_TIMEOUT_MS = 20000;
+
+const LOCKED_HINT = "Toque duas vezes para escrever.";
+const ARMED_HINT = "Toque novamente em até 3 segundos para escrever.";
+
 export function observeWritingFields(root = document) {
   applyWritingExamples(root);
 
+  const view = root.defaultView || globalThis;
+  const schedule = (callback, delay) => view.setTimeout(callback, delay);
+  const cancel = timer => {
+    if (timer !== null) view.clearTimeout(timer);
+  };
+
   let armedField = null;
+  let armedTimer = null;
+  let activeField = null;
+  let idleTimer = null;
+  let disposed = false;
+
   const restorePlaceholder = field => {
-    if (field.dataset.writingPlaceholder !== undefined) {
-      field.placeholder = field.dataset.writingPlaceholder;
-      delete field.dataset.writingPlaceholder;
+    if (field.dataset.writingOriginalPlaceholder !== undefined) {
+      field.placeholder = field.dataset.writingOriginalPlaceholder;
     }
   };
-  const clearArmedField = field => {
+
+  const setLockedHint = field => {
+    field.setAttribute("aria-description", LOCKED_HINT);
+  };
+
+  const restoreOriginalDescription = field => {
+    if (field.dataset.writingHadAriaDescription === "true") {
+      field.setAttribute("aria-description", field.dataset.writingOriginalAriaDescription ?? "");
+    } else {
+      field.removeAttribute("aria-description");
+    }
+  };
+
+  const clearArmedTimer = () => {
+    cancel(armedTimer);
+    armedTimer = null;
+  };
+
+  const clearIdleTimer = () => {
+    cancel(idleTimer);
+    idleTimer = null;
+  };
+
+  const clearArmedField = (field = armedField) => {
     if (!field) return;
+    if (armedField === field) {
+      clearArmedTimer();
+      armedField = null;
+    }
     delete field.dataset.writingArmed;
     restorePlaceholder(field);
-    if (armedField === field) armedField = null;
+    setLockedHint(field);
   };
+
+  const lockActiveField = (field = activeField, options = {}) => {
+    if (!field) return;
+    const { blur = true } = options;
+    if (activeField === field) {
+      clearIdleTimer();
+      activeField = null;
+    }
+    delete field.dataset.writingActive;
+    field.readOnly = true;
+    field.dataset.writingLocked = "true";
+    restorePlaceholder(field);
+    setLockedHint(field);
+    if (blur && field.isConnected && field.ownerDocument?.activeElement === field) {
+      field.blur();
+    }
+  };
+
+  const scheduleIdleLock = field => {
+    clearIdleTimer();
+    idleTimer = schedule(() => {
+      if (disposed || activeField !== field || !field.isConnected ||
+          field.dataset.writingActive !== "true" || field.readOnly) return;
+      lockActiveField(field);
+    }, WRITING_IDLE_TIMEOUT_MS);
+  };
+
+  const armField = field => {
+    if (armedField && armedField !== field) clearArmedField(armedField);
+    field.dataset.writingArmed = "true";
+    field.placeholder = "Toque novamente para escrever";
+    field.setAttribute("aria-description", ARMED_HINT);
+    armedField = field;
+    clearArmedTimer();
+    armedTimer = schedule(() => {
+      if (disposed || armedField !== field || field.dataset.writingArmed !== "true") return;
+      clearArmedField(field);
+    }, WRITING_ARM_TIMEOUT_MS);
+  };
+
   const unlockField = field => {
-    clearArmedField(field);
+    if (!field || field.disabled || !field.isConnected) return;
+    if (activeField && activeField !== field) lockActiveField(activeField);
+    if (armedField === field) clearArmedField(field);
+    else {
+      clearArmedField();
+      restorePlaceholder(field);
+    }
     field.readOnly = false;
     delete field.dataset.writingLocked;
+    field.dataset.writingActive = "true";
     field.removeAttribute("aria-description");
+    activeField = field;
     field.focus({ preventScroll: true });
+    scheduleIdleLock(field);
   };
+
   const resolveField = target => {
     const label = target.closest?.("label");
     const labelledField = label?.htmlFor
@@ -123,9 +218,15 @@ export function observeWritingFields(root = document) {
     return target.closest?.(WRITABLE_FIELD_SELECTOR)
       || (labelledField?.matches?.(WRITABLE_FIELD_SELECTOR) ? labelledField : null);
   };
+
   const onPointerDown = event => {
+    if (disposed) return;
     const field = resolveField(event.target);
+
+    // A different field or any other control ends the previous editing session.
+    if (activeField && activeField !== field) lockActiveField(activeField);
     if (armedField && armedField !== field) clearArmedField(armedField);
+
     if (!field || field.disabled || field.dataset.writingLocked !== "true") return;
 
     event.preventDefault();
@@ -133,15 +234,9 @@ export function observeWritingFields(root = document) {
       unlockField(field);
       return;
     }
-
-    const previouslyActive = document.activeElement;
-    if (previouslyActive?.matches?.(WRITABLE_FIELD_SELECTOR) && previouslyActive !== field) {
-      previouslyActive.blur();
-    }
-    field.dataset.writingArmed = "true";
-    field.placeholder = "Toque novamente para escrever";
-    armedField = field;
+    armField(field);
   };
+
   const onKeyDown = event => {
     const field = event.target;
     if (!field?.matches?.(WRITABLE_FIELD_SELECTOR) || field.dataset.writingLocked !== "true") return;
@@ -150,28 +245,70 @@ export function observeWritingFields(root = document) {
       unlockField(field);
     }
   };
+
   const onFocusOut = event => {
     const field = event.target;
-    if (field?.matches?.(WRITABLE_FIELD_SELECTOR) && field.dataset.writingLocked === "true") {
-      clearArmedField(field);
+    if (field === activeField) {
+      lockActiveField(field, { blur: false });
+      return;
+    }
+    if (field === armedField) clearArmedField(field);
+  };
+
+  const onInput = event => {
+    const field = event.target;
+    if (field === activeField && field.dataset.writingActive === "true" && !field.readOnly) {
+      scheduleIdleLock(field);
     }
   };
+
+  const onCompositionStart = event => {
+    const field = event.target;
+    if (field === activeField && field.dataset.writingActive === "true" && !field.readOnly) {
+      scheduleIdleLock(field);
+    }
+  };
+
   root.addEventListener("pointerdown", onPointerDown, true);
   root.addEventListener("keydown", onKeyDown, true);
   root.addEventListener("focusout", onFocusOut, true);
+  root.addEventListener("input", onInput, true);
+  root.addEventListener("compositionstart", onCompositionStart, true);
 
+  const observerRoot = root.body || root;
   const observer = new MutationObserver(records => {
     for (const record of records) {
+      for (const node of record.removedNodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        if (armedField && (node === armedField || node.contains?.(armedField))) {
+          clearArmedField(armedField);
+        }
+        if (activeField && (node === activeField || node.contains?.(activeField))) {
+          clearIdleTimer();
+          delete activeField.dataset.writingActive;
+          activeField = null;
+        }
+      }
       for (const node of record.addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) applyWritingExamples(node);
       }
     }
   });
-  observer.observe(root.body || root, { childList: true, subtree: true });
+  observer.observe(observerRoot, { childList: true, subtree: true });
+
   return () => {
+    disposed = true;
     observer.disconnect();
+    clearArmedTimer();
+    clearIdleTimer();
     root.removeEventListener("pointerdown", onPointerDown, true);
     root.removeEventListener("keydown", onKeyDown, true);
     root.removeEventListener("focusout", onFocusOut, true);
+    root.removeEventListener("input", onInput, true);
+    root.removeEventListener("compositionstart", onCompositionStart, true);
+
+    if (armedField) clearArmedField(armedField);
+    if (activeField) lockActiveField(activeField);
+    activeField = null;
   };
 }

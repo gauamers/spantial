@@ -135,3 +135,106 @@ test("every workspace form across all 15 modules exposes working choices and cal
     }
   }
 });
+
+
+test("the first tap expires after three seconds and restores the original button state", async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="calendar"]').click();
+  await page.locator('[data-workspace-add="workspace.schoolCalendarItems"]').click();
+
+  const form = page.locator("#workspace-form");
+  const title = form.locator('input[name="title"]');
+  const originalPlaceholder = await title.getAttribute("placeholder");
+  await title.click();
+  await expect(title).toHaveAttribute("data-writing-armed", "true");
+  await expect(title).toHaveAttribute("placeholder", "Toque novamente para escrever");
+
+  await page.clock.fastForward(2999);
+  await expect(title).toHaveAttribute("data-writing-armed", "true");
+  await page.clock.fastForward(2);
+  await expect(title).not.toHaveAttribute("data-writing-armed", "true");
+  await expect(title).toHaveAttribute("data-writing-locked", "true");
+  await expect(title).toHaveJSProperty("readOnly", true);
+  await expect(title).toHaveAttribute("placeholder", originalPlaceholder);
+});
+
+test("an unlocked field relocks after twenty seconds without writing", async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
+
+  const form = page.locator("#workspace-form");
+  const company = form.locator('input[name="company"]');
+  await company.click();
+  await company.click();
+  await expect(company).toBeFocused();
+  await expect(company).toHaveJSProperty("readOnly", false);
+
+  await page.clock.fastForward(19999);
+  await expect(company).toHaveJSProperty("readOnly", false);
+  await page.clock.fastForward(2);
+  await expect(company).toHaveJSProperty("readOnly", true);
+  await expect(company).toHaveAttribute("data-writing-locked", "true");
+  await expect(company).not.toHaveAttribute("data-writing-active", "true");
+  await expect(company).not.toBeFocused();
+});
+
+test("typing refreshes the inactivity timer instead of interrupting active writing", async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
+
+  const company = page.locator('#workspace-form input[name="company"]');
+  await company.click();
+  await company.click();
+  await page.clock.fastForward(15000);
+  await company.fill("Mercado Central");
+  await page.clock.fastForward(15000);
+  await expect(company).toHaveJSProperty("readOnly", false);
+  await expect(company).toHaveValue("Mercado Central");
+  await page.clock.fastForward(5001);
+  await expect(company).toHaveJSProperty("readOnly", true);
+  await expect(company).toHaveAttribute("data-writing-locked", "true");
+  await expect(company).toHaveValue("Mercado Central");
+});
+
+test("rapid field switching never leaves stale fields permanently unlocked or armed", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
+
+  const form = page.locator("#workspace-form");
+  const company = form.locator('input[name="company"]');
+  const role = form.locator('input[name="role"]');
+
+  await company.click();
+  await expect(company).toHaveAttribute("data-writing-armed", "true");
+  await role.click();
+  await expect(company).toHaveAttribute("data-writing-locked", "true");
+  await expect(company).not.toHaveAttribute("data-writing-armed", "true");
+  await expect(role).toHaveAttribute("data-writing-armed", "true");
+
+  await role.click();
+  await expect(role).toHaveJSProperty("readOnly", false);
+  await company.click();
+  await expect(role).toHaveJSProperty("readOnly", true);
+  await expect(role).toHaveAttribute("data-writing-locked", "true");
+  await expect(company).toHaveAttribute("data-writing-armed", "true");
+
+  await company.click();
+  await expect(company).toHaveJSProperty("readOnly", false);
+  await page.locator("#workspace-close").click();
+  await expect(form).toHaveCount(0);
+  await page.waitForTimeout(25);
+});
