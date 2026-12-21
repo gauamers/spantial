@@ -14,7 +14,7 @@ test("field definitions reject duplicate identifiers and unsupported types", () 
   ]), /não suportado/);
 });
 
-test("select and multiselect definitions require distinct, usable options", () => {
+test("single-choice select definitions require distinct, usable options", () => {
   assert.throws(() => validateFieldDefinitions([
     { key: "kind", label: "Tipo", type: "select" }
   ]), /opções definidas/);
@@ -47,12 +47,10 @@ test("select values are constrained while unchanged legacy values remain editabl
   assert.equal(normalizeFieldValue(field, "legacy", { existingValue: "legacy" }), "legacy");
 });
 
-test("multiselect rejects unknown and duplicate values while retaining unchanged legacy selections", () => {
-  const field = { key: "tags", label: "Classificações", type: "multiselect", options: [["one", "Um"], ["two", "Dois"]] };
-  assert.deepEqual(normalizeFieldValue(field, ["one", "two"]), ["one", "two"]);
-  assert.throws(() => normalizeFieldValue(field, ["one", "one"]), /repetidas/);
-  assert.throws(() => normalizeFieldValue(field, ["other"]), /desconhecida/);
-  assert.deepEqual(normalizeFieldValue(field, ["legacy"], { existingValue: ["legacy"] }), ["legacy"]);
+test("multi-select definitions are rejected so operational choices remain singular", () => {
+  assert.throws(() => validateFieldDefinitions([
+    { key: "tags", label: "Classificações", type: "multiselect", options: [["one", "Um"], ["two", "Dois"]] }
+  ]), /não suportado/);
 });
 
 test("form normalization maps each field once and retains checkbox false", () => {
