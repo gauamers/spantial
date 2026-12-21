@@ -275,7 +275,7 @@ test("workspace records can be created, edited and deleted with an audit trail",
   await fillField(page.locator('#workspace-form [name="name"]'), "Teste de queda de renda");
   await fillField(page.locator('#workspace-form [name="incomePercent"]'), "-25");
   await fillField(page.locator('#workspace-form [name="expensePercent"]'), "8");
-  await fillField(page.locator('#workspace-form [name="horizonMonths"]'), "6");
+  await chooseCustomSelect(page.locator("#workspace-form"), '[name="horizonMonths"]', "6");
   await page.locator('#workspace-form button[type="submit"]').click();
   await expect(scenarios.locator(".workspace-record")).toContainText("Teste de queda de renda");
 
@@ -370,8 +370,8 @@ test("credit card installment plan reserves capacity and creates pending instalm
  await page.locator('[data-add="credit-assets"]').click();
  await fillField(page.locator('#record-form [name="name"]'), "Cartão principal");
  await fillField(page.locator('#record-form [name="limit"]'), "10000");
- await fillField(page.locator('#record-form [name="closingDay"]'), "20");
- await fillField(page.locator('#record-form [name="dueDay"]'), "5");
+ await chooseCustomSelect(page.locator("#record-form"), '[name="closingDay"]', "20");
+ await chooseCustomSelect(page.locator("#record-form"), '[name="dueDay"]', "5");
  await page.locator('#record-form .primary-button').click();
  await page.locator("[data-installment-card]").click();
  await fillField(page.locator('#installment-form [name="description"]'), "Computador");
