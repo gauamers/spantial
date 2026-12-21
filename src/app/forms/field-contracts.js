@@ -123,6 +123,9 @@ export function normalizeFieldValue(originalField, rawValue, options = {}) {
     case "number":
       value = String(raw).trim() === "" ? null : Number(raw);
       if (value !== null && !Number.isFinite(value)) throw fieldError(field, "precisa conter um número válido.");
+      if (value !== null && field.step === 1 && !Number.isInteger(value)) {
+        throw fieldError(field, "precisa ser um número inteiro.");
+      }
       break;
     case "date":
       value = String(raw).trim();
