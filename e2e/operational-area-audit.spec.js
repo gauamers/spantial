@@ -93,7 +93,13 @@ test("all operational forms pass responsive geometry and interaction audits", as
                     right: controlBox.right,
                     width: controlBox.width,
                     height: controlBox.height,
-                    fontSize: Number.parseFloat(getComputedStyle(control).fontSize) || 0
+                    fontSize: Number.parseFloat(getComputedStyle(control).fontSize) || 0,
+                    hasAccessibleName: Boolean(
+                      control.getAttribute("aria-label") ||
+                      control.getAttribute("aria-labelledby") ||
+                      control.labels?.length ||
+                      control.closest("label")
+                    )
                   };
                 })
               };
@@ -162,6 +168,7 @@ test("all operational forms pass responsive geometry and interaction audits", as
               expect(control.left, areaId + "/" + fieldLabel + " control left at " + viewport.name + "/" + textSize).toBeGreaterThanOrEqual(field.left - 1);
               expect(control.right, areaId + "/" + fieldLabel + " control right at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(field.right + 1);
               expect(control.fontSize, areaId + "/" + fieldLabel + " control font at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
+              expect(control.hasAccessibleName, areaId + "/" + fieldLabel + " accessible control name at " + viewport.name + "/" + textSize).toBeTruthy();
             }
           }
           results.push({ areaId, viewport: viewport.name, textSize, geometry });
