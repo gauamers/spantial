@@ -73,7 +73,7 @@ test("default balance reference uses the local calendar date and excludes future
     {id:"past",type:"income",status:"confirmed",amountCents:5000,date:"2026-12-19",accountId:"cash"},
     {id:"today",type:"expense",status:"confirmed",amountCents:1000,date:"2026-12-20",accountId:"cash"},
     {id:"future",type:"income",status:"confirmed",amountCents:90000,date:"2026-12-21",accountId:"cash"}
-  ]);
+  ],"2026-12-20");
   assert.equal(result.cash,14000);
 });
 test("local date formatter follows the supplied Date object's calendar rather than UTC slicing",()=>{
