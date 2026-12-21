@@ -125,7 +125,7 @@ test("stock quantities remain numeric because their possible values are not a fi
   assert.equal(normalizeFieldValue(measured, "1.25"), 1.25);
 });
 
-test("bounded day, usefulness and installment fields become fixed selectors", () => {
+test("calendar days and usefulness are selectors while broad numeric ranges stay inputs", () => {
   assert.equal(resolveFieldControl({ key: "closingDay", label: "Dia de fechamento", type: "number" }).type, "quantity");
   assert.equal(resolveFieldControl({ key: "dueDay", label: "Dia de vencimento", type: "number" }).options.length, 31);
   assert.equal(resolveFieldControl({ key: "usefulness", label: "Utilidade (1 a 5)", type: "number" }).options.length, 5);
@@ -138,8 +138,14 @@ test("bounded day, usefulness and installment fields become fixed selectors", ()
   assert.equal(weeklyHours.type, "number");
   assert.equal(weeklyHours.min, 0);
   assert.equal(weeklyHours.max, 168);
-  assert.equal(resolveFieldControl({ key: "horizonMonths", label: "Horizonte (meses)", type: "number" }).options.length, 5);
-  assert.equal(resolveFieldControl({ key: "monthsCoverage", label: "Meses de cobertura", type: "number" }).options.length, 8);
+  const horizon = resolveFieldControl({ key: "horizonMonths", label: "Horizonte (meses)", type: "number" });
+  assert.equal(horizon.type, "number");
+  assert.equal(horizon.min, 1);
+  assert.equal(horizon.max, 600);
+  const coverage = resolveFieldControl({ key: "monthsCoverage", label: "Meses de cobertura", type: "number" });
+  assert.equal(coverage.type, "number");
+  assert.equal(coverage.min, 1);
+  assert.equal(coverage.max, 600);
   const duration = resolveFieldControl({ key: "durationMonths", label: "Duração (meses)", type: "number" });
   assert.equal(duration.type, "number");
   assert.equal(duration.min, 1);
