@@ -1088,7 +1088,7 @@ test("writing fields require a deliberate second tap and reset after leaving",as
   await expect(field).toBeFocused();
   await field.fill("Despesa de teste");
   await expect(field).toHaveValue("Despesa de teste");
-  const secondField=form.locator('input[name="amount"]');
+  const secondField=form.locator('input[name="amountCents"]');
   await secondField.click();
   await expect(field).not.toBeFocused();
   await expect(field).not.toHaveAttribute("data-writing-armed","true");
