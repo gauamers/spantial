@@ -22,7 +22,7 @@ Em `src/app/forms/field-contracts.js`:
 - chaves de campo obrigatórias, únicas e seguras;
 - labels não vazias;
 - tipos suportados e tipos booleanos coerentes;
-- opções de select/multiselect com valores e labels, sem duplicados;
+- opções de select de escolha única com valores e labels, sem duplicados;
 - normalização específica de checkbox, multiselect, select, money, number, date, month, time e texto;
 - números finitos, datas de calendário válidas, meses e horas no formato aceite;
 - limites `min`/`max` quando declarados;
