@@ -19,7 +19,7 @@ Tipos aceites: `text`, `textarea`, `money`, `number`, `date`, `month`, `time`, `
 - Campo numérico vazio torna-se `null`; money opcional vazio mantém zero cêntimos segundo o comportamento anterior.
 - Datas são verificadas como datas ISO de calendário, não apenas por expressão regular.
 - Month e time usam formatos validados.
-- Select e multiselect restringem novos valores às opções declaradas, mas permitem editar sem alteração uma opção legada não presente no catálogo actual.
+- Select restringe novos valores a uma única opção declarada, mas permite editar sem alteração uma opção legada não presente no catálogo actual.
 - Checkbox conserva `false` como valor válido.
 
 ## Envio e persistência
