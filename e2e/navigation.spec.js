@@ -345,6 +345,30 @@ test("recurrence batch generation creates pending occurrences only once", async 
  await expect(page.locator("#recurrence-generation-result")).toContainText("ocorrência(s) pendente(s)");
 });
 
+test("income source fields reuse the registered income-source catalogue", async ({ page }) => {
+ await page.goto("/");
+ await page.locator("#menu-toggle").click();
+ await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+ await page.locator('[data-add="income-work"]').click();
+ const sourceForm=page.locator("#record-form");
+ await fillField(sourceForm.locator('[name="name"]'),"Salário");
+ await chooseCustomSelect(sourceForm,'[name="kind"]',"employment");
+ await chooseCustomSelect(sourceForm,'[name="frequency"]',"monthly");
+ await fillField(sourceForm.locator('[name="expectedAmount"]'),"1800");
+ await chooseCustomSelect(sourceForm,'[name="expectedDay"]',"5");
+ await sourceForm.locator('button[type="submit"]').click();
+
+ await page.locator("#menu-toggle").click();
+ await page.locator('#command-content .command-module-card[data-module="occasional-income"]').click();
+ const incomePanel=page.locator('[data-workspace-collection="workspace.oneOffIncome"]');
+ await incomePanel.locator('[data-workspace-add="workspace.oneOffIncome"]').click();
+ const form=page.locator("#workspace-form");
+ await expect(form.locator('select[name="source"]')).toHaveCount(1);
+ await chooseCustomSelect(form,'[name="source"]',"Salário");
+ await form.locator('button[type="submit"]').click();
+ await expect(incomePanel.locator(".workspace-record")).toContainText("Salário");
+});
+
 test("shopping stock purchase writes a ledger expense and price history", async ({ page }) => {
  await page.goto("/");
  await page.locator("#menu-toggle").click();
