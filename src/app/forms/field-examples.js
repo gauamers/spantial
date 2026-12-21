@@ -89,6 +89,12 @@ export function observeWritingFields(root = document) {
 
   // First pointer tap arms the field without focusing it. The next tap may
   // focus it and summon the mobile keyboard. Keyboard users retain Tab access.
+  let armedField = null;
+  const clearArmedField = field => {
+    if (!field) return;
+    delete field.dataset.writingArmed;
+    if (armedField === field) armedField = null;
+  };
   const onPointerDown = event => {
     const label = event.target.closest?.("label");
     const labelledField = label?.htmlFor
@@ -96,17 +102,26 @@ export function observeWritingFields(root = document) {
       : label?.querySelector?.(WRITABLE_FIELD_SELECTOR);
     const field = event.target.closest?.(WRITABLE_FIELD_SELECTOR)
       || (labelledField?.matches?.(WRITABLE_FIELD_SELECTOR) ? labelledField : null);
+    if (armedField && armedField !== field) clearArmedField(armedField);
     if (!field || field.readOnly || field.disabled || field.dataset.calendarReady === "true" ||
         field.classList.contains("custom-date-display") || field.closest(".custom-date-field")) return;
-    if (document.activeElement === field || field.dataset.writingArmed === "true") return;
+    if (document.activeElement === field) {
+      clearArmedField(field);
+      return;
+    }
+    if (field.dataset.writingArmed === "true") {
+      if (armedField === field) armedField = null;
+      return;
+    }
     const previouslyActive = document.activeElement;
     if (previouslyActive?.matches?.(WRITABLE_FIELD_SELECTOR)) previouslyActive.blur();
     event.preventDefault();
     field.dataset.writingArmed = "true";
+    armedField = field;
   };
   const onFocusOut = event => {
     const field = event.target;
-    if (field?.matches?.(WRITABLE_FIELD_SELECTOR)) delete field.dataset.writingArmed;
+    if (field?.matches?.(WRITABLE_FIELD_SELECTOR)) clearArmedField(field);
   };
   root.addEventListener("pointerdown", onPointerDown, true);
   root.addEventListener("focusout", onFocusOut, true);
