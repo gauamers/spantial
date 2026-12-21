@@ -25,7 +25,7 @@ export function validateFieldDefinitions(fields) {
     if (!SUPPORTED_FIELD_TYPES.has(field.type ?? "text")) {
       throw new TypeError("Tipo de campo não suportado em " + field.key + ": " + field.type + ".");
     }
-    if (field.type === "textarea" &&
+    if (["text", "textarea", "email", "tel", "url"].includes(field.type ?? "text") &&
         /(?:observaç(?:ão|ões)|observations?|notes?|anotaç(?:ão|ões))/i.test(field.label + " " + field.key)) {
       throw new TypeError("Campos livres de observações não são suportados: " + field.label + ".");
     }
