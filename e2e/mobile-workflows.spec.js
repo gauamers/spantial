@@ -8,10 +8,24 @@ import { test, expect } from "@playwright/test";
 
 async function fillCustomDate(scope, selector, isoDate) {
   const hidden=scope.locator(selector);
+  const wrapper=hidden.locator("xpath=..");
+  const display=wrapper.locator(".custom-date-display");
+  const popup=wrapper.locator(".custom-calendar:not(.custom-month-calendar)");
   const [year,month,day]=isoDate.split("-");
-  const display=hidden.locator("xpath=..").locator(".custom-date-display");
-  await display.fill(day+"/"+month+"/"+year);
-  await display.dispatchEvent("change");
+  await display.click();
+  await expect(popup).toBeVisible();
+
+  const currentFirst=await popup.locator("[data-date]").first().getAttribute("data-date");
+  let cursor=new Date(currentFirst.slice(0,7)+"-01T00:00:00Z");
+  const target=new Date(year+"-"+month+"-01T00:00:00Z");
+  let steps=(target.getUTCFullYear()-cursor.getUTCFullYear())*12+
+    target.getUTCMonth()-cursor.getUTCMonth();
+  while(steps!==0){
+    const direction=steps>0?1:-1;
+    await popup.locator('[data-calendar-step="'+direction+'"]').click();
+    steps-=direction;
+  }
+  await popup.locator('[data-date="'+isoDate+'"]').click();
   await expect(hidden).toHaveValue(isoDate);
 }
 

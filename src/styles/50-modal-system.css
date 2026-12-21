@@ -206,3 +206,32 @@
     transition: none;
   }
 }
+
+.sp-modal-dialog.workspace-dialog .custom-date-display {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #212121, #181818);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sp-modal-dialog.workspace-dialog .custom-date-display[aria-invalid="true"],
+.sp-modal-dialog.workspace-dialog .custom-date-field.is-invalid .custom-date-display {
+  border-color: var(--red);
+}
+.sp-modal-dialog.workspace-dialog .custom-date-error {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 5px;
+  color: var(--red);
+  font-size: calc(.82rem * var(--spatial-text-scale));
+  line-height: 1.4;
+}
+.sp-modal-dialog.workspace-dialog .custom-date-error[hidden] { display: none; }

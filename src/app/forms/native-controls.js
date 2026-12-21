@@ -52,52 +52,120 @@ export function enhanceDateInputs(root=document){
   wrapper.className="custom-date-field";
   input.parentNode.insertBefore(wrapper,input);
   wrapper.append(input);
-  const display=document.createElement("input");
+
   const wasRequired=input.required;
-  display.type="text";display.className="custom-date-display";
+  const display=document.createElement("button");
+  display.type="button";
+  display.className="custom-date-display";
   display.id=input.id?input.id+"-display":"custom-date-display-"+Math.random().toString(36).slice(2);
-  display.placeholder="Selecionar data";display.setAttribute("aria-label","Data seleccionada");
+  display.setAttribute("aria-label","Escolher data");
+  if(wasRequired)display.setAttribute("aria-required","true");
+
   const dateLabel=input.id?document.querySelector('label[for="'+CSS.escape(input.id)+'"]'):input.closest("label");
   if(dateLabel){
    if(!dateLabel.id)dateLabel.id=display.id+"-label";
    dateLabel.htmlFor=display.id;
    display.setAttribute("aria-labelledby",dateLabel.id);
   }
-  display.required=wasRequired;display.autocomplete="off";
+
   const trigger=document.createElement("button");
-  trigger.type="button";trigger.className="custom-date-trigger";trigger.setAttribute("aria-label","Abrir calendário");trigger.innerHTML='<span aria-hidden="true">▦</span>';
-  const popup=document.createElement("div");popup.className="custom-calendar";popup.hidden=true;
-  const sync=()=>{display.value=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"";display.setCustomValidity(wasRequired&&!input.value?"Seleccione uma data.":"");};
-  input.type="hidden";input.required=false;input.tabIndex=-1;input.setAttribute("aria-hidden","true");
-  wrapper.append(display,trigger,popup);sync();
-  let shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);
+  trigger.type="button";
+  trigger.className="custom-date-trigger";
+  trigger.setAttribute("aria-label","Abrir calendário");
+  trigger.setAttribute("aria-expanded","false");
+  trigger.innerHTML='<span aria-hidden="true">▦</span>';
+
+  const popup=document.createElement("div");
+  popup.className="custom-calendar";
+  popup.hidden=true;
+  const error=document.createElement("span");
+  error.className="custom-date-error";
+  error.setAttribute("role","alert");
+  error.textContent="Escolha uma data para continuar.";
+  error.hidden=true;
+
+  const sync=()=>{
+   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("pt-BR"):"Selecionar data";
+   const invalid=attempted&&wasRequired&&!input.value;
+   wrapper.classList.toggle("is-invalid",invalid);
+   display.setAttribute("aria-invalid",String(invalid));
+   error.hidden=!invalid;
+  };
+  input.type="hidden";
+  input.required=false;
+  input.tabIndex=-1;
+  input.setAttribute("aria-hidden","true");
+  wrapper.append(display,trigger,popup,error);
+  let attempted=false;
+  sync();
+
+  let shown=new Date(input.value?input.value+"T12:00:00":Date.now());
+  shown.setDate(1);
   const paint=()=>{
    const year=shown.getFullYear(),month=shown.getMonth();
    const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
-   const today=new Date();const selected=input.value;
+   const today=new Date(),selected=input.value;
    const cells=Array.from({length:offset},()=>'<span class="calendar-blank"></span>');
    for(let day=1;day<=days;day++){
     const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
     const cls=[key===selected?"is-selected":"",year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?"is-today":""].filter(Boolean).join(" ");
-    cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+'</button>');
+    cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+"</button>");
    }
    popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Mês anterior">‹</button><strong>'+shown.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Hoje</button><button type="button" data-calendar-clear>Limpar</button></div>';
   };
-  const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popup.hidden=false;trigger.setAttribute("aria-expanded","true");};
-  trigger.addEventListener("click",()=>popup.hidden?open():(popup.hidden=true,trigger.setAttribute("aria-expanded","false")));
+  const open=()=>{
+   shown=new Date(input.value?input.value+"T12:00:00":Date.now());
+   shown.setDate(1);
+   paint();
+   popup.hidden=false;
+   trigger.setAttribute("aria-expanded","true");
+  };
+  const close=()=>{
+   popup.hidden=true;
+   trigger.setAttribute("aria-expanded","false");
+  };
+  trigger.addEventListener("click",()=>popup.hidden?open():close());
   display.addEventListener("click",open);
   popup.addEventListener("click",event=>{
    const step=event.target.closest("[data-calendar-step]");
    if(step){shown.setMonth(shown.getMonth()+Number(step.dataset.calendarStep));paint();return;}
    const day=event.target.closest("[data-date]");
-   if(day){input.value=day.dataset.date;sync();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;trigger.setAttribute("aria-expanded","false");return;}
-   if(event.target.closest("[data-calendar-today]")){const d=new Date();input.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;trigger.setAttribute("aria-expanded","false");return;}
-   if(event.target.closest("[data-calendar-clear]")){input.value="";sync();input.dispatchEvent(new Event("change",{bubbles:true}));popup.hidden=true;trigger.setAttribute("aria-expanded","false");}
+   if(day){
+    input.value=day.dataset.date;
+    sync();
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    close();
+    display.focus({preventScroll:true});
+    return;
+   }
+   if(event.target.closest("[data-calendar-today]")){
+    const d=new Date();
+    input.value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    sync();
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    close();
+    display.focus({preventScroll:true});
+    return;
+   }
+   if(event.target.closest("[data-calendar-clear]")){
+    input.value="";
+    sync();
+    input.dispatchEvent(new Event("change",{bubbles:true}));
+    close();
+    display.focus({preventScroll:true});
+   }
   });
   input.addEventListener("change",sync);
   const form=input.closest("form");
-  display.addEventListener("change",()=>{const match=display.value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(match){const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]);const candidate=new Date(year,month-1,day);if(candidate.getFullYear()===year&&candidate.getMonth()===month-1&&candidate.getDate()===day){input.value=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");sync();return;}}if(display.value.trim()){display.setCustomValidity("Use o formato DD/MM/AAAA ou escolha uma data no calendário.");}});
-  if(form)form.addEventListener("submit",event=>{sync();if(wasRequired&&!input.value){event.preventDefault();display.focus();display.reportValidity();}},true);
+  if(form&&wasRequired)form.addEventListener("submit",event=>{
+   attempted=true;
+   sync();
+   if(!input.value){
+    event.preventDefault();
+    display.focus({preventScroll:true});
+   }
+  },true);
  });
 }
 
