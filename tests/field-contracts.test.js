@@ -145,3 +145,16 @@ test("week number and predefined break duration use finite numeric selectors", (
     key: "breakMinutes", label: "Intervalo em minutos", type: "number"
   }), "27"), /quantidade disponível/);
 });
+
+
+test("discrete stock units use count selectors while mass and volume retain fractional inputs", () => {
+  const quantity = { key: "quantity", label: "Quantidade disponível", type: "number" };
+  const unit = { key: "unit", label: "Unidade", type: "text" };
+  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "unit" }).type, "quantity");
+  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "pack" }).type, "quantity");
+  assert.equal(resolveFieldControl(quantity, { hasUnit: true, unitValue: "kg" }).type, "number");
+
+  assert.equal(normalizeFormData([quantity, unit], { quantity: "12", unit: "unit" }, { toCents }).quantity, 12);
+  assert.equal(normalizeFormData([quantity, unit], { quantity: "1.25", unit: "kg" }, { toCents }).quantity, 1.25);
+  assert.throws(() => normalizeFormData([quantity, unit], { quantity: "1.25", unit: "unit" }, { toCents }), /quantidade inteira/);
+});
