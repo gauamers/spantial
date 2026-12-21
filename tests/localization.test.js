@@ -32,3 +32,14 @@ test("dynamic and common workspace descriptions are translated", () => {
 test("unknown text is left intact rather than mistranslated", () => {
   assert.equal(translateUiText("Some user-entered note"), "Some user-entered note");
 });
+
+
+test("less common interface labels also use Canadian English", () => {
+  assert.equal(translateUiText("Planos de protecção"), "Protection plans");
+  assert.equal(translateUiText("Orçamentos"), "Budgets");
+  assert.equal(translateUiText("Recorrências"), "Recurring entries");
+  assert.equal(translateUiText("Cartões"), "Cards");
+  assert.equal(translateUiText("Seleccionar opção"), "Choose an option");
+  assert.equal(translateUiText("Recuperação necessária"), "Recovery required");
+  assert.equal(translateUiText("Percurso completo, secção a secção e campo a campo."), "A complete walkthrough, section by section and field by field.");
+});
