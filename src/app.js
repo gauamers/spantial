@@ -1003,7 +1003,7 @@ function openWorkspaceForm(collection,recordId=null){
   const isWorkspace=collection.startsWith("workspace."),key=isWorkspace?collection.slice(10):collection;
   const list=isWorkspace?(state.financialWorkspace[key]??[]):(state[key]??[]);
   const nextList=list.filter(record=>record.id!==recordId);
-  const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList]}:{...state,[key]:nextList};
+  const nextState=isWorkspace?{...state,financialWorkspace:{...state.financialWorkspace,[key]:nextList}}:{...state,[key]:nextList};
   state=appendAudit(nextState,"workspace-record-deleted",collection,recordId,{title:item.name??item.title??item.course??item.provider??""});
   mounted.close();save();render();
  };
