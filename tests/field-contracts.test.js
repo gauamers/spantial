@@ -120,6 +120,7 @@ test("bounded day, usefulness and installment fields become fixed selectors", ()
   assert.equal(resolveFieldControl({ key: "dueDay", label: "Dia de vencimento", type: "number" }).options.length, 31);
   assert.equal(resolveFieldControl({ key: "usefulness", label: "Utilidade (1 a 5)", type: "number" }).options.length, 5);
   assert.equal(resolveFieldControl({ key: "installments", label: "Número de parcelas", type: "number" }).type, "quantity");
+  assert.equal(resolveFieldControl({ key: "hoursPerWeek", label: "Horas por semana", type: "number" }).options.length, 60);
 });
 
 test("category and parent fields are selector-backed and reject new freeform values", () => {
@@ -177,4 +178,14 @@ test("subcategory parent values are selected from the saved category catalogue",
     "livre",
     { parentOptions: [["home", "Casa"], ["food", "Alimentação"]] }
   ), /opções disponíveis/);
+});
+
+
+test("stock minimum accepts zero while ordinary item quantity starts at one", () => {
+  const minimum = resolveFieldControl({ key: "minimumQuantity", label: "Nível mínimo", type: "number" });
+  const quantity = resolveFieldControl({ key: "quantity", label: "Quantidade", type: "number" });
+  assert.equal(normalizeFieldValue(minimum, "0"), 0);
+  assert.equal(normalizeFieldValue(minimum, "50"), 50);
+  assert.throws(() => normalizeFieldValue(minimum, "51"), /quantidade disponível/);
+  assert.throws(() => normalizeFieldValue(quantity, "0"), /quantidade disponível/);
 });
