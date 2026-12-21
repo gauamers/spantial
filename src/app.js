@@ -1231,6 +1231,7 @@ function renderGlobalSettings(){
 }
 
 function render(){
+ document.body.classList.toggle("learning-mode",learningOpen);
  if(learningOpen){
   $("#page-title").textContent=commandTutorial?"Tutorial guiado":"Centro de aprendizagem";
   $("#page-subtitle").textContent=commandTutorial
