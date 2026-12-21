@@ -81,7 +81,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, fieldKey: field.key ?? null, issue: "required-is-not-boolean" });
       }
       const options = Array.isArray(field.options) ? field.options : [];
-      if (["select", "multiselect"].includes(type) && !options.length) {
+      if (type === "select" && !options.length) {
         invalidFieldDefinitions.push({ areaId: id, fieldIndex, fieldKey: field.key ?? null, issue: "select-without-options" });
       }
       if (options.length) {
