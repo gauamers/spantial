@@ -75,7 +75,7 @@ const MONTH_SPAN_OPTIONS = Object.freeze(
   })
 );
 
-const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory", "parent"]);
+const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory"]);
 const DISCRETE_UNIT_KEYS = new Set(["unit", "pack", "box", "pair", "dozen", "bottle", "can", "bag", "roll", "sheet", "portion"]);
 
 export function resolveFieldControl(field, context = {}) {
@@ -86,6 +86,10 @@ export function resolveFieldControl(field, context = {}) {
 
   if (key === "unit") {
     return { ...field, type: "select", options: MEASUREMENT_UNIT_OPTIONS };
+  }
+
+  if (key === "parent" && Array.isArray(context.parentOptions)) {
+    return { ...field, type: "select", options: context.parentOptions };
   }
 
   if (CATEGORY_KEYS.has(key) && currentType === "text") {
