@@ -7,7 +7,7 @@ import { goalProgress } from "../domain/credit/advanced-finance.js";
 
 import { WORKSPACE_PANELS } from "./workspace-panels.js";
 import { TRANSACTION_CATEGORIES } from "../domain/finance-catalog.js";
-import { resolveFieldControl } from "./forms/field-catalogs.js";
+import { nameOptionsFrom, resolveFieldControl } from "./forms/field-catalogs.js";
 export { WORKSPACE_PANELS };
 
 function getCollection(state, key) {
@@ -184,10 +184,19 @@ function esc(value) {
   })[char]);
 }
 
-function displayValue(record, originalField, allFields = []) {
-  const field = resolveFieldControl(originalField, {
-    hasUnit: allFields.some(item => item?.key === "unit")
-  });
+function workspaceChoiceContext(state, allFields = [], record = {}) {
+  const workspace = state?.financialWorkspace ?? {};
+  return {
+    hasUnit: allFields.some(item => item?.key === "unit"),
+    unitValue: record.unit,
+    parentOptions: nameOptionsFrom((workspace.categories ?? []).filter(item => item.id !== record.id)),
+    productOptions: nameOptionsFrom(workspace.marketProducts ?? []),
+    incomeSourceOptions: nameOptionsFrom(state?.incomeSources ?? [])
+  };
+}
+
+function displayValue(record, originalField, allFields = [], state = {}) {
+  const field = resolveFieldControl(originalField, workspaceChoiceContext(state, allFields, record));
   const value = record[field.key];
   if (value === undefined || value === null || value === "") return "";
   if (field.type === "money") return money(value);
@@ -199,10 +208,8 @@ function displayValue(record, originalField, allFields = []) {
   return String(value);
 }
 
-function renderEditorField(originalField, record = {}, allFields = []) {
-  const field = resolveFieldControl(originalField, {
-    hasUnit: allFields.some(item => item?.key === "unit")
-  });
+function renderEditorField(originalField, record = {}, allFields = [], state = {}) {
+  const field = resolveFieldControl(originalField, workspaceChoiceContext(state, allFields, record));
   const value = record[field.key] ?? "";
   const required = field.required ? " required" : "";
   const id = "ws-" + field.key;
@@ -250,9 +257,9 @@ function renderPanel(state, spec) {
   const rows = safeItems.map(record => {
     const recordId = record.id ?? "";
     const mainField = spec.fields.find(field => ["name","title","course","company","service","provider"].includes(field.key)) ?? spec.fields[0];
-    const title = displayValue(record, mainField, spec.fields) || "Registo sem título";
+    const title = displayValue(record, mainField, spec.fields, state) || "Registo sem título";
     const details = spec.fields.filter(field => field.key !== mainField.key)
-      .map(field => displayValue(record, field, spec.fields) ? '<span><b>' + esc(field.label) + ':</b> ' + esc(displayValue(record, field, spec.fields)) + "</span>" : "")
+      .map(field => displayValue(record, field, spec.fields, state) ? '<span><b>' + esc(field.label) + ':</b> ' + esc(displayValue(record, field, spec.fields)) + "</span>" : "")
       .filter(Boolean).slice(0,4).join("");
     const utilityPaymentAction = spec.collection === "utilityBills" && record.status !== "rolled-over"
       ? '<button type="button" class="secondary-button" data-utility-pay="' + esc(recordId) + '">Registar pagamento</button>' : "";
@@ -261,9 +268,9 @@ function renderPanel(state, spec) {
       : '<small class="workspace-legacy-note">Registo importado sem ID: edição protegida até à reconciliação.</small>';
     return '<article class="workspace-record"><div class="workspace-record-top"><strong>' + esc(title) + "</strong>" + controls + '</div><div class="workspace-record-details">' + details + "</div></article>";
   }).join("");
-  const hasUnit=spec.fields.some(item=>item?.key==="unit");
+  const previewContext=workspaceChoiceContext(state,spec.fields);
   const previewFields=spec.fields.slice(0,4).map(field=>{
-    const type=resolveFieldControl(field,{hasUnit}).type;
+    const type=resolveFieldControl(field,previewContext).type;
     const icon=type==="money"?"R$":type==="date"||type==="month"?"◷":type==="checkbox"?"✓":["select","quantity","category"].includes(type)?"⌄":type==="textarea"?"≡":"Aa";
     return '<span class="workspace-preview-field"><i aria-hidden="true">'+icon+'</i>'+esc(field.label)+'</span>';
   }).join("");
