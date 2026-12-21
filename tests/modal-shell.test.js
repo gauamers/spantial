@@ -18,7 +18,7 @@ test("renders a semantic, content-sized dialog shell", () => {
   });
 
   assert.match(markup, /class="sp-modal-backdrop"/);
-  assert.match(markup, /class="sp-modal-dialog workspace-dialog"/);
+  assert.match(markup, /class="sp-modal-dialog dialog workspace-dialog"/);
   assert.match(markup, /role="dialog"/);
   assert.match(markup, /aria-modal="true"/);
   assert.match(markup, /aria-labelledby="workspace-title"/);

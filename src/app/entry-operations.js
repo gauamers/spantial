@@ -18,6 +18,7 @@ function openForm(kind){
   state = getState();
   const descriptor=descriptors[kind];
   if(!descriptor)return;
+  const d=descriptor;
   const returnFocus=document.activeElement;
   const density=descriptor.fields.length<=4?"compact":descriptor.fields.length<=8?"standard":"wide";
   const markup=renderModalShell({
