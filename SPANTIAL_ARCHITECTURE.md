@@ -62,7 +62,7 @@ O comando `npm run check` executa verificação sintáctica, análise estática 
 
 ## CSS
 
-A folha foi dividida em sete folhas de conteúdo, mais o ponto de entrada `src/styles.css`. A divisão preserva a ordem original de importação. O total medido permanece em 1.574 ocorrências `!important`; não houve remoção em massa. Ver `SPANTIAL_CSS_AUDIT.md` e o inventário PostCSS gerado no CI.
+A folha foi dividida em sete folhas de conteúdo, mais o ponto de entrada `src/styles.css`. A divisão preserva a ordem original de importação. O total medido permanece em 1.555 ocorrências `!important`; não houve remoção em massa. Ver `SPANTIAL_CSS_AUDIT.md` e o inventário PostCSS gerado no CI.
 
 ## Estado
 
