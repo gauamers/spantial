@@ -1,3 +1,4 @@
+import { renderModalShell } from "./modal-shell.js";
 export function createWorkspaceFormController(dependencies) {
   const {
     root = document,
@@ -74,17 +75,33 @@ export function createWorkspaceFormController(dependencies) {
     const returnFocus = root.activeElement;
     const heading = record ? "Editar registo" : "Novo registo";
 
-    view.insertAdjacentHTML("afterbegin",
-      '<div class="modal-backdrop" id="workspace-modal"><form class="dialog workspace-dialog" id="workspace-form" role="dialog" aria-modal="true" aria-labelledby="workspace-form-title" aria-describedby="workspace-form-description">' +
-      '<div class="panel-head"><div><h2 id="workspace-form-title">' + heading +
-      '</h2><p class="muted" id="workspace-form-description">' + escapeHTML(spec.title) +
-      '</p></div><button type="button" class="icon-button" id="workspace-close" aria-label="Fechar formulário">×</button></div>' +
-      '<div class="workspace-form-grid">' + spec.fields.map(field => workspaceField(field, record ?? {})).join("") +
-      '</div><p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p>' +
-      '<div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden><p>Existem alterações ainda não guardadas.</p>' +
-      '<div class="action-row"><button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button>' +
-      '<button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button></div></div>' +
-      '<button type="submit" class="primary-button block">Guardar registo</button></form></div>');
+    const density = spec.fields.length <= 4 ? "compact" :
+      spec.fields.length <= 8 ? "standard" : "wide";
+    const modalMarkup = renderModalShell({
+      backdropId: "workspace-modal",
+      dialogId: "workspace-form",
+      title: heading,
+      titleId: "workspace-form-title",
+      description: spec.title,
+      descriptionId: "workspace-form-description",
+      dialogTag: "form",
+      dialogClass: "workspace-dialog",
+      density,
+      body: '<div class="workspace-form-grid">' +
+        spec.fields.map(field => workspaceField(field, record ?? {})).join("") +
+      "</div>",
+      footer:
+        '<p class="form-error" id="workspace-error" role="alert" aria-live="polite"></p>' +
+        '<div class="workspace-discard-confirm" id="workspace-discard-confirm" hidden>' +
+          '<p>Existem alterações ainda não guardadas.</p>' +
+          '<div class="action-row">' +
+            '<button type="button" class="secondary-button" id="workspace-keep-editing">Continuar a editar</button>' +
+            '<button type="button" class="danger-button" id="workspace-discard-changes">Descartar alterações</button>' +
+          "</div>" +
+        "</div>" +
+        '<button type="submit" class="primary-button block">Guardar registo</button>'
+    });
+    view.insertAdjacentHTML("afterbegin", modalMarkup);
 
     const modal = $("#workspace-modal"), form = $("#workspace-form"), discard = $("#workspace-discard-confirm");
     const initialValues = () => spec.fields.map(field => {
@@ -175,13 +192,23 @@ export function createWorkspaceFormController(dependencies) {
     const item = getWorkspaceItems(currentState, collection).find(record => record.id === recordId);
     if (!item) return;
     const returnFocus = root.activeElement;
-    view.insertAdjacentHTML("afterbegin",
-      '<div class="modal-backdrop" id="workspace-delete-modal"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-delete-title" tabindex="-1">' +
-      '<div class="panel-head"><h2 id="workspace-delete-title">Excluir registo?</h2>' +
-      '<button type="button" class="icon-button" id="workspace-delete-close" aria-label="Fechar confirmação">×</button></div>' +
-      '<p>O registo de <b>' + escapeHTML(spec.title) + '</b> será removido desta área. A acção ficará no histórico de auditoria.</p>' +
-      '<div class="action-row"><button class="secondary-button" type="button" id="workspace-delete-cancel">Cancelar</button>' +
-      '<button class="danger-button" type="button" id="workspace-delete-confirm">Excluir definitivamente</button></div></section></div>');
+    const deleteMarkup = renderModalShell({
+      backdropId: "workspace-delete-modal",
+      dialogId: "workspace-delete-dialog",
+      title: "Excluir registo?",
+      titleId: "workspace-delete-title",
+      dialogTag: "section",
+      dialogClass: "workspace-delete-dialog",
+      density: "compact",
+      body: '<p>O registo de <b>' + escapeHTML(spec.title) +
+        '</b> será removido desta área. A acção ficará no histórico de auditoria.</p>',
+      footer:
+        '<div class="action-row">' +
+          '<button class="secondary-button" type="button" id="workspace-delete-cancel">Cancelar</button>' +
+          '<button class="danger-button" type="button" id="workspace-delete-confirm">Excluir definitivamente</button>' +
+        "</div>"
+    });
+    view.insertAdjacentHTML("afterbegin", deleteMarkup);
 
     const modal = $("#workspace-delete-modal");
     let onKeydown = null;
@@ -190,7 +217,7 @@ export function createWorkspaceFormController(dependencies) {
       modal.remove();
       returnFocus?.focus?.({ preventScroll: true });
     };
-    $("#workspace-delete-close").onclick = close;
+    $("[data-modal-close]", modal).onclick = close;
     $("#workspace-delete-cancel").onclick = close;
     $("#workspace-delete-confirm").onclick = () => {
       if (onKeydown) root.removeEventListener("keydown", onKeydown);
@@ -219,7 +246,7 @@ export function createWorkspaceFormController(dependencies) {
       }
     };
     root.addEventListener("keydown", onKeydown);
-    modal.querySelector("#workspace-delete-close").focus({ preventScroll: true });
+    modal.querySelector("[data-modal-close]").focus({ preventScroll: true });
   }
 
   return { openWorkspaceForm, openWorkspaceDelete };

@@ -4,7 +4,7 @@ export function observeModalPageLock(root = document) {
   let snapshot = null;
 
   function sync() {
-    const hasModal = Boolean(root.querySelector(".modal-backdrop"));
+    const hasModal = Boolean(root.querySelector(".modal-backdrop, .sp-modal-backdrop"));
 
     if (hasModal && !snapshot) {
       const scrollY = root.defaultView?.scrollY || root.defaultView?.pageYOffset || 0;
