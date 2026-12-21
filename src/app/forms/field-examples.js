@@ -93,6 +93,8 @@ export function observeWritingFields(root = document) {
     const field = event.target.closest?.(WRITABLE_FIELD_SELECTOR);
     if (!field || field.readOnly || field.disabled || field.dataset.calendarReady === "true") return;
     if (document.activeElement === field || field.dataset.writingArmed === "true") return;
+    const previouslyActive = document.activeElement;
+    if (previouslyActive?.matches?.(WRITABLE_FIELD_SELECTOR)) previouslyActive.blur();
     event.preventDefault();
     field.dataset.writingArmed = "true";
   };
