@@ -37,12 +37,13 @@ export function createWorkspaceFormController(dependencies) {
         "</select>";
     } else if (field.type === "select") {
       const options = field.options ?? [];
-      const known = options.some(option => String(option[0]) === String(value));
+      const selectedValue = Array.isArray(value) ? (value.length === 1 ? value[0] : "") : value;
+      const known = options.some(option => String(option[0]) === String(selectedValue));
       control = '<select id="' + id + '" name="' + field.key + '"' + required +
-        '><option value="">Seleccionar</option>' +
-        (!known && value ? '<option value="' + escapeHTML(value) + '" selected>Valor anterior: ' + escapeHTML(value) + "</option>" : "") +
+        '><option value="">Seleccionar uma opção</option>' +
+        (!known && selectedValue ? '<option value="' + escapeHTML(selectedValue) + '" selected>Valor anterior: ' + escapeHTML(selectedValue) + "</option>" : "") +
         options.map(option => '<option value="' + escapeHTML(option[0]) + '"' +
-          (String(value) === String(option[0]) ? " selected" : "") + ">" + escapeHTML(option[1]) + "</option>").join("") +
+          (String(selectedValue) === String(option[0]) ? " selected" : "") + ">" + escapeHTML(option[1]) + "</option>").join("") +
         "</select>";
     } else if (field.type === "multiselect") {
       const selected = new Set(Array.isArray(value) ? value : []);
