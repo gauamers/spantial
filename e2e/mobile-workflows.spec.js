@@ -60,7 +60,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   await fillField(meterDialog.locator('[name="meterId"]'), "contador-casa");
   await fillField(meterDialog.locator('[name="readingValue"]'), "125");
   await fillCustomDate(page, meterDialog, '[name="readingDate"]', "2026-12-16");
-  await fillField(meterDialog.locator('[name="unit"]'), "m³");
+  await chooseCustomSelect(meterDialog, '[name="unit"]', "m³");
   await meterDialog.locator("button.primary-button").click();
   await expect(page.locator("#view")).toContainText("Leituras e reconciliação de consumo");
 
