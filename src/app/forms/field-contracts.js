@@ -153,7 +153,7 @@ export function normalizeFieldValue(originalField, rawValue, options = {}) {
 export function normalizeFormData(fields, rawValues, options = {}) {
   validateFieldDefinitions(fields);
   const result = {};
-  const context = { hasUnit: fields.some(field => field?.key === "unit") };
+  const context = { hasUnit: fields.some(field => field?.key === "unit"), unitValue: rawValues.unit };
   for (const field of fields) {
     const resolved = resolveFieldControl(field, context);
     result[field.key] = normalizeFieldValue(resolved, rawValues[field.key], {
