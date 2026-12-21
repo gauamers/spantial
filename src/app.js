@@ -424,6 +424,7 @@ function enhanceDateInputs(root=document){
   };
   const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
   display.addEventListener("click",()=>popover.isOpen?popover.close():open());
+  display.addEventListener("keydown",event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}});
   popup.addEventListener("keydown",event=>{
    if(event.key==="Escape"){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}
   });
@@ -488,7 +489,7 @@ function enhanceSelectInputs(root=document){
   const close=()=>popover.close();
   trigger.addEventListener("click",()=>{if(popover.isOpen){close();return;}open();});
   popup.addEventListener("click",event=>{const option=event.target.closest("[data-value]");if(!option)return;select.value=option.dataset.value;wrapper.classList.remove("is-invalid");select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));sync();close();trigger.focus();});
-  trigger.addEventListener("keydown",event=>{if(event.key==="Escape"){close();return;}if(event.key==="ArrowDown"||event.key==="Enter"||event.key===" "){event.preventDefault();if(popup.hidden)open();popup.querySelector('[role="option"]:not(:disabled)')?.focus();}});
+  trigger.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();trigger.focus({preventScroll:true});return;}if(event.key==="ArrowDown"||event.key==="Enter"||event.key===" "){event.preventDefault();if(popup.hidden)open();popup.querySelector('[role="option"]:not(:disabled)')?.focus();}});
   popup.addEventListener("keydown",event=>{const items=[...popup.querySelectorAll('[role="option"]:not(:disabled)')],index=items.indexOf(document.activeElement);if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();trigger.focus();}else if(event.key==="ArrowDown"){event.preventDefault();items[Math.min(items.length-1,index+1)]?.focus();}else if(event.key==="ArrowUp"){event.preventDefault();(items[Math.max(0,index-1)]||trigger).focus();}else if(event.key==="Enter"||event.key===" "){event.preventDefault();document.activeElement?.click();}});
   select.addEventListener("change",()=>{sync();if(select.value)wrapper.classList.remove("is-invalid");if(!popup.hidden)paint();});
   const form=select.closest("form");if(form&&wasRequired)form.addEventListener("submit",event=>{if(!select.value){event.preventDefault();event.stopImmediatePropagation();wrapper.classList.add("is-invalid");trigger.focus();}},true);
@@ -543,10 +544,11 @@ function enhanceMonthInputs(root=document){
    popup.innerHTML='<div class="calendar-head"><button type="button" data-year="-1" aria-label="Ano anterior">‹</button><strong>'+year+'</strong><button type="button" data-year="1" aria-label="Próximo ano">›</button></div><div class="month-grid">'+names.map((name,index)=>{const value=year+"-"+String(index+1).padStart(2,"0");return '<button type="button" class="calendar-month '+(value===selected?"is-selected":"")+'" data-month="'+value+'">'+name.slice(0,3)+'</button>';}).join("")+'</div><div class="calendar-foot"><button type="button" data-current-month>Mês actual</button></div>';
   };
   const popover=createViewportPopover(display,popup,[display],{matchAnchor:false,minWidth:270,maxWidth:320,maxHeight:350});
+  display.addEventListener("keydown",event=>{if(event.key==="Escape"&&popover.isOpen){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}});
   display.addEventListener("click",()=>{
    if(popover.isOpen){popover.close();return;}
    year=Number((input.value||new Date().toISOString().slice(0,7)).slice(0,4));
-   paint();popover.open();
+   paint();popover.open();popup.querySelector("[data-month]")?.focus({preventScroll:true});
   });
   popup.addEventListener("keydown",event=>{
    if(event.key==="Escape"){event.preventDefault();event.stopPropagation();popover.close();display.focus({preventScroll:true});}
