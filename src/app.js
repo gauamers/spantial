@@ -1149,7 +1149,44 @@ function openWorkspaceForm(collection,recordId=null){
    delete state.result;mounted.close();save();render();
   }catch(error){mounted.dialog.querySelector("#meter-error").textContent=error.message;}
  };
-}function openInventoryBatchForm(){
+
+}
+function inventoryQuantityField(label,name,unit,options={}){
+ const key=name==="minimum"?"minimumQuantity":"quantity";
+ const required=options.required?" required":"";
+ const value=options.value??"";
+ const field=resolveFieldControl({key,label,type:"number"}, {hasUnit:true,unitValue:unit});
+ if(field.type==="quantity"){
+  const hasValue=value!==""&&value!==null&&value!==undefined;
+  const known=field.options.some(option=>String(option[0])===String(value));
+  return '<label data-quantity-field="'+name+'">'+esc(label)+'<select name="'+name+'"'+required+'>'+
+   (options.required?'<option value="">Seleccionar quantidade</option>':"")+
+   (hasValue&&!known?'<option value="'+esc(value)+'" selected>Valor anterior: '+esc(value)+'</option>':"")+
+   field.options.map(([optionValue,optionLabel])=>'<option value="'+esc(optionValue)+'"'+(String(value)===String(optionValue)?" selected":"")+'>'+esc(optionLabel)+'</option>').join("")+
+   '</select></label>';
+ }
+ return '<label data-quantity-field="'+name+'">'+esc(label)+'<input name="'+name+'" type="number" min="'+(name==="minimum"?"0":"0.001")+'" step="any"'+(value!==""?' value="'+esc(value)+'"':"")+(options.required?" required":"")+'></label>';
+}
+function bindInventoryUnitQuantities(form,products,fields){
+ const productInput=form.elements.namedItem("productId");
+ if(!productInput)return;
+ productInput.addEventListener("change",()=>{
+  const product=products.find(item=>item.id===productInput.value);
+  if(!product)return;
+  for(const field of fields){
+   const wrapper=form.querySelector('[data-quantity-field="'+field.name+'"]');
+   const input=form.elements.namedItem(field.name);
+   if(!wrapper||!input)continue;
+   const markup=inventoryQuantityField(field.label,field.name,product.unit??"unit",{
+    required:field.required,
+    value:input.value
+   });
+   wrapper.insertAdjacentHTML("beforebegin",markup);
+   wrapper.remove();
+  }
+ });
+}
+function openInventoryBatchForm(){
  const products=state.financialWorkspace?.marketProducts??[];
  const accounts=state.accounts.filter(item=>item.type!=="credit");
  if(!products.length||!accounts.length){notify("Cadastre um produto e uma conta de pagamento antes de receber lotes.");return;}
@@ -1163,7 +1200,7 @@ function openWorkspaceForm(collection,recordId=null){
   '<label>Data de validade<input name="expiryDate" type="date" required></label>'+
   '<label>Custo unitário (R$)<input name="unitCost" type="number" min="0" step="0.01" required></label>'+
   '<label>Loja<input name="store"></label>'+
-  '<label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label>'+
+  inventoryQuantityField("Stock mínimo","minimum",products[0]?.unit??"unit",{value:"0"})+
   '<label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>';
  const mounted=mountModalShell({
   backdropId:"batch-modal",dialogId:"batch-form",closeId:"batch-close",
@@ -1190,7 +1227,7 @@ function openWorkspaceForm(collection,recordId=null){
   backdropId:"consume-modal",dialogId:"consume-form",closeId:"consume-close",
   title:"Consumir inventário",titleId:"consume-heading",
   dialogTag:"form",dialogClass:"inventory-consumption-dialog",density:"compact",
-  body:modalFields('<label>Produto<select name="productId">'+options+'</select></label><label>Quantidade a consumir<input name="quantity" type="number" min="0.001" step="any" required></label><label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  body:modalFields('<label>Produto<select name="productId">'+options+'</select></label>"+inventoryQuantityField("Quantidade a consumir","quantity",products[0]?.unit??"unit",{required:true})+"<label><label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
   footer:'<p class="form-error" id="consume-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Consumir pelo lote mais próximo da validade</button>'
  });
  mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=consumeInventoryFEFO(state,{productId:v.productId,quantity:Number(v.quantity),date:v.date});delete state.result;mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#consume-error").textContent=error.message;}};
@@ -1217,7 +1254,7 @@ function openWorkspaceForm(collection,recordId=null){
  const purchase=movement==="purchase";
  const fields=
   '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
-  '<label>Quantidade<input name="quantity" type="number" min="0.001" step="any" required></label>'+
+  inventoryQuantityField("Quantidade","quantity",products[0]?.unit??"unit",{required:true})+
   '<label>Stock mínimo<input name="minimum" type="number" min="0" step="any" value="0"></label>'+
   '<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
   (purchase?'<label>Preço unitário (R$)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Loja<input name="store"></label><label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>':"");
