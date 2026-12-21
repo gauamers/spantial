@@ -41,7 +41,7 @@ test("all operational forms pass responsive geometry and interaction audits", as
         await expect(form.locator(".sp-modal-close")).toBeFocused();
 
         const fieldAudit = await form.locator(".workspace-field").evaluateAll(nodes => nodes.map(node => {
-          const label = node.querySelector(":scope > label");
+          const label = node.matches("label") ? node : node.querySelector(":scope > label");
           const controls = [...node.querySelectorAll("input,select,textarea,button")];
           return {
             hasVisibleLabel: Boolean(label?.textContent?.trim() || node.querySelector("legend")?.textContent?.trim()),
@@ -53,8 +53,8 @@ test("all operational forms pass responsive geometry and interaction audits", as
         const ids = fieldAudit.flatMap(item => item.ids);
         expect(new Set(ids).size, "unique field control IDs in " + areaId).toBe(ids.length);
 
-        const noteLabels = await form.locator("textarea").evaluateAll(fields =>
-          fields.map(field => field.closest(".workspace-field")?.querySelector("label")?.textContent || "")
+        const noteLabels = await form.locator(".workspace-field").evaluateAll(fields =>
+          fields.map(field => (field.matches("label") ? field : field.querySelector(":scope > label"))?.textContent || "")
             .filter(label => /observaç|anotaç|notes?/i.test(label))
         );
         expect(noteLabels, "no generic notes fields in " + areaId).toEqual([]);
@@ -86,7 +86,9 @@ test("all operational forms pass responsive geometry and interaction audits", as
               documentScrollWidth: document.documentElement.scrollWidth,
               documentClientWidth: document.documentElement.clientWidth,
               outsideFields,
-              backdropOverflowY: getComputedStyle(backdrop).overflowY
+              backdropOverflowY: getComputedStyle(backdrop).overflowY,
+              dialogMaxHeight: getComputedStyle(dialog).maxHeight,
+              dialogOverflowY: getComputedStyle(dialog).overflowY
             };
           });
           expect(geometry.width, areaId + " modal width at " + viewport.name + "/" + textSize).toBeGreaterThan(0);
@@ -98,6 +100,8 @@ test("all operational forms pass responsive geometry and interaction audits", as
           expect(geometry.documentScrollWidth, areaId + " document horizontal overflow at " + viewport.name + "/" + textSize).toBeLessThanOrEqual(geometry.documentClientWidth + 1);
           expect(geometry.outsideFields, areaId + " fields outside dialog at " + viewport.name + "/" + textSize).toBe(0);
           expect(geometry.backdropOverflowY, areaId + " backdrop vertical scrolling at " + viewport.name + "/" + textSize).toBe("auto");
+          expect(geometry.dialogMaxHeight, areaId + " content-driven height at " + viewport.name + "/" + textSize).toBe("none");
+          expect(geometry.dialogOverflowY, areaId + " no nested dialog scroll at " + viewport.name + "/" + textSize).toBe("visible");
           results.push({ areaId, viewport: viewport.name, textSize, geometry });
         }
 
