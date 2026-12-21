@@ -6,35 +6,36 @@ import {
   WRITING_IDLE_TIMEOUT_MS
 } from "../src/app/forms/field-examples.js";
 
-test("examples are selected by semantic field labels", () => {
-  assert.equal(exampleForField("Nome da conta", { type: "text" }), "Ex.: Conta principal");
-  assert.equal(exampleForField("Descrição", { type: "text" }), "Ex.: Compra de supermercado");
-  assert.equal(exampleForField("Empresa", { type: "text" }), "Ex.: Mercado Central");
-  assert.equal(exampleForField("Cargo", { type: "text" }), "Ex.: Operador de caixa");
+test("examples are chosen from the meaning of each field", () => {
+  assert.equal(exampleForField("Account name", { type: "text" }), "e.g. Everyday chequing account");
+  assert.equal(exampleForField("Description", { type: "text" }), "e.g. Set this amount aside for next month's bills.");
+  assert.equal(exampleForField("Company", { type: "text" }), "e.g. North Shore Market");
+  assert.equal(exampleForField("Role", { type: "text" }), "e.g. Retail sales associate");
+  assert.equal(exampleForField("Plan or profile", { type: "text", name: "name" }), "e.g. Monthly essentials plan");
+  assert.equal(exampleForField("Limit name", { type: "text", name: "limitName" }), "e.g. Coffee and takeout cap");
 });
 
-test("examples respect native input types", () => {
-  assert.equal(exampleForField("Contacto", { type: "email" }), "Ex.: nome@exemplo.com");
-  assert.equal(exampleForField("Telefone", { type: "tel" }), "Ex.: (84) 99999-9999");
-  assert.equal(exampleForField("Site", { type: "url" }), "Ex.: https://exemplo.com");
-  assert.equal(exampleForField("Campo livre", { type: "search" }), "Pesquisar...");
+test("examples respect native input types and Canadian conventions", () => {
+  assert.equal(exampleForField("Contact", { type: "email" }), "e.g. alex.morgan@example.ca");
+  assert.equal(exampleForField("Phone", { type: "tel" }), "e.g. (416) 555-0134");
+  assert.equal(exampleForField("Website", { type: "url" }), "e.g. https://example.ca");
+  assert.equal(exampleForField("Search", { type: "search" }), "Search...");
 });
 
 test("numeric examples reflect the field meaning", () => {
-  assert.equal(exampleForField("Taxa de juros", { type: "number" }), "Ex.: 5");
-  assert.equal(exampleForField("Quantidade", { type: "number" }), "Ex.: 2");
-  assert.equal(exampleForField("Ano", { type: "number" }), "Ex.: 2026");
-  assert.equal(exampleForField("Valor", { type: "number" }), "Ex.: 150");
+  assert.equal(exampleForField("Interest rate", { type: "number" }), "e.g. 5");
+  assert.equal(exampleForField("Quantity", { type: "number" }), "e.g. 2");
+  assert.equal(exampleForField("Year", { type: "number" }), "e.g. 2026");
+  assert.equal(exampleForField("Amount", { type: "number" }), "e.g. 150.00");
 });
 
-test("accented labels are normalized before matching", () => {
-  assert.equal(exampleForField("Observações", { type: "text" }), "Ex.: informe um exemplo");
-  assert.equal(exampleForField("Endereço", { type: "text" }), "Ex.: Rua das Flores, 120");
-  assert.equal(exampleForField("Referência", { type: "text" }), "Ex.: Dezembro de 2026");
+test("field identifiers help choose an example when labels are vague", () => {
+  assert.equal(exampleForField("Amount used", { type: "number", name: "currentCents" }), "e.g. 150.00");
+  assert.equal(exampleForField("Custom field", { type: "text", name: "observations" }), "e.g. Set this amount aside for next month's bills.");
 });
 
-test("unknown fields receive a neutral, explicit example", () => {
-  assert.equal(exampleForField("Campo personalizado", { type: "text" }), "Ex.: informe um exemplo");
+test("unknown fields receive a concrete, neutral example rather than an instruction", () => {
+  assert.equal(exampleForField("Custom field", { type: "text" }), "e.g. A short note about this entry");
 });
 
 test("writing guard timing has an explicit, bounded contract", () => {
