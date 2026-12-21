@@ -118,7 +118,7 @@ export function resolveFieldControl(field, context = {}) {
     if (!context.hasUnit || DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""))) {
       return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
     }
-    return field;
+    return { ...field, type: "number", min: key === "minimumQuantity" || /nível mínimo/i.test(label) ? 0 : (field.min ?? 0.001) };
   }
 
   if (key === "usefulness" && /1\s*a\s*5/i.test(label)) {
