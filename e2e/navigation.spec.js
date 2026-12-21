@@ -1047,7 +1047,7 @@ test("adaptive workspace dialogs preserve natural height across narrow, zoomed, 
   await expect(localMenu).toBeVisible();
   const menuBounds=await localMenu.evaluate(element=>{
     const r=element.getBoundingClientRect();
-    return {left:r.left,right:r.right,width:innerWidth,dialogOverflow:getComputedStyle(element.closest(".dialog")).overflowY};
+    return {left:r.left,right:r.right,width:innerWidth,dialogOverflow:getComputedStyle(document.querySelector("#workspace-form")).overflowY};
   });
   expect(menuBounds.left).toBeGreaterThanOrEqual(0);
   expect(menuBounds.right).toBeLessThanOrEqual(menuBounds.width+1);
