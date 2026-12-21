@@ -4,6 +4,16 @@ async function chooseCustomSelect(scope, sourceSelector, value) {
   await field.locator('.custom-select-option[data-value="'+value+'"]').click();
 }
 
+async function fillField(locator, value) {
+  if (await locator.getAttribute("data-writing-locked") === "true") {
+    await locator.click();
+    await expect(locator).toHaveAttribute("data-writing-armed", "true");
+    await locator.click();
+    await expect(locator).not.toHaveAttribute("data-writing-locked", "true");
+  }
+  await fillField(locator, value);
+}
+
 import { test, expect } from "@playwright/test";
 
 async function fillCustomDate(scope, selector, isoDate) {
@@ -47,17 +57,17 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   const meterBounds=await meterDialog.boundingBox();
   expect(meterBounds.width).toBeLessThanOrEqual(390);
   await chooseCustomSelect(meterDialog, '[name="utility"]', "water");
-  await meterDialog.locator('[name="meterId"]').fill("contador-casa");
-  await meterDialog.locator('[name="readingValue"]').fill("125");
+  await fillField(meterDialog.locator('[name="meterId"]'), "contador-casa");
+  await fillField(meterDialog.locator('[name="readingValue"]'), "125");
   await fillCustomDate(meterDialog, '[name="readingDate"]', "2026-12-16");
-  await meterDialog.locator('[name="unit"]').fill("m³");
+  await fillField(meterDialog.locator('[name="unit"]'), "m³");
   await meterDialog.locator("button.primary-button").click();
   await expect(page.locator("#view")).toContainText("Leituras e reconciliação de consumo");
 
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="shopping"]').click();
   await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
-  await page.locator('#workspace-form [name="name"]').fill("Arroz mobile");
+  await fillField(page.locator('#workspace-form [name="name"]'), "Arroz mobile");
   await chooseCustomSelect(page.locator("#workspace-form"), '[name="unit"]', "kg");
   await page.locator('#workspace-form button[type="submit"]').click();
 
@@ -66,11 +76,11 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   await expect(batchDialog).toBeVisible();
   const batchBounds=await batchDialog.boundingBox();
   expect(batchBounds.width).toBeLessThanOrEqual(390);
-  await batchDialog.locator('[name="batchCode"]').fill("LOTE-MOBILE-01");
-  await batchDialog.locator('[name="quantity"]').fill("3");
+  await fillField(batchDialog.locator('[name="batchCode"]'), "LOTE-MOBILE-01");
+  await fillField(batchDialog.locator('[name="quantity"]'), "3");
   await fillCustomDate(batchDialog, '[name="receivedDate"]', "2026-12-16");
   await fillCustomDate(batchDialog, '[name="expiryDate"]', "2027-12-31");
-  await batchDialog.locator('[name="unitCost"]').fill("4.50");
+  await fillField(batchDialog.locator('[name="unitCost"]'), "4.50");
   await chooseCustomSelect(batchDialog, '[name="accountId"]', "cash");
   await batchDialog.locator("button.primary-button").click();
 

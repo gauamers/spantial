@@ -4,6 +4,16 @@ async function chooseCustomSelect(scope, sourceSelector, value) {
   await field.locator('.custom-select-option[data-value="'+value+'"]').click();
 }
 
+async function fillField(locator, value) {
+  if (await locator.getAttribute("data-writing-locked") === "true") {
+    await locator.click();
+    await expect(locator).toHaveAttribute("data-writing-armed", "true");
+    await locator.click();
+    await expect(locator).not.toHaveAttribute("data-writing-locked", "true");
+  }
+  await fillField(locator, value);
+}
+
 import { test, expect } from "@playwright/test";
 import { createEmptyState } from "../src/domain/core/financial-state.js";
 
@@ -262,15 +272,15 @@ test("workspace records can be created, edited and deleted with an audit trail",
 
   const scenarios = page.locator('[data-workspace-collection="workspace.scenarios"]');
   await scenarios.locator('[data-workspace-add="workspace.scenarios"]').click();
-  await page.locator('#workspace-form [name="name"]').fill("Teste de queda de renda");
-  await page.locator('#workspace-form [name="incomePercent"]').fill("-25");
-  await page.locator('#workspace-form [name="expensePercent"]').fill("8");
-  await page.locator('#workspace-form [name="horizonMonths"]').fill("6");
+  await fillField(page.locator('#workspace-form [name="name"]'), "Teste de queda de renda");
+  await fillField(page.locator('#workspace-form [name="incomePercent"]'), "-25");
+  await fillField(page.locator('#workspace-form [name="expensePercent"]'), "8");
+  await fillField(page.locator('#workspace-form [name="horizonMonths"]'), "6");
   await page.locator('#workspace-form button[type="submit"]').click();
   await expect(scenarios.locator(".workspace-record")).toContainText("Teste de queda de renda");
 
   await scenarios.locator('[data-workspace-edit="workspace.scenarios"]').click();
-  await page.locator('#workspace-form [name="name"]').fill("Rendimento reduzido");
+  await fillField(page.locator('#workspace-form [name="name"]'), "Rendimento reduzido");
   await page.locator('#workspace-form button[type="submit"]').click();
   await expect(scenarios.locator(".workspace-record")).toContainText("Rendimento reduzido");
 
@@ -291,32 +301,32 @@ test("project expenses and asset revaluations are available as domain operations
   await page.locator('#command-content .command-module-card[data-module="goals-projects"]').click({force:true});
 
   await page.locator("[data-add-project]").click();
-  await page.locator('#record-form [name="name"]').fill("Reforma da cozinha");
-  await page.locator('#record-form [name="budget"]').fill("500");
+  await fillField(page.locator('#record-form [name="name"]'), "Reforma da cozinha");
+  await fillField(page.locator('#record-form [name="budget"]'), "500");
   await fillCustomDate(page.locator("#record-form"), '[name="startDate"]', "2026-12-01");
   await fillCustomDate(page.locator("#record-form"), '[name="targetDate"]', "2027-02-01");
   await page.locator("#record-form .primary-button").click();
 
   await page.locator("[data-project-expense]").click();
-  await page.locator('#project-expense-form [name="amount"]').fill("75");
+  await fillField(page.locator('#project-expense-form [name="amount"]'), "75");
   await fillCustomDate(page.locator("#project-expense-form"), '[name="date"]', "2026-12-16");
-  await page.locator('#project-expense-form [name="description"]').fill("Materiais iniciais");
+  await fillField(page.locator('#project-expense-form [name="description"]'), "Materiais iniciais");
   await page.locator("#project-expense-form .primary-button").click();
   await expect(page.locator("#view")).toContainText("Consumido: R$ 75,00");
 
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="credit-assets"]').click();
   await page.locator("[data-add-asset]").click();
-  await page.locator('#record-form [name="name"]').fill("Computador");
+  await fillField(page.locator('#record-form [name="name"]'), "Computador");
   await chooseCustomSelect(page.locator("#record-form"), '[name="kind"]', "equipment");
   await fillCustomDate(page.locator("#record-form"), '[name="acquiredAt"]', "2026-11-01");
-  await page.locator('#record-form [name="acquisitionValue"]').fill("2500");
-  await page.locator('#record-form [name="currentValue"]').fill("2500");
+  await fillField(page.locator('#record-form [name="acquisitionValue"]'), "2500");
+  await fillField(page.locator('#record-form [name="currentValue"]'), "2500");
   await chooseCustomSelect(page.locator("#record-form"), '[name="accountId"]', "cash");
   await page.locator("#record-form .primary-button").click();
 
   await page.locator("[data-revalue-asset]").click();
-  await page.locator('#asset-revalue-form [name="value"]').fill("2200");
+  await fillField(page.locator('#asset-revalue-form [name="value"]'), "2200");
   await fillCustomDate(page.locator("#asset-revalue-form"), '[name="date"]', "2026-12-16");
   await page.locator("#asset-revalue-form .primary-button").click();
 
@@ -340,12 +350,12 @@ test("shopping stock purchase writes a ledger expense and price history", async 
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="shopping"]').click();
  await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
- await page.locator('#workspace-form [name="name"]').fill("Arroz");
+ await fillField(page.locator('#workspace-form [name="name"]'), "Arroz");
  await chooseCustomSelect(page.locator("#workspace-form"), '[name="unit"]', "kg");
  await page.locator('#workspace-form button[type="submit"]').click();
  await page.locator("[data-stock-purchase]").click();
- await page.locator('#stock-form [name="quantity"]').fill("2");
- await page.locator('#stock-form [name="price"]').fill("5.50");
+ await fillField(page.locator('#stock-form [name="quantity"]'), "2");
+ await fillField(page.locator('#stock-form [name="price"]'), "5.50");
  await fillCustomDate(page.locator("#stock-form"), '[name="date"]', "2026-12-16");
  await page.locator("#stock-form .primary-button").click();
  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")));
@@ -358,16 +368,16 @@ test("credit card installment plan reserves capacity and creates pending instalm
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="credit-assets"]').click();
  await page.locator('[data-add="credit-assets"]').click();
- await page.locator('#record-form [name="name"]').fill("Cartão principal");
- await page.locator('#record-form [name="limit"]').fill("10000");
- await page.locator('#record-form [name="closingDay"]').fill("20");
- await page.locator('#record-form [name="dueDay"]').fill("5");
+ await fillField(page.locator('#record-form [name="name"]'), "Cartão principal");
+ await fillField(page.locator('#record-form [name="limit"]'), "10000");
+ await fillField(page.locator('#record-form [name="closingDay"]'), "20");
+ await fillField(page.locator('#record-form [name="dueDay"]'), "5");
  await page.locator('#record-form .primary-button').click();
  await page.locator("[data-installment-card]").click();
- await page.locator('#installment-form [name="description"]').fill("Computador");
- await page.locator('#installment-form [name="total"]').fill("300");
- await page.locator('#installment-form [name="count"]').fill("3");
- await page.locator('#installment-form [name="interest"]').fill("1");
+ await fillField(page.locator('#installment-form [name="description"]'), "Computador");
+ await fillField(page.locator('#installment-form [name="total"]'), "300");
+ await fillField(page.locator('#installment-form [name="count"]'), "3");
+ await fillField(page.locator('#installment-form [name="interest"]'), "1");
  await fillCustomDate(page.locator("#installment-form"), '[name="date"]', "2026-12-20");
  await page.locator('#installment-form .primary-button').click();
  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")));
@@ -384,7 +394,7 @@ test("30-option checklist supports selection, persistence, editing and deletion"
   const card=page.locator('[data-workspace-collection="workspace.lifeAdminChecklist"]');
   await card.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
   const form=page.locator("#workspace-form");
-  await form.locator('[name="title"]').fill("Revisão de teste visual");
+  await fillField(form.locator('[name="title"]'), "Revisão de teste visual");
   await chooseCustomSelect(form, '[name="category"]', "housing");
   await expect(form.locator(".workspace-choice")).toHaveCount(30);
   await form.locator('[name="checklistTags"][value="essential"]').check();
@@ -530,7 +540,7 @@ test("operational category editor uses the custom fixed catalogue and persists a
   await chooseCustomSelect(form,'[name="category"]',"groceries");
   await expect(form.locator('[name="category"]')).toHaveValue("groceries");
   await expect(form.locator('[name="category"]').locator("xpath=..").locator(".custom-select-trigger")).toContainText("Supermercado e mercearia");
-  await form.locator('[name="title"]').fill("Teste de categoria controlada");
+  await fillField(form.locator('[name="title"]'), "Teste de categoria controlada");
   await form.locator('[name="date"]').evaluate(input=>{input.value="2026-12-16";input.dispatchEvent(new Event("change",{bubbles:true}));});
   await form.locator('button[type="submit"]').click();
   await expect(card.locator(".workspace-record")).toContainText("Teste de categoria controlada");
@@ -550,7 +560,7 @@ test("global financial profile persists and configures forecast and emergency re
   await chooseCustomSelect(form,'[name="discipline"]',"emergency");
   await chooseCustomSelect(form,'[name="forecastMonths"]',"12");
   await chooseCustomSelect(form,'[name="emergencyMonths"]',"6");
-  await form.locator('[name="referenceNetIncome"]').fill("1800");
+  await fillField(form.locator('[name="referenceNetIncome"]'), "1800");
   await form.locator('button[type="submit"]').click();
   await expect(page.locator("#app-notice")).toContainText("Configuração global actualizada");
   await page.reload();
@@ -907,7 +917,7 @@ test("operational forms protect unsaved work and provide an accessible modal foc
  const form=page.locator("#workspace-form");
  await expect(form).toBeVisible();
  await expect(form).toHaveAttribute("aria-modal","true");
- await form.locator('[name="title"]').fill("Registo que ainda não quero perder");
+ await fillField(form.locator('[name="title"]'), "Registo que ainda não quero perder");
  await form.locator("#workspace-close").click();
  await expect(form.locator("#workspace-discard-confirm")).toBeVisible();
  await form.locator("#workspace-keep-editing").click();
@@ -943,7 +953,7 @@ test("goal withdrawal is a confirmed internal transfer with no duplicate expense
  await expect(form).toBeVisible();
  await expect(form.locator("h2")).toHaveText("Resgatar da meta");
  await chooseCustomSelect(form,'[name="accountId"]',"cash");
- await form.locator('[name="amount"]').fill("100,00");
+ await fillField(form.locator('[name="amount"]'), "100,00");
  await form.locator('button[type="submit"]').click();
  await expect(page.locator("#quick-modal")).toHaveCount(0);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.v1")));
@@ -1128,7 +1138,7 @@ test("writing fields require a deliberate second tap and reset after leaving",as
   await expect(field).toHaveAttribute("data-writing-armed","true");
   await field.click();
   await expect(field).toBeFocused();
-  await field.fill("Despesa de teste");
+  await fillField(field, "Despesa de teste");
   await expect(field).toHaveValue("Despesa de teste");
   const secondField=form.locator('input[name="amountCents"]');
   await secondField.click();
