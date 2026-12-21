@@ -1,0 +1,108 @@
+// Canonical choice lists for values that have a small, stable set of possibilities.
+// Keep stored values machine-readable and labels human-readable.
+export const MEASUREMENT_UNIT_OPTIONS = Object.freeze([
+  ["unit", "Unidade"],
+  ["mg", "Miligrama (mg)"],
+  ["g", "Grama (g)"],
+  ["kg", "Quilograma (kg)"],
+  ["ml", "Mililitro (ml)"],
+  ["l", "Litro (L)"],
+  ["cm", "Centímetro (cm)"],
+  ["m", "Metro (m)"],
+  ["m2", "Metro quadrado (m²)"],
+  ["m3", "Metro cúbico (m³)"],
+  ["kwh", "Quilowatt-hora (kWh)"],
+  ["pack", "Pacote"],
+  ["box", "Caixa"],
+  ["pair", "Par"],
+  ["dozen", "Dúzia"],
+  ["bottle", "Garrafa"],
+  ["can", "Lata"],
+  ["bag", "Saco"],
+  ["roll", "Rolo"],
+  ["sheet", "Folha"],
+  ["portion", "Porção"],
+  ["other", "Outra"]
+]);
+
+export const QUANTITY_OPTIONS = Object.freeze(
+  Array.from({ length: 50 }, (_, index) => {
+    const value = index + 1;
+    return [String(value), String(value)];
+  })
+);
+
+const DAY_OPTIONS = Object.freeze(
+  Array.from({ length: 31 }, (_, index) => {
+    const value = index + 1;
+    return [String(value), String(value)];
+  })
+);
+
+const USEFULNESS_OPTIONS = Object.freeze(
+  Array.from({ length: 5 }, (_, index) => {
+    const value = index + 1;
+    return [String(value), String(value)];
+  })
+);
+
+const INSTALLMENT_OPTIONS = Object.freeze([
+  ...Array.from({ length: 12 }, (_, index) => [String(index + 1), String(index + 1)]),
+  ["15", "15"], ["18", "18"], ["24", "24"], ["30", "30"], ["36", "36"], ["48", "48"]
+]);
+
+const ADVANCE_DAY_OPTIONS = Object.freeze(
+  [0, 1, 2, 3, 5, 7, 10, 14, 15, 21, 30, 45, 60, 90]
+    .map(value => [String(value), value === 0 ? "No próprio dia" : value + (value === 1 ? " dia" : " dias")])
+);
+
+const MONTH_SPAN_OPTIONS = Object.freeze(
+  Array.from({ length: 36 }, (_, index) => {
+    const value = index + 1;
+    return [String(value), value + (value === 1 ? " mês" : " meses")];
+  })
+);
+
+const CATEGORY_KEYS = new Set(["category", "categoryId", "categoryName", "expenseCategory", "parent"]);
+
+export function resolveFieldControl(field) {
+  if (!field || typeof field !== "object" || Array.isArray(field)) return field;
+  const key = String(field.key ?? "");
+  const label = String(field.label ?? "");
+  const currentType = field.type ?? "text";
+
+  if (key === "unit") {
+    return { ...field, type: "select", options: MEASUREMENT_UNIT_OPTIONS };
+  }
+
+  if (CATEGORY_KEYS.has(key) && currentType === "text") {
+    return { ...field, type: "category" };
+  }
+
+  if (["quantity", "minimumQuantity"].includes(key) ||
+      /quantidade disponível|nível mínimo/i.test(label)) {
+    return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
+  }
+
+  if (key === "usefulness" && /1\s*a\s*5/i.test(label)) {
+    return { ...field, type: "select", options: USEFULNESS_OPTIONS };
+  }
+
+  if (["expectedDay", "closingDay", "dueDay"].includes(key)) {
+    return { ...field, type: "select", options: DAY_OPTIONS };
+  }
+
+  if (key === "installments") {
+    return { ...field, type: "select", options: INSTALLMENT_OPTIONS };
+  }
+
+  if (["advanceDays", "noticeDays"].includes(key)) {
+    return { ...field, type: "select", options: ADVANCE_DAY_OPTIONS };
+  }
+
+  if (["monthsCoverage", "horizonMonths", "durationMonths"].includes(key)) {
+    return { ...field, type: "select", options: MONTH_SPAN_OPTIONS };
+  }
+
+  return field;
+}
