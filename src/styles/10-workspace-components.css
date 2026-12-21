@@ -42,10 +42,10 @@ html{scroll-behavior:smooth}body{
   transition:border-color var(--motion-base) var(--motion-ease),
   background-color var(--motion-base) var(--motion-ease),
   box-shadow var(--motion-base) var(--motion-ease),
-  transform var(--motion-fast) var(--motion-ease);
+  transform:none;
 }input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}input:focus,select:focus,textarea:focus{
   border-color:var(--accent);background-color:var(--surface);
-  box-shadow:0 0 0 4px var(--motion-glow);transform:translateY(-1px);outline:none;
+  box-shadow:0 0 0 4px var(--motion-glow);transform:none;outline:none;
 }input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);transition:transform var(--motion-fast) var(--motion-spring)}input[type="checkbox"]:checked,input[type="radio"]:checked{transform:scale(1.12)}.modal-backdrop{animation:backdrop-arrive 220ms ease both;backdrop-filter:blur(5px)}.dialog,.workspace-dialog{
   animation:dialog-arrive 320ms var(--motion-spring) both;
   transform-origin:center;
