@@ -1,5 +1,5 @@
 const VALID_ID = /^[A-Za-z][A-Za-z0-9_:.-]*$/;
-const VALID_CLASS = /^[A-Za-z0-9_-]+(?:\\s+[A-Za-z0-9_-]+)*$/;
+const VALID_CLASS = /^[A-Za-z0-9_-]+(?:\s+[A-Za-z0-9_-]+)*$/;
 const DENSITIES = new Set(["compact", "standard", "wide"]);
 
 function escapeHTML(value) {
