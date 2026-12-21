@@ -25,6 +25,17 @@ export const MEASUREMENT_UNIT_OPTIONS = Object.freeze([
   ["other", "Outra"]
 ]);
 
+const MINIMUM_QUANTITY_OPTIONS = Object.freeze(
+  Array.from({ length: 51 }, (_, value) => [String(value), String(value)])
+);
+
+const HOURS_PER_WEEK_OPTIONS = Object.freeze(
+  Array.from({ length: 60 }, (_, index) => {
+    const value = index + 1;
+    return [String(value), value + (value === 1 ? " hora" : " horas")];
+  })
+);
+
 export const QUANTITY_OPTIONS = Object.freeze(
   Array.from({ length: 50 }, (_, index) => {
     const value = index + 1;
@@ -96,8 +107,14 @@ export function resolveFieldControl(field, context = {}) {
     return { ...field, type: "category" };
   }
 
-  if (["quantity", "minimumQuantity"].includes(key) ||
-      /quantidade disponível|nível mínimo/i.test(label)) {
+  if (key === "minimumQuantity" || /nível mínimo/i.test(label)) {
+    if (!context.hasUnit || DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""))) {
+      return { ...field, type: "quantity", options: MINIMUM_QUANTITY_OPTIONS };
+    }
+    return field;
+  }
+
+  if (key === "quantity" || /quantidade disponível/i.test(label)) {
     if (!context.hasUnit || DISCRETE_UNIT_KEYS.has(String(context.unitValue ?? ""))) {
       return { ...field, type: "quantity", options: QUANTITY_OPTIONS };
     }
@@ -110,6 +127,10 @@ export function resolveFieldControl(field, context = {}) {
 
   if (["expectedDay", "closingDay", "dueDay"].includes(key)) {
     return { ...field, type: "quantity", options: DAY_OPTIONS };
+  }
+
+  if (key === "hoursPerWeek") {
+    return { ...field, type: "quantity", options: HOURS_PER_WEEK_OPTIONS };
   }
 
   if (key === "weekNumber") {
