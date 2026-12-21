@@ -196,3 +196,11 @@ input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:no
 }
 @media(prefers-reduced-motion:reduce){.custom-select-trigger,.custom-select-chevron,.custom-select-menu,input[type="checkbox"],input[type="radio"]{transition:none!important;animation:none!important}
 }.custom-select-error{display:none;margin:5px 3px 0;color:var(--red);font-size:calc((12px) * var(--spatial-text-scale))}.custom-select-field.is-invalid .custom-select-error{display:block}.custom-select-field.is-invalid .custom-select-trigger{border-color:var(--red);box-shadow:0 0 0 3px #acacac18}.custom-select-field.is-invalid .custom-select-trigger:focus-visible{outline-color:var(--red)}
+/* Inputs remain stationary and button-like until deliberate activation. */
+.workspace-field input[data-writing-locked="true"],
+.workspace-field textarea[data-writing-locked="true"] {
+  cursor: pointer;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
