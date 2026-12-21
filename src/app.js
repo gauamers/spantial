@@ -1,5 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
-import { MEASUREMENT_UNIT_OPTIONS, resolveFieldControl } from "./app/forms/field-catalogs.js";
+import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
@@ -937,12 +937,18 @@ function handleLearningModuleInput(event){
 }
 
 
+function workspaceFieldCatalogContext(allFields=[],record={}){
+ const parentOptions=nameOptionsFrom((state.financialWorkspace?.categories??[]).filter(item=>item.id!==record.id));
+ return {
+  hasUnit:allFields.some(item=>item?.key==="unit"),
+  unitValue:record.unit,
+  parentOptions,
+  productOptions:nameOptionsFrom(state.financialWorkspace?.marketProducts??[]),
+  incomeSourceOptions:nameOptionsFrom(state.incomeSources??[])
+ };
+}
 function workspaceField(originalField,record={},allFields=[]){
- const hasUnit=allFields.some(item=>item?.key==="unit");
- const parentOptions=(state.financialWorkspace?.categories??[])
-  .filter(item=>item.name&&item.id!==record.id)
-  .map(item=>[String(item.name),String(item.name)]);
- const field=resolveFieldControl(originalField,{hasUnit,unitValue:record.unit,parentOptions});
+ const field=resolveFieldControl(originalField,workspaceFieldCatalogContext(allFields,record));
  const value=record[field.key]??"";
  const legacyMultiSelection=field.type==="select"&&Array.isArray(value)&&value.length>1;
  const required=field.required||legacyMultiSelection?" required":"";
@@ -1028,22 +1034,22 @@ function openWorkspaceForm(collection,recordId=null){
   event.preventDefault();
   try{
    validateFieldDefinitions(spec.fields);
-   const hasUnit=spec.fields.some(field=>field?.key==="unit");
-   const parentOptions=(state.financialWorkspace?.categories??[])
-    .filter(item=>item.name&&item.id!==record?.id)
-    .map(item=>[String(item.name),String(item.name)]);
+   const fieldContext=workspaceFieldCatalogContext(spec.fields,record??{});
+   fieldContext.unitValue=form.elements.namedItem("unit")?.value;
    const data={};
    for(const originalField of spec.fields){
-    const field=resolveFieldControl(originalField,{hasUnit,unitValue:form.elements.namedItem("unit")?.value,parentOptions});
+    const field=resolveFieldControl(originalField,fieldContext);
     const input=form.elements.namedItem(field.key);if(!input)continue;
     const raw=field.type==="checkbox"?Boolean(input.checked):(input.value??"");
     data[field.key]=normalizeFieldValue(field,raw,{
      toCents,
      transactionCategories:TRANSACTION_CATEGORIES,
-     parentOptions,
+     parentOptions:fieldContext.parentOptions,
+     productOptions:fieldContext.productOptions,
+     incomeSourceOptions:fieldContext.incomeSourceOptions,
      existingValue:record?.[field.key],
-     unitValue:form.elements.namedItem("unit")?.value,
-     hasUnit
+     unitValue:fieldContext.unitValue,
+     hasUnit:fieldContext.hasUnit
     });
    }
    const id=record?.id??crypto.randomUUID();
