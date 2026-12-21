@@ -61,6 +61,9 @@ test("freeform observation and notes fields are rejected", () => {
   assert.throws(() => validateFieldDefinitions([
     { key: "notes", label: "Contexto", type: "textarea" }
   ]), /observações não são suportados/);
+  assert.throws(() => validateFieldDefinitions([
+    { key: "notes", label: "Observações", type: "text" }
+  ]), /observações não são suportados/);
   assert.doesNotThrow(() => validateFieldDefinitions([
     { key: "observationsCount", label: "Quantidade de observações", type: "number" }
   ]));
