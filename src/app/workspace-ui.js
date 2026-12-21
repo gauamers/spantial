@@ -250,7 +250,7 @@ function renderPanel(state, spec) {
     const mainField = spec.fields.find(field => ["name","title","course","company","service","provider"].includes(field.key)) ?? spec.fields[0];
     const title = displayValue(record, mainField, spec.fields) || "Registo sem título";
     const details = spec.fields.filter(field => field.key !== mainField.key)
-      .map(field => displayValue(record, field, spec.fields) ? '<span><b>' + esc(field.label) + ':</b> ' + esc(displayValue(record, field)) + "</span>" : "")
+      .map(field => displayValue(record, field, spec.fields) ? '<span><b>' + esc(field.label) + ':</b> ' + esc(displayValue(record, field, spec.fields)) + "</span>" : "")
       .filter(Boolean).slice(0,4).join("");
     const utilityPaymentAction = spec.collection === "utilityBills" && record.status !== "rolled-over"
       ? '<button type="button" class="secondary-button" data-utility-pay="' + esc(recordId) + '">Registar pagamento</button>' : "";
@@ -259,7 +259,12 @@ function renderPanel(state, spec) {
       : '<small class="workspace-legacy-note">Registo importado sem ID: edição protegida até à reconciliação.</small>';
     return '<article class="workspace-record"><div class="workspace-record-top"><strong>' + esc(title) + "</strong>" + controls + '</div><div class="workspace-record-details">' + details + "</div></article>";
   }).join("");
-  const previewFields=spec.fields.slice(0,4).map(field=>'<span class="workspace-preview-field"><i aria-hidden="true">'+(resolveFieldControl(field,{hasUnit:spec.fields.some(item=>item?.key==="unit")}).type==="money"?"R$":resolveFieldControl(field,{hasUnit:spec.fields.some(item=>item?.key==="unit")}).type==="date"||resolveFieldControl(field,{hasUnit:spec.fields.some(item=>item?.key==="unit")}).type==="month"?"◷":resolveFieldControl(field,{hasUnit:spec.fields.some(item=>item?.key==="unit")}).type==="checkbox"?"✓":["select","quantity","category"].includes(resolveFieldControl(field,{hasUnit:spec.fields.some(item=>item?.key==="unit")}).type)?"⌄":resolveFieldControl(field,{hasUnit:spec.fields.some(item=>item?.key==="unit")}).type==="textarea"?"≡":"Aa")+'</i>'+esc(field.label)+'</span>').join("");
+  const hasUnit=spec.fields.some(item=>item?.key==="unit");
+  const previewFields=spec.fields.slice(0,4).map(field=>{
+    const type=resolveFieldControl(field,{hasUnit}).type;
+    const icon=type==="money"?"R$":type==="date"||type==="month"?"◷":type==="checkbox"?"✓":["select","quantity","category"].includes(type)?"⌄":type==="textarea"?"≡":"Aa";
+    return '<span class="workspace-preview-field"><i aria-hidden="true">'+icon+'</i>'+esc(field.label)+'</span>';
+  }).join("");
   const remaining=spec.fields.length-previewFields.length;
   const preview='<section class="workspace-preview" aria-label="Prévia dos dados desta área"><div class="workspace-preview-visual"><div class="preview-flow"><span>Registar</span><b></b><span>Organizar</span><b></b><span>Acompanhar</span></div></div><div class="workspace-preview-copy"><strong>O que pode registar aqui</strong><p>Esta área organiza '+esc(spec.title.toLocaleLowerCase("pt-BR"))+' através destes dados:</p><div class="workspace-preview-fields">'+previewFields+(remaining>0?'<span class="workspace-preview-more">+'+remaining+' campos</span>':"")+'</div></div></section>';
   return '<section class="workspace-card" data-workspace-collection="' + collection + '">' +
