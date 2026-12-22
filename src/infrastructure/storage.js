@@ -168,7 +168,7 @@ export function loadState(storage, requestedCurrency) {
       const fresh = createEmptyState({ currency });
       fresh.settings.currency = currency;
       fresh.accounts = fresh.accounts.map(account => ({ ...account, currency }));
-      return { state: fresh, status: "new-profile", warning: null, currency };
+      return { state: fresh, status: currency === "BRL" ? "new" : "new-profile", warning: null, currency };
     }
     let parsed;
     try { parsed = JSON.parse(raw); }
@@ -190,7 +190,7 @@ export function loadState(storage, requestedCurrency) {
       storage.setItem(PROFILE_BACKUP_KEY(currency), raw);
       storage.setItem(PROFILE_KEY(currency), canonicalRaw);
     }
-    if (getActiveFinancialCurrency(storage) === currency) storage.setItem(KEY, canonicalRaw);
+    if (getActiveFinancialCurrency(storage) === currency && storage.getItem(KEY) !== canonicalRaw) storage.setItem(KEY, canonicalRaw);
     const wasMigrated = !isLegacyPayload && originalSchemaVersion !== CURRENT_SCHEMA_VERSION;
     return {
       state: migrated,
