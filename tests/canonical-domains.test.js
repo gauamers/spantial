@@ -46,11 +46,11 @@ test("commitment deferral preserves the original obligation and links the deferr
 test("storage distinguishes a genuinely new installation from corrupt data", () => {
   const storage = memoryStorage();
   assert.equal(loadState(storage).status, "new");
-  storage.setItem("financial-power.v1", "{broken");
+  storage.setItem("financial-power.profile.BRL.v1", "{broken");
   const result = loadState(storage);
   assert.equal(result.status, "recovery-required");
   assert.equal(result.state, null);
-  assert.equal(storage.getItem("financial-power.v1"), "{broken");
+  assert.equal(storage.getItem("financial-power.profile.BRL.v1"), "{broken");
 });
 
 test("storage migrates schema v1 only after retaining a raw recovery copy", () => {
