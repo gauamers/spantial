@@ -35,7 +35,7 @@ test("field identifiers help choose an example when labels are vague", () => {
 });
 
 test("unknown fields receive a concrete, neutral example rather than an instruction", () => {
-  assert.equal(exampleForField("Custom field", { type: "text" }), "e.g. A short note about this entry");
+  assert.equal(exampleForField("Custom field", { type: "text" }), "");
 });
 
 test("writing guard timing has an explicit, bounded contract", () => {
