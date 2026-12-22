@@ -182,3 +182,20 @@ test("financial profiles keep BRL and CAD records isolated", () => {
   assert.equal(loadState(storage, "BRL").state.transactions[0].id, "brl-entry");
   assert.throws(() => saveState(brl, storage, "CAD"), /não corresponde ao perfil/i);
 });
+
+
+test("creating CAD from a legacy installation preserves its existing BRL history", () => {
+  const storage = memoryStorage();
+  const legacyBRL = createEmptyState({ currency:"BRL" });
+  legacyBRL.transactions.push({
+    id:"legacy-brl-entry",type:"expense",status:"confirmed",amountCents:9900,
+    date:"2026-12-19",accountId:"cash",paymentMethod:null
+  });
+  storage.setItem("financial-power.v1",JSON.stringify(legacyBRL));
+  setActiveFinancialCurrency("CAD",storage);
+  const cad = loadState(storage,"CAD");
+  assert.equal(cad.status,"new-profile");
+  assert.equal(cad.state.settings.currency,"CAD");
+  assert.equal(cad.state.transactions.length,0);
+  assert.equal(loadState(storage,"BRL").state.transactions[0].id,"legacy-brl-entry");
+});
