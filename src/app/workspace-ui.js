@@ -15,8 +15,10 @@ function getCollection(state, key) {
   return state[key] ?? state.financialWorkspace?.[key] ?? [];
 }
 
+let activeCurrency = "BRL";
+let activeLocale = "en-CA";
 function money(cents) {
-  return formatMoney(cents ?? 0);
+  return formatMoney(cents ?? 0, activeCurrency, activeLocale);
 }
 
 function addCents(total, value) {
@@ -429,6 +431,9 @@ function renderReconciliationTools(state,moduleId,month){
 }
 
 export function renderWorkspace(state, moduleId, month) {
+  activeCurrency = state?.settings?.currency === "CAD" ? "CAD" : "BRL";
+  try { activeLocale = globalThis.localStorage?.getItem("spantial.interface-language.v1") === "pt-BR" ? "pt-BR" : "en-CA"; }
+  catch { activeLocale = "en-CA"; }
   if (!MODULES.some(module => module.id === moduleId)) return "";
   const definitions = MODULE_CONTENT[moduleId];
   const panels = WORKSPACE_PANELS[moduleId] ?? [];
