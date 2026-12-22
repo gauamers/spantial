@@ -81,3 +81,10 @@ test("local date formatter follows the supplied Date object's calendar rather th
   assert.equal(currentLocalISODate(localDate),"2026-01-01");
   assert.throws(()=>currentLocalISODate("2026-01-01"),/Data local/i);
 });
+
+test("currency display follows the selected interface locale", () => {
+  assert.match(formatMoney(123456, "BRL", "en-CA"), /1,234\.56/);
+  assert.match(formatMoney(123456, "BRL", "pt-BR"), /1\.234,56/);
+  assert.match(formatMoney(123456, "CAD", "en-CA"), /1,234\.56/);
+  assert.match(formatMoney(123456, "CAD", "pt-BR"), /1\.234,56/);
+});
