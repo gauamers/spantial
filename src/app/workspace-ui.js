@@ -233,8 +233,9 @@ function renderEditorField(originalField, record = {}, allFields = [], state = {
         (String(value) === String(option[0]) ? " selected" : "") + ">" + esc(option[1]) + "</option>").join("") +
       "</select>";
   } else if (field.type === "checkbox") {
-    return '<label class="workspace-field workspace-field-checkbox"><input id="' + id + '" name="' + field.key + '" type="checkbox" value="true"' +
-      (value ? " checked" : "") + '><span>' + esc(field.label) + '</span></label>';
+    control = '<select id="' + id + '" name="' + field.key + '"' + required + '>' +
+      '<option value="true"' + (value === true ? " selected" : '') + '>Sim</option>' +
+      '<option value="false"' + (value === false ? " selected" : '') + '>Não</option></select>';
   } else if (field.type === "textarea") {
     control = '<textarea id="' + id + '" name="' + field.key + '" rows="3"' + required + ">" + esc(value) + "</textarea>";
   } else {
