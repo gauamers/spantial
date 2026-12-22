@@ -164,3 +164,21 @@ test("storage rejects duplicate IDs in canonical non-ledger collections",()=>{
   state.commitments=[{id:"rent",name:"Aluguel"},{id:"rent",name:"Outro"}];
   assert.throws(()=>validateState(state),/Identificador duplicado em commitments/);
 });
+
+test("financial profiles keep BRL and CAD records isolated", () => {
+  const storage = memoryStorage();
+  const brl = createEmptyState({ currency: "BRL" });
+  brl.transactions.push({ id:"brl-entry", type:"expense", status:"confirmed", amountCents:12500, date:"2026-12-20", accountId:"cash", paymentMethod:null });
+  saveState(brl, storage, "BRL");
+  setActiveFinancialCurrency("CAD", storage);
+  const cadLoaded = loadState(storage, "CAD");
+  assert.equal(cadLoaded.status, "new-profile");
+  assert.equal(cadLoaded.state.settings.currency, "CAD");
+  assert.equal(cadLoaded.state.accounts[0].currency, "CAD");
+  const cad = cadLoaded.state;
+  cad.transactions.push({ id:"cad-entry", type:"expense", status:"confirmed", amountCents:2500, date:"2026-12-20", accountId:"cash", paymentMethod:null });
+  saveState(cad, storage, "CAD");
+  assert.equal(loadState(storage, "CAD").state.transactions[0].id, "cad-entry");
+  assert.equal(loadState(storage, "BRL").state.transactions[0].id, "brl-entry");
+  assert.throws(() => saveState(brl, storage, "CAD"), /não corresponde ao perfil/i);
+});
