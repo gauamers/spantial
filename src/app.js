@@ -1361,6 +1361,16 @@ function render(){
   return;
  }
  view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderEnvironmentSettings()+renderGlobalSettings():"");
+ if(activeCurrency==="CAD"){
+  const walker=document.createTreeWalker(view,NodeFilter.SHOW_TEXT);
+  let textNode;
+  while((textNode=walker.nextNode())) textNode.nodeValue=textNode.nodeValue.replace(/R\\$/g,"CA$").replace(/0,00/g,"0.00");
+  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
+   for(const attribute of ["placeholder","aria-label","title"]){
+    if(element.hasAttribute(attribute)) element.setAttribute(attribute,element.getAttribute(attribute).replace(/R\\$/g,"CA$").replace(/0,00/g,"0.00"));
+   }
+  }
+ }
  wireWorkspaceActions();
  $("#environment-settings-form")?.addEventListener("submit",event=>{
   event.preventDefault();
