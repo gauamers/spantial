@@ -82,15 +82,17 @@ test("every module form definition passes the shared field contract", () => {
   }
 });
 
-test("form normalization maps each field once and retains checkbox false", () => {
+test("form normalization preserves boolean data from the replacement status selector", () => {
   const fields = [
     { key: "name", label: "Nome", type: "text", required: true },
     { key: "active", label: "Activo", type: "checkbox" },
     { key: "budget", label: "Orçamento", type: "money" }
   ];
-  assert.deepEqual(normalizeFormData(fields, { name: " Projeto ", active: false, budget: "12.34" }, { toCents }), {
+  assert.deepEqual(normalizeFormData(fields, { name: " Projeto ", active: "false", budget: "12.34" }, { toCents }), {
     name: "Projeto", active: false, budget: 1234
   });
+  assert.equal(normalizeFieldValue(fields[1], "true"), true);
+  assert.equal(normalizeFieldValue(fields[1], false), false);
 });
 
 
