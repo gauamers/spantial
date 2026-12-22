@@ -637,7 +637,7 @@ test("switching currency opens a separate financial profile while language stays
   await chooseCustomSelect(settings,'[name="language"]',"pt-BR");
   await chooseCustomSelect(settings,'[name="currency"]',"CAD");
   await Promise.all([
-    page.waitForLoadState("domcontentloaded"),
+    page.waitForEvent("load"),
     settings.locator('button[type="submit"]').click()
   ]);
   await expect(page.locator("html")).toHaveAttribute("lang","pt-BR");
@@ -649,7 +649,7 @@ test("switching currency opens a separate financial profile while language stays
   await expect(cadSettings.locator('[name="currency"]')).toHaveValue("CAD");
   await chooseCustomSelect(cadSettings,'[name="currency"]',"BRL");
   await Promise.all([
-    page.waitForLoadState("domcontentloaded"),
+    page.waitForEvent("load"),
     cadSettings.locator('button[type="submit"]').click()
   ]);
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("BRL");
