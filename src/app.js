@@ -412,7 +412,7 @@ function enhanceDateInputs(root=document){
 
   let attempted=false;
   const sync=()=>{
-   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("en-CA"):"Select a date";
+   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString(getInterfaceLanguage()):"Select a date";
    const invalid=attempted&&wasRequired&&!input.value;
    wrapper.classList.toggle("is-invalid",invalid);
    display.setAttribute("aria-invalid",String(invalid));
@@ -433,7 +433,7 @@ function enhanceDateInputs(root=document){
     const cls=[key===selected?"is-selected":"",year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?"is-today":""].filter(Boolean).join(" ");
     cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+"</button>");
    }
-   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong>'+shown.toLocaleDateString("en-CA",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-clear>Clear</button></div>';
+   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong>'+shown.toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-clear>Clear</button></div>';
   };
   const open=()=>{shown=new Date(input.value?input.value+"T12:00:00":Date.now());shown.setDate(1);paint();popover.open();};
   display.addEventListener("click",()=>popover.isOpen?popover.close():open());
@@ -1398,7 +1398,7 @@ function render(){
  $("#export")?.addEventListener("click",()=>{const url=URL.createObjectURL(exportBackup(state));const anchor=document.createElement("a");anchor.href=url;anchor.download="spantial-backup.json";anchor.click();URL.revokeObjectURL(url);});
  $("#import-file")?.addEventListener("change",importFile);
  $("#month-filter").value=month;
- $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("en-CA",{month:"long",year:"numeric"});
+ $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"});
 }
 async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}activeCurrency=restored.settings?.currency==="CAD"?"CAD":"BRL";setActiveFinancialCurrency(activeCurrency);state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
 observeWritingFields();
