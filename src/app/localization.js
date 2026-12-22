@@ -2243,6 +2243,7 @@ const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "Apply and reload": "Aplicar e recarregar",
   "Your settings are already up to date.": "As suas definições já estão actualizadas.",
   "Loading your financial workspace…": "A carregar o seu ambiente financeiro…",
+  "Cash": "Carteira",
   "Keeping your profiles separate.": "A manter os seus perfis separados."
 });
 
