@@ -2228,10 +2228,28 @@ const LAST_UI_TRANSLATIONS = Object.freeze({
   "Valor já alcançado": "Amount reached so far"
 });
 
+
+const ENVIRONMENT_TRANSLATIONS = Object.freeze({
+  "SYSTEM ENVIRONMENT": "AMBIENTE DO SISTEMA",
+  "Language and currency": "Idioma e moeda",
+  "Choose how SPANTIAL looks and which financial environment you want to work in. These settings are independent.": "Escolha o idioma da interface e o ambiente financeiro que pretende utilizar. Estas definições são independentes.",
+  "Interface language": "Idioma da interface",
+  "Financial profile": "Perfil financeiro",
+  "English (Canada)": "Inglês (Canadá)",
+  "Português (Brasil)": "Português (Brasil)",
+  "Brazilian real (BRL)": "Real brasileiro (BRL)",
+  "Canadian dollar (CAD)": "Dólar canadiano (CAD)",
+  "Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.": "Alterar o idioma muda apenas a interface. Alterar a moeda muda para um perfil financeiro separado. Os seus registos nunca são convertidos nem misturados.",
+  "Apply and reload": "Aplicar e recarregar",
+  "Your settings are already up to date.": "As suas definições já estão actualizadas.",
+  "Loading your financial workspace…": "A carregar o seu ambiente financeiro…",
+  "Keeping your profiles separate.": "A manter os seus perfis separados."
+});
+
 const ALL_UI_TRANSLATIONS = Object.freeze({
   ...UI_TRANSLATIONS, ...ADDITIONAL_TRANSLATIONS, ...MORE_TRANSLATIONS,
   ...RUNTIME_TRANSLATIONS, ...DASHBOARD_TRANSLATIONS, ...FINAL_UI_TRANSLATIONS,
-  ...LAST_UI_TRANSLATIONS
+  ...LAST_UI_TRANSLATIONS, ...ENVIRONMENT_TRANSLATIONS
 });
 const ENGLISH_TO_PORTUGUESE = Object.freeze(Object.fromEntries(
   Object.entries(ALL_UI_TRANSLATIONS).map(([portuguese, english]) => [english, portuguese])
@@ -2256,7 +2274,7 @@ export function setInterfaceLanguage(language, root = document, storage) {
 export function translateUiText(value, language = activeInterfaceLanguage) {
   const original = String(value ?? "");
   const normalized = original.trim().replace(/\s+/g, " ");
-  const translated = language === "pt-BR"
+  let translated = language === "pt-BR"
     ? ENGLISH_TO_PORTUGUESE[normalized]
     : ALL_UI_TRANSLATIONS[normalized];
   if (!translated) return original;
