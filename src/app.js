@@ -1361,11 +1361,6 @@ function render(){
   return;
  }
  view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderEnvironmentSettings()+renderGlobalSettings():"");
- const walker=document.createTreeWalker(view,NodeFilter.SHOW_TEXT);
- let textNode;
- while((textNode=walker.nextNode())){
-  if(activeCurrency==="CAD") textNode.nodeValue=textNode.nodeValue.replace(/R\$/g,"CA$");
- }
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute)) continue;
