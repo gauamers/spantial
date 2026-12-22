@@ -45,7 +45,7 @@ function getMonthlyFlowSeries(state, referenceMonth, count = 6) {
       .reduce((sum, item) => addCents(sum, item.amountCents), 0);
     return {
       month: key,
-      label: date.toLocaleDateString("en-CA", { month: "short", timeZone: "UTC" }).replace(".", ""),
+      label: date.toLocaleDateString(activeLocale, { month: "short", timeZone: "UTC" }).replace(".", ""),
       income,
       expense,
       net: addCents(income, -expense)
@@ -401,7 +401,7 @@ function renderReconciliationTools(state,moduleId,month){
  const ws=state.financialWorkspace??{};
  if(moduleId==="intelligence"){
   const report=analyseSeasonalSpending(state.transactions??[],{throughMonth:month,months:36});
-  const rows=report.seasonality.filter(item=>item.samples>0).map(item=>'<div class="budget-meter"><div><strong>'+new Date(Date.UTC(2020,item.monthNumber-1,1)).toLocaleDateString("en-CA",{month:"long",timeZone:"UTC"})+'</strong><b>'+money(item.meanCents)+'</b></div><small>'+item.samples+' ano(s) · '+(item.lower95Cents===null?"intervalo indisponível":money(item.lower95Cents)+" a "+money(item.upper95Cents))+'</small></div>').join("");
+  const rows=report.seasonality.filter(item=>item.samples>0).map(item=>'<div class="budget-meter"><div><strong>'+new Date(Date.UTC(2020,item.monthNumber-1,1)).toLocaleDateString(activeLocale,{month:"long",timeZone:"UTC"})+'</strong><b>'+money(item.meanCents)+'</b></div><small>'+item.samples+' ano(s) · '+(item.lower95Cents===null?"intervalo indisponível":money(item.lower95Cents)+" a "+money(item.upper95Cents))+'</small></div>').join("");
   return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">SAZONALIDADE · 36 MESES</p><h2>Padrões anuais de despesa</h2><p>Médias por mês do calendário. Intervalos aproximados de 95%, apenas descritivos; três observações por mês são o mínimo para exibição.</p></div><span class="workspace-count">'+report.observations+'</span></header>'+(rows?'<div class="budget-meter-list">'+rows+'</div>':'<div class="workspace-empty"><strong>Histórico insuficiente.</strong><span>São necessários registos confirmados ao longo do tempo. Não serão fabricadas tendências.</span></div>')+'<p class="muted">Confiabilidade actual: '+esc(report.confidence)+' · '+esc(report.method)+'</p></section>';
  }
  if(moduleId==="credit-assets"){
