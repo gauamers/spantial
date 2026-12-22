@@ -1,3 +1,4 @@
+import { getInterfaceLanguage } from "../localization.js";
 // Native form controls shared by the app and dynamically mounted workspace dialogs.
 // The custom select dismissal listener is delegated once per document to avoid
 // retaining one document-level closure for every select ever rendered.
@@ -85,7 +86,7 @@ export function enhanceDateInputs(root=document){
   error.hidden=true;
 
   const sync=()=>{
-   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString("en-CA"):"Select a date";
+   display.textContent=input.value?new Date(input.value+"T12:00:00").toLocaleDateString(getInterfaceLanguage()):"Select a date";
    const invalid=attempted&&wasRequired&&!input.value;
    wrapper.classList.toggle("is-invalid",invalid);
    display.setAttribute("aria-invalid",String(invalid));
@@ -111,7 +112,7 @@ export function enhanceDateInputs(root=document){
     const cls=[key===selected?"is-selected":"",year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate()?"is-today":""].filter(Boolean).join(" ");
     cells.push('<button type="button" class="calendar-day '+cls+'" data-date="'+key+'">'+day+"</button>");
    }
-   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong>'+shown.toLocaleDateString("en-CA",{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-clear>Clear</button></div>';
+   popup.innerHTML='<div class="calendar-head"><button type="button" data-calendar-step="-1" aria-label="Previous month">‹</button><strong>'+shown.toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"})+'</strong><button type="button" data-calendar-step="1" aria-label="Next month">›</button></div><div class="calendar-weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div class="calendar-days">'+cells.join("")+'</div><div class="calendar-foot"><button type="button" data-calendar-today>Today</button><button type="button" data-calendar-clear>Clear</button></div>';
   };
   const open=()=>{
    shown=new Date(input.value?input.value+"T12:00:00":Date.now());
