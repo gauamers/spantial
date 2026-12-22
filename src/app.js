@@ -1404,7 +1404,7 @@ function render(){
  $("#month-filter").value=month;
  $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString("en-CA",{month:"long",year:"numeric"});
 }
-async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
+async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}activeCurrency=restored.settings?.currency==="CAD"?"CAD":"BRL";setActiveFinancialCurrency(activeCurrency);state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
 observeWritingFields();
 observeModalPageLock();
 initialiseReadabilityControls();
