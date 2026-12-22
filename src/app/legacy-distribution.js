@@ -46,9 +46,13 @@ function hintOf(item) {
 function amountOf(item) {
   const cents = item.amountCents ?? item.targetCents ?? item.limitCents ??
     item.currentValueCents ?? item.valueCents;
-  return Number.isSafeInteger(cents)
-    ? " · " + (cents / 100).toLocaleString("en-CA", { style:"currency", currency:"BRL" })
-    : "";
+  if (!Number.isSafeInteger(cents)) return "";
+  let currency = "BRL", locale = "en-CA";
+  try {
+    currency = globalThis.localStorage?.getItem("financial-power.active-profile.v1") ?? "BRL";
+    locale = globalThis.localStorage?.getItem("spantial.interface-language.v1") ?? "en-CA";
+  } catch {}
+  return " · " + (cents / 100).toLocaleString(locale, { style:"currency", currency });
 }
 function countOf(state, keys) {
   return keys.reduce((total,key) => total + records(valueFor(state,key)).length, 0);
