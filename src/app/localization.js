@@ -2278,7 +2278,9 @@ export function translateUiText(value, language = activeInterfaceLanguage) {
   let translated = language === "pt-BR"
     ? ENGLISH_TO_PORTUGUESE[normalized]
     : ALL_UI_TRANSLATIONS[normalized];
-  if (!translated) return original;
+  if (!translated) translated = normalized;
+  const currency = (() => { try { return globalThis.localStorage?.getItem("financial-power.active-profile.v1") ?? "BRL"; } catch { return "BRL"; } })();
+  if (currency === "CAD") translated = translated.replace(/R\$/g, "CA$");
   const leading = original.match(/^\s*/)?.[0] ?? "";
   const trailing = original.match(/\s*$/)?.[0] ?? "";
   return leading + translated + trailing;
