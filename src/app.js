@@ -36,7 +36,7 @@ let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
 observeCanadianEnglishUI(document);
 const view=$("#view");
-const money=n=>formatMoney(n,state.settings?.currency ?? activeCurrency);
+const money=n=>formatMoney(n,state.settings?.currency ?? activeCurrency,getInterfaceLanguage());
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let noticeTimer=null;
