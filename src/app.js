@@ -222,7 +222,7 @@ function openForm(kind){
     case "commitment":next=addCommitment(state,{name:values.name,amountCents:cents("amount"),dueDate:values.dueDate,categoryId:values.categoryId,accountId:values.accountId});break;
     case "recurrence":next=addRecurrence(state,{name:values.name,type:values.type,amountCents:cents("amount"),accountId:values.accountId,frequency:values.frequency,startDate:values.startDate});break;
     case "shopping":next=addShoppingList(state,{name:values.name,items:values.itemName?[{name:values.itemName,quantity:Number(values.quantity)||1,estimatedUnitCents:cents("unitPrice")}]:[]});break;
-    case "account":next={...state,accounts:[...state.accounts,createAccount({name:values.name,type:values.type,openingBalanceCents:cents("balance")})]};break;
+    case "account":next={...state,accounts:[...state.accounts,createAccount({name:values.name,type:values.type,openingBalanceCents:cents("balance"),currency:activeCurrency})]};break;
     case "goal":next=addGoal(state,{name:values.name,targetCents:cents("target"),reserveAccountId:values.reserveAccountId,deadline:values.deadline||null});break;
     case "card":next=addCreditCard(state,{name:values.name,issuer:values.issuer,purpose:values.purpose,isPrimary:values.isPrimary==="true",limitCents:cents("limit"),closingDay:Number(values.closingDay),dueDay:Number(values.dueDay),revolvingMonthlyPercent:Number(values.revolvingMonthlyPercent||0),lateFeeCents:cents("lateFee")});break;
     case "asset":next=acquireAsset(state,{name:values.name,kind:values.kind,acquiredAt:values.acquiredAt,acquisitionValueCents:cents("acquisitionValue"),currentValueCents:cents("currentValue"),accountId:values.accountId});break;
