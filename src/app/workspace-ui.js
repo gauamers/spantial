@@ -234,8 +234,8 @@ function renderEditorField(originalField, record = {}, allFields = [], state = {
       "</select>";
   } else if (field.type === "checkbox") {
     control = '<select id="' + id + '" name="' + field.key + '"' + required + '>' +
-      '<option value="true"' + (value === true ? " selected" : '') + '>Sim</option>' +
-      '<option value="false"' + (value === false ? " selected" : '') + '>Não</option></select>';
+      '<option value="true"' + (value === true ? " selected" : '') + '>' + (activeLocale === "pt-BR" ? "Sim" : "Yes") + '</option>' +
+      '<option value="false"' + (value === false ? " selected" : '') + '>' + (activeLocale === "pt-BR" ? "Não" : "No") + '</option></select>';
   } else if (field.type === "textarea") {
     control = '<textarea id="' + id + '" name="' + field.key + '" rows="3"' + required + ">" + esc(value) + "</textarea>";
   } else {
