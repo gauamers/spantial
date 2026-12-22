@@ -71,7 +71,13 @@ export function migrateState(data) {
   if (value.schemaVersion !== CURRENT_SCHEMA_VERSION) {
     throw new Error("Versão de dados não suportada: " + (value.schemaVersion ?? "ausente") + ". O original foi preservado.");
   }
-  return { ...value, financialWorkspace: normalizeFinancialWorkspace(value.financialWorkspace) };
+  const currency = normaliseCurrency(value.settings?.currency ?? "BRL");
+  return {
+    ...value,
+    accounts: value.accounts.map(account => ({ ...account, currency: account.currency ?? currency })),
+    settings: { ...value.settings, currency },
+    financialWorkspace: normalizeFinancialWorkspace(value.financialWorkspace)
+  };
 }
 function validateEntityRecords(collection, label) {
   if (!Array.isArray(collection)) throw new Error("Colecção inválida: " + label);
@@ -98,6 +104,10 @@ export function validateState(data) {
     throw new Error("Estrutura financeira incompatível. Os dados originais foram preservados.");
   }
   validateAccounts(data.accounts);
+  const profileCurrency = normaliseCurrency(data.settings.currency ?? "BRL");
+  if (data.accounts.some(account => account.currency !== profileCurrency)) {
+    throw new Error("Todas as contas devem pertencer ao mesmo perfil monetário.");
+  }
   if (!data.accounts.length) throw new Error("Conta financeira obrigatória: é necessário manter pelo menos uma conta.");
   validateFinancialWorkspace(data.financialWorkspace);
   const accountIds = new Set(data.accounts.map(account => account.id));
