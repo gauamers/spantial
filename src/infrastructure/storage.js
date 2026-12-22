@@ -174,7 +174,7 @@ export function loadState(storage, requestedCurrency) {
     const wasMigrated = !isLegacyPayload && originalSchemaVersion !== CURRENT_SCHEMA_VERSION;
     return {
       state: migrated,
-      status: sourceKey !== PROFILE_KEY(currency) ? (currency === "BRL" && sourceKey !== KEY ? "legacy-imported" : "profile-migrated") : wasMigrated ? "migrated" : "loaded",
+      status: sourceKey === KEY ? (wasMigrated ? "migrated" : "profile-migrated") : sourceKey !== PROFILE_KEY(currency) ? "legacy-imported" : wasMigrated ? "migrated" : "loaded",
       warning: null, sourceKey, currency
     };
   } catch (error) {
