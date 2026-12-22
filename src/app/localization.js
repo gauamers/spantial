@@ -2238,7 +2238,7 @@ const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "Inglês (Canadá)": "English (Canada)",
   "Português (Brasil)": "Português (Brasil)",
   "Real brasileiro (BRL)": "Brazilian real (BRL)",
-  "Dólar canadiano (CAD)": "Canadian dollar (CAD)",
+  "Dólar canadense (CAD)": "Canadian dollar (CAD)",
   "Alterar o idioma muda apenas a interface. Alterar a moeda muda para um perfil financeiro separado. Os seus registos nunca são convertidos nem misturados.": "Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.",
   "Aplicar e recarregar": "Apply and reload",
   "As suas definições já estão actualizadas.": "Your settings are already up to date.",
