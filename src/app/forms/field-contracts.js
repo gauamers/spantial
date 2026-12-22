@@ -86,8 +86,8 @@ export function normalizeFieldValue(originalField, rawValue, options = {}) {
 
   switch (field.type ?? "text") {
     case "checkbox":
-      if (typeof raw !== "boolean") throw fieldError(field, "estado inválido.");
-      value = raw;
+      if (raw !== true && raw !== false && raw !== "true" && raw !== "false") throw fieldError(field, "estado inválido.");
+      value = raw === true || raw === "true";
       break;
     case "select":
     case "category": {
