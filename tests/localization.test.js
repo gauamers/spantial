@@ -43,3 +43,9 @@ test("less common interface labels also use Canadian English", () => {
   assert.equal(translateUiText("Recuperação necessária"), "Recovery required");
   assert.equal(translateUiText("Percurso completo, secção a secção e campo a campo."), "A complete walkthrough, section by section and field by field.");
 });
+
+test("interface language is independent from financial currency", () => {
+  assert.equal(translateUiText("Language and currency", "en-CA"), "Language and currency");
+  assert.equal(translateUiText("Language and currency", "pt-BR"), "Idioma e moeda");
+  assert.equal(translateUiText("Apply and reload", "pt-BR"), "Aplicar e recarregar");
+});
