@@ -655,7 +655,7 @@ test("switching currency opens a separate financial profile while language stays
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("BRL");
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.BRL.v1")));
   expect(stored.transactions.map(tx=>tx.id)).toContain("brl-only-entry");
-  expect(await page.evaluate(()=>localStorage.getItem("financial-power.profile.CAD.v1"))).toBeNull();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.CAD.v1")).transactions)).toHaveLength(0);
 });
 
 test("ledger category choices follow transaction type and hide irrelevant transfer fields", async ({ page }) => {
