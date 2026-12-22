@@ -1,5 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
-import { observeCanadianEnglishUI } from "./app/localization.js";
+import { observeCanadianEnglishUI, getInterfaceLanguage, setInterfaceLanguage } from "./app/localization.js";
 import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
@@ -7,7 +7,7 @@ import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
 import { calculateBalances, summarize } from "./domain/core/ledger.js";
-import { loadState, saveState, exportBackup, restoreBackup, diagnoseState } from "./infrastructure/storage.js";
+import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
@@ -26,16 +26,17 @@ import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, 
 import { applyCardFinanceCharges, rolloverOverdueUtilityBills, recordMeterReading, reconcileUtilityBillToMeter, getCardCycleStatements, receiveInventoryBatch, consumeInventoryFEFO, reverseTransactionWithAudit, editTransactionWithAudit } from "./domain/operations/reconciliation.js";
 
 assertModuleRegistry();
-const loaded=loadState();
+let activeCurrency = getActiveFinancialCurrency();
+const loaded=loadState(undefined, activeCurrency);
 let recoveryBlocked=loaded.status==="recovery-required";
-let state=loaded.state ?? createEmptyState();
+let state=loaded.state ?? createEmptyState({ currency: activeCurrency });
 let active="overview";
 let learningOpen=false;
 let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
 observeCanadianEnglishUI(document);
 const view=$("#view");
-const money=n=>formatMoney(n);
+const money=n=>formatMoney(n,state.settings?.currency ?? activeCurrency);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let noticeTimer=null;
@@ -131,7 +132,7 @@ let lastPersistedSnapshot=JSON.stringify(state);
 function save(){
  if(recoveryBlocked)throw Error("Importe um backup válido antes de voltar a gravar.");
  try{
-  saveState(state);
+  saveState(state, undefined, activeCurrency);
   lastPersistedSnapshot=JSON.stringify(state);
   $("#storage-status").textContent="Salvo neste dispositivo";
   $("#storage-status").removeAttribute("data-error");
@@ -1332,6 +1333,10 @@ function wireWorkspaceActions(){
 
 }
 
+function renderEnvironmentSettings(){
+ const language=getInterfaceLanguage();
+ return '<section class="global-settings environment-settings"><header><p class="eyebrow">SYSTEM ENVIRONMENT</p><h2>Language and currency</h2><p>Choose how SPANTIAL looks and which financial environment you want to work in. These settings are independent.</p></header><form id="environment-settings-form" class="global-settings-grid"><label>Interface language<select name="language"><option value="en-CA"'+(language==="en-CA"?" selected":"")+'>English (Canada)</option><option value="pt-BR"'+(language==="pt-BR"?" selected":"")+'>Português (Brasil)</option></select></label><label>Financial profile<select name="currency"><option value="BRL"'+(activeCurrency==="BRL"?" selected":"")+'>Brazilian real (BRL)</option><option value="CAD"'+(activeCurrency==="CAD"?" selected":"")+'>Canadian dollar (CAD)</option></select></label><div class="global-settings-actions"><p>Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.</p><button class="primary-button" type="submit">Apply and reload</button></div></form></section>';
+}
 function renderGlobalSettings(){
  const settings=readFinancialProfile(state);
  const options=(items,value)=>{const current=settings[value];const defined=current!==undefined&&current!==null&&current!=="";return (defined?"":'<option value="" selected>Não definido</option>')+items.map(([key,label])=>'<option value="'+key+'"'+(String(current??"")===key?" selected":"")+'>'+label+'</option>').join("");};
@@ -1355,8 +1360,26 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderGlobalSettings():"");
+ view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderEnvironmentSettings()+renderGlobalSettings():"");
  wireWorkspaceActions();
+ $("#environment-settings-form")?.addEventListener("submit",event=>{
+  event.preventDefault();
+  const values=Object.fromEntries(new FormData(event.currentTarget).entries());
+  const nextCurrency=values.currency==="CAD"?"CAD":"BRL";
+  const nextLanguage=values.language==="pt-BR"?"pt-BR":"en-CA";
+  if(nextCurrency===activeCurrency&&nextLanguage===getInterfaceLanguage()){
+   notify("Your settings are already up to date.");return;
+  }
+  setInterfaceLanguage(nextLanguage,document);
+  setActiveFinancialCurrency(nextCurrency);
+  const loading=document.createElement("div");
+  loading.id="profile-switch-loading";
+  loading.setAttribute("role","status");
+  loading.setAttribute("aria-live","polite");
+  loading.innerHTML='<div class="profile-loading-spinner"></div><strong>Loading your financial workspace…</strong><span>Keeping your profiles separate.</span>';
+  document.body.append(loading);
+  window.setTimeout(()=>window.location.reload(),180);
+ });
  $("#global-profile-form")?.addEventListener("submit",event=>{event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget).entries());state=updateFinancialProfile(state,values);save();notify("Configuração global actualizada.");render();});
  view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add));
  view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
