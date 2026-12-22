@@ -144,17 +144,29 @@ export function loadState(storage, requestedCurrency) {
     const currency = normaliseCurrency(requestedCurrency ?? getActiveFinancialCurrency(storage));
     let raw = storage.getItem(PROFILE_KEY(currency));
     let sourceKey = PROFILE_KEY(currency);
+    let compatibilityMirrorSafe = true;
     if (raw === null) {
       const compatibilityRaw = storage.getItem(KEY);
       if (compatibilityRaw !== null) {
         try {
           const compatibilityState = JSON.parse(compatibilityRaw);
-          if (!compatibilityState.settings?.currency || compatibilityState.settings.currency === currency) {
+          const compatibilityCurrency = normaliseCurrency(compatibilityState.settings?.currency ?? "BRL");
+          if (compatibilityCurrency === currency) {
             raw = compatibilityRaw;
             sourceKey = KEY;
+          } else {
+            if (storage.getItem(PROFILE_KEY(compatibilityCurrency)) === null) {
+              const preserved = migrateState(compatibilityState);
+              preserved.settings = { ...preserved.settings, currency: compatibilityCurrency };
+              preserved.accounts = preserved.accounts.map(account => ({ ...account, currency: account.currency ?? compatibilityCurrency }));
+              validateState(preserved);
+              storage.setItem(PROFILE_BACKUP_KEY(compatibilityCurrency), compatibilityRaw);
+              storage.setItem(PROFILE_KEY(compatibilityCurrency), JSON.stringify(preserved));
+            }
           }
         } catch {
           if (currency === "BRL") { raw = compatibilityRaw; sourceKey = KEY; }
+          else compatibilityMirrorSafe = false;
         }
       }
     }
@@ -170,7 +182,7 @@ export function loadState(storage, requestedCurrency) {
       fresh.accounts = fresh.accounts.map(account => ({ ...account, currency }));
       const freshRaw = JSON.stringify(fresh);
       storage.setItem(PROFILE_KEY(currency), freshRaw);
-      if (getActiveFinancialCurrency(storage) === currency) storage.setItem(KEY, freshRaw);
+      if (getActiveFinancialCurrency(storage) === currency && compatibilityMirrorSafe) storage.setItem(KEY, freshRaw);
       return { state: fresh, status: currency === "BRL" ? "new" : "new-profile", warning: null, currency };
     }
     let parsed;
@@ -193,7 +205,7 @@ export function loadState(storage, requestedCurrency) {
       storage.setItem(PROFILE_BACKUP_KEY(currency), raw);
       storage.setItem(PROFILE_KEY(currency), canonicalRaw);
     }
-    if (getActiveFinancialCurrency(storage) === currency && storage.getItem(KEY) !== canonicalRaw) storage.setItem(KEY, canonicalRaw);
+    if (getActiveFinancialCurrency(storage) === currency && compatibilityMirrorSafe && storage.getItem(KEY) !== canonicalRaw) storage.setItem(KEY, canonicalRaw);
     const wasMigrated = !isLegacyPayload && originalSchemaVersion !== CURRENT_SCHEMA_VERSION;
     return {
       state: migrated,
