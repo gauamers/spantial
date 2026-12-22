@@ -134,9 +134,19 @@ export function loadState(storage, requestedCurrency) {
     const currency = normaliseCurrency(requestedCurrency ?? getActiveFinancialCurrency(storage));
     let raw = storage.getItem(PROFILE_KEY(currency));
     let sourceKey = PROFILE_KEY(currency);
-    if (raw === null && currency === "BRL") {
-      raw = storage.getItem(KEY);
-      sourceKey = KEY;
+    if (raw === null) {
+      const compatibilityRaw = storage.getItem(KEY);
+      if (compatibilityRaw !== null) {
+        try {
+          const compatibilityState = JSON.parse(compatibilityRaw);
+          if (!compatibilityState.settings?.currency || compatibilityState.settings.currency === currency) {
+            raw = compatibilityRaw;
+            sourceKey = KEY;
+          }
+        } catch {
+          if (currency === "BRL") { raw = compatibilityRaw; sourceKey = KEY; }
+        }
+      }
     }
     if (raw === null && currency === "BRL") {
       for (const legacyKey of LEGACY_KEYS) {
@@ -224,7 +234,8 @@ export function restoreBackup(raw, storage) {
 }
 export function readRecoveryBackup(storage, currency) {
   const target = resolveStorage(storage);
-  return target.getItem(PROFILE_BACKUP_KEY(normaliseCurrency(currency ?? getActiveFinancialCurrency(target)))) ?? target.getItem(BACKUP_KEY);
+  const selected = normaliseCurrency(currency ?? getActiveFinancialCurrency(target));
+  return target.getItem(PROFILE_BACKUP_KEY(selected)) ?? (selected === "BRL" ? target.getItem(BACKUP_KEY) : null);
 }
 export function diagnoseState(state) {
   const issues = [];
