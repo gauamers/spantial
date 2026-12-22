@@ -616,6 +616,48 @@ test("global financial profile persists and configures forecast and emergency re
 });
 
 
+
+test("switching currency opens a separate financial profile while language stays independent", async ({ page }) => {
+  const brlState=createEmptyState({currency:"BRL"});
+  brlState.transactions.push({
+    id:"brl-only-entry",type:"expense",status:"confirmed",amountCents:12500,
+    date:"2026-12-20",accountId:"cash",paymentMethod:null,description:"BRL-only record"
+  });
+  await page.addInitScript(state=>{
+    if(sessionStorage.getItem("spantial-profile-test-seeded")) return;
+    localStorage.setItem("financial-power.active-profile.v1","BRL");
+    localStorage.setItem("financial-power.profile.BRL.v1",JSON.stringify(state));
+    localStorage.setItem("financial-power.v1",JSON.stringify(state));
+    sessionStorage.setItem("spantial-profile-test-seeded","1");
+  },brlState);
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+  const settings=page.locator("#environment-settings-form");
+  await chooseCustomSelect(settings,'[name="language"]',"pt-BR");
+  await chooseCustomSelect(settings,'[name="currency"]',"CAD");
+  await Promise.all([
+    page.waitForLoadState("domcontentloaded"),
+    settings.locator('button[type="submit"]').click()
+  ]);
+  await expect(page.locator("html")).toHaveAttribute("lang","pt-BR");
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("CAD");
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("spantial.interface-language.v1"))).toBe("pt-BR");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+  const cadSettings=page.locator("#environment-settings-form");
+  await expect(cadSettings.locator('[name="currency"]')).toHaveValue("CAD");
+  await chooseCustomSelect(cadSettings,'[name="currency"]',"BRL");
+  await Promise.all([
+    page.waitForLoadState("domcontentloaded"),
+    cadSettings.locator('button[type="submit"]').click()
+  ]);
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("BRL");
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.BRL.v1")));
+  expect(stored.transactions.map(tx=>tx.id)).toContain("brl-only-entry");
+  expect(await page.evaluate(()=>localStorage.getItem("financial-power.profile.CAD.v1"))).toBeNull();
+});
+
 test("ledger category choices follow transaction type and hide irrelevant transfer fields", async ({ page }) => {
   await page.goto("/");
   await page.locator("#menu-toggle").click();
