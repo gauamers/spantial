@@ -635,19 +635,29 @@ test("switching currency opens a separate financial profile while language stays
   await page.locator('#command-content .command-module-card[data-module="administration"]').click();
   const settings=page.locator("#environment-settings-form");
   await chooseCustomSelect(settings,'[name="language"]',"pt-BR");
-  await chooseCustomSelect(settings,'[name="currency"]',"CAD");
   await Promise.all([
     page.waitForEvent("load"),
     settings.locator('button[type="submit"]').click()
   ]);
   await expect(page.locator("html")).toHaveAttribute("lang","pt-BR");
-  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("CAD");
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("BRL");
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("spantial.interface-language.v1"))).toBe("pt-BR");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="administration"]').click();
   const cadSettings=page.locator("#environment-settings-form");
-  await expect(cadSettings.locator('[name="currency"]')).toHaveValue("CAD");
-  await chooseCustomSelect(cadSettings,'[name="currency"]',"BRL");
+  await expect(cadSettings.locator('[name="currency"]')).toHaveValue("BRL");
+  await chooseCustomSelect(cadSettings,'[name="currency"]',"CAD");
+  await Promise.all([
+    page.waitForEvent("load"),
+    cadSettings.locator('button[type="submit"]').click()
+  ]);
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("CAD");
+  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("spantial.interface-language.v1"))).toBe("pt-BR");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+  const activeCadSettings=page.locator("#environment-settings-form");
+  await expect(activeCadSettings.locator('[name="currency"]')).toHaveValue("CAD");
+  await chooseCustomSelect(activeCadSettings,'[name="currency"]',"BRL");
   await Promise.all([
     page.waitForEvent("load"),
     cadSettings.locator('button[type="submit"]').click()
