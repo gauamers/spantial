@@ -660,7 +660,7 @@ test("switching currency opens a separate financial profile while language stays
   await chooseCustomSelect(activeCadSettings,'[name="currency"]',"BRL");
   await Promise.all([
     page.waitForEvent("load"),
-    cadSettings.locator('button[type="submit"]').click()
+    activeCadSettings.locator('button[type="submit"]').click()
   ]);
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("BRL");
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.BRL.v1")));
