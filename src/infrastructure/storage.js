@@ -168,6 +168,9 @@ export function loadState(storage, requestedCurrency) {
       const fresh = createEmptyState({ currency });
       fresh.settings.currency = currency;
       fresh.accounts = fresh.accounts.map(account => ({ ...account, currency }));
+      const freshRaw = JSON.stringify(fresh);
+      storage.setItem(PROFILE_KEY(currency), freshRaw);
+      if (getActiveFinancialCurrency(storage) === currency) storage.setItem(KEY, freshRaw);
       return { state: fresh, status: currency === "BRL" ? "new" : "new-profile", warning: null, currency };
     }
     let parsed;
