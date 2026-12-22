@@ -6,6 +6,25 @@ import { previewLegacyImport } from "../domain/migration/legacy-import.js";
 
 const KEY = "financial-power.v1";
 const BACKUP_KEY = "financial-power.recovery-backup.v1";
+const ACTIVE_PROFILE_KEY = "financial-power.active-profile.v1";
+const PROFILE_KEY = currency => "financial-power.profile." + currency + ".v1";
+const PROFILE_BACKUP_KEY = currency => BACKUP_KEY + "." + currency;
+const SUPPORTED_CURRENCIES = new Set(["BRL", "CAD"]);
+function normaliseCurrency(value) {
+  const currency = String(value ?? "BRL").toUpperCase();
+  if (!SUPPORTED_CURRENCIES.has(currency)) throw new RangeError("Perfil monetário não suportado: " + currency);
+  return currency;
+}
+export function getActiveFinancialCurrency(storage) {
+  const target = resolveStorage(storage);
+  return normaliseCurrency(target.getItem(ACTIVE_PROFILE_KEY) ?? "BRL");
+}
+export function setActiveFinancialCurrency(currency, storage) {
+  const target = resolveStorage(storage);
+  const selected = normaliseCurrency(currency);
+  target.setItem(ACTIVE_PROFILE_KEY, selected);
+  return selected;
+}
 const LEGACY_KEYS = ["porquinho.financeiro.v4", "porquinho.financeiro.v3", "porquinho.financeiro.v2", "porquinho.financeiro.v1"];
 
 function resolveStorage(storage) {
@@ -109,51 +128,75 @@ export function validateState(data) {
   for (const goal of data.goals) if (!accountIds.has(goal.reserveAccountId)) throw new Error("Meta aponta para uma conta de reserva inexistente.");
   return data;
 }
-export function loadState(storage) {
+export function loadState(storage, requestedCurrency) {
   try {
     storage = resolveStorage(storage);
-    let raw = storage.getItem(KEY);
-    let sourceKey = KEY;
-    if (raw === null) {
+    const currency = normaliseCurrency(requestedCurrency ?? getActiveFinancialCurrency(storage));
+    let raw = storage.getItem(PROFILE_KEY(currency));
+    let sourceKey = PROFILE_KEY(currency);
+    if (raw === null && currency === "BRL") {
+      raw = storage.getItem(KEY);
+      sourceKey = KEY;
+    }
+    if (raw === null && currency === "BRL") {
       for (const legacyKey of LEGACY_KEYS) {
         const candidate = storage.getItem(legacyKey);
         if (candidate !== null) { raw = candidate; sourceKey = legacyKey; break; }
       }
     }
-    if (raw === null) return { state: createEmptyState(), status: "new", warning: null };
+    if (raw === null) {
+      const fresh = createEmptyState({ currency });
+      fresh.settings.currency = currency;
+      fresh.accounts = fresh.accounts.map(account => ({ ...account, currency }));
+      return { state: fresh, status: "new-profile", warning: null, currency };
+    }
     let parsed;
     try { parsed = JSON.parse(raw); }
     catch { throw new Error("JSON corrompido em " + sourceKey + ". O original foi preservado."); }
     const originalSchemaVersion = parsed?.schemaVersion;
     const isLegacyPayload = originalSchemaVersion === 10 ||
-      (sourceKey !== KEY && ![1, 2, 3, 4].includes(originalSchemaVersion));
+      (sourceKey !== PROFILE_KEY(currency) && sourceKey !== KEY && ![1, 2, 3, 4].includes(originalSchemaVersion));
     if (isLegacyPayload) parsed = previewLegacyImport(parsed).state;
     const migrated = migrateState(parsed);
+    if (migrated.settings?.currency && migrated.settings.currency !== currency) {
+      throw new Error("Este conjunto de dados pertence ao perfil " + migrated.settings.currency + ", não ao perfil " + currency + ". O original foi preservado.");
+    }
+    migrated.settings = { ...migrated.settings, currency };
+    migrated.accounts = migrated.accounts.map(account => ({ ...account, currency: account.currency ?? currency }));
     validateState(migrated);
     const canonicalRaw = JSON.stringify(migrated);
-    const needsWrite = sourceKey !== KEY || raw !== canonicalRaw;
+    const needsWrite = sourceKey !== PROFILE_KEY(currency) || raw !== canonicalRaw;
     if (needsWrite) {
-      storage.setItem(BACKUP_KEY, raw);
-      storage.setItem(KEY, canonicalRaw);
+      storage.setItem(PROFILE_BACKUP_KEY(currency), raw);
+      storage.setItem(PROFILE_KEY(currency), canonicalRaw);
     }
+    if (getActiveFinancialCurrency(storage) === currency) storage.setItem(KEY, canonicalRaw);
     const wasMigrated = !isLegacyPayload && originalSchemaVersion !== CURRENT_SCHEMA_VERSION;
     return {
       state: migrated,
-      status: sourceKey !== KEY ? "legacy-imported" : wasMigrated ? "migrated" : "loaded",
-      warning: null, sourceKey
+      status: sourceKey !== PROFILE_KEY(currency) ? (currency === "BRL" && sourceKey !== KEY ? "legacy-imported" : "profile-migrated") : wasMigrated ? "migrated" : "loaded",
+      warning: null, sourceKey, currency
     };
   } catch (error) {
     return { state: null, status: "recovery-required", warning: error.message };
   }
 }
-export function saveState(state, storage) {
+export function saveState(state, storage, requestedCurrency) {
   storage = resolveStorage(storage);
+  const currency = normaliseCurrency(requestedCurrency ?? state?.settings?.currency ?? getActiveFinancialCurrency(storage));
+  if (state?.settings?.currency !== currency) throw new Error("O estado não corresponde ao perfil monetário activo.");
   validateState(state);
   const raw = JSON.stringify(state);
-  const previous = storage.getItem(KEY);
-  if (previous !== null) storage.setItem(BACKUP_KEY, previous);
-  storage.setItem(KEY, raw);
-  return { saved: true, bytes: new Blob([raw]).size };
+  const profileKey = PROFILE_KEY(currency);
+  const previous = storage.getItem(profileKey);
+  if (previous !== null) storage.setItem(PROFILE_BACKUP_KEY(currency), previous);
+  storage.setItem(profileKey, raw);
+  if (getActiveFinancialCurrency(storage) === currency) {
+    const legacyPrevious = storage.getItem(KEY);
+    if (legacyPrevious !== null) storage.setItem(BACKUP_KEY, legacyPrevious);
+    storage.setItem(KEY, raw);
+  }
+  return { saved: true, currency, bytes: new Blob([raw]).size };
 }
 export function exportBackup(state) {
   validateState(state);
@@ -173,12 +216,16 @@ export function parseImport(raw) {
 export function restoreBackup(raw, storage) {
   storage = resolveStorage(storage);
   const migrated = parseImport(raw);
-  const previous = storage.getItem(KEY);
-  if (previous !== null) storage.setItem(BACKUP_KEY, previous);
-  storage.setItem(KEY, JSON.stringify(migrated));
+  const currency = normaliseCurrency(migrated.settings?.currency ?? getActiveFinancialCurrency(storage));
+  migrated.settings = { ...migrated.settings, currency };
+  saveState(migrated, storage, currency);
+  setActiveFinancialCurrency(currency, storage);
   return migrated;
 }
-export function readRecoveryBackup(storage) { return resolveStorage(storage).getItem(BACKUP_KEY); }
+export function readRecoveryBackup(storage, currency) {
+  const target = resolveStorage(storage);
+  return target.getItem(PROFILE_BACKUP_KEY(normaliseCurrency(currency ?? getActiveFinancialCurrency(target)))) ?? target.getItem(BACKUP_KEY);
+}
 export function diagnoseState(state) {
   const issues = [];
   const report = (severity, code, message, entityId = null) => {
