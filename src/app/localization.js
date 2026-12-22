@@ -2228,10 +2228,37 @@ const LAST_UI_TRANSLATIONS = Object.freeze({
   "Valor já alcançado": "Amount reached so far"
 });
 
-export function translateUiText(value) {
+const ALL_UI_TRANSLATIONS = Object.freeze({
+  ...UI_TRANSLATIONS, ...ADDITIONAL_TRANSLATIONS, ...MORE_TRANSLATIONS,
+  ...RUNTIME_TRANSLATIONS, ...DASHBOARD_TRANSLATIONS, ...FINAL_UI_TRANSLATIONS,
+  ...LAST_UI_TRANSLATIONS
+});
+const ENGLISH_TO_PORTUGUESE = Object.freeze(Object.fromEntries(
+  Object.entries(ALL_UI_TRANSLATIONS).map(([portuguese, english]) => [english, portuguese])
+));
+let activeInterfaceLanguage = "en-CA";
+const LANGUAGE_STORAGE_KEY = "spantial.interface-language.v1";
+export function getInterfaceLanguage(storage) {
+  try {
+    const target = storage ?? globalThis.localStorage;
+    return target?.getItem?.(LANGUAGE_STORAGE_KEY) === "pt-BR" ? "pt-BR" : "en-CA";
+  } catch { return "en-CA"; }
+}
+export function setInterfaceLanguage(language, root = document, storage) {
+  const selected = language === "pt-BR" ? "pt-BR" : "en-CA";
+  activeInterfaceLanguage = selected;
+  try { (storage ?? globalThis.localStorage)?.setItem?.(LANGUAGE_STORAGE_KEY, selected); } catch {}
+  const documentRef = root.nodeType === 9 ? root : root.ownerDocument;
+  if (documentRef?.documentElement) documentRef.documentElement.lang = selected;
+  translateSubtree(root);
+  return selected;
+}
+export function translateUiText(value, language = activeInterfaceLanguage) {
   const original = String(value ?? "");
   const normalized = original.trim().replace(/\s+/g, " ");
-  const translated = UI_TRANSLATIONS[normalized] ?? ADDITIONAL_TRANSLATIONS[normalized] ?? MORE_TRANSLATIONS[normalized] ?? RUNTIME_TRANSLATIONS[normalized] ?? DASHBOARD_TRANSLATIONS[normalized] ?? FINAL_UI_TRANSLATIONS[normalized] ?? LAST_UI_TRANSLATIONS[normalized];
+  const translated = language === "pt-BR"
+    ? ENGLISH_TO_PORTUGUESE[normalized]
+    : ALL_UI_TRANSLATIONS[normalized];
   if (!translated) return original;
   const leading = original.match(/^\s*/)?.[0] ?? "";
   const trailing = original.match(/\s*$/)?.[0] ?? "";
@@ -2270,7 +2297,8 @@ function translateSubtree(root) {
 
 export function observeCanadianEnglishUI(root = document) {
   const documentRef = root.nodeType === 9 ? root : root.ownerDocument;
-  if (documentRef?.documentElement) documentRef.documentElement.lang = "en-CA";
+  activeInterfaceLanguage = getInterfaceLanguage();
+  if (documentRef?.documentElement) documentRef.documentElement.lang = activeInterfaceLanguage;
   translateSubtree(root);
 
   const view = documentRef?.defaultView;
