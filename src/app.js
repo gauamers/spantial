@@ -26,7 +26,8 @@ import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, 
 import { applyCardFinanceCharges, rolloverOverdueUtilityBills, recordMeterReading, reconcileUtilityBillToMeter, getCardCycleStatements, receiveInventoryBatch, consumeInventoryFEFO, reverseTransactionWithAudit, editTransactionWithAudit } from "./domain/operations/reconciliation.js";
 
 assertModuleRegistry();
-let activeCurrency = getActiveFinancialCurrency();
+let activeCurrency = "BRL";
+try { activeCurrency = getActiveFinancialCurrency(); } catch {}
 const loaded=loadState(undefined, activeCurrency);
 let recoveryBlocked=loaded.status==="recovery-required";
 let state=loaded.state ?? createEmptyState({ currency: activeCurrency });
