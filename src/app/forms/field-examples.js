@@ -72,7 +72,7 @@ export function exampleForField(fieldLabel, input) {
   if (/project/.test(label)) return "e.g. Laptop savings plan";
   if (/scenario/.test(label)) return "e.g. Reduced monthly income";
 
-  return "e.g. A short note about this entry";
+  return "";
 }
 
 export function applyWritingExamples(root = document) {
@@ -88,7 +88,8 @@ export function applyWritingExamples(root = document) {
         || input.name
         || input.id
         || "";
-      input.placeholder = exampleForField(label, input);
+      const example = exampleForField(label, input);
+      if (example) input.placeholder = example;
     }
 
     // Keep the real input in place and at its final dimensions. It behaves as
