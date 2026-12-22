@@ -3,15 +3,17 @@ import { createEmptyFinancialWorkspace } from "../operations/financial-workspace
 export const CURRENT_SCHEMA_VERSION = 4;
 const stamp = () => new Date().toISOString();
 
-export function createEmptyState() {
+export function createEmptyState(options = {}) {
+  const currency = String(options.currency ?? "BRL").toUpperCase();
+  if (!["BRL", "CAD"].includes(currency)) throw new RangeError("Moeda de perfil não suportada.");
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    accounts: [{ id: "cash", name: "Carteira", type: "cash", openingBalanceCents: 0, currency: "BRL", archivedAt: null }],
+    accounts: [{ id: "cash", name: currency === "CAD" ? "Cash" : "Carteira", type: "cash", openingBalanceCents: 0, currency, archivedAt: null }],
     transactions: [], incomeSources: [], incomeOccurrences: [], commitments: [],
     recurrenceRules: [], creditCards: [], assets: [], budgets: [], shoppingLists: [],
     goals: [], projects: [], protectionPlans: [], auditLog: [],
     financialWorkspace: createEmptyFinancialWorkspace(),
-    settings: { discipline: "balanced", currency: "BRL" },
+    settings: { discipline: "balanced", currency },
     metadata: { createdAt: stamp(), updatedAt: stamp() }
   };
 }
