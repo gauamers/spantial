@@ -53,9 +53,9 @@ export function fromCents(cents) {
   return cents / 100;
 }
 
-export function formatMoney(cents, currency = "BRL") {
+export function formatMoney(cents, currency = "BRL", locale = "en-CA") {
   if (!Number.isSafeInteger(cents)) throw new TypeError("Saldo monetário inválido.");
-  const parts = new Intl.NumberFormat("en-CA", { style: "currency", currency }).formatToParts(cents / 100);
+  const parts = new Intl.NumberFormat(locale, { style: "currency", currency }).formatToParts(cents / 100);
   return parts.map((part, index) => (
     part.type === "currency" && parts[index + 1]?.type !== "literal"
       ? part.value + " "
