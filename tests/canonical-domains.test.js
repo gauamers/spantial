@@ -5,7 +5,7 @@ import { createIncomeSource, createIncomeOccurrence, pendingIncomeTotal } from "
 import { createCommitment, deferCommitment } from "../src/domain/commitments.js";
 import { recordIncomeOccurrence, confirmIncomeOccurrence, recordCommitment, payCommitment } from "../src/application/commands/financial-commands.js";
 import { createEmptyState } from "../src/domain/financial-state.js";
-import { loadState, saveState, restoreBackup, readRecoveryBackup, diagnoseState, exportBackup, validateState } from "../src/infrastructure/storage.js";
+import { loadState, saveState, restoreBackup, readRecoveryBackup, diagnoseState, exportBackup, validateState, setActiveFinancialCurrency } from "../src/infrastructure/storage.js";
 
 const memoryStorage = () => {
   const values = new Map();
