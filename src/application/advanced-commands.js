@@ -1,4 +1,4 @@
-import { calculateBalances, createTransaction, currentLocalISODate } from "../domain/core/ledger.js";
+import { calculateBalances, createTransaction, currentLocalISODate, isISODate } from "../domain/core/ledger.js";
 import { createCreditCard, createAsset, createRecurrenceRule, createShoppingList, createGoal, createProject, createProtectionPlan, createBudget, createShoppingPurchase, updateAssetValuation, goalProgress } from "../domain/credit/advanced-finance.js";
 import { createCommitment } from "../domain/planning/commitments.js";
 import { createIncomeSource, createIncomeOccurrence } from "../domain/planning/income.js";
@@ -34,6 +34,65 @@ export function addBudget(state,input) { return add(state,"budgets",createBudget
 export function addIncomeSource(state,input) { return add(state,"incomeSources",createIncomeSource(input),"income-source-created"); }
 export function addIncomeForecast(state,input) { return add(state,"incomeOccurrences",createIncomeOccurrence(input),"income-forecast-created"); }
 export function addCommitment(state,input) { return add(state,"commitments",createCommitment(input),"commitment-created"); }
+function advanceSubscriptionDate(date, frequency) {
+  const [year, month, day] = date.split("-").map(Number);
+  if (frequency === "weekly" || frequency === "biweekly") {
+    const value = new Date(Date.UTC(year, month - 1, day + (frequency === "weekly" ? 7 : 14)));
+    return value.toISOString().slice(0, 10);
+  }
+  const months = frequency === "quarterly" ? 3 : frequency === "annual" ? 12 : 1;
+  const target = new Date(Date.UTC(year, month - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+export function recordSubscriptionPayment(state, subscriptionId, { accountId, date, amountCents = null }) {
+  const subscriptions = state.financialWorkspace?.subscriptions ?? [];
+  const subscription = subscriptions.find(item => item.id === subscriptionId);
+  if (!subscription || subscription.status !== "active") throw new Error("A assinatura não está activa ou não foi encontrada.");
+  if (!isISODate(date)) throw new TypeError("Data de pagamento inválida.");
+  const account = state.accounts.find(item => item.id === accountId && item.type !== "credit");
+  if (!account || (account.currency && account.currency !== (state.settings?.currency ?? "BRL"))) {
+    throw new Error("Conta de pagamento inexistente ou pertencente a outro perfil monetário.");
+  }
+  const value = amountCents ?? subscription.amountCents;
+  if (!Number.isSafeInteger(value) || value <= 0) throw new RangeError("O valor da assinatura deve ser positivo.");
+  if (!["weekly","monthly","quarterly","annual"].includes(subscription.frequency)) {
+    throw new Error("Defina uma periodicidade válida antes de registar o pagamento.");
+  }
+  const cycleDate = isISODate(subscription.renewalDate) ? subscription.renewalDate : date;
+  const transactionId = "subscription-payment-" + subscription.id + "-" + cycleDate;
+  if (state.transactions.some(item => item.id === transactionId || (item.subscriptionId === subscription.id && item.subscriptionCycleDate === cycleDate))) {
+    throw new Error("Este ciclo da assinatura já foi pago e registado.");
+  }
+  const transaction = createTransaction({
+    id: transactionId,
+    type: "expense",
+    status: "confirmed",
+    amountCents: value,
+    date,
+    accountId,
+    description: "Subscription: " + subscription.name,
+    categoryId: "subscriptions",
+    subscriptionId: subscription.id,
+    subscriptionCycleDate: cycleDate
+  });
+  const nextAnchor = cycleDate > date ? cycleDate : date;
+  const nextRenewalDate = advanceSubscriptionDate(nextAnchor, subscription.frequency);
+  const next = {
+    ...state,
+    transactions: [...state.transactions, transaction],
+    financialWorkspace: {
+      ...state.financialWorkspace,
+      subscriptions: subscriptions.map(item => item.id === subscription.id
+        ? { ...item, lastPaidDate: date, lastPaidCents: value, renewalDate: nextRenewalDate }
+        : item)
+    }
+  };
+  return appendAudit(next, "subscription-payment", "subscriptions", subscription.id, {
+    transactionId, cycleDate, amountCents: value, nextRenewalDate
+  });
+}
+
 export function addTransaction(state,input) {
   const tx=createTransaction(input);
   const currency=state.settings?.currency??"BRL";
