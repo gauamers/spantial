@@ -178,3 +178,22 @@ test("credit-card settlement accounts inherit the current BRL or CAD financial p
   assert.equal(brl.accounts.find(account=>account.id===brl.creditCards[0].accountId).currency,"BRL");
   assert.equal(cad.accounts.find(account=>account.id===cad.creditCards[0].accountId).currency,"CAD");
 });
+
+
+test("household bill forecast uses only the unpaid balance and avoids duplicating pending bill payments", () => {
+  const state=createEmptyState();
+  state.financialWorkspace.utilityBills=[{
+    id:"electricity-dec",utility:"electricity",provider:"Power company",
+    amountCents:5000,actualAmountCents:5000,paidCents:0,remainingCents:5000,
+    dueDate:"2026-12-22",status:"open",payments:[]
+  }];
+  state.transactions=[{
+    id:"electricity-pending-payment",type:"expense",status:"pending",amountCents:2000,
+    date:"2026-12-22",accountId:"cash",utilityBillId:"electricity-dec"
+  }];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  assert.equal(result.carryForward.expenseCents,5000);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="utility-bill").length,1);
+  assert.equal(result.scheduledEvents.find(event=>event.source==="utility-bill").amountCents,3000);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="pending-transaction").length,1);
+});
