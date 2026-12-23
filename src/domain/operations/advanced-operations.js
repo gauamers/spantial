@@ -403,7 +403,7 @@ export function forecastCashFlow(state, {
     if (!isISODate(rule.startDate) || !Number.isSafeInteger(rule.amountCents) || rule.amountCents <= 0) continue;
     if (!["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"].includes(rule.frequency)) continue;
     const linkedDates = state.transactions
-      .filter(tx => tx?.recurrenceRuleId === rule.id && isISODate(tx.date))
+      .filter(tx => tx?.status !== "cancelled" && tx?.recurrenceRuleId === rule.id && isISODate(tx.date))
       .map(tx => tx.date);
     const lastKnownDate = [rule.lastGeneratedDate, ...linkedDates]
       .filter(isISODate).sort().at(-1) ?? null;
