@@ -45,6 +45,8 @@ test("financial intelligence reconciles the ledger, card debt, budgets, reserves
   assert.equal(result.budgets[0].spentCents,45000);
   assert.equal(result.budgets[0].remainingCents,-15000);
   assert.equal(result.protectionPlans[0].coverageMonths,20000/30000);
+  assert.equal(result.protectionPlans[0].recommendedTargetCents,90000);
+  assert.equal(result.protectionPlans[0].recommendedGapCents,70000);
   assert.ok(result.alerts.some(alert=>alert.code==="budget-overrun"));
   assert.ok(result.alerts.some(alert=>alert.code==="reserve-below-target"));
   assert.equal(result.forecast.projection.length,2);
