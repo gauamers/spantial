@@ -268,7 +268,13 @@ export function forecastCashFlow(state, {
     periods.push(iso(date).slice(0, 7));
   }
 
-  const activeRules = (state.recurrenceRules ?? []).filter(rule => rule?.active !== false);
+  const supportedRuleFrequencies = ["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"];
+  const supportedIncomeFrequencies = ["weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"];
+  const activeRules = (state.recurrenceRules ?? []).filter(rule =>
+    rule?.active !== false && isISODate(rule.startDate) &&
+    Number.isSafeInteger(rule.amountCents) && rule.amountCents > 0 &&
+    supportedRuleFrequencies.includes(rule.frequency)
+  );
   const activeSources = (state.incomeSources ?? []).filter(source => source?.active !== false);
   const activeSubscriptions = (state.financialWorkspace?.subscriptions ?? []).filter(item =>
     item?.status === "active" && isISODate(item.renewalDate) &&
@@ -280,10 +286,20 @@ export function forecastCashFlow(state, {
   );
   const recurringRuleIds = new Set(activeRules.map(rule => rule.id));
   const recurringSourceIds = new Set(activeSources
-    .filter(source => ["weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"].includes(source.frequency))
+    .filter(source => {
+      if (!supportedIncomeFrequencies.includes(source.frequency) ||
+          !Number.isSafeInteger(source.expectedAmountCents) || source.expectedAmountCents <= 0) return false;
+      if (source.frequency === "monthly" && Number.isInteger(source.expectedDay) && source.expectedDay >= 1 && source.expectedDay <= 31) return true;
+      return state.transactions.some(tx =>
+        tx?.status === "confirmed" && tx.type === "income" && tx.sourceId === source.id &&
+        isISODate(tx.date) && tx.date <= asOf
+      );
+    })
     .map(source => source.id));
   const recurringCommitmentIds = new Set(activeCommitments
-    .filter(item => !["once", "irregular"].includes(item.frequency))
+    .filter(item => isISODate(item.dueDate) && Number.isSafeInteger(item.amountCents) &&
+      item.amountCents > 0 && !["once", "irregular"].includes(item.frequency) &&
+      ["weekly", "monthly", "quarterly", "annual"].includes(item.frequency))
     .map(item => item.id));
 
   const confirmed = state.transactions.filter(tx =>
@@ -317,7 +333,7 @@ export function forecastCashFlow(state, {
     expenseCents: sumMonth(baselineTransactions, month, "expense")
   }));
   const populated = baselineHistory.filter(row => row.incomeCents > 0 || row.expenseCents > 0);
-  const recent = baselineHistory.slice(-6);
+  const recent = baselineHistory.filter(row => row.month < asOf.slice(0, 7)).slice(-6);
   const avg = key => recent.reduce((sum, row) => assertSafeIntegerCents(sum + row[key]), 0) / recent.length;
   const historicalIncomeCents = avg("incomeCents");
   const incomeBasis = historicalIncomeCents > 0
@@ -407,7 +423,7 @@ export function forecastCashFlow(state, {
   // occurrences are recognised above and suppress their generated counterpart.
   for (const rule of activeRules) {
     if (!isISODate(rule.startDate) || !Number.isSafeInteger(rule.amountCents) || rule.amountCents <= 0) continue;
-    if (!["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"].includes(rule.frequency)) continue;
+    if (!supportedRuleFrequencies.includes(rule.frequency)) continue;
     const linkedDates = state.transactions
       .filter(tx => tx?.status !== "cancelled" && tx?.recurrenceRuleId === rule.id && isISODate(tx.date))
       .map(tx => tx.date);
@@ -480,7 +496,7 @@ export function forecastCashFlow(state, {
     const amountCents = source.expectedAmountCents;
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) continue;
     const frequency = source.frequency;
-    if (!["weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"].includes(frequency)) continue;
+    if (!supportedIncomeFrequencies.includes(frequency)) continue;
     const linkedHistory = state.transactions
       .filter(tx => tx?.sourceId === source.id && tx.status === "confirmed" && tx.type === "income" && isISODate(tx.date) && tx.date <= asOf)
       .sort((left, right) => left.date.localeCompare(right.date));
