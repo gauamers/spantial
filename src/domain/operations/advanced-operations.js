@@ -336,7 +336,7 @@ export function forecastCashFlow(state, {
   const completedMonthsWithData = completedMonths.filter(row => row.incomeCents > 0 || row.expenseCents > 0);
   const recent = completedMonthsWithData.length
     ? completedMonths
-    : baselineHistory.filter(row => row.month === asOf.slice(0, 7));
+    : baselineHistory.slice(-6);
   const populated = recent.filter(row => row.incomeCents > 0 || row.expenseCents > 0);
   const avg = key => recent.length
     ? recent.reduce((sum, row) => assertSafeIntegerCents(sum + row[key]), 0) / recent.length
