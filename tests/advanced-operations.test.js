@@ -234,3 +234,24 @@ test("identical scheduled obligations remain separate when they belong to differ
   assert.equal(obligations.length,2);
   assert.equal(result.carryForward.expenseCents,8000);
 });
+
+
+test("active subscription renewals join the cash-flow forecast and linked paid cycles are not projected twice", () => {
+  const state=createEmptyState();
+  state.financialWorkspace.subscriptions=[{
+    id:"streaming",name:"Streaming service",status:"active",amountCents:2500,
+    frequency:"monthly",renewalDate:"2026-12-20"
+  }];
+  const beforePayment=forecastCashFlow(state,{months:2,asOf:"2026-12-20"});
+  assert.equal(beforePayment.carryForward.expenseCents,2500);
+  assert.ok(beforePayment.scheduledEvents.some(event=>event.source==="subscription"&&event.date==="2026-12-20"));
+  state.transactions=[{
+    id:"subscription-payment",type:"expense",status:"confirmed",amountCents:2500,
+    date:"2026-12-20",accountId:"cash",subscriptionId:"streaming",
+    subscriptionCycleDate:"2026-12-20"
+  }];
+  const afterPayment=forecastCashFlow(state,{months:2,asOf:"2026-12-20"});
+  assert.equal(afterPayment.scheduledEvents.some(event=>event.source==="subscription"&&event.date==="2026-12-20"),false);
+  assert.equal(afterPayment.scheduledEvents.filter(event=>event.source==="subscription").length,1);
+  assert.equal(afterPayment.excludedRecurringHistoryCents,2500);
+});
