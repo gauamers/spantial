@@ -44,6 +44,7 @@ export function addTransaction(state,input) {
     const destination=state.accounts.find(account=>account.id===tx.destinationAccountId);
     if (!destination) throw new Error("Conta de destino inexistente.");
     if (destination.currency && destination.currency!==currency) throw new Error("A conta de destino pertence a outro perfil monetário.");
+    if (destination.currency && destination.currency!==currency) throw new Error("A conta de destino pertence a outro perfil monetário.");
   }
   if (state.transactions.some(t=>t.id===tx.id)) throw new Error("Movimentação duplicada.");
   return add(state,"transactions",tx,"transaction-created");
@@ -107,7 +108,7 @@ export function payCreditCard(state,cardId,{fromAccountId,amountCents,date,state
     ? statements.find(item=>item.id===statementCycleId)?.remainingCents??0
     : statements.reduce((total,item)=>total+item.remainingCents,0);
   if (amountCents>outstanding) throw new Error("O pagamento excede o saldo em aberto da factura seleccionada.");
-  if (!state.accounts.some(a=>a.id===fromAccountId&&a.type!=="credit")) throw new Error("Conta de pagamento inexistente.");
+  if (!state.accounts.some(a=>a.id===fromAccountId&&a.type!=="credit"&&(!a.currency||a.currency===(state.settings?.currency??"BRL")))) throw new Error("Conta de pagamento inexistente ou pertencente a outro perfil monetário.");
   if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new TypeError("Data de pagamento inválida.");
   const paymentId="card-payment-"+card.id+"-"+(statementCycleId??"oldest")+"-"+date+"-"+amountCents;
   if (state.transactions.some(t=>t.id===paymentId)) throw new Error("Este pagamento já foi registado.");
@@ -126,6 +127,8 @@ export function generateRecurringTransaction(state,ruleId,occurrenceDate) {
 export function purchaseOnCreditCard(state,cardId,{amountCents,date,description,id}){
   const card=state.creditCards.find(c=>c.id===cardId);
   if(!card) throw new Error("Cartão não encontrado.");
+  const cardAccount=state.accounts.find(account=>account.id===card.accountId);
+  if(!cardAccount || (cardAccount.currency && cardAccount.currency!==(state.settings?.currency??"BRL"))) throw new Error("O cartão pertence a outro perfil monetário.");
   if(!Number.isSafeInteger(amountCents)||amountCents<=0) throw new TypeError("Valor da compra inválido.");
   if(amountCents>cardAvailable(card,state.transactions)) throw new Error("A compra ultrapassa o limite disponível do cartão.");
   const tx=createTransaction({id:id??"card-purchase-"+card.id+"-"+date+"-"+amountCents,type:"expense",status:"confirmed",amountCents,date,accountId:card.accountId,description:description??"Compra no cartão",cardId});
