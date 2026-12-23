@@ -41,9 +41,9 @@ export function buildFinancialIntelligence(state, {
   const creditDebtCents = sum(balanceEntries
     .filter(([id]) => accountById.get(id)?.type === "credit")
     .map(([, balance]) => Math.max(0, -balance)));
+  const cardAccounts = new Set((state.creditCards ?? []).map(card => card.accountId));
   const cardDebts = (state.creditCards ?? []).map(card => {
-    const statements = getCardCycleStatements(card, state.transactions);
-    const balanceCents = sum(statements.map(statement => Number.isSafeInteger(statement.remainingCents) ? statement.remainingCents : 0));
+    const balanceCents = Math.max(0, -(snapshot.balances[card.accountId] ?? 0));
     if (balanceCents <= 0) return null;
     return Object.freeze({
       id: "credit-card-" + card.id,
@@ -55,6 +55,20 @@ export function buildFinancialIntelligence(state, {
       minimumPaymentCents: Number.isSafeInteger(card.minimumPaymentCents) ? card.minimumPaymentCents : 0
     });
   }).filter(Boolean);
+  const unassignedCreditDebts = state.accounts
+    .filter(account => account.type === "credit" && !cardAccounts.has(account.id))
+    .map(account => {
+      const balanceCents = Math.max(0, -(snapshot.balances[account.id] ?? 0));
+      if (balanceCents <= 0) return null;
+      return Object.freeze({
+        id: "credit-account-" + account.id,
+        name: account.name + " (credit account)",
+        source: "credit-account",
+        balanceCents,
+        annualInterestPercent: 0,
+        minimumPaymentCents: 0
+      });
+    }).filter(Boolean);
   const recordedLiabilities = (state.financialWorkspace?.liabilities ?? [])
     .filter(liability => liability?.status !== "paid" && Number.isSafeInteger(liability?.balanceCents) && liability.balanceCents > 0)
     .map(liability => Object.freeze({
@@ -66,7 +80,7 @@ export function buildFinancialIntelligence(state, {
       interestPercent: liability.interestPercent ?? null,
       minimumPaymentCents: liability.minimumPaymentCents ?? 0
     }));
-  const debtPortfolio = Object.freeze([...recordedLiabilities, ...cardDebts]);
+  const debtPortfolio = Object.freeze([...recordedLiabilities, ...cardDebts, ...unassignedCreditDebts]);
   const portfolioDebtCents = sum(debtPortfolio.map(debt => debt.balanceCents));
   const assetValueCents = sum((state.assets ?? [])
     .map(asset => Number.isSafeInteger(asset?.currentValueCents) && asset.currentValueCents > 0 ? asset.currentValueCents : 0));
