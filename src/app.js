@@ -124,7 +124,7 @@ const descriptors={
  "shopping":{title:"Listas de compras",collection:"shoppingLists",kind:"shopping",fields:[["name","Nome da lista","text"],["itemName","Primeiro produto","text"],["quantity","Quantidade","number"],["unitPrice","Preço unitário (R$)","money"]]},
  "vault":{title:"Contas e reservas",collection:"accounts",kind:"account",fields:[["name","Nome da conta","text"],["type","Tipo","select",[["bank","Bancária"],["cash","Dinheiro"],["savings","Poupança"],["reserve","Reserva"],["other","Outra"]]],["balance","Saldo inicial (R$)","money"]]},
  "goals-projects":{title:"Metas",collection:"goals",kind:"goal",fields:[["name","Nome da meta","text"],["target","Valor-alvo (R$)","money"],["reserveAccountId","Conta de reserva","account"],["deadline","Prazo","date"]]},
- "credit-assets":{title:"Cartões",collection:"creditCards",kind:"card",fields:[["name","Nome do cartão","text"],["issuer","Banco/emissor","text"],["limit","Limite total (R$)","money"],["purpose","Finalidade","select",[["general","Uso geral"],["online","Online"],["in-person","Presencial"],["reserve","Reserva"]]],["isPrimary","Cartão principal","select",[["false","Não"],["true","Sim"]]],["closingDay","Dia de fechamento","number"],["dueDay","Dia de vencimento","number"],["revolvingMonthlyPercent","Juros rotativos ao mês (%)","number"],["lateFee","Multa por atraso (R$)","money"]]},
+ "credit-assets":{title:"Cartões",collection:"creditCards",kind:"card",fields:[["name","Nome do cartão","text"],["issuer","Banco/emissor","text"],["limit","Limite total (R$)","money"],["purpose","Finalidade","select",[["general","Uso geral"],["online","Online"],["in-person","Presencial"],["reserve","Reserva"]]],["isPrimary","Cartão principal","select",[["false","Não"],["true","Sim"]]],["closingDay","Dia de fechamento","number"],["dueDay","Dia de vencimento","number"],["revolvingMonthlyPercent","Juros rotativos ao mês (%)","number"],["minimumPayment","Pagamento mínimo (R$)","money"],["lateFee","Multa por atraso (R$)","money"]]},
  "asset":{title:"Activo",collection:"assets",kind:"asset",fields:[["name","Nome do activo","text"],["kind","Tipo","select",[["property","Imóvel"],["vehicle","Veículo"],["equipment","Equipamento"],["other","Outro"]]],["acquiredAt","Data de aquisição","date"],["acquisitionValue","Valor de aquisição (R$)","money"],["currentValue","Valor actual (R$)","money"],["accountId","Conta usada na aquisição","account"]]},
  "project":{title:"Projecto",collection:"projects",kind:"project",fields:[["name","Nome do projecto","text"],["budget","Orçamento (R$)","money"],["startDate","Início","date"],["targetDate","Prazo","date"]]},
 };
@@ -173,7 +173,7 @@ function fieldHtml([key,label,originalType,originalOptions]){
  }else{
   input='<input id="'+id+'" name="'+key+'" type="'+(type==="money"?"text":type==="number"?"number":type)+'" '+
    (type==="money"?'inputmode="decimal" placeholder="0,00"':"")+
-   (key==="revolvingMonthlyPercent"||key==="lateFee"?' value="0"':"")+
+   (key==="revolvingMonthlyPercent"||key==="minimumPayment"||key==="lateFee"?' value="0"':"")+
    (key==="issuer"?"":" required")+'>';
  }
  return '<div class="dialog-field"><label for="'+id+'">'+esc(label)+'</label>'+input+'</div>';
@@ -225,7 +225,7 @@ function openForm(kind){
     case "shopping":next=addShoppingList(state,{name:values.name,items:values.itemName?[{name:values.itemName,quantity:Number(values.quantity)||1,estimatedUnitCents:cents("unitPrice")}]:[]});break;
     case "account":next={...state,accounts:[...state.accounts,createAccount({name:values.name,type:values.type,openingBalanceCents:cents("balance"),currency:activeCurrency})]};break;
     case "goal":next=addGoal(state,{name:values.name,targetCents:cents("target"),reserveAccountId:values.reserveAccountId,deadline:values.deadline||null});break;
-    case "card":next=addCreditCard(state,{name:values.name,issuer:values.issuer,purpose:values.purpose,isPrimary:values.isPrimary==="true",limitCents:cents("limit"),closingDay:Number(values.closingDay),dueDay:Number(values.dueDay),revolvingMonthlyPercent:Number(values.revolvingMonthlyPercent||0),lateFeeCents:cents("lateFee")});break;
+    case "card":next=addCreditCard(state,{name:values.name,issuer:values.issuer,purpose:values.purpose,isPrimary:values.isPrimary==="true",limitCents:cents("limit"),closingDay:Number(values.closingDay),dueDay:Number(values.dueDay),revolvingMonthlyPercent:Number(values.revolvingMonthlyPercent||0),minimumPaymentCents:cents("minimumPayment"),lateFeeCents:cents("lateFee")});break;
     case "asset":next=acquireAsset(state,{name:values.name,kind:values.kind,acquiredAt:values.acquiredAt,acquisitionValueCents:cents("acquisitionValue"),currentValueCents:cents("currentValue"),accountId:values.accountId});break;
     case "project":next=addProject(state,{name:values.name,budgetCents:cents("budget"),startDate:values.startDate,targetDate:values.targetDate||null});break;
    }
