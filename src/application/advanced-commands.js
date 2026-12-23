@@ -8,7 +8,7 @@ import { getCardCycleStatements } from "../domain/operations/reconciliation.js";
 const uid=()=>crypto.randomUUID();
 const add=(state,key,value,action)=>appendAudit({...state,[key]:[...state[key],value]},action,key,value.id);
 export function addCreditCard(state,input) {
-  const account={id:uid(),name:input.name+" · Cartão",type:"credit",openingBalanceCents:0,currency:"BRL",archivedAt:null};
+  const account={id:uid(),name:input.name+" · Cartão",type:"credit",openingBalanceCents:0,currency:state.settings?.currency??"BRL",archivedAt:null};
   const card=createCreditCard({...input,accountId:account.id});
   const cards=card.isPrimary
     ? state.creditCards.map(existing=>({...existing,isPrimary:false}))
@@ -36,8 +36,15 @@ export function addIncomeForecast(state,input) { return add(state,"incomeOccurre
 export function addCommitment(state,input) { return add(state,"commitments",createCommitment(input),"commitment-created"); }
 export function addTransaction(state,input) {
   const tx=createTransaction(input);
-  if (!state.accounts.some(a=>a.id===tx.accountId)) throw new Error("Conta inexistente.");
-  if (tx.type==="transfer" && !state.accounts.some(a=>a.id===tx.destinationAccountId)) throw new Error("Conta de destino inexistente.");
+  const currency=state.settings?.currency??"BRL";
+  const source=state.accounts.find(account=>account.id===tx.accountId);
+  if (!source) throw new Error("Conta inexistente.");
+  if (source.currency && source.currency!==currency) throw new Error("A conta pertence a outro perfil monetário.");
+  if (tx.type==="transfer") {
+    const destination=state.accounts.find(account=>account.id===tx.destinationAccountId);
+    if (!destination) throw new Error("Conta de destino inexistente.");
+    if (destination.currency && destination.currency!==currency) throw new Error("A conta de destino pertence a outro perfil monetário.");
+  }
   if (state.transactions.some(t=>t.id===tx.id)) throw new Error("Movimentação duplicada.");
   return add(state,"transactions",tx,"transaction-created");
 }
