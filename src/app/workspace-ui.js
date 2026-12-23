@@ -1,4 +1,5 @@
 import { MODULES } from "./module-registry.js";
+import { buildFinancialIntelligence } from "../domain/analytics/financial-intelligence.js";
 import { MODULE_CONTENT } from "./module-content-map.js";
 import { getCardCycleStatements, analyseSeasonalSpending, inventoryExpiryReport } from "../domain/operations/reconciliation.js";
 import { calculateBalances, currentLocalISODate, isISODate, isISOMonth } from "../domain/core/ledger.js";
@@ -381,9 +382,15 @@ function renderRecurringBatchTool() {
 }
 
 function renderDebtAmortizationTool(state) {
-  const debts=(state.financialWorkspace?.liabilities??[]).filter(item=>Number(item.balanceCents)>0);
+  const intelligence=buildFinancialIntelligence(state,{
+    asOf:currentLocalISODate(),
+    month:currentLocalISODate().slice(0,7),
+    forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6
+  });
+  const debts=intelligence.debtPortfolio;
   const total=debts.reduce((sum,item)=>sum+Number(item.balanceCents||0),0);
-  return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">PLANO DE AMORTIZAÇÃO</p><h2>Avalanche versus bola de neve</h2><p>Simule a ordem de quitação sem alterar saldos, registar pagamentos ou presumir taxas que não foram informadas.</p></div></header><div class="workspace-calculator-source"><span>Dívidas activas: <b>'+debts.length+'</b></span><span>Saldo total: <b>'+money(total)+'</b></span></div><div class="workspace-form-grid"><label class="workspace-field">Valor extra mensal (R$)<input id="debt-extra-payment" type="number" min="0" step="0.01" value="0"></label><label class="workspace-field">Estratégia<select id="debt-strategy"><option value="avalanche">Avalanche · maior juro primeiro</option><option value="snowball">Bola de neve · menor saldo primeiro</option></select></label></div><button type="button" class="primary-button" data-simulate-debt>Simular amortização</button><div id="debt-simulation-result" class="workspace-result" aria-live="polite"><span>Adicione as dívidas e execute a simulação.</span></div></section>';
+  const creditCount=debts.filter(item=>item.source==="credit-card"||item.source==="credit-account").length;
+  return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">PLANO DE AMORTIZAÇÃO</p><h2>Avalanche versus bola de neve</h2><p>Simule a ordem de quitação sem alterar saldos, registar pagamentos ou presumir taxas que não foram informadas.</p></div></header><div class="workspace-calculator-source"><span>Dívidas activas: <b>'+debts.length+'</b></span><span>Cartões e contas de crédito: <b>'+creditCount+'</b></span><span>Saldo total: <b>'+money(total)+'</b></span></div><div class="workspace-form-grid"><label class="workspace-field">Valor extra mensal (R$)<input id="debt-extra-payment" type="number" min="0" step="0.01" value="0"></label><label class="workspace-field">Estratégia<select id="debt-strategy"><option value="avalanche">Avalanche · maior juro primeiro</option><option value="snowball">Bola de neve · menor saldo primeiro</option></select></label></div><button type="button" class="primary-button" data-simulate-debt>Simular amortização</button><div id="debt-simulation-result" class="workspace-result" aria-live="polite"><span>Adicione as dívidas e execute a simulação.</span></div></section>';
 }
 
 function renderStockOperationsTool(state) {
