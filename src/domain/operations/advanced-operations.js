@@ -334,10 +334,17 @@ export function forecastCashFlow(state, {
   const representedSourceMonths = new Set(state.transactions
     .filter(tx => tx?.sourceId && isISODate(tx.date))
     .map(tx => tx.sourceId + "|" + tx.date.slice(0, 7)));
+  const occurrenceSourceDates = new Set((state.incomeOccurrences ?? [])
+    .filter(item => item?.status === "forecast" || item?.status === "pending")
+    .filter(item => isISODate(item.expectedDate))
+    .map(item => item.sourceId + "|" + item.expectedDate));
   const occurrenceSourceMonths = new Set((state.incomeOccurrences ?? [])
     .filter(item => item?.status === "forecast" || item?.status === "pending")
     .filter(item => isISODate(item.expectedDate))
     .map(item => item.sourceId + "|" + item.expectedDate.slice(0, 7)));
+  const representedSourceDates = new Set(state.transactions
+    .filter(tx => tx?.sourceId && isISODate(tx.date))
+    .map(tx => tx.sourceId + "|" + tx.date));
 
   const pushEvent = (input, { overdue = false } = {}) => {
     if (!["income", "expense"].includes(input.type)) return false;
@@ -507,7 +514,7 @@ export function forecastCashFlow(state, {
     const lastLinkedDate = linkedHistory.at(-1)?.date ?? null;
     const schedule = [];
     if (frequency === "monthly" && Number.isInteger(source.expectedDay) && source.expectedDay >= 1 && source.expectedDay <= 31) {
-      for (const month of projectionMonths) {
+      for (const month of [asOf.slice(0, 7), ...projectionMonths]) {
         const [year, number] = month.split("-").map(Number);
         schedule.push(monthDate(year, number - 1, source.expectedDay));
       }
@@ -523,14 +530,17 @@ export function forecastCashFlow(state, {
         schedule.push(date);
       }
     }
+    const monthlyCadence = ["monthly", "bimonthly", "quarterly", "semiannual", "annual"].includes(frequency);
     for (const date of schedule) {
-      if (date <= asOf || representedSourceMonths.has(source.id + "|" + date.slice(0, 7)) ||
-          occurrenceSourceMonths.has(source.id + "|" + date.slice(0, 7))) continue;
+      const sourceMonthKey = source.id + "|" + date.slice(0, 7);
+      const sourceDateKey = source.id + "|" + date;
+      if (representedSourceDates.has(sourceDateKey) || occurrenceSourceDates.has(sourceDateKey) ||
+          (monthlyCadence && (representedSourceMonths.has(sourceMonthKey) || occurrenceSourceMonths.has(sourceMonthKey)))) continue;
       pushEvent({
         id: "forecast-source-" + source.id + "-" + date,
         type: "income", date, amountCents, label: source.name,
         source: "income-source", sourceId: source.id, accountId: source.accountId
-      });
+      }, { overdue: date <= asOf });
     }
   }
 
