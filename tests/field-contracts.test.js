@@ -6,6 +6,15 @@ import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "
 
 const toCents = value => Math.round(Number(value) * 100);
 
+
+test("parent category field stays writable until the category catalogue has real options", () => {
+  const empty=resolveFieldControl({key:"parent",label:"Parent category",type:"text"},{parentOptions:[]});
+  assert.equal(empty.type,"text");
+  const populated=resolveFieldControl({key:"parent",label:"Parent category",type:"text"},{parentOptions:[["housing","Housing"]]});
+  assert.equal(populated.type,"select");
+  assert.deepEqual(populated.options,[["housing","Housing"]]);
+});
+
 test("field definitions reject duplicate identifiers and unsupported types", () => {
   assert.throws(() => validateFieldDefinitions([
     { key: "amount", label: "Valor", type: "money" },
