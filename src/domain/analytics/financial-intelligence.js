@@ -84,7 +84,7 @@ export function buildFinancialIntelligence(state, {
     }));
   const debtPortfolio = Object.freeze([...recordedLiabilities, ...cardDebts, ...unassignedCreditDebts]);
   const portfolioDebtCents = sum(debtPortfolio.map(debt => debt.balanceCents));
-  const assetValueCents = sum((state.assets ?? [])
+  const assetValueCents = sum((state.assets ?? []).filter(asset => asset?.active !== false)
     .map(asset => Number.isSafeInteger(asset?.currentValueCents) && asset.currentValueCents > 0 ? asset.currentValueCents : 0));
   const recordedLiabilityCents = sum(recordedLiabilities.map(liability => liability.balanceCents));
   const totalDebtCents = portfolioDebtCents;
