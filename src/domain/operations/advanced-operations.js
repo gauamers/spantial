@@ -366,7 +366,7 @@ export function forecastCashFlow(state, {
 
   // Manually scheduled ledger entries are the most authoritative source.
   for (const tx of state.transactions) {
-    if (tx?.status !== "pending" || !["income", "expense"].includes(tx.type) || !isISODate(tx.date) || tx.date <= asOf) continue;
+    if (tx?.status !== "pending" || !["income", "expense"].includes(tx.type) || !isISODate(tx.date)) continue;
     pushEvent({
       id: tx.id, type: tx.type, date: tx.date, amountCents: tx.amountCents,
       label: tx.description || "Pending ledger entry", source: "pending-transaction",
@@ -393,16 +393,26 @@ export function forecastCashFlow(state, {
   for (const rule of activeRules) {
     if (!isISODate(rule.startDate) || !Number.isSafeInteger(rule.amountCents) || rule.amountCents <= 0) continue;
     if (!["daily", "weekly", "biweekly", "monthly", "bimonthly", "quarterly", "semiannual", "annual"].includes(rule.frequency)) continue;
+    const linkedDates = state.transactions
+      .filter(tx => tx?.recurrenceRuleId === rule.id && isISODate(tx.date))
+      .map(tx => tx.date);
+    const lastKnownDate = [rule.lastGeneratedDate, ...linkedDates]
+      .filter(isISODate).sort().at(-1) ?? null;
     for (let index = 0; index < 1200; index++) {
       const date = recurrenceDate(rule, index);
       if (date > projectionEnd || (rule.endDate && date > rule.endDate)) break;
-      if (date <= asOf || representedRuleDates.has(rule.id + "|" + date)) continue;
-      pushEvent({
+      if (representedRuleDates.has(rule.id + "|" + date)) continue;
+      const event = {
         id: "forecast-rule-" + rule.id + "-" + date,
         type: rule.type === "income" ? "income" : "expense",
         date, amountCents: rule.amountCents, label: rule.name,
         source: "recurrence-rule", accountId: rule.accountId, categoryId: rule.categoryId
-      });
+      };
+      if (date <= asOf) {
+        if (!lastKnownDate || date > lastKnownDate) pushEvent(event, { overdue: true });
+        continue;
+      }
+      pushEvent(event);
     }
   }
 
