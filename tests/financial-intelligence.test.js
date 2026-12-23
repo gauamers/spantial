@@ -17,6 +17,10 @@ test("financial intelligence reconciles the ledger, card debt, budgets, reserves
   state.budgets=[{
     id:"food-budget",name:"Groceries",categoryId:"groceries",limitCents:30000,month:"2026-12",active:true
   }];
+  state.assets=[{id:"car",name:"Car",currentValueCents:500000}];
+  state.financialWorkspace.liabilities=[{
+    id:"loan",name:"Car loan",balanceCents:80000,minimumPaymentCents:10000,dueDate:"2027-01-15"
+  }];
   state.protectionPlans=[{
     id:"emergency-plan",name:"Emergency reserve",targetCents:90000,
     reserveAccountId:"reserve",monthlyEssentialCents:30000,active:true
@@ -32,6 +36,11 @@ test("financial intelligence reconciles the ledger, card debt, budgets, reserves
   assert.equal(result.liquidity.everydayCashCents,55000);
   assert.equal(result.liquidity.reserveBalanceCents,20000);
   assert.equal(result.liquidity.creditDebtCents,15000);
+  assert.equal(result.liquidity.recordedLiabilityCents,80000);
+  assert.equal(result.liquidity.totalDebtCents,95000);
+  assert.equal(result.liquidity.assetValueCents,500000);
+  assert.equal(result.liquidity.netWorthCents,480000);
+  assert.ok(result.forecast.scheduledEvents.some(event=>event.source==="liability-minimum-payment"));
   assert.equal(result.liquidity.totalLiquidCents,75000);
   assert.equal(result.budgets[0].spentCents,45000);
   assert.equal(result.budgets[0].remainingCents,-15000);
