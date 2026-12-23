@@ -126,3 +126,55 @@ test("installment plans reject unsafe totals, blank descriptions and duplicate i
  const once=createInstallmentPlan(state,{id:"unique",cardId:"safe-card",description:"Plano",totalCents:1000,installmentCount:2,firstDueDate:"2027-01-05"});
  assert.throws(()=>createInstallmentPlan(once,{id:"unique",cardId:"safe-card",description:"Outro",totalCents:1000,installmentCount:2,firstDueDate:"2027-01-05"}),/identificador/i);
 });
+
+
+test("cash-flow forecast joins scheduled income, recurring rules, open commitments, and pending ledger entries without double-counting", () => {
+  const state=createEmptyState();
+  state.incomeSources=[{
+    id:"salary",name:"Salary",active:true,frequency:"monthly",
+    expectedDay:10,expectedAmountCents:120000,accountId:"cash"
+  }];
+  state.incomeOccurrences=[{
+    id:"bonus",sourceId:"salary",expectedDate:"2027-01-20",
+    amountCents:50000,status:"forecast",transactionId:null
+  }];
+  state.recurrenceRules=[{
+    id:"internet",name:"Internet",active:true,type:"expense",amountCents:5000,
+    accountId:"cash",frequency:"monthly",startDate:"2026-12-15",endDate:null
+  }];
+  state.commitments=[{
+    id:"rent",name:"Rent",status:"open",active:true,frequency:"monthly",
+    amountCents:60000,dueDate:"2027-01-05",accountId:"cash",categoryId:"housing",transactionId:null
+  }];
+  state.transactions=[
+    {id:"salary-history",type:"income",status:"confirmed",amountCents:120000,date:"2026-11-10",accountId:"cash",sourceId:"salary"},
+    {id:"pending-instalment",type:"expense",status:"pending",amountCents:10000,date:"2027-02-02",accountId:"cash",installmentPlanId:"laptop"}
+  ];
+
+  const result=forecastCashFlow(state,{months:2,asOf:"2026-12-20"});
+  const january=result.projection[0];
+  const february=result.projection[1];
+
+  assert.equal(january.scheduledIncomeCents,50000);
+  assert.equal(january.scheduledExpenseCents,65000);
+  assert.equal(january.scheduledEventCount,3);
+  assert.equal(february.scheduledIncomeCents,120000);
+  assert.equal(february.scheduledExpenseCents,75000);
+  assert.equal(february.scheduledEventCount,4);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="income-source").length,1);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="income-occurrence").length,1);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="commitment").length,2);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="recurrence-rule").length,2);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="pending-transaction").length,1);
+});
+
+test("credit-card settlement accounts inherit the current BRL or CAD financial profile", () => {
+  const brl=addCreditCard(createEmptyState({currency:"BRL"}),{
+    id:"brl-card",name:"BRL card",limitCents:100000,closingDay:20,dueDay:5
+  });
+  const cad=addCreditCard(createEmptyState({currency:"CAD"}),{
+    id:"cad-card",name:"CAD card",limitCents:100000,closingDay:20,dueDay:5
+  });
+  assert.equal(brl.accounts.find(account=>account.id===brl.creditCards[0].accountId).currency,"BRL");
+  assert.equal(cad.accounts.find(account=>account.id===cad.creditCards[0].accountId).currency,"CAD");
+});
