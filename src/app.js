@@ -19,7 +19,7 @@ import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
 import { createCommitment } from "./domain/planning/commitments.js";
 import { assessProtection, cardAvailableLimit, cardStatement } from "./domain/credit/advanced-finance.js";
-import { buildFinancialSnapshot } from "./domain/analytics/financial-snapshot.js";
+import { buildFinancialIntelligence } from "./domain/analytics/financial-intelligence.js";
 import { previewLegacyImport, validateLegacyImport } from "./domain/migration/legacy-import.js";
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
 import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, forecastCashFlow, simulateDebtAmortization } from "./domain/operations/advanced-operations.js";
@@ -233,9 +233,47 @@ function openForm(kind){
   }catch(error){form.querySelector("#form-error").textContent=error.message;}
  };
 }function moduleContent(id){
-const bal=calculateBalances(state.accounts,state.transactions);const total=Object.values(bal).reduce((a,b)=>a+b,0);
-if(id==="overview"){const t=summarize(state.transactions,month);const snapshot=buildFinancialSnapshot(state,{asOf:new Date().toISOString().slice(0,10),month});return '<div class="metrics">'+metric("SALDO LÍQUIDO",money(total),"Contas e passivos registados")+metric("ENTRADAS",money(t.income),"Confirmadas no mês")+metric("SAÍDAS",money(t.expense),"Confirmadas no mês")+metric("RESULTADO",money(t.net),"Sem transferências internas")+'</div>'+panel("Contas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))) ,'<button class="primary-button" data-add="vault">Nova conta</button>')+panel("Compromissos em aberto",rows(state.commitments.filter(c=>c.status!=="paid")));}
-if(id==="intelligence"){const d=diagnoseState(state);return '<div class="metrics">'+metric("MOVIMENTAÇÕES",state.transactions.length,"Livro universal")+metric("COMPROMISSOS",state.commitments.filter(x=>x.status!=="paid").length,"Em aberto")+metric("METAS",state.goals.length,"Objectivos registados")+metric("ALERTAS",d.issues.length,"Diagnóstico actual")+'</div>'+panel("Diagnóstico de integridade",d.issues.length?d.issues.map(x=>'<div class="data-row"><b>'+esc(x.severity)+'</b><span>'+esc(x.message)+'</span></div>').join(""):'<p class="success-text">Nenhuma inconsistência estrutural detectada.</p>');}
+ const asOf=new Date().toISOString().slice(0,10);
+ const intelligence=buildFinancialIntelligence(state,{asOf,month,forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6});
+ const snapshot=intelligence.snapshot;
+ const bal=snapshot.balances;
+ const total=snapshot.totalBalanceCents;
+ if(id==="overview"){
+  const t=snapshot.monthly;
+  const upcoming=intelligence.forecast.scheduledEvents.slice(0,5).map(event=>({
+   date:event.date,
+   name:(event.type==="income"?"＋ ":"− ")+event.label,
+   amountCents:event.type==="income"?event.amountCents:-event.amountCents
+  }));
+  const budgetRows=intelligence.budgets.slice(0,4).map(item=>'<div class="data-row"><div><b>'+esc(item.name||item.categoryId)+'</b><small>'+money(item.spentCents)+' / '+money(item.limitCents)+'</small></div><strong>'+Math.round(item.utilisationPercent??0)+'%</strong></div>').join("");
+  return '<div class="metrics">'+
+   metric("POSIÇÃO LÍQUIDA",money(total),"Saldos das contas e cartões")+
+   metric("ENTRADAS",money(t.income),"Confirmadas no mês")+
+   metric("SAÍDAS",money(t.expense),"Confirmadas no mês")+
+   metric("LIQUIDEZ",money(intelligence.liquidity.totalLiquidCents),"Dinheiro, bancos, poupança e reservas")+
+   metric("DÍVIDA EM CARTÕES",money(intelligence.liquidity.creditDebtCents),"Saldo confirmado nas contas de crédito")+
+   metric("PIOR SALDO PROJECTADO",money(intelligence.projectionRisk.lowestProjectedBalanceCents),"Menor posição no horizonte")+
+  '</div>'+
+  panel("Contas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))),'<button class="primary-button" data-add="vault">Nova conta</button>')+
+  panel("Compromissos em aberto",rows(state.commitments.filter(item=>!["paid","cancelled"].includes(item.status))))+
+  panel("Próximos movimentos previstos",rows(upcoming))+
+  panel("Orçamentos deste mês",budgetRows||'<p class="empty-state">Ainda não existem orçamentos para este mês.</p>');
+ }
+ if(id==="intelligence"){
+  const diagnosis=diagnoseState(state);
+  const alertRows=intelligence.alerts.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
+  const issueRows=diagnosis.issues.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
+  return '<div class="metrics">'+
+   metric("MOVIMENTAÇÕES",state.transactions.length,"Livro financeiro universal")+
+   metric("COMPROMISSOS",snapshot.openCommitmentCount,"Ainda por liquidar")+
+   metric("LIQUIDEZ TOTAL",money(intelligence.liquidity.totalLiquidCents),"Disponível e reservado")+
+   metric("COBERTURA DA RESERVA",intelligence.projectionRisk.reserveCoverageMonths===null?"—":intelligence.projectionRisk.reserveCoverageMonths.toFixed(1)+" meses","Calculada com a despesa média")+
+   metric("EVENTOS PROGRAMADOS",intelligence.forecast.scheduledEventCount,"Rendas, recorrências e compromissos")+
+   metric("ALERTAS FINANCEIROS",intelligence.alerts.length,"Sinais derivados entre módulos")+
+  '</div>'+
+  panel("Sinais financeiros integrados",alertRows||'<p class="success-text">Não foram identificados sinais de risco com os dados disponíveis.</p>')+
+  panel("Integridade do livro",issueRows||'<p class="success-text">Nenhuma inconsistência estrutural detectada.</p>');
+ }
 
 if(id==="commitments"){return panel("Compromissos",state.commitments.map(c=>'<div class="data-row"><div><b>'+esc(c.name)+'</b><small>'+esc(c.dueDate)+' · '+money(c.amountCents)+'</small></div>'+(c.status==="paid"?"<span>Pago</span>":'<button class="secondary-button" data-quick="commitment" data-id="'+esc(c.id)+'">Registar pagamento</button>')+'</div>').join("")||'<p class="empty-state">Nenhum compromisso.</p>','<button class="primary-button" data-add="commitments">Novo compromisso</button>');}
 if(id==="occasional-income"){return panel("Entradas previstas",state.incomeOccurrences.map(x=>{const source=state.incomeSources.find(item=>item.id===x.sourceId);return '<div class="data-row"><div><b>'+esc(source?.name||"Entrada avulsa")+'</b><small>'+esc(x.expectedDate)+' · '+money(x.amountCents)+'</small></div>'+(x.status==="received"?"<span>Recebida</span>":'<button class="secondary-button" data-quick="income" data-id="'+esc(x.id)+'">Confirmar recebimento</button>')+'</div>';}).join("")||'<p class="empty-state">Nenhuma previsão.</p>','<button class="primary-button" data-add="occasional-income">Nova previsão</button>');}
