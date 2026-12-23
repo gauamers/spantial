@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createEmptyState } from "../src/domain/financial-state.js";
+import { buildFinancialIntelligence } from "../src/domain/analytics/financial-intelligence.js";
+
+test("financial intelligence reconciles the ledger, card debt, budgets, reserves, and forecast", () => {
+  const state=createEmptyState();
+  state.accounts.push(
+    {id:"reserve",name:"Emergency reserve",type:"reserve",openingBalanceCents:20000,currency:"BRL",archivedAt:null},
+    {id:"card-liability",name:"Credit card",type:"credit",openingBalanceCents:0,currency:"BRL",archivedAt:null}
+  );
+  state.transactions=[
+    {id:"pay",type:"income",status:"confirmed",amountCents:100000,date:"2026-12-05",accountId:"cash"},
+    {id:"groceries",type:"expense",status:"confirmed",amountCents:45000,date:"2026-12-10",accountId:"cash",categoryId:"groceries"},
+    {id:"card-purchase",type:"expense",status:"confirmed",amountCents:15000,date:"2026-12-12",accountId:"card-liability",categoryId:"transport"}
+  ];
+  state.budgets=[{
+    id:"food-budget",name:"Groceries",categoryId:"groceries",limitCents:30000,month:"2026-12",active:true
+  }];
+  state.protectionPlans=[{
+    id:"emergency-plan",name:"Emergency reserve",targetCents:90000,
+    reserveAccountId:"reserve",monthlyEssentialCents:30000,active:true
+  }];
+  state.financialWorkspace.settings.emergencyMonths=3;
+
+  const result=buildFinancialIntelligence(state,{
+    asOf:"2026-12-20",month:"2026-12",forecastMonths:2
+  });
+
+  assert.equal(result.snapshot.monthly.income,100000);
+  assert.equal(result.snapshot.monthly.expense,60000);
+  assert.equal(result.liquidity.everydayCashCents,55000);
+  assert.equal(result.liquidity.reserveBalanceCents,20000);
+  assert.equal(result.liquidity.creditDebtCents,15000);
+  assert.equal(result.liquidity.totalLiquidCents,75000);
+  assert.equal(result.budgets[0].spentCents,45000);
+  assert.equal(result.budgets[0].remainingCents,-15000);
+  assert.equal(result.protectionPlans[0].coverageMonths,20000/30000);
+  assert.ok(result.alerts.some(alert=>alert.code==="budget-overrun"));
+  assert.ok(result.alerts.some(alert=>alert.code==="reserve-below-target"));
+  assert.equal(result.forecast.projection.length,2);
+});
+
+test("financial intelligence ignores pending movements when reporting current confirmed liquidity", () => {
+  const state=createEmptyState();
+  state.transactions=[{
+    id:"pending-rent",type:"expense",status:"pending",amountCents:80000,
+    date:"2026-12-25",accountId:"cash"
+  }];
+  const result=buildFinancialIntelligence(state,{
+    asOf:"2026-12-20",month:"2026-12",forecastMonths:1
+  });
+  assert.equal(result.snapshot.totalBalanceCents,0);
+  assert.equal(result.forecast.carryForward.expenseCents,80000);
+  assert.equal(result.forecast.projection[0].projectedBalanceCents,-80000);
+});
