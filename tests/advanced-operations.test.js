@@ -292,5 +292,5 @@ test("separate expected receipts from the same source on the same date remain se
   const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
   const occurrences=result.scheduledEvents.filter(event=>event.source==="income-occurrence");
   assert.equal(occurrences.length,2);
-  assert.equal(result.projection[0].scheduledIncomeCents,30000);
+  assert.equal(result.carryForward.incomeCents,30000);
 });
