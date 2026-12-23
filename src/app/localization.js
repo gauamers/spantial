@@ -2273,6 +2273,8 @@ const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "Open commitment": "Compromisso em aberto",
   "Regular income source": "Fonte regular de rendimento",
   "Loan minimum payment": "Pagamento mínimo do empréstimo",
+  "Subscription": "Assinatura",
+  "Registar pagamento da assinatura": "Record subscription payment",
   "Household bill": "Conta doméstica",
   "Scheduled entry": "Lançamento programado"
 });;
