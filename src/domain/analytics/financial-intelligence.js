@@ -47,7 +47,8 @@ export function buildFinancialIntelligence(state, {
     return Object.freeze({
       id: "credit-card-" + card.id,
       creditCardId: card.id,
-      name: card.name + " (credit card)",
+      name: card.name,
+      typeLabel: "Cartão de crédito",
       source: "credit-card",
       balanceCents,
       annualInterestPercent: Number(card.revolvingMonthlyPercent ?? 0) * 12,
@@ -61,7 +62,8 @@ export function buildFinancialIntelligence(state, {
       if (balanceCents <= 0) return null;
       return Object.freeze({
         id: "credit-account-" + account.id,
-        name: account.name + " (credit account)",
+        name: account.name,
+        typeLabel: "Conta de crédito",
         source: "credit-account",
         balanceCents,
         annualInterestPercent: 0,
@@ -73,6 +75,7 @@ export function buildFinancialIntelligence(state, {
     .map(liability => Object.freeze({
       id: liability.id,
       name: liability.name,
+      typeLabel: "Empréstimo",
       source: "liability",
       balanceCents: liability.balanceCents,
       annualInterestPercent: liability.annualInterestPercent ?? null,
