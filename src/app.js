@@ -247,11 +247,11 @@ function openForm(kind){
   }));
   const budgetRows=intelligence.budgets.slice(0,4).map(item=>'<div class="data-row"><div><b>'+esc(item.name||item.categoryId)+'</b><small>'+money(item.spentCents)+' / '+money(item.limitCents)+'</small></div><strong>'+Math.round(item.utilisationPercent??0)+'%</strong></div>').join("");
   return '<div class="metrics">'+
-   metric("POSIÇÃO LÍQUIDA",money(total),"Saldos das contas e cartões")+
+   metric("PATRIMÓNIO LÍQUIDO",money(intelligence.liquidity.netWorthCents),"Contas, bens e passivos registados")+
    metric("ENTRADAS",money(t.income),"Confirmadas no mês")+
    metric("SAÍDAS",money(t.expense),"Confirmadas no mês")+
    metric("LIQUIDEZ",money(intelligence.liquidity.totalLiquidCents),"Dinheiro, bancos, poupança e reservas")+
-   metric("DÍVIDA EM CARTÕES",money(intelligence.liquidity.creditDebtCents),"Saldo confirmado nas contas de crédito")+
+   metric("DÍVIDA TOTAL",money(intelligence.liquidity.totalDebtCents),"Cartões e passivos registados")+
    metric("PIOR SALDO PROJECTADO",money(intelligence.projectionRisk.lowestProjectedBalanceCents),"Menor posição no horizonte")+
   '</div>'+
   panel("Contas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))),'<button class="primary-button" data-add="vault">Nova conta</button>')+
