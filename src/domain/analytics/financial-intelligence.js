@@ -117,12 +117,21 @@ export function buildFinancialIntelligence(state, {
       const monthlyEssentialCents = Number.isSafeInteger(plan.monthlyEssentialCents) && plan.monthlyEssentialCents > 0
         ? plan.monthlyEssentialCents : null;
       const targetCents = Number.isSafeInteger(plan.targetCents) ? plan.targetCents : 0;
+      const emergencyMonths = Number(state.financialWorkspace?.settings?.emergencyMonths ?? 3);
+      const recommendedTargetCents = monthlyEssentialCents
+        ? assertSafeIntegerCents(monthlyEssentialCents * emergencyMonths)
+        : targetCents;
+      const availableCents = Math.max(0, reserve);
       return Object.freeze({
         id: plan.id, name: plan.name, reserveAccountId: plan.reserveAccountId,
-        availableCents: Math.max(0, reserve), targetCents,
-        gapCents: Math.max(0, targetCents - Math.max(0, reserve)),
+        availableCents, targetCents,
+        gapCents: Math.max(0, targetCents - availableCents),
+        recommendedTargetCents,
+        recommendedGapCents: Math.max(0, recommendedTargetCents - availableCents),
+        emergencyMonths,
         monthlyEssentialCents,
-        coverageMonths: monthlyEssentialCents ? Math.max(0, reserve) / monthlyEssentialCents : null
+        coverageMonths: monthlyEssentialCents ? availableCents / monthlyEssentialCents : null,
+        recommendedStatus: availableCents >= recommendedTargetCents ? "covered" : "gap"
       });
     });
 
