@@ -64,3 +64,20 @@ test("card statement protects accumulated purchases against cent overflow",()=>{
   ];
   assert.throws(()=>cardStatement(card,transactions,"2026-12"),/inteiro seguro/i);
 });
+
+test("credit card profile stores an optional minimum payment", () => {
+  const configured=createCreditCard({
+    id:"card-minimum",name:"Card",accountId:"account-1",limitCents:150000,
+    closingDay:10,dueDay:20,minimumPaymentCents:12500
+  });
+  assert.equal(configured.minimumPaymentCents,12500);
+  const legacy=createCreditCard({
+    id:"card-legacy-minimum",name:"Legacy card",accountId:"account-2",
+    limitCents:100000,closingDay:10,dueDay:20
+  });
+  assert.equal(legacy.minimumPaymentCents,0);
+  assert.throws(()=>createCreditCard({
+    name:"Invalid card",accountId:"account-3",limitCents:100000,
+    closingDay:10,dueDay:20,minimumPaymentCents:1.5
+  }),/pagamento mínimo/i);
+});
