@@ -310,10 +310,10 @@ function openQuickAction(kind,id){
   const statements=card?getCardCycleStatements(card,state.transactions):[];
   fields+='<label>Factura a liquidar<select name="statementCycleId"><option value="">Mais antiga primeiro (FIFO)</option>'+statements.filter(item=>item.remainingCents>0).map(item=>'<option value="'+esc(item.id)+'">Fecho '+esc(item.closingDate)+' · em aberto '+money(item.remainingCents)+'</option>').join("")+'</select></label>';
  }
- if(["goal","goal-withdraw","card-payment","subscription-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
- if(kind==="subscription-payment")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" value="'+((Number(subscription.amountCents)||0)/100).toFixed(2)+'" required></label>\n if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
- const title=kind==="goal-withdraw"?"Resgatar da meta":"Confirmar operação";
- const mounted=mountModalShell({
+ if(["goal","goal-withdraw","card-payment"].includes(kind))fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label>';
+ if(kind==="subscription-payment")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" value="'+((Number(subscription.amountCents)||0)/100).toFixed(2)+'" required></label>';
+ if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
+ const title=kind==="goal-withdraw"?"Resgatar da meta":kind==="subscription-payment"?"Registar pagamento da assinatura":"Confirmar operação";
   backdropId:"quick-modal",dialogId:"quick-form",closeId:"quick-close",
   title,titleId:"quick-heading",dialogTag:"form",dialogClass:"quick-action-dialog",
   density:modalDensity((fields.match(/<label\b/g)||[]).length),
