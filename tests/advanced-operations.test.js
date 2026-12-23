@@ -280,3 +280,17 @@ test("incomplete recurring income metadata does not erase confirmed history and 
   assert.equal(result.sampleMonths,6);
   assert.equal(result.scheduledEvents.some(event=>event.source==="income-source"),false);
 });
+
+
+test("separate expected receipts from the same source on the same date remain separate forecast events", () => {
+  const state=createEmptyState();
+  state.incomeSources=[{id:"freelance",name:"Freelance work",active:true,frequency:"irregular"}];
+  state.incomeOccurrences=[
+    {id:"project-a",sourceId:"freelance",expectedDate:"2026-12-26",amountCents:15000,status:"forecast",transactionId:null},
+    {id:"project-b",sourceId:"freelance",expectedDate:"2026-12-26",amountCents:15000,status:"forecast",transactionId:null}
+  ];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  const occurrences=result.scheduledEvents.filter(event=>event.source==="income-occurrence");
+  assert.equal(occurrences.length,2);
+  assert.equal(result.projection[0].scheduledIncomeCents,30000);
+});
