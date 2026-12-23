@@ -18,7 +18,7 @@ import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addPr
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
 import { createCommitment } from "./domain/planning/commitments.js";
-import { assessProtection, cardAvailableLimit, cardStatement } from "./domain/credit/advanced-finance.js";
+import { cardAvailableLimit, cardStatement } from "./domain/credit/advanced-finance.js";
 import { buildFinancialIntelligence } from "./domain/analytics/financial-intelligence.js";
 import { previewLegacyImport, validateLegacyImport } from "./domain/migration/legacy-import.js";
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
@@ -286,7 +286,7 @@ if(id==="goals-projects"){return panel("Metas",state.goals.map(g=>'<div class="d
 if(id==="administration"){return panel("Cópia de segurança",'<p class="muted">Exporte o estado completo ou importe um backup JSON validado. A importação preserva uma cópia do estado actual.</p><div class="action-row"><button class="primary-button" id="export">Exportar JSON</button><label class="file-button">Importar JSON<input id="import-file" type="file" accept="application/json,.json"></label></div>')+panel("Integridade",'<p>Diagnóstico executado localmente. Dados inválidos não são corrigidos silenciosamente.</p><pre class="diagnostic">'+esc(JSON.stringify(diagnoseState(state),null,2))+'</pre>');}
 const d=descriptors[id];if(!d)return panel(titles[id],"Área sem registos.");
 const data=state[d.collection]??[];const addBtn='<button class="primary-button" data-add="'+id+'">+ Novo registo</button>';
-let extra="";if(id==="financial-protection"){const emergencyMonths=Number(state.financialWorkspace?.settings?.emergencyMonths??3);extra=state.protectionPlans.map(p=>{const a=state.accounts.find(x=>x.id===p.reserveAccountId);const amount=a?bal[a.id]??0:0;const suggestedTarget=p.monthlyEssentialCents?p.monthlyEssentialCents*emergencyMonths:p.targetCents;const status=assessProtection({...p,targetCents:suggestedTarget},Math.max(0,amount));return '<div class="data-row"><span>'+esc(p.name)+' · '+status.status+'<small>Meta de '+emergencyMonths+' meses: '+money(suggestedTarget)+'</small></span><b>Falta '+money(status.gapCents)+'</b></div>';}).join("");}
+let extra="";if(id==="financial-protection"){extra=intelligence.protectionPlans.map(plan=>'<div class="data-row"><span>'+esc(plan.name)+' · '+plan.recommendedStatus+'<small>Meta de '+plan.emergencyMonths+' meses: '+money(plan.recommendedTargetCents)+' · Cobertura actual: '+(plan.coverageMonths===null?"—":plan.coverageMonths.toFixed(1)+" meses")+'</small></span><b>Falta '+money(plan.recommendedGapCents)+'</b></div>').join("");}
 if(id==="vault")return panel("Contas e reservas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))),addBtn);
 if(id==="shopping")return panel("Compras e abastecimento",rows(data),addBtn)+ '<p class="muted">As listas guardam itens e valores estimados; a confirmação de compra gera uma despesa no livro.</p>';
 return panel(d.title,rows(data),addBtn)+extra;
