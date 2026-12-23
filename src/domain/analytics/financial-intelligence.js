@@ -45,7 +45,7 @@ export function buildFinancialIntelligence(state, {
   const recordedLiabilityCents = sum((state.financialWorkspace?.liabilities ?? [])
     .map(liability => Number.isSafeInteger(liability?.balanceCents) && liability.balanceCents > 0 ? liability.balanceCents : 0));
   const totalDebtCents = add(creditDebtCents, recordedLiabilityCents);
-  const netWorthCents = snapshot.totalBalanceCents + assetValueCents - recordedLiabilityCents;
+  const netWorthCents = assertSafeIntegerCents(snapshot.totalBalanceCents + assetValueCents - recordedLiabilityCents);
 
   const confirmedExpenses = state.transactions.filter(tx =>
     tx?.status === "confirmed" && tx.type === "expense" &&
@@ -61,7 +61,7 @@ export function buildFinancialIntelligence(state, {
       return Object.freeze({
         id: budget.id, name: budget.name, categoryId: budget.categoryId,
         limitCents: budget.limitCents, spentCents,
-        remainingCents: budget.limitCents - spentCents,
+        remainingCents: assertSafeIntegerCents(budget.limitCents - spentCents),
         utilisationPercent: budget.limitCents > 0 ? (spentCents / budget.limitCents) * 100 : null,
         status: spentCents > budget.limitCents ? "over" : spentCents === budget.limitCents ? "at-limit" : "within"
       });
@@ -127,7 +127,7 @@ export function buildFinancialIntelligence(state, {
       everydayCashCents, savingsAndReserveCents, totalLiquidCents,
       reserveBalanceCents, creditDebtCents, recordedLiabilityCents,
       totalDebtCents, assetValueCents, netWorthCents,
-      netLiquidAfterCreditCents: totalLiquidCents - totalDebtCents
+      netLiquidAfterCreditCents: assertSafeIntegerCents(totalLiquidCents - totalDebtCents)
     }),
     budgets: Object.freeze(budgets),
     protectionPlans: Object.freeze(protectionPlans),
