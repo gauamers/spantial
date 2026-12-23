@@ -234,10 +234,11 @@ function openForm(kind){
  };
 }function moduleContent(id){
  const asOf=new Date().toISOString().slice(0,10);
- const intelligence=buildFinancialIntelligence(state,{asOf,month,forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6});
- const snapshot=intelligence.snapshot;
- const bal=snapshot.balances;
- const total=snapshot.totalBalanceCents;
+ const needsIntelligence=["overview","intelligence","financial-protection"].includes(id);
+ const intelligence=needsIntelligence?buildFinancialIntelligence(state,{asOf,month,forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6}):null;
+ const snapshot=intelligence?.snapshot??null;
+ const bal=snapshot?.balances??calculateBalances(state.accounts,state.transactions,asOf);
+ const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
   const t=snapshot.monthly;
   const upcoming=intelligence.forecast.scheduledEvents.slice(0,5).map(event=>({
