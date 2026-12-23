@@ -53,6 +53,8 @@ export function createTransaction(input) {
     paymentMethod: input.paymentMethod ?? null,
     sourceId: input.sourceId ?? null,
     incomeOccurrenceId: input.incomeOccurrenceId ?? null,
+    subscriptionId: input.subscriptionId ?? null,
+    subscriptionCycleDate: input.subscriptionCycleDate ?? null,
     commitmentId: input.commitmentId ?? null,
     cardId: input.cardId ?? null,
     cardPayment: input.cardPayment === true,
