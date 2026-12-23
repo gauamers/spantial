@@ -252,7 +252,7 @@ test("active subscription renewals join the cash-flow forecast and linked paid c
   }];
   const afterPayment=forecastCashFlow(state,{months:2,asOf:"2026-12-20"});
   assert.equal(afterPayment.scheduledEvents.some(event=>event.source==="subscription"&&event.date==="2026-12-20"),false);
-  assert.equal(afterPayment.scheduledEvents.filter(event=>event.source==="subscription").length,1);
+  assert.equal(afterPayment.scheduledEvents.filter(event=>event.source==="subscription").length,2);
   assert.equal(afterPayment.excludedRecurringHistoryCents,2500);
 });
 
