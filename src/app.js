@@ -22,7 +22,7 @@ import { assessProtection, cardAvailableLimit, cardStatement } from "./domain/cr
 import { buildFinancialIntelligence } from "./domain/analytics/financial-intelligence.js";
 import { previewLegacyImport, validateLegacyImport } from "./domain/migration/legacy-import.js";
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
-import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, forecastCashFlow, simulateDebtAmortization } from "./domain/operations/advanced-operations.js";
+import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, simulateDebtAmortization } from "./domain/operations/advanced-operations.js";
 import { applyCardFinanceCharges, rolloverOverdueUtilityBills, recordMeterReading, reconcileUtilityBillToMeter, getCardCycleStatements, receiveInventoryBatch, consumeInventoryFEFO, reverseTransactionWithAudit, editTransactionWithAudit } from "./domain/operations/reconciliation.js";
 
 assertModuleRegistry();
@@ -1338,10 +1338,24 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
  });
  mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=createInstallmentPlan(state,{cardId,description:v.description,totalCents:toCents(v.total),installmentCount:Number(v.count),monthlyInterestPercent:Number(v.interest),firstDueDate:v.date});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#installment-error").textContent=error.message;}};
 }function runForecast(){
- const result=forecastCashFlow(state,{months:Number($("#forecast-horizon")?.value??state.financialWorkspace?.settings?.forecastMonths??6),incomePercent:Number($("#forecast-income")?.value??0),expensePercent:Number($("#forecast-expense")?.value??0),referenceIncomeCents:state.financialWorkspace?.preferences?.referenceNetIncomeCents??null});
- const rows=result.projection.map(row=>'<tr><td>'+esc(row.month)+'</td><td class="right">'+money(row.netCents)+'</td><td class="right">'+money(row.projectedBalanceCents)+'</td></tr>');
- $("#forecast-result").innerHTML='<div class="workspace-result-metrics"><span>Rendimento médio <b>'+money(result.averageIncomeCents)+'</b></span><span>Despesa média <b>'+money(result.averageExpenseCents)+'</b></span><span>Saldo final <b>'+money(result.finalBalanceCents)+'</b></span></div><div class="table-wrap"><table><thead><tr><th>Mês</th><th class="right">Resultado</th><th class="right">Saldo projectado</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div><small>Base de rendimento: '+(result.incomeBasis==="profile"?"referência do perfil":"histórico confirmado")+' · Confiança: '+(result.confidence==="moderate"?"moderada":result.confidence==="low"?"baixa":"insuficiente")+' · '+result.sampleMonths+' meses com actividade nos últimos 12. Só entram movimentos confirmados; transferências e previsões são excluídas.</small>';
+ const intelligence=buildFinancialIntelligence(state,{
+  asOf:new Date().toISOString().slice(0,10),
+  month,
+  forecastMonths:Number($("#forecast-horizon")?.value??state.financialWorkspace?.settings?.forecastMonths??6),
+  incomePercent:Number($("#forecast-income")?.value??0),
+  expensePercent:Number($("#forecast-expense")?.value??0)
+ });
+ const result=intelligence.forecast;
+ const rows=result.projection.map(row=>'<tr><td>'+esc(row.month)+'</td><td class="right">'+money(row.incomeCents)+'</td><td class="right">'+money(row.expenseCents)+'</td><td class="right">'+money(row.netCents)+'</td><td class="right">'+money(row.projectedBalanceCents)+'</td></tr>');
+ const scheduled=result.scheduledEvents.slice(0,8).map(event=>'<div class="data-row"><span>'+esc(event.date)+' · '+esc(event.label)+'<small>'+esc(event.source)+(event.overdue?' · vencido':'')+'</small></span><b>'+money(event.amountCents)+'</b></div>').join("");
+ const sources=Object.entries(result.scheduleSourceCounts??{}).map(([source,count])=>count+' '+source).join(" · ");
+ $("#forecast-result").innerHTML=
+  '<div class="workspace-result-metrics"><span>Rendimento-base médio <b>'+money(result.averageIncomeCents)+'</b></span><span>Despesa-base média <b>'+money(result.averageExpenseCents)+'</b></span><span>Eventos programados <b>'+result.scheduledEventCount+'</b></span><span>Saldo final <b>'+money(result.finalBalanceCents)+'</b></span></div>'+
+  '<div class="table-wrap"><table><thead><tr><th>Mês</th><th class="right">Entradas</th><th class="right">Saídas</th><th class="right">Resultado</th><th class="right">Saldo projectado</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'+
+  '<small>Base de rendimento: '+(result.incomeBasis==="profile"?"referência do perfil":"histórico confirmado")+' · Confiança: '+(result.confidence==="moderate"?"moderada":result.confidence==="low"?"baixa":"insuficiente")+' · '+result.sampleMonths+' meses de referência. A previsão junta o histórico com lançamentos pendentes, ocorrências de rendimento, fontes regulares, recorrências e compromissos em aberto. Transferências internas não alteram a posição combinada.'+(sources?' Fontes programadas: '+esc(sources)+'.':'')+'</small>'+
+  '<section class="forecast-known-events"><h3>Movimentos já conhecidos</h3>'+(scheduled||'<p class="muted">Não existem movimentos futuros registados para este horizonte.</p>')+'</section>';
 }
+
 function wireWorkspaceActions(){
  view.querySelectorAll("[data-workspace-add]").forEach(button=>button.addEventListener("click",()=>openWorkspaceForm(button.dataset.workspaceAdd)));
  view.querySelectorAll("[data-workspace-edit]").forEach(button=>button.addEventListener("click",()=>openWorkspaceForm(button.dataset.workspaceEdit,button.dataset.recordId)));
