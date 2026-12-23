@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createEmptyState } from "../src/domain/financial-state.js";
-import { addCreditCard, payCreditCard, addGoal, contributeToGoal, addRecurrence, generateRecurringTransaction, addAsset, addShoppingList, purchaseShoppingItem, addProtectionPlan, addProject, addBudget, withdrawFromGoal, purchaseOnCreditCard, recordProjectExpense, budgetUsage, projectUsage, acquireAsset } from "../src/application/advanced-commands.js";
+import { addCreditCard, payCreditCard, addGoal, contributeToGoal, addRecurrence, generateRecurringTransaction, addAsset, addShoppingList, purchaseShoppingItem, addProtectionPlan, addProject, addBudget, withdrawFromGoal, purchaseOnCreditCard, recordProjectExpense, budgetUsage, projectUsage, acquireAsset, recordSubscriptionPayment } from "../src/application/advanced-commands.js";
 import { cardAvailableLimit, goalProgress, assessProtection, cardStatement, updateAssetValuation } from "../src/domain/advanced-finance.js";
 import { validateState, diagnoseState, parseImport, restoreBackup } from "../src/infrastructure/storage.js";
 import { previewLegacyImport } from "../src/domain/legacy-import.js";
@@ -362,4 +362,26 @@ test("shopping purchases use list-scoped transaction IDs when different lists re
   assert.equal(new Set(state.transactions.map(transaction=>transaction.id)).size,2);
   assert.equal(state.transactions[0].id,"shopping-market-a-rice");
   assert.equal(state.transactions[1].id,"shopping-market-b-rice");
+});
+
+
+test("subscription payment is recorded once against its cycle and advances the renewal date", () => {
+  const state=createEmptyState();
+  state.financialWorkspace.subscriptions=[{
+    id:"streaming",name:"Streaming service",status:"active",amountCents:2500,
+    frequency:"monthly",renewalDate:"2026-12-20"
+  }];
+  const paid=recordSubscriptionPayment(state,"streaming",{
+    accountId:"cash",date:"2026-12-23",amountCents:2500
+  });
+  const transaction=paid.transactions.find(item=>item.subscriptionId==="streaming");
+  assert.ok(transaction);
+  assert.equal(transaction.status,"confirmed");
+  assert.equal(transaction.type,"expense");
+  assert.equal(transaction.subscriptionCycleDate,"2026-12-20");
+  assert.equal(transaction.amountCents,2500);
+  assert.equal(paid.financialWorkspace.subscriptions[0].lastPaidDate,"2026-12-23");
+  assert.equal(paid.financialWorkspace.subscriptions[0].renewalDate,"2027-01-23");
+  assert.ok(paid.auditLog.some(entry=>entry.action==="subscription-payment"));
+  assert.equal(state.transactions.length,0);
 });
