@@ -1347,7 +1347,8 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
  });
  const result=intelligence.forecast;
  const rows=result.projection.map(row=>'<tr><td>'+esc(row.month)+'</td><td class="right">'+money(row.incomeCents)+'</td><td class="right">'+money(row.expenseCents)+'</td><td class="right">'+money(row.netCents)+'</td><td class="right">'+money(row.projectedBalanceCents)+'</td></tr>');
- const scheduled=result.scheduledEvents.slice(0,8).map(event=>'<div class="data-row"><span>'+esc(event.date)+' · '+esc(event.label)+'<small>'+esc(event.source)+(event.overdue?' · vencido':'')+'</small></span><b>'+money(event.amountCents)+'</b></div>').join("");
+ const sourceLabels={"pending-transaction":"Pending ledger entry","income-occurrence":"Expected receipt","recurrence-rule":"Recurring rule","commitment":"Open commitment","income-source":"Regular income source","liability-minimum-payment":"Loan minimum payment"};
+ const scheduled=result.scheduledEvents.slice(0,8).map(event=>'<div class="data-row"><span>'+esc(event.date)+' · '+esc(event.label)+'<small>'+esc(sourceLabels[event.source]??"Scheduled entry")+(event.overdue?' · overdue':'')+'</small></span><b>'+money(event.amountCents)+'</b></div>').join("");
  const sources=Object.entries(result.scheduleSourceCounts??{}).map(([source,count])=>count+' '+source).join(" · ");
  $("#forecast-result").innerHTML=
   '<div class="workspace-result-metrics"><span>Rendimento-base médio <b>'+money(result.averageIncomeCents)+'</b></span><span>Despesa-base média <b>'+money(result.averageExpenseCents)+'</b></span><span>Eventos programados <b>'+result.scheduledEventCount+'</b></span><span>Saldo final <b>'+money(result.finalBalanceCents)+'</b></span></div>'+
