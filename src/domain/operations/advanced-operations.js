@@ -435,6 +435,22 @@ export function forecastCashFlow(state, {
     }
   }
 
+  // Debt records carry a next minimum-payment date. Include that known payment
+  // once; do not invent future dates when the record has no schedule.
+  for (const liability of state.financialWorkspace?.liabilities ?? []) {
+    const minimumPaymentCents = liability?.minimumPaymentCents;
+    if (!isISODate(liability?.dueDate) || !Number.isSafeInteger(minimumPaymentCents) || minimumPaymentCents <= 0) continue;
+    if (!Number.isSafeInteger(liability.balanceCents) || liability.balanceCents <= 0) continue;
+    pushEvent({
+      id: "forecast-liability-" + liability.id,
+      type: "expense",
+      date: liability.dueDate,
+      amountCents: Math.min(minimumPaymentCents, liability.balanceCents),
+      label: liability.name || "Debt minimum payment",
+      source: "liability-minimum-payment"
+    }, { overdue: liability.dueDate <= asOf });
+  }
+
   // Income sources can provide a regular expected amount. If the next date
   // cannot be inferred from an expected day or a linked receipt, the model
   // deliberately leaves it out rather than inventing a payday.
