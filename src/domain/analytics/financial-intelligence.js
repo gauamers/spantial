@@ -40,6 +40,12 @@ export function buildFinancialIntelligence(state, {
   const creditDebtCents = sum(balanceEntries
     .filter(([id]) => accountById.get(id)?.type === "credit")
     .map(([, balance]) => Math.max(0, -balance)));
+  const assetValueCents = sum((state.assets ?? [])
+    .map(asset => Number.isSafeInteger(asset?.currentValueCents) && asset.currentValueCents > 0 ? asset.currentValueCents : 0));
+  const recordedLiabilityCents = sum((state.financialWorkspace?.liabilities ?? [])
+    .map(liability => Number.isSafeInteger(liability?.balanceCents) && liability.balanceCents > 0 ? liability.balanceCents : 0));
+  const totalDebtCents = add(creditDebtCents, recordedLiabilityCents);
+  const netWorthCents = snapshot.totalBalanceCents + assetValueCents - recordedLiabilityCents;
 
   const confirmedExpenses = state.transactions.filter(tx =>
     tx?.status === "confirmed" && tx.type === "expense" &&
@@ -119,8 +125,9 @@ export function buildFinancialIntelligence(state, {
     snapshot, forecast,
     liquidity: Object.freeze({
       everydayCashCents, savingsAndReserveCents, totalLiquidCents,
-      reserveBalanceCents, creditDebtCents,
-      netLiquidAfterCreditCents: totalLiquidCents - creditDebtCents
+      reserveBalanceCents, creditDebtCents, recordedLiabilityCents,
+      totalDebtCents, assetValueCents, netWorthCents,
+      netLiquidAfterCreditCents: totalLiquidCents - totalDebtCents
     }),
     budgets: Object.freeze(budgets),
     protectionPlans: Object.freeze(protectionPlans),
