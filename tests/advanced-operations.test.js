@@ -197,3 +197,26 @@ test("household bill forecast uses only the unpaid balance and avoids duplicatin
   assert.equal(result.scheduledEvents.find(event=>event.source==="utility-bill").amountCents,3000);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="pending-transaction").length,1);
 });
+
+
+test("forecast carries overdue pending entries forward and includes the next payday later this month", () => {
+  const state=createEmptyState();
+  state.incomeSources=[{
+    id:"payday",name:"Salary",active:true,frequency:"monthly",
+    expectedDay:25,expectedAmountCents:150000,accountId:"cash"
+  }];
+  state.transactions=[{
+    id:"overdue-pending-bill",type:"expense",status:"pending",amountCents:12000,
+    date:"2026-12-15",accountId:"cash",description:"Overdue bill"
+  }];
+  const result=forecastCashFlow(state,{months:2,asOf:"2026-12-20"});
+  const overdue=result.scheduledEvents.find(event=>event.source==="pending-transaction");
+  const payday=result.scheduledEvents.find(event=>event.source==="income-source"&&event.date==="2026-12-25");
+  assert.ok(overdue);
+  assert.equal(overdue.overdue,true);
+  assert.equal(overdue.effectiveDate,"2026-12-21");
+  assert.ok(payday);
+  assert.equal(result.carryForward.expenseCents,12000);
+  assert.equal(result.carryForward.incomeCents,150000);
+  assert.equal(result.projection[0].month,"2027-01");
+});
