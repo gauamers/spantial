@@ -81,7 +81,7 @@ export function resolveFieldControl(field, context = {}) {
     return { ...field, type: "select", options: dynamicCatalog };
   }
 
-  if (key === "parent" && Array.isArray(context.parentOptions)) {
+  if (key === "parent" && Array.isArray(context.parentOptions) && context.parentOptions.length) {
     return { ...field, type: "select", options: context.parentOptions };
   }
 
