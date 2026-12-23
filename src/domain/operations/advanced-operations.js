@@ -270,6 +270,7 @@ export function forecastCashFlow(state, {
 
   const activeRules = (state.recurrenceRules ?? []).filter(rule => rule?.active !== false);
   const activeSources = (state.incomeSources ?? []).filter(source => source?.active !== false);
+  const activeSubscriptions = (state.financialWorkspace?.subscriptions ?? []).filter(item => item?.status === "active" && isISODate(item.renewalDate) && Number.isSafeInteger(item.amountCents) && item.amountCents > 0 && ["weekly","monthly","quarterly","annual"].includes(item.frequency));
   const activeCommitments = (state.commitments ?? []).filter(item =>
     item?.active !== false && ["open", "scheduled", "deferred"].includes(item.status)
   );
@@ -303,6 +304,7 @@ export function forecastCashFlow(state, {
   const baselineTransactions = confirmed.filter(tx => !(
     (tx.recurrenceRuleId && recurringRuleIds.has(tx.recurrenceRuleId)) ||
     (tx.sourceId && recurringSourceIds.has(tx.sourceId)) ||
+    (tx.subscriptionId && activeSubscriptions.some(subscription => subscription.id === tx.subscriptionId)) ||
     (tx.commitmentId && recurringCommitmentIds.has(tx.commitmentId))
   ));
   const baselineHistory = periods.map(month => ({
@@ -422,6 +424,32 @@ export function forecastCashFlow(state, {
         continue;
       }
       pushEvent(event);
+    }
+  }
+
+  const representedSubscriptionCycles = new Set(state.transactions
+    .filter(tx => tx?.status !== "cancelled" && tx?.subscriptionId && isISODate(tx.subscriptionCycleDate))
+    .map(tx => tx.subscriptionId + "|" + tx.subscriptionCycleDate));
+  for (const subscription of activeSubscriptions) {
+    const rule = {
+      id: subscription.id,
+      startDate: subscription.renewalDate,
+      frequency: subscription.frequency
+    };
+    for (let index = 0; index < 1200; index++) {
+      const date = recurrenceDate(rule, index);
+      if (date > projectionEnd) break;
+      if (representedSubscriptionCycles.has(subscription.id + "|" + date)) continue;
+      pushEvent({
+        id: "forecast-subscription-" + subscription.id + "-" + date,
+        type: "expense",
+        date,
+        amountCents: subscription.amountCents,
+        label: subscription.name,
+        source: "subscription",
+        sourceId: subscription.id,
+        categoryId: "subscriptions"
+      }, { overdue: date <= asOf });
     }
   }
 
