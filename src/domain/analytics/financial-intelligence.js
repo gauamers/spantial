@@ -83,9 +83,8 @@ export function buildFinancialIntelligence(state, {
   const portfolioDebtCents = sum(debtPortfolio.map(debt => debt.balanceCents));
   const assetValueCents = sum((state.assets ?? [])
     .map(asset => Number.isSafeInteger(asset?.currentValueCents) && asset.currentValueCents > 0 ? asset.currentValueCents : 0));
-  const recordedLiabilityCents = sum((state.financialWorkspace?.liabilities ?? [])
-    .map(liability => Number.isSafeInteger(liability?.balanceCents) && liability.balanceCents > 0 ? liability.balanceCents : 0));
-  const totalDebtCents = add(creditDebtCents, recordedLiabilityCents);
+  const recordedLiabilityCents = sum(recordedLiabilities.map(liability => liability.balanceCents));
+  const totalDebtCents = portfolioDebtCents;
   const netWorthCents = assertSafeIntegerCents(snapshot.totalBalanceCents + assetValueCents - recordedLiabilityCents);
 
   const confirmedExpenses = state.transactions.filter(tx =>
