@@ -435,6 +435,38 @@ export function forecastCashFlow(state, {
     }
   }
 
+  // Utility bills are a second source of truth for the unpaid portion of a
+  // bill. Ledger payments already reduce the known remainder; pending payment
+  // entries are also subtracted because they are listed separately above.
+  for (const bill of state.financialWorkspace?.utilityBills ?? []) {
+    if (!bill || bill.status === "paid" || bill.status === "rolled-over" || bill.rolledOverTo) continue;
+    if (!isISODate(bill.dueDate)) continue;
+    const totalCents = bill.actualAmountCents ?? bill.amountCents;
+    if (!Number.isSafeInteger(totalCents) || totalCents <= 0) continue;
+    const recordedPaymentsCents = Array.isArray(bill.payments)
+      ? bill.payments.filter(payment => payment?.status !== "reversed")
+          .reduce((total, payment) => assertSafeIntegerCents(total + (Number.isSafeInteger(payment?.amountCents) ? payment.amountCents : 0)), 0)
+      : Number.isSafeInteger(bill.paidCents) ? bill.paidCents : 0;
+    const pendingPaymentsCents = state.transactions
+      .filter(tx => tx?.utilityBillId === bill.id && tx.status === "pending" && tx.type === "expense")
+      .reduce((total, tx) => assertSafeIntegerCents(total + tx.amountCents), 0);
+    const remainingCents = Math.max(0, Number.isSafeInteger(bill.remainingCents)
+      ? bill.remainingCents
+      : totalCents - recordedPaymentsCents);
+    const forecastAmountCents = Math.max(0, remainingCents - pendingPaymentsCents);
+    if (!forecastAmountCents) continue;
+    pushEvent({
+      id: "forecast-utility-bill-" + bill.id,
+      type: "expense",
+      date: bill.dueDate,
+      amountCents: forecastAmountCents,
+      label: [bill.utility, bill.provider].filter(Boolean).join(" · ") || "Household bill",
+      source: "utility-bill",
+      accountId: bill.accountId ?? null,
+      categoryId: "utilities"
+    }, { overdue: bill.dueDate <= asOf });
+  }
+
   // Debt records carry a next minimum-payment date. Include that known payment
   // once; do not invent future dates when the record has no schedule.
   for (const liability of state.financialWorkspace?.liabilities ?? []) {
