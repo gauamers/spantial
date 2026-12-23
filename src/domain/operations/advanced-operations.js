@@ -181,7 +181,10 @@ export function recordStockMovement(state, {
   let priceHistory = workspace.priceHistory;
   if (movement === "purchase") {
     if (!cents(unitPriceCents)) throw new RangeError("Informe o preço unitário em centavos.");
-    if (!state.accounts.some(account => account.id === accountId)) throw new Error("Conta de pagamento inexistente.");
+    const paymentAccount = state.accounts.find(account => account.id === accountId);
+    if (!paymentAccount || (paymentAccount.currency && paymentAccount.currency !== (state.settings?.currency ?? "BRL"))) {
+      throw new Error("Conta de pagamento inexistente ou pertencente a outro perfil monetário.");
+    }
     const amountCents = Math.round(quantity * unitPriceCents);
     if (!cents(amountCents)) throw new RangeError("Valor total da compra inválido.");
     transactionId = "stock-purchase-" + uid();
