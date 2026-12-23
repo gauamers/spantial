@@ -220,3 +220,16 @@ test("forecast carries overdue pending entries forward and includes the next pay
   assert.equal(result.carryForward.incomeCents,150000);
   assert.equal(result.projection[0].month,"2027-01");
 });
+
+
+test("identical scheduled obligations remain separate when they belong to different records", () => {
+  const state=createEmptyState();
+  state.commitments=[
+    {id:"water-bill",name:"Household bill",amountCents:4000,dueDate:"2026-12-25",status:"open"},
+    {id:"phone-bill",name:"Household bill",amountCents:4000,dueDate:"2026-12-25",status:"open"}
+  ];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  const obligations=result.scheduledEvents.filter(event=>event.source==="commitment");
+  assert.equal(obligations.length,2);
+  assert.equal(result.carryForward.expenseCents,8000);
+});
