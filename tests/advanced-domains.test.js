@@ -382,6 +382,7 @@ test("subscription payment is recorded once against its cycle and advances the r
   assert.equal(transaction.amountCents,2500);
   assert.equal(paid.financialWorkspace.subscriptions[0].lastPaidDate,"2026-12-23");
   assert.equal(paid.financialWorkspace.subscriptions[0].renewalDate,"2027-01-23");
+  assert.throws(()=>recordSubscriptionPayment(paid,"streaming",{accountId:"cash",date:"2026-12-24",amountCents:2500}),/ainda não venceu/i);
   assert.ok(paid.auditLog.some(entry=>entry.action==="subscription-payment"));
   assert.equal(state.transactions.length,0);
 });
