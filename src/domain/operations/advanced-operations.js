@@ -270,7 +270,11 @@ export function forecastCashFlow(state, {
 
   const activeRules = (state.recurrenceRules ?? []).filter(rule => rule?.active !== false);
   const activeSources = (state.incomeSources ?? []).filter(source => source?.active !== false);
-  const activeSubscriptions = (state.financialWorkspace?.subscriptions ?? []).filter(item => item?.status === "active" && isISODate(item.renewalDate) && Number.isSafeInteger(item.amountCents) && item.amountCents > 0 && ["weekly","monthly","quarterly","annual"].includes(item.frequency));
+  const activeSubscriptions = (state.financialWorkspace?.subscriptions ?? []).filter(item =>
+    item?.status === "active" && isISODate(item.renewalDate) &&
+    Number.isSafeInteger(item.amountCents) && item.amountCents > 0 &&
+    ["weekly", "monthly", "quarterly", "annual"].includes(item.frequency)
+  );
   const activeCommitments = (state.commitments ?? []).filter(item =>
     item?.active !== false && ["open", "scheduled", "deferred"].includes(item.status)
   );
@@ -451,67 +455,6 @@ export function forecastCashFlow(state, {
         categoryId: "subscriptions"
       }, { overdue: date <= asOf });
     }
-  }
-
-  // Open commitments are not yet transactions. Their due dates therefore
-  // become forecast events, with overdue items carried into the next period.
-  for (const item of activeCommitments) {
-    if (item.transactionId || representedCommitments.has(item.id) || !isISODate(item.dueDate)) continue;
-    const frequency = item.frequency ?? "once";
-    if (!["once", "irregular", "weekly", "monthly", "quarterly", "annual"].includes(frequency)) continue;
-    if (item.dueDate <= asOf) {
-      pushEvent({
-        id: "forecast-commitment-" + item.id,
-        type: "expense", date: item.dueDate, amountCents: item.amountCents,
-        label: item.name, source: "commitment", accountId: item.accountId, categoryId: item.categoryId
-      }, { overdue: true });
-      continue;
-    }
-    const rule = { id: item.id, startDate: item.dueDate, frequency };
-    for (let index = 0; index < 1200; index++) {
-      const date = frequency === "once" || frequency === "irregular"
-        ? (index === 0 ? item.dueDate : projectionEnd + "x")
-        : recurrenceDate(rule, index);
-      if (date > projectionEnd) break;
-      pushEvent({
-        id: "forecast-commitment-" + item.id + "-" + date,
-        type: "expense", date, amountCents: item.amountCents,
-        label: item.name, source: "commitment", accountId: item.accountId, categoryId: item.categoryId
-      });
-      if (frequency === "once" || frequency === "irregular") break;
-    }
-  }
-
-  // Utility bills are a second source of truth for the unpaid portion of a
-  // bill. Ledger payments already reduce the known remainder; pending payment
-  // entries are also subtracted because they are listed separately above.
-  for (const bill of state.financialWorkspace?.utilityBills ?? []) {
-    if (!bill || bill.status === "paid" || bill.status === "rolled-over" || bill.rolledOverTo) continue;
-    if (!isISODate(bill.dueDate)) continue;
-    const totalCents = bill.actualAmountCents ?? bill.amountCents;
-    if (!Number.isSafeInteger(totalCents) || totalCents <= 0) continue;
-    const recordedPaymentsCents = Array.isArray(bill.payments)
-      ? bill.payments.filter(payment => payment?.status !== "reversed")
-          .reduce((total, payment) => assertSafeIntegerCents(total + (Number.isSafeInteger(payment?.amountCents) ? payment.amountCents : 0)), 0)
-      : Number.isSafeInteger(bill.paidCents) ? bill.paidCents : 0;
-    const pendingPaymentsCents = state.transactions
-      .filter(tx => tx?.utilityBillId === bill.id && tx.status === "pending" && tx.type === "expense")
-      .reduce((total, tx) => assertSafeIntegerCents(total + tx.amountCents), 0);
-    const remainingCents = Math.max(0, Number.isSafeInteger(bill.remainingCents)
-      ? bill.remainingCents
-      : totalCents - recordedPaymentsCents);
-    const forecastAmountCents = Math.max(0, remainingCents - pendingPaymentsCents);
-    if (!forecastAmountCents) continue;
-    pushEvent({
-      id: "forecast-utility-bill-" + bill.id,
-      type: "expense",
-      date: bill.dueDate,
-      amountCents: forecastAmountCents,
-      label: [bill.utility, bill.provider].filter(Boolean).join(" · ") || "Household bill",
-      source: "utility-bill",
-      accountId: bill.accountId ?? null,
-      categoryId: "utilities"
-    }, { overdue: bill.dueDate <= asOf });
   }
 
   // Debt records carry a next minimum-payment date. Include that known payment
