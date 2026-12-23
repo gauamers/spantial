@@ -2244,7 +2244,29 @@ const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "As suas definições já estão actualizadas.": "Your settings are already up to date.",
   "A carregar o seu ambiente financeiro…": "Loading your financial workspace…",
   "Carteira": "Cash",
-  "A manter os seus perfis separados.": "Keeping your profiles separate."
+  "A manter os seus perfis separados.": "Keeping your profiles separate.",
+  "PATRIMÓNIO LÍQUIDO": "Net worth",
+  "Contas, bens e passivos registados": "Accounts, assets, and recorded liabilities",
+  "DÍVIDA TOTAL": "Total debt",
+  "Cartões e passivos registados": "Credit cards and recorded liabilities",
+  "Próximos movimentos previstos": "Upcoming expected cash movements",
+  "Orçamentos deste mês": "This month's budgets",
+  "Sinais financeiros integrados": "Integrated financial signals",
+  "Não foram identificados sinais de risco com os dados disponíveis.": "No financial risk signals were identified in the available data.",
+  "Integridade do livro": "Ledger integrity",
+  "Rendimento-base médio": "Average baseline income",
+  "Despesa-base média": "Average baseline expenses",
+  "Eventos programados": "Scheduled events",
+  "Movimentos já conhecidos": "Known upcoming transactions",
+  "Fontes programadas:": "Scheduled sources:",
+  "Base de rendimento:": "Income basis:",
+  "Pending ledger entry": "Lançamento pendente",
+  "Expected receipt": "Recebimento previsto",
+  "Recurring rule": "Regra recorrente",
+  "Open commitment": "Compromisso em aberto",
+  "Regular income source": "Fonte regular de rendimento",
+  "Loan minimum payment": "Pagamento mínimo do empréstimo",
+  "Scheduled entry": "Lançamento programado"
 });;
 
 const ALL_UI_TRANSLATIONS = Object.freeze({
