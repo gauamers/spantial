@@ -16,7 +16,9 @@ export function createCreditCard(input) {
   const purpose = input.purpose ?? "general";
   const revolvingMonthlyPercent = Number(input.revolvingMonthlyPercent ?? 0);
   const lateFeeCents = Number(input.lateFeeCents ?? 0);
+  const minimumPaymentCents = Number(input.minimumPaymentCents ?? 0);
   if (!Number.isSafeInteger(lateFeeCents) || lateFeeCents < 0) throw new RangeError("A multa por atraso deve ser um valor inteiro não negativo em centavos.");
+  if (!Number.isSafeInteger(minimumPaymentCents) || minimumPaymentCents < 0) throw new RangeError("O pagamento mínimo deve ser um valor inteiro não negativo em centavos.");
   if (!Number.isFinite(revolvingMonthlyPercent) || revolvingMonthlyPercent < 0 || revolvingMonthlyPercent > 100) throw new RangeError("A taxa rotativa mensal deve estar entre 0% e 100%.");
   if (!["general","online","in-person","reserve"].includes(purpose)) throw new TypeError("Finalidade do cartão inválida.");
   return {
@@ -31,6 +33,7 @@ export function createCreditCard(input) {
     dueDay: input.dueDay,
     active: input.active !== false,
     revolvingMonthlyPercent,
+    minimumPaymentCents,
     lateFeeCents,
     createdAt: input.createdAt ?? new Date().toISOString()
   };
