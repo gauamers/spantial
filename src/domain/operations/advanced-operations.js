@@ -652,6 +652,7 @@ export function forecastCashFlow(state, {
   const excludedRecurringHistory = confirmed.filter(tx =>
     (tx.recurrenceRuleId && recurringRuleIds.has(tx.recurrenceRuleId)) ||
     (tx.sourceId && recurringSourceIds.has(tx.sourceId)) ||
+    (tx.subscriptionId && activeSubscriptions.some(subscription => subscription.id === tx.subscriptionId)) ||
     (tx.commitmentId && recurringCommitmentIds.has(tx.commitmentId))
   ).reduce((sum, tx) => assertSafeIntegerCents(sum + tx.amountCents), 0);
 
