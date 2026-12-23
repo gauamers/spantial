@@ -27,9 +27,9 @@ export function setCreditCardActive(state,cardId,active) {
 export function addAsset(state,input) { return add(state,"assets",createAsset(input),"asset-created"); }
 export function addRecurrence(state,input) { return add(state,"recurrenceRules",createRecurrenceRule(input),"recurrence-created"); }
 export function addShoppingList(state,input) { return add(state,"shoppingLists",createShoppingList(input),"shopping-list-created"); }
-export function addGoal(state,input) { if (!state.accounts.some(a=>a.id===input.reserveAccountId && a.type==="reserve")) throw new Error("A meta precisa de uma conta do tipo reserva."); return add(state,"goals",createGoal(input),"goal-created"); }
+export function addGoal(state,input) { if (!state.accounts.some(a=>a.id===input.reserveAccountId && a.type==="reserve" && (!a.currency || a.currency===(state.settings?.currency??"BRL")))) throw new Error("A meta precisa de uma conta de reserva deste perfil monetário."); return add(state,"goals",createGoal(input),"goal-created"); }
 export function addProject(state,input) { return add(state,"projects",createProject(input),"project-created"); }
-export function addProtectionPlan(state,input) { if (!state.accounts.some(a=>a.id===input.reserveAccountId && a.type==="reserve")) throw new Error("A protecção precisa de uma conta do tipo reserva."); return add(state,"protectionPlans",createProtectionPlan(input),"protection-plan-created"); }
+export function addProtectionPlan(state,input) { if (!state.accounts.some(a=>a.id===input.reserveAccountId && a.type==="reserve" && (!a.currency || a.currency===(state.settings?.currency??"BRL")))) throw new Error("A protecção precisa de uma conta de reserva deste perfil monetário."); return add(state,"protectionPlans",createProtectionPlan(input),"protection-plan-created"); }
 export function addBudget(state,input) { return add(state,"budgets",createBudget(input),"budget-created"); }
 export function addIncomeSource(state,input) { return add(state,"incomeSources",createIncomeSource(input),"income-source-created"); }
 export function addIncomeForecast(state,input) { return add(state,"incomeOccurrences",createIncomeOccurrence(input),"income-forecast-created"); }
@@ -43,7 +43,6 @@ export function addTransaction(state,input) {
   if (tx.type==="transfer") {
     const destination=state.accounts.find(account=>account.id===tx.destinationAccountId);
     if (!destination) throw new Error("Conta de destino inexistente.");
-    if (destination.currency && destination.currency!==currency) throw new Error("A conta de destino pertence a outro perfil monetário.");
     if (destination.currency && destination.currency!==currency) throw new Error("A conta de destino pertence a outro perfil monetário.");
   }
   if (state.transactions.some(t=>t.id===tx.id)) throw new Error("Movimentação duplicada.");
@@ -60,8 +59,8 @@ export function contributeToGoal(state,goalId,{fromAccountId,amountCents,date}) 
   if (typeof date !== "string" || date > currentLocalISODate()) throw new Error("A data do aporte confirmado não pode estar no futuro.");
   const progress=goalProgress(goal,state.transactions);
   if (amountCents>progress.remainingCents) throw new Error("O aporte ultrapassa o valor restante da meta.");
-  if (!state.accounts.some(account=>account.id===fromAccountId&&account.type!=="credit") ||
-      !state.accounts.some(account=>account.id===goal.reserveAccountId&&account.type==="reserve")) {
+  if (!state.accounts.some(account=>account.id===fromAccountId&&account.type!=="credit"&&(!account.currency||account.currency===(state.settings?.currency??"BRL"))) ||
+      !state.accounts.some(account=>account.id===goal.reserveAccountId&&account.type==="reserve"&&(!account.currency||account.currency===(state.settings?.currency??"BRL")))) {
     throw new Error("Conta de origem ou reserva inexistente.");
   }
   const paymentId="goal-"+goal.id+"-"+date+"-"+amountCents;
@@ -201,7 +200,7 @@ export function projectUsage(project,transactions){
 
 export function acquireAsset(state,input){
   const asset=createAsset(input);
-  if(!state.accounts.some(a=>a.id===input.accountId)) throw new Error("Conta de aquisição inexistente.");
+  if(!state.accounts.some(a=>a.id===input.accountId&&(!a.currency||a.currency===(state.settings?.currency??"BRL")))) throw new Error("Conta de aquisição inexistente ou pertencente a outro perfil monetário.");
   const tx=createTransaction({id:"asset-acquisition-"+asset.id,type:"expense",status:"confirmed",amountCents:asset.acquisitionValueCents,date:asset.acquiredAt,accountId:input.accountId,description:"Aquisição: "+asset.name,assetId:asset.id});
   return appendAudit({...state,assets:[...state.assets,asset],transactions:[...state.transactions,tx]},"asset-acquired","assets",asset.id);
 }
