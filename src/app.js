@@ -314,6 +314,7 @@ function openQuickAction(kind,id){
  if(kind==="subscription-payment")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" value="'+((Number(subscription.amountCents)||0)/100).toFixed(2)+'" required></label>';
  if(kind==="card-purchase")fields+='<label>Valor (R$)<input name="amount" inputmode="decimal" required></label><label>Descrição<input name="description" required></label>';
  const title=kind==="goal-withdraw"?"Resgatar da meta":kind==="subscription-payment"?"Registar pagamento da assinatura":"Confirmar operação";
+ const mounted=mountModalShell({
   backdropId:"quick-modal",dialogId:"quick-form",closeId:"quick-close",
   title,titleId:"quick-heading",dialogTag:"form",dialogClass:"quick-action-dialog",
   density:modalDensity((fields.match(/<label\b/g)||[]).length),
