@@ -267,8 +267,10 @@ function renderPanel(state, spec) {
       .filter(Boolean).slice(0,4).join("");
     const utilityPaymentAction = spec.collection === "utilityBills" && record.status !== "rolled-over"
       ? '<button type="button" class="secondary-button" data-utility-pay="' + esc(recordId) + '">Registar pagamento</button>' : "";
+    const subscriptionPaymentAction = spec.collection === "subscriptions" && record.status === "active"
+      ? '<button type="button" class="secondary-button" data-quick="subscription-payment" data-id="' + esc(recordId) + '">Registar pagamento</button>' : "";
     const controls = recordId
-      ? '<div class="workspace-record-actions">' + utilityPaymentAction + '<button type="button" class="secondary-button" data-workspace-edit="' + collection + '" data-record-id="' + esc(recordId) + '">Editar</button><button type="button" class="danger-button" data-workspace-delete="' + collection + '" data-record-id="' + esc(recordId) + '">Excluir</button></div>'
+      ? '<div class="workspace-record-actions">' + utilityPaymentAction + subscriptionPaymentAction + '<button type="button" class="secondary-button" data-workspace-edit="' + collection + '" data-record-id="' + esc(recordId) + '">Editar</button><button type="button" class="danger-button" data-workspace-delete="' + collection + '" data-record-id="' + esc(recordId) + '">Excluir</button></div>'
       : '<small class="workspace-legacy-note">Registo importado sem ID: edição protegida até à reconciliação.</small>';
     return '<article class="workspace-record"><div class="workspace-record-top"><strong>' + esc(title) + "</strong>" + controls + '</div><div class="workspace-record-details">' + details + "</div></article>";
   }).join("");
