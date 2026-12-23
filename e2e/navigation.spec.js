@@ -668,6 +668,43 @@ test("switching currency opens a separate financial profile while language stays
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.CAD.v1")).transactions)).toHaveLength(0);
 });
 
+
+test("subscription payment creates a linked ledger entry and advances the renewal cycle", async ({ page }) => {
+  const errors=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  await page.goto("/");
+  await page.locator("#menu-toggle").click();
+  await page.locator('#command-content .command-module-card[data-module="routines"]').click();
+  const subscriptions=page.locator('[data-workspace-collection="workspace.subscriptions"]');
+  await subscriptions.locator('[data-workspace-add="workspace.subscriptions"]').click();
+  const form=page.locator("#workspace-form");
+  await fillField(form.locator('[name="name"]'),"Streaming plan");
+  await fillField(form.locator('[name="provider"]'),"Example provider");
+  await fillField(form.locator('[name="amountCents"]'),"25");
+  await chooseCustomSelect(form,'[name="frequency"]',"monthly");
+  await fillCustomDate(page,form,'[name="renewalDate"]',"2026-12-20");
+  await chooseCustomSelect(form,'[name="status"]',"active");
+  await form.locator('button[type="submit"]').click();
+  const subscriptionRow=subscriptions.locator(".workspace-record").filter({hasText:"Streaming plan"});
+  await expect(subscriptionRow).toBeVisible();
+  await subscriptionRow.locator('[data-quick="subscription-payment"]').click();
+  const payment=page.locator("#quick-form");
+  await chooseCustomSelect(payment,'[name="accountId"]',"cash");
+  await fillField(payment.locator('[name="amount"]'),"25");
+  await fillCustomDate(page,payment,'[name="date"]',"2026-12-23");
+  await payment.locator('button[type="submit"]').click();
+  await expect(page.locator("#app-notice")).toBeVisible();
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.BRL.v1")));
+  const entry=stored.transactions.find(tx=>tx.subscriptionId==="streaming");
+  expect(entry).toBeTruthy();
+  expect(entry.status).toBe("confirmed");
+  expect(entry.subscriptionCycleDate).toBe("2026-12-20");
+  const saved=stored.financialWorkspace.subscriptions.find(item=>item.id==="streaming");
+  expect(saved.renewalDate).toBe("2027-01-23");
+  expect(saved.lastPaidDate).toBe("2026-12-23");
+  expect(errors).toEqual([]);
+});
+
 test("ledger category choices follow transaction type and hide irrelevant transfer fields", async ({ page }) => {
   await page.goto("/");
   await page.locator("#menu-toggle").click();
