@@ -2,7 +2,6 @@ import { buildFinancialSnapshot } from "./financial-snapshot.js";
 import { forecastCashFlow } from "../operations/advanced-operations.js";
 import { assertSafeIntegerCents } from "../core/money.js";
 import { currentLocalISODate, isISODate, isISOMonth } from "../core/ledger.js";
-import { getCardCycleStatements } from "../operations/reconciliation.js";
 
 const add = (left, right) => assertSafeIntegerCents(left + right);
 const sum = values => values.reduce((total, value) => add(total, value), 0);
