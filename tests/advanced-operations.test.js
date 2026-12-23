@@ -255,3 +255,28 @@ test("active subscription renewals join the cash-flow forecast and linked paid c
   assert.equal(afterPayment.scheduledEvents.filter(event=>event.source==="subscription").length,1);
   assert.equal(afterPayment.excludedRecurringHistoryCents,2500);
 });
+
+
+test("incomplete recurring income metadata does not erase confirmed history and partial current month is excluded from the baseline", () => {
+  const state=createEmptyState();
+  state.incomeSources=[{
+    id:"job",name:"Job",active:true,frequency:"monthly",
+    expectedAmountCents:null,expectedDay:null
+  }];
+  state.transactions=[];
+  for (const month of ["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"]) {
+    state.transactions.push({
+      id:"salary-"+month,type:"income",status:"confirmed",
+      amountCents:100000,date:month+"-10",accountId:"cash",sourceId:"job"
+    });
+  }
+  state.transactions.push({
+    id:"partial-current-month",type:"income",status:"confirmed",
+    amountCents:10000,date:"2026-12-10",accountId:"cash",sourceId:"job"
+  });
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  assert.equal(result.incomeBasis,"history");
+  assert.equal(result.averageIncomeCents,100000);
+  assert.equal(result.sampleMonths,6);
+  assert.equal(result.scheduledEvents.some(event=>event.source==="income-source"),false);
+});
