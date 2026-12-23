@@ -199,3 +199,29 @@ test("creating CAD from a legacy installation preserves its existing BRL history
   assert.equal(cad.state.transactions.length,0);
   assert.equal(loadState(storage,"BRL").state.transactions[0].id,"legacy-brl-entry");
 });
+
+
+test("income receipts and commitment payments remain linked to their source records in the ledger", () => {
+  const state=createEmptyState();
+  state.incomeSources.push(createIncomeSource({
+    id:"monthly-pay",name:"Monthly pay",frequency:"monthly",expectedAmountCents:180000
+  }));
+  const withIncome=recordIncomeOccurrence(state,{
+    id:"pay-dec",sourceId:"monthly-pay",expectedDate:"2026-12-20",amountCents:180000
+  });
+  const received=confirmIncomeOccurrence(withIncome,"pay-dec",{
+    accountId:"cash",date:"2026-12-20"
+  });
+  assert.equal(received.transactions[0].sourceId,"monthly-pay");
+  assert.equal(received.transactions[0].incomeOccurrenceId,"pay-dec");
+
+  const withCommitment=recordCommitment(received,{
+    id:"rent-dec",name:"Rent",amountCents:80000,dueDate:"2026-12-22"
+  });
+  const paid=payCommitment(withCommitment,"rent-dec",{
+    accountId:"cash",date:"2026-12-22"
+  });
+  const payment=paid.transactions.find(tx=>tx.commitmentId==="rent-dec");
+  assert.ok(payment);
+  assert.equal(payment.type,"expense");
+});
