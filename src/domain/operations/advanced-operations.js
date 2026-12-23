@@ -328,13 +328,13 @@ export function forecastCashFlow(state, {
   const scheduledEvents = [];
   const scheduledKeys = new Set();
   const representedRuleDates = new Set(state.transactions
-    .filter(tx => tx?.recurrenceRuleId && isISODate(tx.date))
+    .filter(tx => tx?.status !== "cancelled" && tx?.recurrenceRuleId && isISODate(tx.date))
     .map(tx => tx.recurrenceRuleId + "|" + tx.date));
   const representedCommitments = new Set(state.transactions
-    .filter(tx => tx?.commitmentId)
+    .filter(tx => tx?.status !== "cancelled" && tx?.commitmentId)
     .map(tx => tx.commitmentId));
   const representedSourceMonths = new Set(state.transactions
-    .filter(tx => tx?.sourceId && isISODate(tx.date))
+    .filter(tx => tx?.status !== "cancelled" && tx?.sourceId && isISODate(tx.date))
     .map(tx => tx.sourceId + "|" + tx.date.slice(0, 7)));
   const occurrenceSourceDates = new Set((state.incomeOccurrences ?? [])
     .filter(item => item?.status === "forecast" || item?.status === "pending")
