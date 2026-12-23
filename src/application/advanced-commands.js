@@ -50,6 +50,9 @@ export function recordSubscriptionPayment(state, subscriptionId, { accountId, da
   const subscription = subscriptions.find(item => item.id === subscriptionId);
   if (!subscription || subscription.status !== "active") throw new Error("A assinatura não está activa ou não foi encontrada.");
   if (!isISODate(date)) throw new TypeError("Data de pagamento inválida.");
+  if (subscription.lastPaidDate && isISODate(subscription.renewalDate) && date < subscription.renewalDate) {
+    throw new Error("O próximo ciclo da assinatura ainda não venceu.");
+  }
   const account = state.accounts.find(item => item.id === accountId && item.type !== "credit");
   if (!account || (account.currency && account.currency !== (state.settings?.currency ?? "BRL"))) {
     throw new Error("Conta de pagamento inexistente ou pertencente a outro perfil monetário.");
