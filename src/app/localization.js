@@ -2249,6 +2249,7 @@ const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "Contas, bens e passivos registados": "Accounts, assets, and recorded liabilities",
   "DÍVIDA TOTAL": "Total debt",
   "Cartões e passivos registados": "Credit cards and recorded liabilities",
+  "Pagamento mínimo (R$)": "Minimum payment (R$)",
   "Próximos movimentos previstos": "Upcoming expected cash movements",
   "Orçamentos deste mês": "This month's budgets",
   "Sinais financeiros integrados": "Integrated financial signals",
