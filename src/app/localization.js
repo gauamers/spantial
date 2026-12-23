@@ -2250,6 +2250,8 @@ const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "DÍVIDA TOTAL": "Total debt",
   "Cartões e passivos registados": "Credit cards and recorded liabilities",
   "Pagamento mínimo (R$)": "Minimum payment (R$)",
+  "Meta de emergência:": "Emergency target:",
+  "Cobertura actual:": "Current coverage:",
   "Cartões e contas de crédito": "Credit cards and credit accounts",
   "Cartão de crédito": "Credit card",
   "Conta de crédito": "Credit account",
