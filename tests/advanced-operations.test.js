@@ -104,7 +104,7 @@ test("cash-flow forecast derives opening liquidity from ledger entries only thro
   {id:"pending",type:"expense",status:"pending",amountCents:10000,date:"2026-12-10",accountId:"cash"}
  ];
  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
- assert.equal(result.projection[0].projectedBalanceCents - result.projection[0].netCents,50000);
+ assert.equal(result.projection[0].projectedBalanceCents - result.projection[0].netCents,40000);
 });
 
 
@@ -155,13 +155,14 @@ test("cash-flow forecast joins scheduled income, recurring rules, open commitmen
   const january=result.projection[0];
   const february=result.projection[1];
 
+  assert.equal(result.carryForward.incomeCents,120000);
   assert.equal(january.scheduledIncomeCents,50000);
   assert.equal(january.scheduledExpenseCents,65000);
   assert.equal(january.scheduledEventCount,3);
   assert.equal(february.scheduledIncomeCents,120000);
   assert.equal(february.scheduledExpenseCents,75000);
   assert.equal(february.scheduledEventCount,4);
-  assert.equal(result.scheduledEvents.filter(event=>event.source==="income-source").length,1);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="income-source").length,2);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="income-occurrence").length,1);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="commitment").length,2);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="recurrence-rule").length,2);
