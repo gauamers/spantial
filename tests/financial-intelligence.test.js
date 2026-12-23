@@ -63,3 +63,34 @@ test("financial intelligence ignores pending movements when reporting current co
   assert.equal(result.forecast.carryForward.expenseCents,80000);
   assert.equal(result.forecast.projection[0].projectedBalanceCents,-80000);
 });
+
+test("debt portfolio combines active loans and card balances using the canonical credit ledger", () => {
+  const state=createEmptyState();
+  const creditAccount={
+    id:"card-account",name:"Credit card",type:"credit",
+    openingBalanceCents:0,currency:"BRL",archivedAt:null
+  };
+  state.accounts.push(creditAccount);
+  state.creditCards=[{
+    id:"card-1",name:"Everyday card",accountId:"card-account",
+    revolvingMonthlyPercent:3,minimumPaymentCents:5000,active:true
+  }];
+  state.transactions=[{
+    id:"card-purchase",type:"expense",status:"confirmed",amountCents:20000,
+    date:"2026-12-10",accountId:"card-account",cardId:"card-1"
+  }];
+  state.financialWorkspace.liabilities=[
+    {id:"loan",name:"Personal loan",balanceCents:50000,annualInterestPercent:24,minimumPaymentCents:7000,status:"active"},
+    {id:"paid-loan",name:"Paid loan",balanceCents:100000,annualInterestPercent:0,minimumPaymentCents:0,status:"paid"}
+  ];
+  const result=buildFinancialIntelligence(state,{asOf:"2026-12-20",month:"2026-12",forecastMonths:2});
+  const card=result.debtPortfolio.find(debt=>debt.source==="credit-card");
+  const loan=result.debtPortfolio.find(debt=>debt.id==="loan");
+  assert.equal(card.balanceCents,20000);
+  assert.equal(card.annualInterestPercent,36);
+  assert.equal(card.minimumPaymentCents,5000);
+  assert.equal(loan.balanceCents,50000);
+  assert.equal(result.debtPortfolio.length,2);
+  assert.equal(result.liquidity.totalDebtCents,70000);
+  assert.equal(result.liquidity.recordedLiabilityCents,50000);
+});
