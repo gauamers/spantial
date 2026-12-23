@@ -233,6 +233,8 @@ function monthEnd(month) {
   return iso(new Date(Date.UTC(year, number, 0)));
 }
 function forecastEventKey(event) {
+  const identity = event.sourceId ?? event.id;
+  if (identity) return [event.source ?? "scheduled", identity, event.type, event.date].join("|");
   return [
     event.type, event.effectiveDate, event.amountCents,
     event.accountId ?? "", event.categoryId ?? "",
