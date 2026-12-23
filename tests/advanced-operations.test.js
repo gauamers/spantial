@@ -165,7 +165,7 @@ test("cash-flow forecast joins scheduled income, recurring rules, open commitmen
   assert.equal(result.scheduledEvents.filter(event=>event.source==="income-source").length,2);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="income-occurrence").length,1);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="commitment").length,2);
-  assert.equal(result.scheduledEvents.filter(event=>event.source==="recurrence-rule").length,2);
+  assert.equal(result.scheduledEvents.filter(event=>event.source==="recurrence-rule").length,3);
   assert.equal(result.scheduledEvents.filter(event=>event.source==="pending-transaction").length,1);
 });
 
