@@ -6,7 +6,7 @@ import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
-import { calculateBalances, summarize } from "./domain/core/ledger.js";
+import { calculateBalances, summarize, currentLocalISODate } from "./domain/core/ledger.js";
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
@@ -146,7 +146,7 @@ function save(){
 }
 if(!recoveryBlocked){
  try{
-  const rollover=rolloverOverdueUtilityBills(state,new Date().toISOString().slice(0,10));
+  const rollover=rolloverOverdueUtilityBills(state,currentLocalISODate());
   if(rollover.auditLog.length>state.auditLog.length){state=rollover;delete state.result;saveState(state);lastPersistedSnapshot=JSON.stringify(state);}
  }catch(error){console.warn("Não foi possível transportar automaticamente as contas vencidas:",error);}
 }
@@ -233,7 +233,7 @@ function openForm(kind){
   }catch(error){form.querySelector("#form-error").textContent=error.message;}
  };
 }function moduleContent(id){
- const asOf=new Date().toISOString().slice(0,10);
+ const asOf=currentLocalISODate();
  const needsIntelligence=["overview","intelligence","financial-protection"].includes(id);
  const intelligence=needsIntelligence?buildFinancialIntelligence(state,{asOf,month,forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6}):null;
  const snapshot=intelligence?.snapshot??null;
@@ -246,7 +246,10 @@ function openForm(kind){
    name:(event.type==="income"?"＋ ":"− ")+event.label,
    amountCents:event.type==="income"?event.amountCents:-event.amountCents
   }));
-  const budgetRows=intelligence.budgets.slice(0,4).map(item=>'<div class="data-row"><div><b>'+esc(item.name||item.categoryId)+'</b><small>'+money(item.spentCents)+' / '+money(item.limitCents)+'</small></div><strong>'+Math.round(item.utilisationPercent??0)+'%</strong></div>').join("");
+  const budgetRows=[...intelligence.budgets,...intelligence.envelopes].slice(0,4).map(item=>{
+   const limitCents=item.limitCents??item.allocatedCents??0;
+   return '<div class="data-row"><div><b>'+esc(item.name||item.categoryId||item.category)+'</b><small>'+money(item.spentCents)+' / '+money(limitCents)+'</small></div><strong>'+Math.round(item.utilisationPercent??0)+'%</strong></div>';
+  }).join("");
   return '<div class="metrics">'+
    metric("PATRIMÓNIO LÍQUIDO",money(intelligence.liquidity.netWorthCents),"Contas, bens e passivos registados")+
    metric("ENTRADAS",money(t.income),"Confirmadas no mês")+
@@ -268,9 +271,11 @@ function openForm(kind){
    metric("MOVIMENTAÇÕES",state.transactions.length,"Livro financeiro universal")+
    metric("COMPROMISSOS",snapshot.openCommitmentCount,"Ainda por liquidar")+
    metric("LIQUIDEZ TOTAL",money(intelligence.liquidity.totalLiquidCents),"Disponível e reservado")+
-   metric("COBERTURA DA RESERVA",intelligence.projectionRisk.reserveCoverageMonths===null?"—":intelligence.projectionRisk.reserveCoverageMonths.toFixed(1)+" meses","Calculada com a despesa média")+
+   metric("COBERTURA DA RESERVA",intelligence.projectionRisk.reserveCoverageMonths===null?"—":intelligence.projectionRisk.reserveCoverageMonths.toFixed(1)+" meses","Baseada nos custos essenciais declarados")+
    metric("EVENTOS PROGRAMADOS",intelligence.forecast.scheduledEventCount,"Rendas, recorrências e compromissos")+
    metric("ALERTAS FINANCEIROS",intelligence.alerts.length,"Sinais derivados entre módulos")+
+   metric("ALVOS DE RESERVA",money(intelligence.reservePlanning.targetCents),"Metas activas do módulo Vault")+
+   metric("INCONSISTÊNCIAS",intelligence.integrity.issueCount,"Ligações entre registos que precisam de revisão")+
   '</div>'+
   panel("Sinais financeiros integrados",alertRows||'<p class="success-text">Não foram identificados sinais de risco com os dados disponíveis.</p>')+
   panel("Integridade do livro",issueRows||'<p class="success-text">Nenhuma inconsistência estrutural detectada.</p>');
@@ -302,7 +307,7 @@ function openQuickAction(kind,id){
  if((kind==="goal"||kind==="goal-withdraw")&&!goal)throw new Error("Meta não encontrada.");
  const accountChoices=kind==="goal-withdraw"?accounts.filter(account=>account.id!==goal.reserveAccountId):accounts;
  const options=accountChoices.map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
- let fields='<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>';
+ let fields='<label>Data<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>';
  if(["commitment","income","shopping","goal","card-payment","subscription-payment"].includes(kind))fields='<label>Conta<select name="accountId" required>'+options+'</select></label>'+fields;
  if(kind==="goal-withdraw")fields='<label>Conta de destino<select name="accountId" required>'+options+'</select></label>'+fields;
  if(kind==="card-payment"){
@@ -1137,7 +1142,7 @@ function openWorkspaceForm(collection,recordId=null){
   title:"Despesa do projecto",titleId:"project-expense-heading",
   description:project.name+" · orçamento "+money(project.budgetCents),
   dialogTag:"form",dialogClass:"project-expense-dialog",density:"standard",
-  body:modalFields('<label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Conta<select name="accountId" required>'+options+'</select></label><label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><label>Descrição<input name="description" value="'+esc(project.name)+'" required></label>'),
+  body:modalFields('<label>Valor (R$)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Conta<select name="accountId" required>'+options+'</select></label><label>Data<input name="date" type="date" value="'+currentLocalISODate()+'" required></label><label>Descrição<input name="description" value="'+esc(project.name)+'" required></label>'),
   footer:'<p class="form-error" id="project-expense-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Registar despesa no livro</button>'
  });
  mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=recordProjectExpense(state,projectId,{amountCents:toCents(v.amount),accountId:v.accountId,date:v.date,description:v.description});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#project-expense-error").textContent=error.message;}};
@@ -1148,7 +1153,7 @@ function openWorkspaceForm(collection,recordId=null){
   title:"Reavaliar activo",titleId:"asset-revalue-heading",
   description:asset.name+" · valor actual "+money(asset.currentValueCents),
   dialogTag:"form",dialogClass:"asset-revaluation-dialog",density:"compact",
-  body:modalFields('<label>Novo valor actual (R$)<input name="value" type="number" min="0" step="0.01" required></label><label>Data da avaliação<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  body:modalFields('<label>Novo valor actual (R$)<input name="value" type="number" min="0" step="0.01" required></label><label>Data da avaliação<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>'),
   footer:'<p class="form-error" id="asset-revalue-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Guardar avaliação</button>'
  });
  mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=revalueAsset(state,assetId,toCents(v.value),v.date);mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#asset-revalue-error").textContent=error.message;}};
@@ -1167,7 +1172,7 @@ function openWorkspaceForm(collection,recordId=null){
   title:"Pagamento da conta doméstica",titleId:"utility-payment-heading",
   description:(bill.provider??bill.name??bill.utility??"Conta")+" · Total "+money(total)+" · Já pago "+money(paid)+" · Em aberto "+money(remaining),
   dialogTag:"form",dialogClass:"utility-payment-dialog",density:"compact",
-  body:modalFields('<label>Valor a pagar (R$)<input name="amount" type="number" min="0.01" max="'+(remaining/100).toFixed(2)+'" step="0.01" value="'+(remaining/100).toFixed(2)+'" required></label><label>Forma de pagamento<select name="source" required>'+options+'</select></label><label>Data do pagamento<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  body:modalFields('<label>Valor a pagar (R$)<input name="amount" type="number" min="0.01" max="'+(remaining/100).toFixed(2)+'" step="0.01" value="'+(remaining/100).toFixed(2)+'" required></label><label>Forma de pagamento<select name="source" required>'+options+'</select></label><label>Data do pagamento<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>'),
   footer:'<p class="form-error" id="utility-payment-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Confirmar pagamento</button>'
  });
  mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());const [kind,id]=v.source.split(":");state=recordUtilityBillPayment(state,billId,{amountCents:toCents(v.amount),date:v.date,accountId:kind==="account"?id:null,cardId:kind==="card"?id:null});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#utility-payment-error").textContent=error.message;}};
@@ -1178,7 +1183,7 @@ function openWorkspaceForm(collection,recordId=null){
   '<label>Serviço<select name="utility"><option value="water">Água</option><option value="electricity">Energia</option><option value="gas">Gás</option></select></label>'+
   '<label>Identificador do contador<input name="meterId" value="principal" required></label>'+
   '<label>Leitura actual<input name="readingValue" type="number" min="0" step="any" required></label>'+
-  '<label>Data da leitura<input name="readingDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
+  '<label>Data da leitura<input name="readingDate" type="date" value="'+currentLocalISODate()+'" required></label>'+
   '<label>Unidade<select name="unit" required>'+MEASUREMENT_UNIT_OPTIONS.filter(([value])=>["m³","kwh","l"].includes(value)).map(([value,label])=>'<option value="'+esc(value)+'"'+(value==="m³"?" selected":"")+'>'+esc(label)+'</option>').join("")+'</select></label>'+
   '<label>Preço por unidade (R$)<input name="unitPrice" type="number" min="0" step="0.0001"></label>'+
   '<label>Encargos fixos (R$)<input name="fixedCharges" type="number" min="0" step="0.01" value="0"></label>'+
@@ -1254,7 +1259,7 @@ function openInventoryBatchForm(){
   '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
   '<label>Código do lote<input name="batchCode" required></label>'+
   inventoryQuantityField("Quantidade recebida","quantity",products[0]?.unit??"unit",{required:true})+
-  '<label>Data de recebimento<input name="receivedDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
+  '<label>Data de recebimento<input name="receivedDate" type="date" value="'+currentLocalISODate()+'" required></label>'+
   '<label>Data de validade<input name="expiryDate" type="date" required></label>'+
   '<label>Custo unitário (R$)<input name="unitCost" type="number" min="0" step="0.01" required></label>'+
   '<label>Loja<input name="store"></label>'+
@@ -1289,7 +1294,7 @@ mounted.dialog.onsubmit=event=>{
   body:modalFields(
    '<label>Produto<select name="productId">'+options+'</select></label>'+
    inventoryQuantityField("Quantidade a consumir","quantity",products[0]?.unit??"unit",{required:true})+
-   '<label>Data de consumo<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'
+   '<label>Data de consumo<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>'
   ),
   footer:'<p class="form-error" id="consume-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Consumir pelo lote mais próximo da validade</button>'
  });
@@ -1320,7 +1325,7 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
   '<label>Produto<select name="productId">'+productOptions+'</select></label>'+
   inventoryQuantityField("Quantidade","quantity",products[0]?.unit??"unit",{required:true})+
   inventoryQuantityField("Stock mínimo","minimum",products[0]?.unit??"unit",{value:"0"})+
-  '<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'+
+  '<label>Data<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>'+
   (purchase?'<label>Preço unitário (R$)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Loja<input name="store"></label><label>Conta de pagamento<select name="accountId">'+accountOptions+'</select></label>':"");
  const mounted=mountModalShell({
   backdropId:"stock-modal",dialogId:"stock-form",closeId:"stock-close",
@@ -1338,13 +1343,13 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
   title:"Parcelar compra",titleId:"installment-heading",
   description:card.name+" · limite "+money(card.limitCents),
   dialogTag:"form",dialogClass:"installment-plan-dialog",density:"standard",
-  body:modalFields('<label>Descrição<input name="description" required></label><label>Valor total (R$)<input name="total" type="number" min="0.01" step="0.01" required></label><label>Número de parcelas<input name="count" type="number" min="2" max="60" step="1" value="3" required></label><label>Juros simples ao mês (%)<input name="interest" type="number" min="0" max="100" step="0.01" value="0"></label><label>Vencimento da primeira parcela<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>'),
+  body:modalFields('<label>Descrição<input name="description" required></label><label>Valor total (R$)<input name="total" type="number" min="0.01" step="0.01" required></label><label>Número de parcelas<input name="count" type="number" min="2" max="60" step="1" value="3" required></label><label>Juros simples ao mês (%)<input name="interest" type="number" min="0" max="100" step="0.01" value="0"></label><label>Vencimento da primeira parcela<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>'),
   footer:'<p class="form-error" id="installment-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Criar plano de parcelas</button>'
  });
  mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEntries(new FormData(mounted.dialog).entries());state=createInstallmentPlan(state,{cardId,description:v.description,totalCents:toCents(v.total),installmentCount:Number(v.count),monthlyInterestPercent:Number(v.interest),firstDueDate:v.date});mounted.close();save();render();}catch(error){mounted.dialog.querySelector("#installment-error").textContent=error.message;}};
 }function runForecast(){
  const intelligence=buildFinancialIntelligence(state,{
-  asOf:new Date().toISOString().slice(0,10),
+  asOf:currentLocalISODate(),
   month,
   forecastMonths:Number($("#forecast-horizon")?.value??state.financialWorkspace?.settings?.forecastMonths??6),
   incomePercent:Number($("#forecast-income")?.value??0),
@@ -1368,8 +1373,8 @@ function wireWorkspaceActions(){
  view.querySelectorAll("[data-workspace-delete]").forEach(button=>button.addEventListener("click",()=>openWorkspaceDelete(button.dataset.workspaceDelete,button.dataset.recordId)));
  view.querySelectorAll("[data-utility-pay]").forEach(button=>button.addEventListener("click",()=>openUtilityPaymentForm(button.dataset.utilityPay)));
  view.querySelector("[data-record-meter]")?.addEventListener("click",openMeterReadingForm);
- view.querySelector("[data-rollover-bills]")?.addEventListener("click",()=>{try{const result=rolloverOverdueUtilityBills(state,new Date().toISOString().slice(0,10));state=result;delete state.result;save();render();}catch(error){$("#meter-action-result").textContent=error.message;}});
- view.querySelectorAll("[data-apply-card-charges]").forEach(button=>button.addEventListener("click",()=>{try{state=applyCardFinanceCharges(state,button.dataset.applyCardCharges,new Date().toISOString().slice(0,10));delete state.result;save();render();}catch(error){notify(error.message);}}));
+ view.querySelector("[data-rollover-bills]")?.addEventListener("click",()=>{try{const result=rolloverOverdueUtilityBills(state,currentLocalISODate());state=result;delete state.result;save();render();}catch(error){$("#meter-action-result").textContent=error.message;}});
+ view.querySelectorAll("[data-apply-card-charges]").forEach(button=>button.addEventListener("click",()=>{try{state=applyCardFinanceCharges(state,button.dataset.applyCardCharges,currentLocalISODate());delete state.result;save();render();}catch(error){notify(error.message);}}));
  view.querySelector("[data-receive-batch]")?.addEventListener("click",openInventoryBatchForm);
  view.querySelector("[data-consume-batch]")?.addEventListener("click",openInventoryConsumptionForm);
  view.querySelectorAll("[data-reverse-transaction]").forEach(button=>button.addEventListener("click",()=>openTransactionAuditForm(button.dataset.reverseTransaction,"reverse")));
@@ -1384,7 +1389,7 @@ function wireWorkspaceActions(){
  view.querySelector("[data-simulate-debt]")?.addEventListener("click",()=>{try{
   const extraRaw=$("#debt-extra-payment")?.value??"0";
   const debtPortfolio=buildFinancialIntelligence(state,{
-   asOf:new Date().toISOString().slice(0,10),
+   asOf:currentLocalISODate(),
    month,
    forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6
   }).debtPortfolio;
