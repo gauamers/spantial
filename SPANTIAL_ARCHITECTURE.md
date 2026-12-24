@@ -45,6 +45,17 @@ O ficheiro ainda concentra navegação/centro de aprendizagem, configurações g
 
 Os 15 identificadores continuam registados em `src/app/module-registry.js`. A apresentação de 12 módulos tem ramificação própria em `module-renderer.js); `cashflow`, `income-work` e `budget` continuam a usar a apresentação genérica baseada em descritores. Todos partilham o catálogo de painéis, o renderer de workspace, o contrato de formulários e o armazenamento. Isso oferece consistência, mas ainda não constitui 15 bounded contexts independentes. Ver `SPANTIAL_MODULE_AUDIT.md`.
 
+## Integração analítica e circulação dos dados
+
+- `selectFinancialProfileLedger` é a fronteira comum do livro: snapshots e previsões usam apenas contas e movimentos compatíveis com a moeda activa; transferências para contas de outra moeda ficam fora dos cálculos.
+- O snapshot verifica referências cruzadas entre movimentos, contas, fontes de renda, ocorrências, compromissos, recorrências, assinaturas, contas domésticas, cartões, metas, projectos, bens e produtos de stock.
+- A inteligência financeira expõe erros e avisos de integridade e transforma erros estruturais em alertas visíveis, em vez de deixar relações quebradas passarem silenciosamente.
+- Envelopes de orçamento derivam o gasto realizado do livro confirmado; o valor manual `spentCents` não substitui a evidência contabilística.
+- Alvos do módulo Vault alimentam a análise conjunta de reservas. A cobertura de emergência usa custos essenciais declarados ou inferidos explicitamente de metas com meses de cobertura, nunca a despesa total como substituto automático.
+- Quando uma conta doméstica futura tem valor conhecido, a previsão substitui a média histórica de pagamentos de contas domésticas pelo valor agendado, evitando somar os dois.
+- Movimentos cancelados deixam de suprimir ocorrências de renda recorrente.
+- A aplicação, os formulários rápidos e os controlos de recorrência usam a mesma data local de referência, evitando divergências perto da meia-noite UTC.
+
 ## Invariantes financeiros preservados
 
 1. Transferências internas não são classificadas como receita ou despesa.
