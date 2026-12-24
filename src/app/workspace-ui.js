@@ -2,7 +2,7 @@ import { MODULES } from "./module-registry.js";
 import { buildFinancialIntelligence } from "../domain/analytics/financial-intelligence.js";
 import { MODULE_CONTENT } from "./module-content-map.js";
 import { getCardCycleStatements, analyseSeasonalSpending, inventoryExpiryReport } from "../domain/operations/reconciliation.js";
-import { calculateBalances, currentLocalISODate, isISODate, isISOMonth } from "../domain/core/ledger.js";
+import { calculateBalances, currentLocalISODate, isISODate, isISOMonth, selectFinancialProfileLedger } from "../domain/core/ledger.js";
 import { formatMoney, assertSafeIntegerCents } from "../domain/core/money.js";
 import { goalProgress } from "../domain/credit/advanced-finance.js";
 
@@ -30,10 +30,11 @@ function getMonthlyFlowSeries(state, referenceMonth, count = 6) {
   const reference = isISOMonth(referenceMonth)
     ? referenceMonth : currentLocalISODate().slice(0, 7);
   const base = new Date(reference + "-01T00:00:00.000Z");
-  const transactions = (state.transactions ?? []).filter(item =>
+  const asOf = currentLocalISODate();
+  const transactions = selectFinancialProfileLedger(state).transactions.filter(item =>
     item.status === "confirmed" &&
     item.type !== "transfer" &&
-    isISODate(item.date)
+    isISODate(item.date) && item.date <= asOf
   );
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(base);
@@ -134,16 +135,18 @@ function renderGauge(title, value, valueLabel, detail, tone = "blue") {
 }
 
 function renderFinancialVisualDashboard(state, month) {
+  const profileLedger = selectFinancialProfileLedger(state);
+  const asOf = currentLocalISODate();
   const series = getMonthlyFlowSeries(state, month, 6);
   const current = series[series.length - 1];
-  const expenses = (state.transactions ?? []).filter(item =>
+  const expenses = profileLedger.transactions.filter(item =>
     item.status === "confirmed" && item.type === "expense" &&
-    isISODate(item.date)
+    isISODate(item.date) && item.date <= asOf
   );
   const savingsRate = current.income > 0 ? current.net / current.income * 100 : null;
-  const balances = calculateBalances(state.accounts ?? [], state.transactions ?? [], currentLocalISODate());
-  const reserveBalance = (state.accounts ?? [])
-    .filter(account => account.type === "reserve" || account.type === "savings")
+  const balances = calculateBalances(profileLedger.accounts, profileLedger.transactions, asOf);
+  const reserveBalance = profileLedger.accounts
+    .filter(account => account.type === "reserve")
     .reduce((sum, account) => addCents(sum, Math.max(0, balances[account.id] || 0)), 0);
   const reserveTarget = (state.financialWorkspace?.reservePlans ?? [])
     .filter(plan => plan.active !== false)
@@ -169,7 +172,8 @@ function renderFinancialVisualDashboard(state, month) {
 }
 
 function renderGoalProgressMeters(state) {
-  const goals=(state.goals??[]).filter(goal=>Number.isSafeInteger(goal.targetCents)&&goal.targetCents>0).map(goal=>({goal,progress:goalProgress(goal,state.transactions??[])})).filter(entry=>entry.goal.active!==false||entry.progress.contributedCents>0);
+  const profileTransactions=selectFinancialProfileLedger(state).transactions;
+  const goals=(state.goals??[]).filter(goal=>Number.isSafeInteger(goal.targetCents)&&goal.targetCents>0).map(goal=>({goal,progress:goalProgress(goal,profileTransactions)})).filter(entry=>entry.goal.active!==false||entry.progress.contributedCents>0);
   const rows=goals.slice(0,8).map(({goal,progress})=>{
     const ratio=Math.max(0,Math.min(100,progress.ratio*100));
     const deadline=goal.deadline||"not set";
@@ -292,8 +296,9 @@ function renderPanel(state, spec) {
 
 
 function renderIntelligenceAnalyticsTool(state, month) {
-  const all=(state.transactions??[]).filter(tx=>
-    tx.status==="confirmed"&&tx.type==="expense"&&isISODate(tx.date)&&Number.isSafeInteger(tx.amountCents)&&tx.amountCents>0
+  const asOf=currentLocalISODate();
+  const all=selectFinancialProfileLedger(state).transactions.filter(tx=>
+    tx.status==="confirmed"&&tx.type==="expense"&&isISODate(tx.date)&&tx.date<=asOf&&Number.isSafeInteger(tx.amountCents)&&tx.amountCents>0
   );
   const reference=isISOMonth(month)?month:currentLocalISODate().slice(0,7);
   const monthExpenses=all.filter(tx=>tx.date.startsWith(reference));
@@ -335,7 +340,10 @@ function renderIntelligenceAnalyticsTool(state, month) {
 }
 
 function renderForecastTool(state) {
-  const tx = (state.transactions ?? []).filter(item => item.status === "confirmed" && item.type !== "transfer");
+  const asOf = currentLocalISODate();
+  const tx = selectFinancialProfileLedger(state).transactions.filter(item =>
+    item.status === "confirmed" && item.type !== "transfer" && isISODate(item.date) && item.date <= asOf
+  );
   const configuredHorizon = Number(state.financialWorkspace?.settings?.forecastMonths ?? 6);
   const profile = state.financialWorkspace?.preferences ?? {};
   const profileIncome = profile.referenceNetIncomeCents;
@@ -344,7 +352,7 @@ function renderForecastTool(state) {
   const scenarioAssumptions = state.financialWorkspace?.budgetScenarioAssumptions ?? {};
   const scenario = scenarioAssumptions[configuredScenario] ?? { incomePercent:0, variablePercent:0 };
   const now = new Date();
-  const monthKey = now.toISOString().slice(0,7);
+  const monthKey = asOf.slice(0,7);
   const income = tx.filter(item => item.type === "income").reduce((sum,item) => sum + item.amountCents,0);
   const expense = tx.filter(item => item.type === "expense").reduce((sum,item) => sum + item.amountCents,0);
   return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">SIMULAÇÃO DINÂMICA</p><h2>Previsão e teste de resistência</h2><p>Parta das movimentações confirmadas e aplique hipóteses sem gravar alterações no saldo.</p></div></header>' +
@@ -358,7 +366,8 @@ function renderForecastTool(state) {
 
 function renderBudgetTool(state, month) {
   const budgets = state.budgets ?? [];
-  const tx = state.transactions ?? [];
+  const asOf = currentLocalISODate();
+  const tx = selectFinancialProfileLedger(state).transactions.filter(item => isISODate(item.date) && item.date <= asOf);
   const rows = budgets.map(budget => {
     const spent = tx.filter(item => item.type === "expense" && item.status === "confirmed" &&
       item.categoryId === budget.categoryId && String(item.date || "").startsWith(budget.month || month))
@@ -410,13 +419,13 @@ function renderStockOperationsTool(state) {
 function renderReconciliationTools(state,moduleId,month){
  const ws=state.financialWorkspace??{};
  if(moduleId==="intelligence"){
-  const report=analyseSeasonalSpending(state.transactions??[],{throughMonth:month,months:36});
+  const report=analyseSeasonalSpending(selectFinancialProfileLedger(state).transactions,{throughMonth:month,months:36});
   const rows=report.seasonality.filter(item=>item.samples>0).map(item=>'<div class="budget-meter"><div><strong>'+new Date(Date.UTC(2020,item.monthNumber-1,1)).toLocaleDateString(activeLocale,{month:"long",timeZone:"UTC"})+'</strong><b>'+money(item.meanCents)+'</b></div><small>'+item.samples+' ano(s) · '+(item.lower95Cents===null?"intervalo indisponível":money(item.lower95Cents)+" a "+money(item.upper95Cents))+'</small></div>').join("");
   return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">SAZONALIDADE · 36 MESES</p><h2>Padrões anuais de despesa</h2><p>Médias por mês do calendário. Intervalos aproximados de 95%, apenas descritivos; três observações por mês são o mínimo para exibição.</p></div><span class="workspace-count">'+report.observations+'</span></header>'+(rows?'<div class="budget-meter-list">'+rows+'</div>':'<div class="workspace-empty"><strong>Histórico insuficiente.</strong><span>São necessários registos confirmados ao longo do tempo. Não serão fabricadas tendências.</span></div>')+'<p class="muted">Confiabilidade actual: '+esc(report.confidence)+' · '+esc(report.method)+'</p></section>';
  }
  if(moduleId==="credit-assets"){
   const cards=(state.creditCards??[]).map(card=>{
-   const statements=getCardCycleStatements(card,state.transactions??[]);
+   const statements=getCardCycleStatements(card,selectFinancialProfileLedger(state).transactions);
    const rows=statements.slice(-4).reverse().map(item=>'<div class="budget-meter"><div><strong>Fecho '+esc(item.closingDate)+'</strong><b>'+money(item.remainingCents)+'</b></div><small>Vencimento '+esc(item.dueDate)+' · Compras '+money(item.purchasesCents)+' · Encargos '+money(item.chargesCents)+' · Pago '+money(item.paidCents)+'</small></div>').join("");
    return '<article class="workspace-record"><div class="workspace-record-top"><strong>'+esc(card.name)+'</strong><button type="button" class="secondary-button" data-apply-card-charges="'+esc(card.id)+'">Calcular encargos até hoje</button></div><div class="workspace-record-details"><span>Rotativo: '+Number(card.revolvingMonthlyPercent??0)+'% ao mês · Multa: '+money(card.lateFeeCents??0)+'</span></div>'+(rows||'<p class="muted">Ainda não há facturas com compras confirmadas.</p>')+'</article>';
   }).join("");
@@ -434,7 +443,7 @@ function renderReconciliationTools(state,moduleId,month){
   return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">INVENTÁRIO POR LOTE</p><h2>Validades e consumo FEFO</h2><p>As saídas consomem primeiro os lotes válidos com vencimento mais próximo. Lotes expirados não são seleccionados.</p></div><span class="workspace-count">'+(ws.inventoryBatches??[]).length+'</span></header><div class="workspace-record-actions"><button type="button" class="primary-button" data-receive-batch>Receber lote</button><button type="button" class="secondary-button" data-consume-batch>Consumir stock</button></div>'+(rows||'<p class="muted">Nenhum lote cadastrado ou próximo da validade.</p>')+'</section>';
  }
  if(moduleId==="cashflow"){
-  const rows=(state.transactions??[]).filter(tx=>tx.status==="confirmed").slice(-12).reverse().map(tx=>'<article class="workspace-record"><div class="workspace-record-top"><strong>'+esc(tx.description||tx.id)+'</strong><button type="button" class="danger-button" data-reverse-transaction="'+esc(tx.id)+'">Reverter</button></div><div class="workspace-record-details"><span>'+esc(tx.date)+' · '+esc(tx.type)+' · '+money(tx.amountCents)+'</span></div></article>').join("");
+  const rows=selectFinancialProfileLedger(state).transactions.filter(tx=>tx.status==="confirmed").slice(-12).reverse().map(tx=>'<article class="workspace-record"><div class="workspace-record-top"><strong>'+esc(tx.description||tx.id)+'</strong><button type="button" class="danger-button" data-reverse-transaction="'+esc(tx.id)+'">Reverter</button></div><div class="workspace-record-details"><span>'+esc(tx.date)+' · '+esc(tx.type)+' · '+money(tx.amountCents)+'</span></div></article>').join("");
   return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">AUDITORIA DO LIVRO</p><h2>Reversão rastreável</h2><p>Movimentações confirmadas podem ser anuladas com motivo obrigatório; o registo original e a trilha de auditoria permanecem preservados.</p></div></header>'+(rows||'<p class="muted">Nenhuma movimentação confirmada.</p>')+'</section>';
  }
  return "";
