@@ -331,3 +331,21 @@ test("cancelled source-linked transactions do not suppress expected recurring in
   const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
   assert.ok(result.scheduledEvents.some(event=>event.source==="income-source"&&event.date==="2026-12-25"));
 });
+
+
+test("cash-flow forecast excludes accounts and transactions from another currency profile", () => {
+  const state=createEmptyState({currency:"BRL"});
+  state.accounts.push({
+    id:"cad-bank",name:"Canadian account",type:"bank",
+    openingBalanceCents:500000,currency:"CAD",archivedAt:null
+  });
+  state.transactions=[
+    {id:"brl-expense",type:"expense",status:"confirmed",amountCents:10000,date:"2026-11-10",accountId:"cash"},
+    {id:"cad-income",type:"income",status:"confirmed",amountCents:900000,date:"2026-11-10",accountId:"cad-bank"}
+  ];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  assert.equal(result.openingBalanceCents,-10000);
+  assert.equal(result.history.at(-2).incomeCents,0);
+  assert.equal(result.history.at(-2).expenseCents,10000);
+  assert.equal(result.averageIncomeCents,0);
+});
