@@ -379,7 +379,7 @@ export function forecastCashFlow(state, {
     .filter(item => isISODate(item.expectedDate))
     .map(item => item.sourceId + "|" + item.expectedDate.slice(0, 7)));
   const representedSourceDates = new Set(state.transactions
-    .filter(tx => tx?.sourceId && isISODate(tx.date))
+    .filter(tx => tx?.status !== "cancelled" && tx?.sourceId && isISODate(tx.date))
     .map(tx => tx.sourceId + "|" + tx.date));
 
   const pushEvent = (input, { overdue = false } = {}) => {
