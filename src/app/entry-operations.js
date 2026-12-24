@@ -1,3 +1,4 @@
+import { currentLocalISODate } from "../domain/core/ledger.js";
 import { renderModalShell } from "./forms/modal-shell.js";
 // Coordinates create-entry and quick financial action dialogs. Domain rules remain in application/domain commands.
 export function createEntryOperationsController(dependencies) {
@@ -62,7 +63,7 @@ function openQuickAction(kind,id){
  if((kind==="goal"||kind==="goal-withdraw")&&!goal)throw new Error("Meta não encontrada.");
  const accountChoices=kind==="goal-withdraw"?accounts.filter(account=>account.id!==goal.reserveAccountId):accounts;
  const options=accountChoices.map(account=>'<option value="'+esc(account.id)+'">'+esc(account.name)+'</option>').join("");
- let fields='<label>Data<input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label>';
+ let fields='<label>Data<input name="date" type="date" value="'+currentLocalISODate()+'" required></label>';
  if(["commitment","income","shopping","goal","card-payment"].includes(kind)){
   fields='<label>Conta<select name="accountId" required>'+options+'</select></label>'+fields;
  }
