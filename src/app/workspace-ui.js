@@ -376,15 +376,15 @@ function renderBudgetTool(state, month) {
     const spent = item.spentCents;
     const ratio = limit > 0 ? Math.min(100, Math.round(spent / limit * 100)) : 0;
     const remaining = limit - spent;
-    return '<article class="budget-meter"><div><strong>' + esc(item.name || item.categoryId || item.category || "Budget") + '</strong><b>' + money(spent) + ' / ' + money(limit) + '</b></div><div class="budget-track"><span style="width:' + ratio + '%" class="' + (remaining < 0 ? "over" : "") + '"></span></div><small>' + (remaining >= 0 ? "Remaining: " + money(remaining) : "Over by " + money(Math.abs(remaining))) + '</small></article>';
+    return '<article class="budget-meter"><div><strong>' + esc(item.name || item.categoryId || item.category || "Orçamento") + '</strong><b>' + money(spent) + ' / ' + money(limit) + '</b></div><div class="budget-track"><span style="width:' + ratio + '%" class="' + (remaining < 0 ? "over" : "") + '"></span></div><small>' + (remaining >= 0 ? "Restante: " + money(remaining) : "Excedido em " + money(Math.abs(remaining))) + '</small></article>';
   }).join("");
   const totalLimit = budgets.reduce((sum, item) => addCents(sum, limitOf(item)), 0);
   const totalSpent = budgets.reduce((sum, item) => addCents(sum, item.spentCents), 0);
   const totalExecution = totalLimit > 0 ? totalSpent / totalLimit * 100 : null;
-  return '<section class="workspace-card"><header class="workspace-card-head"><div><p class="eyebrow">MONTHLY CONTROL</p><h2>Planned versus actual</h2><p>Spending is derived from confirmed entries in the shared ledger. Category limits and envelopes use the same calculations.</p></div><span class="workspace-count">' + budgets.length + '</span></header>' +
-    renderGauge("Total budget usage", totalExecution, totalExecution === null ? "" : Math.round(totalExecution) + "%", totalLimit > 0 ? money(totalSpent) + " used out of " + money(totalLimit) + " across categories and envelopes." : "Set category limits or spending envelopes to activate this meter.", totalExecution !== null && totalExecution > 100 ? "red" : "blue") +
-    (rows ? '<div class="budget-meter-list">' + rows + '</div>' : '<div class="workspace-empty"><strong>No limits set yet.</strong><span>Create a category budget or spending envelope to track your spending.</span></div>') +
-    '<button type="button" class="primary-button" data-add="budget">+ Create a budget</button></section>';
+  return '<section class="workspace-card"><header class="workspace-card-head"><div><p class="eyebrow">CONTROLO DO MÊS</p><h2>Planeado versus realizado</h2><p>O consumo é calculado a partir das despesas confirmadas no livro universal. Limites por categoria e envelopes usam os mesmos cálculos.</p></div><span class="workspace-count">' + budgets.length + '</span></header>' +
+    renderGauge("Execução total do orçamento", totalExecution, totalExecution === null ? "" : Math.round(totalExecution) + "%", totalLimit > 0 ? money(totalSpent) + " utilizados de " + money(totalLimit) + " previstos nas categorias e envelopes." : "Crie limites por categoria ou envelopes para activar este medidor.", totalExecution !== null && totalExecution > 100 ? "red" : "blue") +
+    (rows ? '<div class="budget-meter-list">' + rows + '</div>' : '<div class="workspace-empty"><strong>Nenhum limite definido.</strong><span>Crie um orçamento por categoria ou envelope para acompanhar o consumo.</span></div>') +
+    '<button type="button" class="primary-button" data-add="budget">+ Criar orçamento</button></section>';
 }
 
 function renderRecurringBatchTool() {
