@@ -1960,6 +1960,9 @@ const DASHBOARD_TRANSLATIONS = Object.freeze({
 
 
 const FINAL_UI_TRANSLATIONS = Object.freeze({
+  "Ligações entre módulos": "Cross-module links",
+  "Nenhuma ligação quebrada ou aviso analítico detectado.": "No broken links or analytical warnings found.",
+
   "O consumo é calculado a partir das despesas confirmadas no livro universal. Limites por categoria e envelopes usam os mesmos cálculos.": "Spending is calculated from confirmed entries in the shared ledger. Category limits and envelopes use the same figures.",
   "Crie limites por categoria ou envelopes para activar este medidor.": "Set category limits or spending envelopes to activate this meter.",
   "Crie um orçamento por categoria ou envelope para acompanhar o consumo.": "Create a category budget or spending envelope to keep an eye on your spending.",
