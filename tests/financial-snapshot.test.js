@@ -67,10 +67,28 @@ test("snapshot identifies broken links between ledger entries and their source r
   }];
   const result = buildFinancialSnapshot(linkedState,{asOf:"2026-12-16",month:"2026-12"});
   const codes = result.qualityIssues.map(issue=>issue.code);
-  assert.ok(codes.includes("transaction-account-currency-mismatch"));
+  assert.ok(codes.includes("account-currency-mismatch"));
   assert.ok(codes.includes("missing-income-source"));
   assert.ok(codes.includes("missing-transaction-account"));
   assert.ok(codes.includes("missing-transfer-destination"));
   assert.ok(codes.includes("orphan-income-occurrence-source"));
   assert.ok(codes.includes("missing-income-occurrence-transaction"));
+});
+
+
+test("snapshot excludes accounts and movements denominated in another financial profile", () => {
+  const mixed = structuredClone(state);
+  mixed.settings = { currency:"BRL" };
+  mixed.accounts[0].currency = "BRL";
+  mixed.accounts[1].currency = "CAD";
+  mixed.transactions.push({
+    id:"cad-income",type:"income",status:"confirmed",amountCents:900000,
+    date:"2026-12-05",accountId:"reserve"
+  });
+  const result = buildFinancialSnapshot(mixed,{asOf:"2026-12-16",month:"2026-12"});
+  assert.equal(result.balances.bank,148000);
+  assert.equal(result.balances.reserve,undefined);
+  assert.equal(result.monthly.income,80000);
+  assert.equal(result.totalBalanceCents,148000);
+  assert.ok(result.qualityIssues.some(issue=>issue.code==="account-currency-mismatch"));
 });
