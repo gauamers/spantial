@@ -268,6 +268,7 @@ function openForm(kind){
   const diagnosis=diagnoseState(state);
   const alertRows=intelligence.alerts.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
   const issueRows=diagnosis.issues.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
+  const relationshipRows=intelligence.integrity.issues.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.transactionId??item.entityId??"")+' · '+esc(item.relatedId??item.relation??"")+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
   return '<div class="metrics">'+
    metric("MOVIMENTAÇÕES",state.transactions.length,"Livro financeiro universal")+
    metric("COMPROMISSOS",snapshot.openCommitmentCount,"Ainda por liquidar")+
@@ -279,7 +280,8 @@ function openForm(kind){
    metric("INCONSISTÊNCIAS",intelligence.integrity.issueCount,"Ligações entre registos que precisam de revisão")+
   '</div>'+
   panel("Sinais financeiros integrados",alertRows||'<p class="success-text">Não foram identificados sinais de risco com os dados disponíveis.</p>')+
-  panel("Integridade do livro",issueRows||'<p class="success-text">Nenhuma inconsistência estrutural detectada.</p>');
+  panel("Integridade do livro",issueRows||'<p class="success-text">Nenhuma inconsistência estrutural detectada.</p>')+
+  panel("Ligações entre módulos",relationshipRows||'<p class="success-text">Nenhuma ligação quebrada ou aviso analítico detectado.</p>');
  }
 
 if(id==="commitments"){return panel("Compromissos",state.commitments.map(c=>'<div class="data-row"><div><b>'+esc(c.name)+'</b><small>'+esc(c.dueDate)+' · '+money(c.amountCents)+'</small></div>'+(c.status==="paid"?"<span>Pago</span>":'<button class="secondary-button" data-quick="commitment" data-id="'+esc(c.id)+'">Registar pagamento</button>')+'</div>').join("")||'<p class="empty-state">Nenhum compromisso.</p>','<button class="primary-button" data-add="commitments">Novo compromisso</button>');}
