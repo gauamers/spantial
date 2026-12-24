@@ -1,4 +1,4 @@
-import { createTransaction, isISODate, currentLocalISODate, calculateBalances } from "../core/ledger.js";
+import { createTransaction, isISODate, currentLocalISODate, calculateBalances, selectFinancialProfileLedger } from "../core/ledger.js";
 import { assertSafeIntegerCents } from "../core/money.js";
 import { appendAudit } from "../core/financial-state.js";
 
@@ -252,9 +252,10 @@ export function forecastCashFlow(state, {
     throw new RangeError("Variações devem estar entre -100% e 500%.");
   }
   if (!isISODate(asOf)) throw new TypeError("Data de referência da previsão inválida.");
-  if (!state || !Array.isArray(state.accounts) || !Array.isArray(state.transactions)) {
+  if (!state || !Array.isArray(accounts) || !Array.isArray(transactions)) {
     throw new TypeError("A previsão exige contas e movimentações válidas.");
   }
+  const { accounts, transactions } = selectFinancialProfileLedger(state);
   if (referenceIncomeCents !== null && (!Number.isSafeInteger(referenceIncomeCents) || referenceIncomeCents < 0)) {
     throw new RangeError("Rendimento de referência inválido.");
   }
@@ -290,7 +291,7 @@ export function forecastCashFlow(state, {
       if (!supportedIncomeFrequencies.includes(source.frequency) ||
           !Number.isSafeInteger(source.expectedAmountCents) || source.expectedAmountCents <= 0) return false;
       if (source.frequency === "monthly" && Number.isInteger(source.expectedDay) && source.expectedDay >= 1 && source.expectedDay <= 31) return true;
-      return state.transactions.some(tx =>
+      return transactions.some(tx =>
         tx?.status === "confirmed" && tx.type === "income" && tx.sourceId === source.id &&
         isISODate(tx.date) && tx.date <= asOf
       );
@@ -302,7 +303,7 @@ export function forecastCashFlow(state, {
       ["weekly", "monthly", "quarterly", "annual"].includes(item.frequency))
     .map(item => item.id));
 
-  const confirmed = state.transactions.filter(tx =>
+  const confirmed = transactions.filter(tx =>
     tx?.status === "confirmed" &&
     (tx.type === "income" || tx.type === "expense") &&
     isISODate(tx.date) &&
@@ -354,20 +355,20 @@ export function forecastCashFlow(state, {
   const averageExpenseCents = avg("expenseCents");
   const averageUtilityBillExpenseCents = avg("utilityBillExpenseCents");
 
-  const balances = Object.values(calculateBalances(state.accounts, state.transactions, asOf));
+  const balances = Object.values(calculateBalances(accounts, transactions, asOf));
   const openingProjection = balances.reduce((sum, value) => assertSafeIntegerCents(sum + value), 0);
   const adjustedIncome = assertSafeIntegerCents(Math.round(averageIncomeCents * (1 + incomePercent / 100)));
   const adjustedExpense = assertSafeIntegerCents(Math.round(averageExpenseCents * (1 + expensePercent / 100)));
 
   const scheduledEvents = [];
   const scheduledKeys = new Set();
-  const representedRuleDates = new Set(state.transactions
+  const representedRuleDates = new Set(transactions
     .filter(tx => tx?.status !== "cancelled" && tx?.recurrenceRuleId && isISODate(tx.date))
     .map(tx => tx.recurrenceRuleId + "|" + tx.date));
-  const representedCommitments = new Set(state.transactions
+  const representedCommitments = new Set(transactions
     .filter(tx => tx?.status !== "cancelled" && tx?.commitmentId)
     .map(tx => tx.commitmentId));
-  const representedSourceMonths = new Set(state.transactions
+  const representedSourceMonths = new Set(transactions
     .filter(tx => tx?.status !== "cancelled" && tx?.sourceId && isISODate(tx.date))
     .map(tx => tx.sourceId + "|" + tx.date.slice(0, 7)));
   const occurrenceSourceDates = new Set((state.incomeOccurrences ?? [])
@@ -378,7 +379,7 @@ export function forecastCashFlow(state, {
     .filter(item => item?.status === "forecast" || item?.status === "pending")
     .filter(item => isISODate(item.expectedDate))
     .map(item => item.sourceId + "|" + item.expectedDate.slice(0, 7)));
-  const representedSourceDates = new Set(state.transactions
+  const representedSourceDates = new Set(transactions
     .filter(tx => tx?.status !== "cancelled" && tx?.sourceId && isISODate(tx.date))
     .map(tx => tx.sourceId + "|" + tx.date));
 
@@ -408,7 +409,7 @@ export function forecastCashFlow(state, {
   };
 
   // Manually scheduled ledger entries are the most authoritative source.
-  for (const tx of state.transactions) {
+  for (const tx of transactions) {
     if (tx?.status !== "pending" || !["income", "expense"].includes(tx.type) || !isISODate(tx.date)) continue;
     pushEvent({
       id: tx.id, type: tx.type, date: tx.date, amountCents: tx.amountCents,
@@ -436,7 +437,7 @@ export function forecastCashFlow(state, {
   for (const rule of activeRules) {
     if (!isISODate(rule.startDate) || !Number.isSafeInteger(rule.amountCents) || rule.amountCents <= 0) continue;
     if (!supportedRuleFrequencies.includes(rule.frequency)) continue;
-    const linkedDates = state.transactions
+    const linkedDates = transactions
       .filter(tx => tx?.status !== "cancelled" && tx?.recurrenceRuleId === rule.id && isISODate(tx.date))
       .map(tx => tx.date);
     const lastKnownDate = [rule.lastGeneratedDate, ...linkedDates]
@@ -459,7 +460,7 @@ export function forecastCashFlow(state, {
     }
   }
 
-  const representedSubscriptionCycles = new Set(state.transactions
+  const representedSubscriptionCycles = new Set(transactions
     .filter(tx => tx?.status !== "cancelled" && tx?.subscriptionId && isISODate(tx.subscriptionCycleDate))
     .map(tx => tx.subscriptionId + "|" + tx.subscriptionCycleDate));
   for (const subscription of activeSubscriptions) {
@@ -536,7 +537,7 @@ export function forecastCashFlow(state, {
       ? bill.payments.filter(payment => payment?.status !== "reversed")
           .reduce((total, payment) => assertSafeIntegerCents(total + (Number.isSafeInteger(payment?.amountCents) ? payment.amountCents : 0)), 0)
       : Number.isSafeInteger(bill.paidCents) ? bill.paidCents : 0;
-    const pendingPaymentsCents = state.transactions
+    const pendingPaymentsCents = transactions
       .filter(tx => tx?.utilityBillId === bill.id && tx.status === "pending" && tx.type === "expense")
       .reduce((total, tx) => assertSafeIntegerCents(total + tx.amountCents), 0);
     const remainingCents = Math.max(0, Number.isSafeInteger(bill.remainingCents)
@@ -580,7 +581,7 @@ export function forecastCashFlow(state, {
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) continue;
     const frequency = source.frequency;
     if (!supportedIncomeFrequencies.includes(frequency)) continue;
-    const linkedHistory = state.transactions
+    const linkedHistory = transactions
       .filter(tx => tx?.sourceId === source.id && tx.status === "confirmed" && tx.type === "income" && isISODate(tx.date) && tx.date <= asOf)
       .sort((left, right) => left.date.localeCompare(right.date));
     const lastLinkedDate = linkedHistory.at(-1)?.date ?? null;
