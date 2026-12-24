@@ -24,6 +24,84 @@ function collectQualityIssues(transactions) {
   return issues;
 }
 
+function collectRelationshipIssues(state) {
+  const issues = [];
+  const accounts = new Map((state.accounts ?? []).map(item => [item.id, item]));
+  const transactions = new Map((state.transactions ?? []).map(item => [item.id, item]));
+  const collections = {
+    sourceId: state.incomeSources,
+    incomeOccurrenceId: state.incomeOccurrences,
+    commitmentId: state.commitments,
+    recurrenceRuleId: state.recurrenceRules,
+    subscriptionId: state.financialWorkspace?.subscriptions,
+    utilityBillId: state.financialWorkspace?.utilityBills,
+    cardId: state.creditCards,
+    goalId: state.goals,
+    projectId: state.projects,
+    assetId: state.assets,
+    stockProductId: state.financialWorkspace?.marketProducts
+  };
+  const codes = {
+    sourceId: "missing-income-source",
+    incomeOccurrenceId: "missing-income-occurrence",
+    commitmentId: "missing-commitment",
+    recurrenceRuleId: "missing-recurrence-rule",
+    subscriptionId: "missing-subscription",
+    utilityBillId: "missing-utility-bill",
+    cardId: "missing-credit-card",
+    goalId: "missing-goal",
+    projectId: "missing-project",
+    assetId: "missing-asset",
+    stockProductId: "missing-stock-product"
+  };
+
+  for (const tx of state.transactions ?? []) {
+    if (!tx || tx.status === "cancelled") continue;
+    const account = accounts.get(tx.accountId);
+    if (!account) {
+      issues.push({ code: "missing-transaction-account", severity: "error", transactionId: tx.id ?? null, relatedId: tx.accountId ?? null });
+    } else if (state.settings?.currency && account.currency && account.currency !== state.settings.currency) {
+      issues.push({ code: "transaction-account-currency-mismatch", severity: "error", transactionId: tx.id ?? null, relatedId: account.id });
+    }
+    if (tx.type === "transfer" && !accounts.has(tx.destinationAccountId)) {
+      issues.push({ code: "missing-transfer-destination", severity: "error", transactionId: tx.id ?? null, relatedId: tx.destinationAccountId ?? null });
+    }
+    for (const [field, collection] of Object.entries(collections)) {
+      if (!tx[field]) continue;
+      const records = Array.isArray(collection) ? collection : [];
+      if (!records.some(item => item?.id === tx[field])) {
+        issues.push({ code: codes[field], severity: "warning", transactionId: tx.id ?? null, relatedId: tx[field] });
+      }
+    }
+    for (const field of ["reversesTransactionId", "replacesTransactionId"]) {
+      if (tx[field] && !transactions.has(tx[field])) {
+        issues.push({ code: "missing-related-transaction", severity: "warning", transactionId: tx.id ?? null, relatedId: tx[field], relation: field });
+      }
+    }
+  }
+
+  for (const occurrence of state.incomeOccurrences ?? []) {
+    if (occurrence?.sourceId && !(state.incomeSources ?? []).some(item => item.id === occurrence.sourceId)) {
+      issues.push({ code: "orphan-income-occurrence-source", severity: "error", entityId: occurrence.id ?? null, relatedId: occurrence.sourceId });
+    }
+    if (occurrence?.transactionId && !transactions.has(occurrence.transactionId)) {
+      issues.push({ code: "missing-income-occurrence-transaction", severity: "warning", entityId: occurrence.id ?? null, relatedId: occurrence.transactionId });
+    }
+  }
+  for (const card of state.creditCards ?? []) {
+    const account = accounts.get(card.accountId);
+    if (!account || account.type !== "credit") {
+      issues.push({ code: "invalid-credit-card-account", severity: "error", entityId: card.id ?? null, relatedId: card.accountId ?? null });
+    }
+  }
+  for (const rule of state.recurrenceRules ?? []) {
+    if (rule?.accountId && !accounts.has(rule.accountId)) {
+      issues.push({ code: "missing-recurrence-account", severity: "error", entityId: rule.id ?? null, relatedId: rule.accountId });
+    }
+  }
+  return issues;
+}
+
 export function buildFinancialSnapshot(state, { asOf, month } = {}) {
   if (!state || !Array.isArray(state.accounts) || !Array.isArray(state.transactions)) {
     throw new TypeError("Estado financeiro incompleto: contas e livro são obrigatórios.");
@@ -68,6 +146,9 @@ export function buildFinancialSnapshot(state, { asOf, month } = {}) {
     expensesByCategory: Object.freeze([...expensesByCategory.entries()]
       .map(([categoryId, amountCents]) => Object.freeze({ categoryId, amountCents }))
       .sort((a, b) => b.amountCents - a.amountCents)),
-    qualityIssues: Object.freeze(collectQualityIssues(state.transactions).map(issue => Object.freeze(issue)))
+    qualityIssues: Object.freeze([
+      ...collectQualityIssues(state.transactions),
+      ...collectRelationshipIssues(state)
+    ].map(issue => Object.freeze(issue)))
   });
 }
