@@ -172,7 +172,8 @@ function renderFinancialVisualDashboard(state, month) {
 }
 
 function renderGoalProgressMeters(state) {
-  const profileTransactions=selectFinancialProfileLedger(state).transactions;
+  const asOf=currentLocalISODate();
+  const profileTransactions=selectFinancialProfileLedger(state).transactions.filter(tx=>tx.date<=asOf);
   const goals=(state.goals??[]).filter(goal=>Number.isSafeInteger(goal.targetCents)&&goal.targetCents>0).map(goal=>({goal,progress:goalProgress(goal,profileTransactions)})).filter(entry=>entry.goal.active!==false||entry.progress.contributedCents>0);
   const rows=goals.slice(0,8).map(({goal,progress})=>{
     const ratio=Math.max(0,Math.min(100,progress.ratio*100));
@@ -351,10 +352,9 @@ function renderForecastTool(state) {
   const configuredScenario = ["unemployed","recovery","emergency"].includes(profile.employmentStatus) || ["recovery","emergency"].includes(profile.financialMode) ? "conservative" : "moderate";
   const scenarioAssumptions = state.financialWorkspace?.budgetScenarioAssumptions ?? {};
   const scenario = scenarioAssumptions[configuredScenario] ?? { incomePercent:0, variablePercent:0 };
-  const now = new Date();
   const monthKey = asOf.slice(0,7);
-  const income = tx.filter(item => item.type === "income").reduce((sum,item) => sum + item.amountCents,0);
-  const expense = tx.filter(item => item.type === "expense").reduce((sum,item) => sum + item.amountCents,0);
+  const income = tx.filter(item => item.type === "income" && item.date.startsWith(monthKey)).reduce((sum,item) => sum + item.amountCents,0);
+  const expense = tx.filter(item => item.type === "expense" && item.date.startsWith(monthKey)).reduce((sum,item) => sum + item.amountCents,0);
   return '<section class="workspace-card workspace-calculator"><header class="workspace-card-head"><div><p class="eyebrow">SIMULAÇÃO DINÂMICA</p><h2>Previsão e teste de resistência</h2><p>Parta das movimentações confirmadas e aplique hipóteses sem gravar alterações no saldo.</p></div></header>' +
     '<div class="workspace-form-grid"><label class="workspace-field">Horizonte<select id="forecast-horizon">' + horizons.map(value => '<option value="'+value+'"'+(value===configuredHorizon?" selected":"")+' >'+value+' meses</option>').join("") + '</select></label>' +
     '<label class="workspace-field">Cenário<select id="forecast-scenario"><option value="conservative"'+(configuredScenario==="conservative"?" selected":"")+'>Conservador</option><option value="moderate"'+(configuredScenario==="moderate"?" selected":"")+'>Moderado</option><option value="optimistic">Optimista</option></select></label>' +
@@ -365,27 +365,27 @@ function renderForecastTool(state) {
 }
 
 function renderBudgetTool(state, month) {
-  const budgets = state.budgets ?? [];
   const asOf = currentLocalISODate();
-  const tx = selectFinancialProfileLedger(state).transactions.filter(item => isISODate(item.date) && item.date <= asOf);
-  const rows = budgets.map(budget => {
-    const spent = tx.filter(item => item.type === "expense" && item.status === "confirmed" &&
-      item.categoryId === budget.categoryId && String(item.date || "").startsWith(budget.month || month))
-      .reduce((sum,item) => sum + item.amountCents,0);
-    const limit = Number(budget.limitCents || 0);
+  const intelligence = buildFinancialIntelligence(state, {
+    asOf, month, forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6
+  });
+  const budgets = [...intelligence.budgets, ...intelligence.envelopes];
+  const limitOf = item => item.limitCents ?? item.allocatedCents ?? 0;
+  const rows = budgets.map(item => {
+    const limit = limitOf(item);
+    const spent = item.spentCents;
     const ratio = limit > 0 ? Math.min(100, Math.round(spent / limit * 100)) : 0;
     const remaining = limit - spent;
-    return '<article class="budget-meter"><div><strong>' + esc(budget.name || budget.categoryId || "Orçamento") + '</strong><b>' + money(spent) + ' / ' + money(limit) + '</b></div><div class="budget-track"><span style="width:' + ratio + '%" class="' + (remaining < 0 ? "over" : "") + '"></span></div><small>' + (remaining >= 0 ? "Restante: " + money(remaining) : "Excedido em " + money(Math.abs(remaining))) + '</small></article>';
+    return '<article class="budget-meter"><div><strong>' + esc(item.name || item.categoryId || item.category || "Budget") + '</strong><b>' + money(spent) + ' / ' + money(limit) + '</b></div><div class="budget-track"><span style="width:' + ratio + '%" class="' + (remaining < 0 ? "over" : "") + '"></span></div><small>' + (remaining >= 0 ? "Remaining: " + money(remaining) : "Over by " + money(Math.abs(remaining))) + '</small></article>';
   }).join("");
-  const totalLimit = budgets.reduce((sum, budget) => sum + Number(budget.limitCents || 0), 0);
-  const totalSpent = budgets.reduce((sum, budget) => sum + tx.filter(item => item.type === "expense" && item.status === "confirmed" && item.categoryId === budget.categoryId && String(item.date || "").startsWith(budget.month || month)).reduce((subtotal, item) => subtotal + Number(item.amountCents || 0), 0), 0);
+  const totalLimit = budgets.reduce((sum, item) => addCents(sum, limitOf(item)), 0);
+  const totalSpent = budgets.reduce((sum, item) => addCents(sum, item.spentCents), 0);
   const totalExecution = totalLimit > 0 ? totalSpent / totalLimit * 100 : null;
-  return '<section class="workspace-card"><header class="workspace-card-head"><div><p class="eyebrow">CONTROLO DO MÊS</p><h2>Planeado versus realizado</h2><p>O consumo é calculado a partir das despesas confirmadas no livro universal.</p></div><span class="workspace-count">' + budgets.length + '</span></header>' +
-    renderGauge("Execução total do orçamento", totalExecution, totalExecution === null ? "" : Math.round(totalExecution) + "%", totalLimit > 0 ? money(totalSpent) + " utilizados de " + money(totalLimit) + " previstos nas categorias." : "Crie limites por categoria para activar este medidor.", totalExecution !== null && totalExecution > 100 ? "red" : "blue") +
-    (rows ? '<div class="budget-meter-list">' + rows + '</div>' : '<div class="workspace-empty"><strong>Nenhum limite definido.</strong><span>Crie um orçamento por categoria para acompanhar o consumo.</span></div>') +
-    '<button type="button" class="primary-button" data-add="budget">+ Criar orçamento</button></section>';
+  return '<section class="workspace-card"><header class="workspace-card-head"><div><p class="eyebrow">MONTHLY CONTROL</p><h2>Planned versus actual</h2><p>Spending is derived from confirmed entries in the shared ledger. Category limits and envelopes use the same calculations.</p></div><span class="workspace-count">' + budgets.length + '</span></header>' +
+    renderGauge("Total budget usage", totalExecution, totalExecution === null ? "" : Math.round(totalExecution) + "%", totalLimit > 0 ? money(totalSpent) + " used out of " + money(totalLimit) + " across categories and envelopes." : "Set category limits or spending envelopes to activate this meter.", totalExecution !== null && totalExecution > 100 ? "red" : "blue") +
+    (rows ? '<div class="budget-meter-list">' + rows + '</div>' : '<div class="workspace-empty"><strong>No limits set yet.</strong><span>Create a category budget or spending envelope to track your spending.</span></div>') +
+    '<button type="button" class="primary-button" data-add="budget">+ Create a budget</button></section>';
 }
-
 
 function renderRecurringBatchTool() {
  const today = currentLocalISODate();
