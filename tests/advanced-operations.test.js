@@ -349,3 +349,18 @@ test("cash-flow forecast excludes accounts and transactions from another currenc
   assert.equal(result.history.at(-2).expenseCents,10000);
   assert.equal(result.averageIncomeCents,0);
 });
+
+
+test("scheduled income tied to an account in another currency profile is not projected", () => {
+  const state=createEmptyState({currency:"BRL"});
+  state.accounts.push({
+    id:"cad-bank",name:"Canadian account",type:"bank",
+    openingBalanceCents:0,currency:"CAD",archivedAt:null
+  });
+  state.incomeSources=[{
+    id:"cad-payday",name:"Canadian salary",active:true,frequency:"monthly",
+    expectedDay:25,expectedAmountCents:250000,accountId:"cad-bank"
+  }];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  assert.equal(result.scheduledEvents.some(event=>event.source==="income-source"&&event.sourceId==="cad-payday"),false);
+});
