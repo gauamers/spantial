@@ -79,6 +79,26 @@ export function createTransaction(input) {
   });
 }
 
+export function selectFinancialProfileLedger(state) {
+  if (!state || !Array.isArray(state.accounts) || !Array.isArray(state.transactions)) {
+    throw new TypeError("A profile ledger requires accounts and transactions.");
+  }
+  const currency = String(state.settings?.currency ?? "BRL").toUpperCase();
+  const accounts = state.accounts.filter(account => !account.currency || account.currency === currency);
+  const accountIds = new Set(accounts.map(account => account.id));
+  const transactions = state.transactions.filter(tx =>
+    accountIds.has(tx?.accountId) &&
+    (tx?.type !== "transfer" || accountIds.has(tx?.destinationAccountId))
+  );
+  return Object.freeze({
+    currency,
+    accounts: Object.freeze(accounts),
+    transactions: Object.freeze(transactions),
+    excludedAccountIds: Object.freeze(state.accounts.filter(account => !accountIds.has(account.id)).map(account => account.id)),
+    excludedTransactionIds: Object.freeze(state.transactions.filter(tx => !transactions.includes(tx)).map(tx => tx?.id ?? null))
+  });
+}
+
 export function calculateBalances(accounts, transactions, asOf = currentLocalISODate()) {
   if (!Array.isArray(accounts) || !Array.isArray(transactions)) throw new TypeError("Contas e movimentações precisam ser listas.");
   if (!isISODate(asOf)) throw new TypeError("Data de referência inválida.");
