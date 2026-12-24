@@ -115,3 +115,18 @@ test("reserve coverage stays undefined until essential monthly costs are explici
   assert.equal(result.projectionRisk.reserveCoverageMonths,null);
   assert.equal(result.alerts.some(alert=>alert.code==="reserve-below-target"),false);
 });
+
+
+test("financial intelligence warns when linked modules no longer point to valid ledger records", () => {
+  const state=createEmptyState();
+  state.transactions=[{
+    id:"orphan-expense",type:"expense",status:"confirmed",amountCents:12000,
+    date:"2026-12-10",accountId:"deleted-account",sourceId:"deleted-income-source"
+  }];
+  const result=buildFinancialIntelligence(state,{
+    asOf:"2026-12-20",month:"2026-12",forecastMonths:1
+  });
+  assert.equal(result.integrity.errorCount,1);
+  assert.equal(result.integrity.warningCount,1);
+  assert.ok(result.alerts.some(alert=>alert.code==="financial-data-integrity"));
+});
