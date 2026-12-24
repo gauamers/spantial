@@ -53,3 +53,24 @@ test("snapshot refuses totals that exceed safe integer precision",()=>{
   const huge={accounts:[{id:"bank",openingBalanceCents:Number.MAX_SAFE_INTEGER},{id:"reserve",openingBalanceCents:1}],transactions:[]};
   assert.throws(()=>buildFinancialSnapshot(huge,{asOf:"2026-12-16",month:"2026-12"}),/inteiro seguro/i);
 });
+
+
+test("snapshot identifies broken links between ledger entries and their source records", () => {
+  const linkedState = structuredClone(state);
+  linkedState.settings = { currency:"BRL" };
+  linkedState.accounts[0].currency = "CAD";
+  linkedState.transactions[0].sourceId = "missing-source";
+  linkedState.transactions[1].accountId = "missing-account";
+  linkedState.transactions[2].destinationAccountId = "missing-destination";
+  linkedState.incomeOccurrences = [{
+    id:"orphan-occurrence",sourceId:"missing-source",transactionId:"missing-transaction"
+  }];
+  const result = buildFinancialSnapshot(linkedState,{asOf:"2026-12-16",month:"2026-12"});
+  const codes = result.qualityIssues.map(issue=>issue.code);
+  assert.ok(codes.includes("transaction-account-currency-mismatch"));
+  assert.ok(codes.includes("missing-income-source"));
+  assert.ok(codes.includes("missing-transaction-account"));
+  assert.ok(codes.includes("missing-transfer-destination"));
+  assert.ok(codes.includes("orphan-income-occurrence-source"));
+  assert.ok(codes.includes("missing-income-occurrence-transaction"));
+});
