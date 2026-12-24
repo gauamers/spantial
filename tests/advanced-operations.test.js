@@ -316,3 +316,18 @@ test("separate expected receipts from the same source on the same date remain se
   assert.equal(occurrences.length,2);
   assert.equal(result.carryForward.incomeCents,30000);
 });
+
+
+test("cancelled source-linked transactions do not suppress expected recurring income", () => {
+  const state=createEmptyState();
+  state.incomeSources=[{
+    id:"payday",name:"Salary",active:true,frequency:"monthly",
+    expectedDay:25,expectedAmountCents:150000,accountId:"cash"
+  }];
+  state.transactions=[{
+    id:"cancelled-payday",type:"income",status:"cancelled",amountCents:150000,
+    date:"2026-12-25",accountId:"cash",sourceId:"payday"
+  }];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  assert.ok(result.scheduledEvents.some(event=>event.source==="income-source"&&event.date==="2026-12-25"));
+});
