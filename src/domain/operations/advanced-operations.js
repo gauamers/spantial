@@ -385,6 +385,7 @@ export function forecastCashFlow(state, {
 
   const pushEvent = (input, { overdue = false } = {}) => {
     if (!["income", "expense"].includes(input.type)) return false;
+    if (input.accountId && !accounts.some(account => account.id === input.accountId)) return false;
     if (!isISODate(input.date) || !Number.isSafeInteger(input.amountCents) || input.amountCents <= 0) return false;
     if (input.date > projectionEnd) return false;
     const effectiveDate = input.date <= asOf ? addCalendarDays(asOf, 1) : input.date;
