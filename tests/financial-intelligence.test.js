@@ -45,6 +45,7 @@ test("financial intelligence reconciles the ledger, card debt, budgets, reserves
   assert.equal(result.budgets[0].spentCents,45000);
   assert.equal(result.budgets[0].remainingCents,-15000);
   assert.equal(result.protectionPlans[0].coverageMonths,20000/30000);
+  assert.equal(result.projectionRisk.reserveCoverageMonths,20000/30000);
   assert.equal(result.protectionPlans[0].recommendedTargetCents,90000);
   assert.equal(result.protectionPlans[0].recommendedGapCents,70000);
   assert.ok(result.alerts.some(alert=>alert.code==="budget-overrun"));
@@ -95,4 +96,22 @@ test("debt portfolio combines active loans and card balances using the canonical
   assert.equal(result.debtPortfolio.length,2);
   assert.equal(result.liquidity.totalDebtCents,70000);
   assert.equal(result.liquidity.recordedLiabilityCents,50000);
+});
+
+
+test("reserve coverage stays undefined until essential monthly costs are explicitly declared", () => {
+  const state=createEmptyState();
+  state.accounts.push({
+    id:"reserve",name:"Emergency reserve",type:"reserve",
+    openingBalanceCents:100000,currency:"BRL",archivedAt:null
+  });
+  state.transactions=[{
+    id:"general-spending",type:"expense",status:"confirmed",amountCents:50000,
+    date:"2026-12-10",accountId:"cash"
+  }];
+  const result=buildFinancialIntelligence(state,{
+    asOf:"2026-12-20",month:"2026-12",forecastMonths:1
+  });
+  assert.equal(result.projectionRisk.reserveCoverageMonths,null);
+  assert.equal(result.alerts.some(alert=>alert.code==="reserve-below-target"),false);
 });
