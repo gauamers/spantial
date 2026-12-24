@@ -236,6 +236,28 @@ test("identical scheduled obligations remain separate when they belong to differ
 });
 
 
+
+test("a scheduled utility bill replaces the historical utility-bill run rate instead of being counted twice", () => {
+  const state=createEmptyState();
+  for (const month of ["2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"]) {
+    state.transactions.push(
+      {id:"utility-"+month,type:"expense",status:"confirmed",amountCents:5000,date:month+"-10",accountId:"cash",categoryId:"utilities",utilityBillId:"bill-"+month},
+      {id:"other-"+month,type:"expense",status:"confirmed",amountCents:10000,date:month+"-12",accountId:"cash",categoryId:"household"}
+    );
+  }
+  state.financialWorkspace.utilityBills=[{
+    id:"utility-jan",utility:"electricity",provider:"Power company",
+    amountCents:6000,remainingCents:6000,dueDate:"2027-01-15",status:"open",payments:[]
+  }];
+  const result=forecastCashFlow(state,{months:1,asOf:"2026-12-20"});
+  const january=result.projection[0];
+  assert.equal(result.averageExpenseCents,15000);
+  assert.equal(result.averageUtilityBillExpenseCents,5000);
+  assert.equal(january.baselineExpenseCents,10000);
+  assert.equal(january.scheduledUtilityBillExpenseCents,6000);
+  assert.equal(january.expenseCents,16000);
+});
+
 test("active subscription renewals join the cash-flow forecast and linked paid cycles are not projected twice", () => {
   const state=createEmptyState();
   state.financialWorkspace.subscriptions=[{
