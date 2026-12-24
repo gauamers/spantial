@@ -252,7 +252,7 @@ export function forecastCashFlow(state, {
     throw new RangeError("Variações devem estar entre -100% e 500%.");
   }
   if (!isISODate(asOf)) throw new TypeError("Data de referência da previsão inválida.");
-  if (!state || !Array.isArray(accounts) || !Array.isArray(transactions)) {
+  if (!state || !Array.isArray(state.accounts) || !Array.isArray(state.transactions)) {
     throw new TypeError("A previsão exige contas e movimentações válidas.");
   }
   const { accounts, transactions } = selectFinancialProfileLedger(state);
