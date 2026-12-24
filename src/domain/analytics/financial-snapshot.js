@@ -99,9 +99,39 @@ function collectRelationshipIssues(state) {
       issues.push({ code: "invalid-credit-card-account", severity: "error", entityId: card.id ?? null, relatedId: card.accountId ?? null });
     }
   }
+  const accountLinks = [
+    [state.incomeSources, "accountId", "missing-income-source-account"],
+    [state.commitments, "accountId", "missing-commitment-account"],
+    [state.financialWorkspace?.subscriptions, "accountId", "missing-subscription-account"],
+    [state.financialWorkspace?.utilityBills, "accountId", "missing-utility-bill-account"]
+  ];
+  for (const [records, field, code] of accountLinks) {
+    for (const record of records ?? []) {
+      if (record?.[field] && !accounts.has(record[field])) {
+        issues.push({ code, severity: "error", entityId: record.id ?? null, relatedId: record[field] });
+      }
+    }
+  }
   for (const rule of state.recurrenceRules ?? []) {
     if (rule?.accountId && !accounts.has(rule.accountId)) {
       issues.push({ code: "missing-recurrence-account", severity: "error", entityId: rule.id ?? null, relatedId: rule.accountId });
+    }
+  }
+  for (const [records, field, expectedType, code] of [
+    [state.goals, "reserveAccountId", "reserve", "invalid-goal-reserve-account"],
+    [state.protectionPlans, "reserveAccountId", "reserve", "invalid-protection-reserve-account"]
+  ]) {
+    for (const record of records ?? []) {
+      if (!record?.[field]) continue;
+      const account = accounts.get(record[field]);
+      if (!account || account.type !== expectedType) {
+        issues.push({ code, severity: "error", entityId: record.id ?? null, relatedId: record[field] });
+      }
+    }
+  }
+  for (const commitment of state.commitments ?? []) {
+    if (commitment?.transactionId && !transactions.has(commitment.transactionId)) {
+      issues.push({ code: "missing-commitment-transaction", severity: "warning", entityId: commitment.id ?? null, relatedId: commitment.transactionId });
     }
   }
   return issues;
