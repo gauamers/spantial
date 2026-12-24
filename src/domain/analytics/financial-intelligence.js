@@ -144,8 +144,13 @@ export function buildFinancialIntelligence(state, {
     (lowest, row) => Math.min(lowest, row.projectedBalanceCents),
     forecast.carryForward?.projectedOpeningBalanceCents ?? snapshot.totalBalanceCents
   );
-  const reserveCoverageMonths = forecast.averageExpenseCents > 0
-    ? reserveBalanceCents / forecast.averageExpenseCents : null;
+  const definedReserveCoverage = protectionPlans
+    .filter(plan => Number.isFinite(plan.coverageMonths) && plan.coverageMonths >= 0)
+    .map(plan => plan.coverageMonths);
+  // Emergency coverage is based on explicitly declared essential monthly
+  // costs, not the user's entire spending average.
+  const reserveCoverageMonths = definedReserveCoverage.length
+    ? Math.min(...definedReserveCoverage) : null;
   const alerts = [];
   if (lowestProjectedBalanceCents < 0) alerts.push(Object.freeze({
     code: "projected-negative-balance", severity: "high",
@@ -168,7 +173,7 @@ export function buildFinancialIntelligence(state, {
     if (reserveCoverageMonths < requiredMonths) alerts.push(Object.freeze({
       code: "reserve-below-target", severity: "info",
       coverageMonths: reserveCoverageMonths, requiredMonths,
-      message: "The reserve balance is below the configured emergency coverage target."
+      message: "The reserve balance is below the configured essential-expense coverage target."
     }));
   }
 
