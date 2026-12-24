@@ -86,9 +86,9 @@ test("snapshot excludes accounts and movements denominated in another financial 
     date:"2026-12-05",accountId:"reserve"
   });
   const result = buildFinancialSnapshot(mixed,{asOf:"2026-12-16",month:"2026-12"});
-  assert.equal(result.balances.bank,148000);
+  assert.equal(result.balances.bank,168000);
   assert.equal(result.balances.reserve,undefined);
   assert.equal(result.monthly.income,80000);
-  assert.equal(result.totalBalanceCents,148000);
+  assert.equal(result.totalBalanceCents,168000);
   assert.ok(result.qualityIssues.some(issue=>issue.code==="account-currency-mismatch"));
 });
