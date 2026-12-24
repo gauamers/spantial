@@ -1960,6 +1960,11 @@ const DASHBOARD_TRANSLATIONS = Object.freeze({
 
 
 const FINAL_UI_TRANSLATIONS = Object.freeze({
+  "O consumo é calculado a partir das despesas confirmadas no livro universal. Limites por categoria e envelopes usam os mesmos cálculos.": "Spending is calculated from confirmed entries in the shared ledger. Category limits and envelopes use the same figures.",
+  "Crie limites por categoria ou envelopes para activar este medidor.": "Set category limits or spending envelopes to activate this meter.",
+  "Crie um orçamento por categoria ou envelope para acompanhar o consumo.": "Create a category budget or spending envelope to keep an eye on your spending.",
+  "Alvos de reserva": "Reserve targets",
+  "INCONSISTÊNCIAS": "DATA ISSUES",
   "Valores abaixo de cada mês: saldo do período": "Figures below each month show the period's balance",
   "Sem movimentações confirmadas neste intervalo. O gráfico será preenchido à medida que os registos forem confirmados.": "No confirmed transactions in this time frame yet. The chart will fill in as entries are confirmed.",
   "Resultado líquido · entradas menos saídas confirmadas": "Net result · confirmed income minus expenses",
