@@ -330,7 +330,12 @@ export function forecastCashFlow(state, {
   const baselineHistory = periods.map(month => ({
     month,
     incomeCents: sumMonth(baselineTransactions, month, "income"),
-    expenseCents: sumMonth(baselineTransactions, month, "expense")
+    expenseCents: sumMonth(baselineTransactions, month, "expense"),
+    utilityBillExpenseCents: sumMonth(
+      baselineTransactions.filter(tx => tx.utilityBillId),
+      month,
+      "expense"
+    )
   }));
   const completedMonths = baselineHistory.filter(row => row.month < asOf.slice(0, 7)).slice(-6);
   const completedMonthsWithData = completedMonths.filter(row => row.incomeCents > 0 || row.expenseCents > 0);
@@ -347,6 +352,7 @@ export function forecastCashFlow(state, {
     : referenceIncomeCents > 0 ? "profile" : "history";
   const averageIncomeCents = incomeBasis === "profile" ? referenceIncomeCents : historicalIncomeCents;
   const averageExpenseCents = avg("expenseCents");
+  const averageUtilityBillExpenseCents = avg("utilityBillExpenseCents");
 
   const balances = Object.values(calculateBalances(state.accounts, state.transactions, asOf));
   const openingProjection = balances.reduce((sum, value) => assertSafeIntegerCents(sum + value), 0);
@@ -627,15 +633,26 @@ export function forecastCashFlow(state, {
       .reduce((sum, event) => assertSafeIntegerCents(sum + event.amountCents), 0);
     const scheduledExpenseCents = events.filter(event => event.type === "expense")
       .reduce((sum, event) => assertSafeIntegerCents(sum + event.amountCents), 0);
+    const scheduledUtilityBillExpenseCents = events
+      .filter(event => event.type === "expense" && event.source === "utility-bill")
+      .reduce((sum, event) => assertSafeIntegerCents(sum + event.amountCents), 0);
+    // A known utility bill replaces the historical utility-bill run rate for
+    // that month; it must not be stacked on top of the same kind of expense.
+    const baselineExpenseCents = scheduledUtilityBillExpenseCents > 0
+      ? Math.max(0, adjustedExpense - assertSafeIntegerCents(Math.round(
+          averageUtilityBillExpenseCents * (1 + expensePercent / 100)
+        )))
+      : adjustedExpense;
     const incomeCents = assertSafeIntegerCents(adjustedIncome + scheduledIncomeCents);
-    const expenseCents = assertSafeIntegerCents(adjustedExpense + scheduledExpenseCents);
+    const expenseCents = assertSafeIntegerCents(baselineExpenseCents + scheduledExpenseCents);
     const netCents = assertSafeIntegerCents(incomeCents - expenseCents);
     projectedCents = assertSafeIntegerCents(projectedCents + netCents);
     return {
       month, incomeCents, expenseCents, netCents,
       baselineIncomeCents: adjustedIncome,
-      baselineExpenseCents: adjustedExpense,
+      baselineExpenseCents,
       scheduledIncomeCents, scheduledExpenseCents,
+      scheduledUtilityBillExpenseCents,
       scheduledEventCount: events.length,
       projectedBalanceCents: projectedCents
     };
@@ -661,6 +678,7 @@ export function forecastCashFlow(state, {
     incomeBasis,
     averageIncomeCents: Math.round(averageIncomeCents),
     averageExpenseCents: Math.round(averageExpenseCents),
+    averageUtilityBillExpenseCents: Math.round(averageUtilityBillExpenseCents),
     sampleMonths: populated.length,
     confidence: populated.length >= 6 ? "moderate" : populated.length >= 3 ? "low" : "insufficient",
     openingBalanceCents: openingProjection,
