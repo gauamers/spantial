@@ -115,7 +115,7 @@ export function buildFinancialSnapshot(state, { asOf, month } = {}) {
   if (!isISOMonth(month)) throw new TypeError("O mês de referência é inválido.");
 
   const profileLedger = selectFinancialProfileLedger(state);
-  const confirmed = profileLedger.transactions.filter(tx => tx?.status === "confirmed");
+  const confirmed = profileLedger.transactions.filter(tx => tx?.status === "confirmed" && isISODate(tx.date) && tx.date <= asOf);
   const balances = calculateBalances(profileLedger.accounts, confirmed, asOf);
   const monthly = summarize(confirmed, month);
   const monthRows = confirmed.filter(tx => isISODate(tx.date) && tx.date.slice(0, 7) === month);
