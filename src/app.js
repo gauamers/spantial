@@ -6,7 +6,7 @@ import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
-import { calculateBalances, summarize, currentLocalISODate } from "./domain/core/ledger.js";
+import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfileLedger } from "./domain/core/ledger.js";
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
@@ -237,7 +237,8 @@ function openForm(kind){
  const needsIntelligence=["overview","intelligence","financial-protection"].includes(id);
  const intelligence=needsIntelligence?buildFinancialIntelligence(state,{asOf,month,forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6}):null;
  const snapshot=intelligence?.snapshot??null;
- const bal=snapshot?.balances??calculateBalances(state.accounts,state.transactions,asOf);
+ const profileLedger=selectFinancialProfileLedger(state);
+ const bal=snapshot?.balances??calculateBalances(profileLedger.accounts,profileLedger.transactions,asOf);
  const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
   const t=snapshot.monthly;
