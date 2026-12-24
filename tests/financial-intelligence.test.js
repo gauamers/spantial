@@ -130,3 +130,38 @@ test("financial intelligence warns when linked modules no longer point to valid 
   assert.equal(result.integrity.warningCount,1);
   assert.ok(result.alerts.some(alert=>alert.code==="financial-data-integrity"));
 });
+
+
+test("budget envelopes and vault reserve plans feed the same ledger-derived intelligence", () => {
+  const state=createEmptyState();
+  state.accounts.push({
+    id:"reserve",name:"Emergency reserve",type:"reserve",
+    openingBalanceCents:60000,currency:"BRL",archivedAt:null
+  });
+  state.transactions=[{
+    id:"groceries",type:"expense",status:"confirmed",amountCents:25000,
+    date:"2026-12-10",accountId:"cash",categoryId:"food"
+  }];
+  state.financialWorkspace.categories=[{id:"food",name:"Groceries"}];
+  state.financialWorkspace.envelopes=[{
+    id:"food-envelope",name:"Groceries",category:"food",month:"2026-12",
+    allocatedCents:20000,spentCents:99999,priority:"essential"
+  }];
+  state.financialWorkspace.reservePlans=[{
+    id:"emergency-target",name:"Emergency reserve",targetCents:120000,
+    monthsCoverage:3,active:true
+  }];
+  const result=buildFinancialIntelligence(state,{
+    asOf:"2026-12-20",month:"2026-12",forecastMonths:1
+  });
+  assert.equal(result.envelopes[0].spentCents,25000);
+  assert.equal(result.envelopes[0].remainingCents,-5000);
+  assert.equal(result.envelopes[0].status,"over");
+  assert.equal(result.reservePlanning.targetCents,120000);
+  assert.equal(result.reservePlanning.availableCents,60000);
+  assert.equal(result.reservePlanning.gapCents,60000);
+  assert.equal(result.reservePlanning.coverageMonths,1.5);
+  assert.equal(result.projectionRisk.reserveCoverageMonths,1.5);
+  assert.ok(result.alerts.some(alert=>alert.code==="budget-overrun"));
+  assert.ok(result.alerts.some(alert=>alert.code==="reserve-below-target"));
+});
