@@ -92,3 +92,16 @@ test("snapshot excludes accounts and movements denominated in another financial 
   assert.equal(result.totalBalanceCents,168000);
   assert.ok(result.qualityIssues.some(issue=>issue.code==="account-currency-mismatch"));
 });
+
+
+test("future-dated confirmed entries are not reported as current-month actuals", () => {
+  const future = structuredClone(state);
+  future.transactions.push({
+    id:"future-this-month",type:"expense",status:"confirmed",amountCents:45000,
+    date:"2026-12-29",accountId:"bank",categoryId:"food"
+  });
+  const result = buildFinancialSnapshot(future,{asOf:"2026-12-16",month:"2026-12"});
+  assert.equal(result.monthly.expense,12000);
+  assert.equal(result.expensesByCategory.find(item=>item.categoryId==="food").amountCents,12000);
+  assert.equal(result.totalBalanceCents,168000);
+});
