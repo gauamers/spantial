@@ -1,4 +1,4 @@
-import { calculateBalances, isISODate, isISOMonth, summarize } from "../core/ledger.js";
+import { calculateBalances, isISODate, isISOMonth, summarize, selectFinancialProfileLedger } from "../core/ledger.js";
 import { assertSafeIntegerCents } from "../core/money.js";
 
 const sum = values => values.reduce((total, value) => assertSafeIntegerCents(total + value), 0);
@@ -28,6 +28,13 @@ function collectRelationshipIssues(state) {
   const issues = [];
   const accounts = new Map((state.accounts ?? []).map(item => [item.id, item]));
   const transactions = new Map((state.transactions ?? []).map(item => [item.id, item]));
+  if (state.settings?.currency) {
+    for (const account of state.accounts ?? []) {
+      if (account?.currency && account.currency !== state.settings.currency) {
+        issues.push({ code: "account-currency-mismatch", severity: "error", entityId: account.id ?? null, relatedId: account.currency });
+      }
+    }
+  }
   const collections = {
     sourceId: state.incomeSources,
     incomeOccurrenceId: state.incomeOccurrences,
@@ -60,8 +67,6 @@ function collectRelationshipIssues(state) {
     const account = accounts.get(tx.accountId);
     if (!account) {
       issues.push({ code: "missing-transaction-account", severity: "error", transactionId: tx.id ?? null, relatedId: tx.accountId ?? null });
-    } else if (state.settings?.currency && account.currency && account.currency !== state.settings.currency) {
-      issues.push({ code: "transaction-account-currency-mismatch", severity: "error", transactionId: tx.id ?? null, relatedId: account.id });
     }
     if (tx.type === "transfer" && !accounts.has(tx.destinationAccountId)) {
       issues.push({ code: "missing-transfer-destination", severity: "error", transactionId: tx.id ?? null, relatedId: tx.destinationAccountId ?? null });
@@ -109,8 +114,9 @@ export function buildFinancialSnapshot(state, { asOf, month } = {}) {
   if (!isISODate(asOf)) throw new TypeError("A data de referência da fotografia é inválida.");
   if (!isISOMonth(month)) throw new TypeError("O mês de referência é inválido.");
 
-  const confirmed = state.transactions.filter(tx => tx?.status === "confirmed");
-  const balances = calculateBalances(state.accounts, confirmed, asOf);
+  const profileLedger = selectFinancialProfileLedger(state);
+  const confirmed = profileLedger.transactions.filter(tx => tx?.status === "confirmed");
+  const balances = calculateBalances(profileLedger.accounts, confirmed, asOf);
   const monthly = summarize(confirmed, month);
   const monthRows = confirmed.filter(tx => isISODate(tx.date) && tx.date.slice(0, 7) === month);
   const transfersCents = sum(monthRows.filter(tx => tx.type === "transfer").map(tx => tx.amountCents));
