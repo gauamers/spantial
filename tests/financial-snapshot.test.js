@@ -62,6 +62,10 @@ test("snapshot identifies broken links between ledger entries and their source r
   linkedState.transactions[0].sourceId = "missing-source";
   linkedState.transactions[1].accountId = "missing-account";
   linkedState.transactions[2].destinationAccountId = "missing-destination";
+  linkedState.incomeSources = [{id:"source-without-account",accountId:"missing-source-account"}];
+  linkedState.commitments = [{
+    id:"commitment-without-account",accountId:"missing-commitment-account",transactionId:"missing-commitment-transaction"
+  }];
   linkedState.incomeOccurrences = [{
     id:"orphan-occurrence",sourceId:"missing-source",transactionId:"missing-transaction"
   }];
@@ -73,6 +77,9 @@ test("snapshot identifies broken links between ledger entries and their source r
   assert.ok(codes.includes("missing-transfer-destination"));
   assert.ok(codes.includes("orphan-income-occurrence-source"));
   assert.ok(codes.includes("missing-income-occurrence-transaction"));
+  assert.ok(codes.includes("missing-income-source-account"));
+  assert.ok(codes.includes("missing-commitment-account"));
+  assert.ok(codes.includes("missing-commitment-transaction"));
 });
 
 
