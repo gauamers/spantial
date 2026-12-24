@@ -152,6 +152,20 @@ export function buildFinancialIntelligence(state, {
   const reserveCoverageMonths = definedReserveCoverage.length
     ? Math.min(...definedReserveCoverage) : null;
   const alerts = [];
+  const integrityErrors = snapshot.qualityIssues.filter(issue => issue.severity === "error");
+  const integrityWarnings = snapshot.qualityIssues.filter(issue => issue.severity === "warning");
+  if (integrityErrors.length) alerts.push(Object.freeze({
+    code: "financial-data-integrity",
+    severity: "high",
+    count: integrityErrors.length,
+    message: "Some financial records point to missing or incompatible records. Review the data links before relying on the analysis."
+  }));
+  else if (integrityWarnings.length) alerts.push(Object.freeze({
+    code: "financial-data-review",
+    severity: "medium",
+    count: integrityWarnings.length,
+    message: "Some optional links between financial records could not be verified."
+  }));
   if (lowestProjectedBalanceCents < 0) alerts.push(Object.freeze({
     code: "projected-negative-balance", severity: "high",
     amountCents: Math.abs(lowestProjectedBalanceCents),
@@ -180,6 +194,12 @@ export function buildFinancialIntelligence(state, {
   return Object.freeze({
     asOf, month, currency: state.settings?.currency ?? "BRL",
     snapshot, forecast, debtPortfolio,
+    integrity: Object.freeze({
+      issueCount: snapshot.qualityIssues.length,
+      errorCount: integrityErrors.length,
+      warningCount: integrityWarnings.length,
+      issues: snapshot.qualityIssues
+    }),
     liquidity: Object.freeze({
       everydayCashCents, savingsAndReserveCents, totalLiquidCents,
       reserveBalanceCents, creditDebtCents, recordedLiabilityCents,
