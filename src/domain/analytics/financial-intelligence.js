@@ -110,6 +110,30 @@ export function buildFinancialIntelligence(state, {
       });
     });
 
+  const envelopes = (state.financialWorkspace?.envelopes ?? [])
+    .filter(envelope => envelope?.active !== false && envelope.month === month)
+    .map(envelope => {
+      const categoryText = String(envelope.category ?? "").trim().toLocaleLowerCase("en-CA");
+      const category = (state.financialWorkspace?.categories ?? []).find(item =>
+        item?.id === envelope.category ||
+        String(item?.name ?? "").trim().toLocaleLowerCase("en-CA") === categoryText
+      );
+      const categoryIds = new Set([envelope.category, category?.id].filter(Boolean));
+      const spentCents = sum(confirmedExpenses
+        .filter(tx => categoryIds.has(tx.categoryId))
+        .map(tx => tx.amountCents));
+      const allocatedCents = Number.isSafeInteger(envelope.allocatedCents) && envelope.allocatedCents >= 0
+        ? envelope.allocatedCents : 0;
+      return Object.freeze({
+        id: envelope.id, name: envelope.name, category: envelope.category,
+        month: envelope.month, priority: envelope.priority ?? null,
+        allocatedCents, spentCents,
+        remainingCents: assertSafeIntegerCents(allocatedCents - spentCents),
+        utilisationPercent: allocatedCents > 0 ? (spentCents / allocatedCents) * 100 : null,
+        status: spentCents > allocatedCents ? "over" : spentCents === allocatedCents ? "at-limit" : "within"
+      });
+    });
+
   const protectionPlans = (state.protectionPlans ?? [])
     .filter(plan => plan?.active !== false)
     .map(plan => {
@@ -144,9 +168,29 @@ export function buildFinancialIntelligence(state, {
     (lowest, row) => Math.min(lowest, row.projectedBalanceCents),
     forecast.carryForward?.projectedOpeningBalanceCents ?? snapshot.totalBalanceCents
   );
+  const activeReservePlans = (state.financialWorkspace?.reservePlans ?? [])
+    .filter(plan => plan?.active !== false);
+  const reservePlanTargetCents = sum(activeReservePlans.map(plan =>
+    Number.isSafeInteger(plan.targetCents) && plan.targetCents > 0 ? plan.targetCents : 0
+  ));
+  const impliedEssentialMonthlyCents = activeReservePlans.reduce((total, plan) => {
+    const target = Number.isSafeInteger(plan.targetCents) && plan.targetCents > 0 ? plan.targetCents : 0;
+    const months = Number(plan.monthsCoverage);
+    return months > 0 && Number.isFinite(months) ? total + target / months : total;
+  }, 0);
+  const reservePlanning = Object.freeze({
+    planCount: activeReservePlans.length,
+    targetCents: reservePlanTargetCents,
+    availableCents: reserveBalanceCents,
+    gapCents: Math.max(0, reservePlanTargetCents - reserveBalanceCents),
+    progressPercent: reservePlanTargetCents > 0 ? reserveBalanceCents / reservePlanTargetCents * 100 : null,
+    impliedEssentialMonthlyCents: impliedEssentialMonthlyCents > 0 ? Math.round(impliedEssentialMonthlyCents) : null,
+    coverageMonths: impliedEssentialMonthlyCents > 0 ? reserveBalanceCents / impliedEssentialMonthlyCents : null
+  });
   const definedReserveCoverage = protectionPlans
     .filter(plan => Number.isFinite(plan.coverageMonths) && plan.coverageMonths >= 0)
     .map(plan => plan.coverageMonths);
+  if (reservePlanning.coverageMonths !== null) definedReserveCoverage.push(reservePlanning.coverageMonths);
   // Emergency coverage is based on explicitly declared essential monthly
   // costs, not the user's entire spending average.
   const reserveCoverageMonths = definedReserveCoverage.length
@@ -171,10 +215,12 @@ export function buildFinancialIntelligence(state, {
     amountCents: Math.abs(lowestProjectedBalanceCents),
     message: "The projected combined account position falls below zero within the selected forecast."
   }));
-  if (budgets.some(item => item.status === "over")) alerts.push(Object.freeze({
+  const overBudgetRecords = [...budgets, ...envelopes].filter(item => item.status === "over");
+  if (overBudgetRecords.length) alerts.push(Object.freeze({
     code: "budget-overrun", severity: "medium",
-    amountCents: sum(budgets.filter(item => item.status === "over").map(item => Math.abs(item.remainingCents))),
-    message: "One or more category budgets are already over their monthly limit."
+    count: overBudgetRecords.length,
+    amountCents: sum(overBudgetRecords.map(item => Math.abs(item.remainingCents))),
+    message: "One or more category budgets or spending envelopes are already over their monthly limit."
   }));
   if (overdueCommitments.length) alerts.push(Object.freeze({
     code: "overdue-commitments", severity: "medium",
@@ -207,6 +253,8 @@ export function buildFinancialIntelligence(state, {
       netLiquidAfterCreditCents: assertSafeIntegerCents(totalLiquidCents - totalDebtCents)
     }),
     budgets: Object.freeze(budgets),
+    envelopes: Object.freeze(envelopes),
+    reservePlanning,
     protectionPlans: Object.freeze(protectionPlans),
     overdueCommitments: Object.freeze(overdueCommitments),
     projectionRisk: Object.freeze({
