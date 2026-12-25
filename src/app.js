@@ -1,4 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
+import { requireHubMembership } from "./hub-access.js";
 import { observeCanadianEnglishUI, getInterfaceLanguage, setInterfaceLanguage } from "./app/localization.js";
 import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
@@ -24,6 +25,8 @@ import { previewLegacyImport, validateLegacyImport } from "./domain/migration/le
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
 import { generateAllDueRecurrences, createInstallmentPlan, recordStockMovement, simulateDebtAmortization } from "./domain/operations/advanced-operations.js";
 import { applyCardFinanceCharges, rolloverOverdueUtilityBills, recordMeterReading, reconcileUtilityBillToMeter, getCardCycleStatements, receiveInventoryBatch, consumeInventoryFEFO, reverseTransactionWithAudit, editTransactionWithAudit } from "./domain/operations/reconciliation.js";
+
+await requireHubMembership();
 
 assertModuleRegistry();
 let activeCurrency = "BRL";
