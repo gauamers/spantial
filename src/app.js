@@ -4,13 +4,14 @@ import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
-import { initialiseReadabilityControls } from "./app/accessibility/readability.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
 import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfileLedger } from "./domain/core/ledger.js";
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
-import { MODULE_GROUPS, getModuleGroup, renderPrimaryModuleCard, renderModuleContextNavigation } from "./app/navigation/module-navigation.js";
+import { MODULE_GROUPS, getModuleGroup, renderModuleContextNavigation, renderSidebarNavigation, renderMobileNavigation } from "./app/navigation/module-navigation.js";
+import { readDisplayPreferences, setDisplayPreference, applyDisplayPreferences } from "./app/settings/display-preferences.js";
+import { renderSettingsPage } from "./app/settings/settings-page.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
@@ -34,6 +35,9 @@ let recoveryBlocked=loaded.status==="recovery-required";
 let state=loaded.state ?? createEmptyState({ currency: activeCurrency });
 let active="overview";
 let learningOpen=false;
+let settingsOpen=false;
+let settingsSection="appearance";
+let displayPreferences=readDisplayPreferences();
 let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
 observeCanadianEnglishUI(document);
@@ -151,7 +155,7 @@ if(!recoveryBlocked){
   if(rollover.auditLog.length>state.auditLog.length){state=rollover;delete state.result;saveState(state);lastPersistedSnapshot=JSON.stringify(state);}
  }catch(error){console.warn("Não foi possível transportar automaticamente as contas vencidas:",error);}
 }
-function panel(title,body,action=""){return '<section class="panel"><div class="panel-head"><h2>'+title+'</h2>'+action+'</div>'+body+'</section>';}
+function panel(title,body,action=""){return '<section class="panel moneta-panel"><div class="panel-head"><h2>'+title+'</h2>'+action+'</div>'+body+'</section>';}
 function rows(items,kind){if(!items?.length)return '<p class="empty-state">Ainda não há registos nesta área.</p>';return items.map(x=>'<div class="data-row"><div><b>'+esc(x.name??x.description??x.id)+'</b><small>'+esc([x.date??x.dueDate??x.expectedDate??x.frequency??x.kind??x.status??null,x.categoryId?TRANSACTION_CATEGORIES.find(([id])=>id===x.categoryId)?.[1]:null,x.paymentMethod?PAYMENT_METHODS.find(([id])=>id===x.paymentMethod)?.[1]:null].filter(Boolean).join(" · ")||"Registo")+'</small></div><strong>'+((x.amountCents??x.targetCents??x.limitCents??x.currentValueCents)!=null?money(x.amountCents??x.targetCents??x.limitCents??x.currentValueCents):"")+'</strong></div>').join("");}
 function fieldHtml([key,label,originalType,originalOptions]){
  const field=resolveFieldControl({key,label,type:originalType,options:originalOptions});
@@ -250,20 +254,33 @@ function openForm(kind){
   }));
   const budgetRows=[...intelligence.budgets,...intelligence.envelopes].slice(0,4).map(item=>{
    const limitCents=item.limitCents??item.allocatedCents??0;
-   return '<div class="data-row"><div><b>'+esc(item.name||item.categoryId||item.category)+'</b><small>'+money(item.spentCents)+' / '+money(limitCents)+'</small></div><strong>'+Math.round(item.utilisationPercent??0)+'%</strong></div>';
+   const utilisation=Math.max(0,Math.min(100,Number(item.utilisationPercent??0)));
+   return '<div class="moneta-budget-row"><div><span>'+esc(item.name||item.categoryId||item.category)+'</span><small>'+money(item.spentCents)+' of '+money(limitCents)+'</small></div><strong>'+Math.round(utilisation)+'%</strong><i aria-hidden="true"><b style="width:'+utilisation+'%"></b></i></div>';
   }).join("");
-  return '<div class="metrics">'+
-   metric("PATRIMÓNIO LÍQUIDO",money(intelligence.liquidity.netWorthCents),"Contas, bens e passivos registados")+
-   metric("ENTRADAS",money(t.income),"Confirmadas no mês")+
-   metric("SAÍDAS",money(t.expense),"Confirmadas no mês")+
-   metric("LIQUIDEZ",money(intelligence.liquidity.totalLiquidCents),"Dinheiro, bancos, poupança e reservas")+
-   metric("DÍVIDA TOTAL",money(intelligence.liquidity.totalDebtCents),"Cartões e passivos registados")+
-   metric("PIOR SALDO PROJECTADO",money(intelligence.projectionRisk.lowestProjectedBalanceCents),"Menor posição no horizonte")+
-  '</div>'+
-  panel("Contas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))),'<button class="primary-button" data-add="vault">Nova conta</button>')+
-  panel("Compromissos em aberto",rows(state.commitments.filter(item=>!["paid","cancelled"].includes(item.status))))+
-  panel("Próximos movimentos previstos",rows(upcoming))+
-  panel("Orçamentos deste mês",budgetRows||'<p class="empty-state">Ainda não existem orçamentos para este mês.</p>');
+  const openCommitments=state.commitments.filter(item=>!["paid","cancelled"].includes(item.status));
+  const accountRows=state.accounts.map(account=>({...account,amountCents:bal[account.id]??0}));
+  return '<section class="moneta-overview-hero">'+
+   '<div class="moneta-overview-intro"><p class="moneta-overline">YOUR FINANCIAL POSITION</p><h2>Clarity starts here.</h2>'+
+   '<p>A considered view of what you have, what is moving and what is coming next.</p>'+
+   '<div class="moneta-hero-meta"><span><i></i> Confirmed figures only</span><span>Updated '+esc(asOf)+'</span></div></div>'+
+   '<div class="moneta-net-worth"><span>NET WORTH</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong>'+
+   '<small>Accounts, assets and recorded liabilities</small><div class="moneta-net-worth-rule"></div>'+
+   '<div><span>LOWEST PROJECTED BALANCE</span><b>'+money(intelligence.projectionRisk.lowestProjectedBalanceCents)+'</b></div></div></section>'+
+   '<section class="metrics moneta-overview-metrics">'+
+   metric("INCOME",money(t.income),"Confirmed this month")+
+   metric("SPENDING",money(t.expense),"Confirmed this month")+
+   metric("AVAILABLE LIQUIDITY",money(intelligence.liquidity.totalLiquidCents),"Cash, banks and reserves")+
+   metric("TOTAL DEBT",money(intelligence.liquidity.totalDebtCents),"Cards and recorded liabilities")+
+   '</section>'+
+   '<section class="moneta-overview-grid">'+
+   '<div class="moneta-overview-column">'+
+   panel("Accounts & balances",rows(accountRows),'<button class="primary-button" data-add="vault">Add account</button>')+
+   panel("Upcoming activity",rows(upcoming))+
+   '</div><div class="moneta-overview-column">'+
+   panel("Open commitments",rows(openCommitments))+
+   '<section class="panel moneta-panel moneta-budget-panel"><div class="panel-head"><h2>Budget progress</h2><span class="moneta-panel-caption">THIS MONTH</span></div>'+
+   (budgetRows||'<p class="empty-state">No budgets have been set up for this month.</p>')+'</section>'+
+   '</div></section>';
  }
  if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
@@ -301,7 +318,7 @@ if(id==="vault")return panel("Contas e reservas",rows(state.accounts.map(a=>({..
 if(id==="shopping")return panel("Compras e abastecimento",rows(data),addBtn)+ '<p class="muted">As listas guardam itens e valores estimados; a confirmação de compra gera uma despesa no livro.</p>';
 return panel(d.title,rows(data),addBtn)+extra;
 }
-function metric(label,value,note){return '<article class="metric-card"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></article>';}
+function metric(label,value,note){return '<article class="metric-card moneta-metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></article>';}
 
 function openQuickAction(kind,id){
  const accounts=state.accounts.filter(account=>account.type!=="credit");
@@ -735,17 +752,8 @@ function renderRecentActivities(){
   (cards?'<div class="command-recent-grid">'+cards+'</div>':'<p class="command-empty">Os módulos e tutoriais utilizados aparecerão aqui.</p>')+'</section>';
 }
 function renderModulesView(){
- const usage=readModuleUsage();
- const cards=MODULE_GROUPS.map(group=>renderPrimaryModuleCard(group,group.ids.reduce((sum,id)=>sum+Number(usage[id]||0),0),esc)).join("");
- return '<section class="command-menu-home">'+
-  '<div class="command-menu-index-label"><div class="command-menu-counts"><span>10 SPACES</span><span>15 WORK AREAS</span></div>'+
-  '<button type="button" class="command-learning-link" data-command-open-learning><span aria-hidden="true">✧</span> Tutorials <b aria-hidden="true">↗</b></button></div>'+
-  '<div class="command-menu-intro"><div><p class="command-kicker">YOUR FINANCIAL WORKSPACE</p><h3>Everything has its place.</h3>'+
-  '<p>Ten connected spaces. Fifteen focused work areas. Choose where you want to begin.</p></div>'+
-  '<label class="command-module-search"><span aria-hidden="true">⌕</span><input id="command-module-search" type="search" autocomplete="off" placeholder="Find a space or work area" aria-label="Find a space or work area"></label></div>'+
-  '<div class="command-module-grid command-module-grid-compact">'+cards+'</div>'+
-  '<p class="command-module-empty" id="command-module-empty" hidden>No matching spaces or work areas were found.</p>'+
-  renderRecentActivities()+'</section>';
+ return '<section class="moneta-drawer-view"><header class="moneta-drawer-intro"><p class="moneta-overline">MONETA NAVIGATION</p><h3>Choose a workspace.</h3><p>All fifteen work areas remain available within ten focused spaces.</p></header>'+
+  renderMobileNavigation(active,esc)+renderRecentActivities()+'</section>';
 }
 function tutorialCard(kind,item){
  const module=moduleById(item.moduleId);
@@ -873,8 +881,8 @@ function renderTutorialPlayer(){
 function renderCommandCenter(){
  const layer=$("#command-layer");if(!layer)return;
  $("#command-center").setAttribute("aria-hidden","false");
- $("#command-heading").textContent="O que deseja fazer?";
- $("#command-subheading").textContent="Acesse um módulo ou retome uma das suas actividades recentes.";
+ $("#command-heading").textContent="Explore MONETA";
+ $("#command-subheading").textContent="Move between the ten spaces and their fifteen work areas.";
  $("#command-content").innerHTML=renderModulesView();
 }
 function lockCommandBackground(){
@@ -906,6 +914,7 @@ function unlockCommandBackground(){
 }
 function openTutorialModule(){
  commandTutorial=null;
+ settingsOpen=false;
  learningOpen=true;
  tutorialFilter="tracks";
  closeCommandCenter(false);
@@ -935,7 +944,7 @@ function closeCommandCenter(returnFocus=true){
 function launchTutorialModule(){
  if(!commandTutorial)return;
  const tutorial=commandTutorial;const moduleId=tutorial.moduleId;const collection=tutorial.panel?.collection;
- active=moduleId||"overview";learningOpen=false;registerModuleVisit(active);closeCommandCenter(false);commandTutorial=null;render();
+ active=moduleId||"overview";learningOpen=false;settingsOpen=false;registerModuleVisit(active);closeCommandCenter(false);commandTutorial=null;render();
  if(collection){
   requestAnimationFrame(()=>{
    const selector="workspace."+collection;
@@ -970,21 +979,42 @@ function handleCommandSearchInput(event){
  });
  const empty=$("#command-module-empty");if(empty)empty.hidden=visible!==0;
 }
+function navigateToModule(moduleId,{fromDrawer=false}={}){
+ if(!moduleById(moduleId))return;
+ active=moduleId;learningOpen=false;settingsOpen=false;commandTutorial=null;
+ registerModuleVisit(active);
+ if(fromDrawer)closeCommandCenter(false);
+ render();
+}
+function handlePrimaryNavigationClick(event){
+ if(event.target.closest("[data-open-settings]")){openSettingsPage();return;}
+ if(event.target.closest("[data-open-learning]")){openTutorialModule();return;}
+ if(event.target.closest("[data-open-navigation]")){openCommandCenter();return;}
+ const moduleButton=event.target.closest("[data-module]");
+ if(moduleButton)navigateToModule(moduleButton.dataset.module);
+}
 function handleCommandContentClick(event){
  if(event.target.closest("[data-command-open-learning]")){openTutorialModule();return;}
  const moduleButton=event.target.closest("[data-module]");
- if(moduleButton){
-  const moduleId=moduleButton.dataset.module;
-  if(!moduleById(moduleId))return;
-  active=moduleId;learningOpen=false;commandTutorial=null;
-  registerModuleVisit(active);closeCommandCenter();render();return;
- }
+ if(moduleButton){navigateToModule(moduleButton.dataset.module,{fromDrawer:true});return;}
  const tutorialButton=event.target.closest("[data-tutorial-kind]");
  if(tutorialButton){startTutorial(tutorialButton.dataset.tutorialKind,tutorialButton.dataset.tutorialId);return;}
  const action=event.target.closest("[data-command-action]")?.dataset.commandAction;
  if(action)handleTutorialAction(action);
 }
+function openSettingsPage(){
+ if(document.body.classList.contains("command-menu-open"))closeCommandCenter(false);
+ learningOpen=false;commandTutorial=null;settingsOpen=true;
+ render();
+ $("#main-content").focus({preventScroll:true});
+}
+function closeSettingsPage(){
+ settingsOpen=false;
+ render();
+ $("#main-content").focus({preventScroll:true});
+}
 function handleLearningModuleClick(event){
+ if(settingsOpen)return;
  const area=event.target.closest("[data-workspace-module]");
  if(area){const nextId=area.dataset.workspaceModule;if(moduleById(nextId)){active=nextId;learningOpen=false;registerModuleVisit(active);render();}return;}
  const leave=event.target.closest("[data-learning-action]")?.dataset.learningAction;
@@ -1417,77 +1447,146 @@ function wireWorkspaceActions(){
 
 function renderEnvironmentSettings(){
  const language=getInterfaceLanguage();
- return '<section class="global-settings environment-settings"><header><p class="eyebrow">SYSTEM ENVIRONMENT</p><h2>Language and currency</h2><p>Choose how SPANTIAL looks and which financial environment you want to work in. These settings are independent.</p></header><form id="environment-settings-form" class="global-settings-grid"><label>Interface language<select name="language"><option value="en-CA"'+(language==="en-CA"?" selected":"")+'>English (Canada)</option><option value="pt-BR"'+(language==="pt-BR"?" selected":"")+'>Português (Brasil)</option></select></label><label>Financial profile<select name="currency"><option value="BRL"'+(activeCurrency==="BRL"?" selected":"")+'>Brazilian real (BRL)</option><option value="CAD"'+(activeCurrency==="CAD"?" selected":"")+'>Canadian dollar (CAD)</option></select></label><div class="global-settings-actions"><p>Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.</p><button class="primary-button" type="submit">Apply and reload</button></div></form></section>';
+ return '<section class="global-settings environment-settings"><header><p class="eyebrow">LANGUAGE & CURRENCY</p><h2>Your regional preferences</h2><p>Choose the interface language and financial profile independently. Currency profiles remain separate.</p></header><form id="environment-settings-form" class="global-settings-grid"><label>Interface language<select name="language"><option value="en-CA"'+(language==="en-CA"?" selected":"")+'>English (Canada)</option><option value="pt-BR"'+(language==="pt-BR"?" selected":"")+'>Português (Brasil)</option></select></label><label>Financial profile<select name="currency"><option value="BRL"'+(activeCurrency==="BRL"?" selected":"")+'>Brazilian real (BRL)</option><option value="CAD"'+(activeCurrency==="CAD"?" selected":"")+'>Canadian dollar (CAD)</option></select></label><div class="global-settings-actions"><p>Changing the language only changes the interface. Changing currency switches to a separate financial profile. Your records are never converted or merged.</p><button class="primary-button" type="submit">Apply and reload</button></div></form></section>';
 }
 function renderGlobalSettings(){
  const settings=readFinancialProfile(state);
+ const currencySymbol=activeCurrency==="CAD"?"CA$":"R$";
  const options=(items,value)=>{const current=settings[value];const defined=current!==undefined&&current!==null&&current!=="";return (defined?"":'<option value="" selected>Não definido</option>')+items.map(([key,label])=>'<option value="'+key+'"'+(String(current??"")===key?" selected":"")+'>'+label+'</option>').join("");};
- return '<section class="global-settings"><header><p class="eyebrow">PERFIL FINANCEIRO GLOBAL</p><h2>Configuração central</h2><p>Estas premissas alimentam previsões, limites, alertas e planeamento nos restantes módulos. Altere-as quando a sua situação mudar.</p></header><form id="global-profile-form" class="global-settings-grid"><label>Situação actual<select name="employmentStatus">'+options([["employed","Empregado"],["self-employed","Trabalhador por conta própria"],["unemployed","Desempregado"],["student","Estudante"],["retired","Aposentado"],["mixed","Mais de uma situação"],["unknown","Ainda não definida"]],"employmentStatus")+'</select></label><label>Tipo de trabalho principal<select name="employmentType">'+options(EMPLOYMENT_TYPES,"employmentType")+'</select></label><label>Periodicidade de rendimento<select name="incomeFrequency">'+options([["weekly","Semanal"],["biweekly","Quinzenal"],["monthly","Mensal"],["variable","Variável"],["irregular","Irregular"]],"incomeFrequency")+'</select></label><label>Rendimento líquido mensal de referência (R$)<input name="referenceNetIncome" type="number" min="0" step="0.01" inputmode="decimal" value="'+(settings.referenceNetIncomeCents==null?"":(Number(settings.referenceNetIncomeCents)/100).toFixed(2))+'" placeholder="0,00"></label><label>Estabilidade do rendimento<select name="incomeStability">'+options([["stable","Estável"],["variable","Variável"],["seasonal","Sazonal"],["uncertain","Incerta"],["none","Sem rendimento actualmente"]],"incomeStability")+'</select></label><label>Pessoas sustentadas pelo orçamento<select name="householdSize">'+options(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)+(i===0?" pessoa":" pessoas")]),"householdSize")+'</select></label><label>Disciplina financeira<select name="discipline">'+options(DISCIPLINE_MODES,"discipline")+'</select></label><label>Modo de situação financeira<select name="financialMode">'+options([["normal","Normal"],["tight","Orçamento apertado"],["recovery","Recuperação de dívidas"],["emergency","Emergência / contenção"],["transition","Transição de trabalho ou renda"]],"financialMode")+'</select></label><label>Horizonte das previsões<select name="forecastMonths">'+options([["3","3 meses"],["6","6 meses"],["12","12 meses"],["18","18 meses"],["24","24 meses"]],"forecastMonths")+'</select></label><label>Meta inicial de reserva<select name="emergencyMonths">'+options([["1","1 mês"],["2","2 meses"],["3","3 meses"],["6","6 meses"],["9","9 meses"],["12","12 meses"]],"emergencyMonths")+'</select></label><div class="global-settings-actions"><p>Não precisa preencher tudo imediatamente. Valores desconhecidos devem permanecer indefinidos, não estimados pelo sistema.</p><button class="primary-button" type="submit">Guardar configuração global</button></div></form></section>';
+ return '<section class="global-settings"><header><p class="eyebrow">PERFIL FINANCEIRO GLOBAL</p><h2>Configuração central</h2><p>Estas premissas alimentam previsões, limites, alertas e planeamento nos restantes módulos. Altere-as quando a sua situação mudar.</p></header><form id="global-profile-form" class="global-settings-grid"><label>Situação actual<select name="employmentStatus">'+options([["employed","Empregado"],["self-employed","Trabalhador por conta própria"],["unemployed","Desempregado"],["student","Estudante"],["retired","Aposentado"],["mixed","Mais de uma situação"],["unknown","Ainda não definida"]],"employmentStatus")+'</select></label><label>Tipo de trabalho principal<select name="employmentType">'+options(EMPLOYMENT_TYPES,"employmentType")+'</select></label><label>Periodicidade de rendimento<select name="incomeFrequency">'+options([["weekly","Semanal"],["biweekly","Quinzenal"],["monthly","Mensal"],["variable","Variável"],["irregular","Irregular"]],"incomeFrequency")+'</select></label><label>Net monthly reference income ('+currencySymbol+')<input name="referenceNetIncome" type="number" min="0" step="0.01" inputmode="decimal" value="'+(settings.referenceNetIncomeCents==null?"":(Number(settings.referenceNetIncomeCents)/100).toFixed(2))+'" placeholder="0,00"></label><label>Estabilidade do rendimento<select name="incomeStability">'+options([["stable","Estável"],["variable","Variável"],["seasonal","Sazonal"],["uncertain","Incerta"],["none","Sem rendimento actualmente"]],"incomeStability")+'</select></label><label>Pessoas sustentadas pelo orçamento<select name="householdSize">'+options(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)+(i===0?" pessoa":" pessoas")]),"householdSize")+'</select></label><label>Disciplina financeira<select name="discipline">'+options(DISCIPLINE_MODES,"discipline")+'</select></label><label>Modo de situação financeira<select name="financialMode">'+options([["normal","Normal"],["tight","Orçamento apertado"],["recovery","Recuperação de dívidas"],["emergency","Emergência / contenção"],["transition","Transição de trabalho ou renda"]],"financialMode")+'</select></label><label>Horizonte das previsões<select name="forecastMonths">'+options([["3","3 meses"],["6","6 meses"],["12","12 meses"],["18","18 meses"],["24","24 meses"]],"forecastMonths")+'</select></label><label>Meta inicial de reserva<select name="emergencyMonths">'+options([["1","1 mês"],["2","2 meses"],["3","3 meses"],["6","6 meses"],["9","9 meses"],["12","12 meses"]],"emergencyMonths")+'</select></label><div class="global-settings-actions"><p>Não precisa preencher tudo imediatamente. Valores desconhecidos devem permanecer indefinidos, não estimados pelo sistema.</p><button class="primary-button" type="submit">Guardar configuração global</button></div></form></section>';
 }
 
 function render(){
  document.body.classList.toggle("learning-mode",learningOpen);
+ document.body.classList.toggle("settings-mode",settingsOpen);
+ const primaryNavigation=$("#primary-navigation");
+ if(primaryNavigation)primaryNavigation.innerHTML=renderSidebarNavigation(active,esc);
+ const activeSpace=getModuleGroup(active)?.defaultModule||active;
+ $("#mobile-bottom-navigation")?.querySelectorAll("[data-module]").forEach(button=>button.classList.toggle("is-active",button.dataset.module===activeSpace));
+ const pageKicker=$("#page-kicker");
+ const pageTitle=$("#page-title");
+ const pageSubtitle=$("#page-subtitle");
+
  if(learningOpen){
-  $("#page-title").textContent=commandTutorial?"Tutorial guiado":"Centro de aprendizagem";
-  $("#page-subtitle").textContent=commandTutorial
-   ?"Percurso completo, secção a secção e campo a campo."
-   :"Biblioteca de tutoriais, guias por módulo e explicações das áreas operacionais.";
+  pageKicker.textContent="LEARNING CENTRE";
+  pageTitle.textContent=commandTutorial?"Guided tutorial":"Learning centre";
+  pageSubtitle.textContent=commandTutorial
+   ?"Follow a practical walkthrough, one step at a time."
+   :"Guides, tutorials and explanations for every operational work area.";
   view.innerHTML=renderTutorialModulePage();
   return;
  }
- const currentGroup=getModuleGroup(active);
- $("#page-kicker") && ($("#page-kicker").textContent=recoveryBlocked?"SYSTEM RECOVERY":(currentGroup?.label||"PERSONAL FINANCE"));
- $("#page-title").textContent=recoveryBlocked?"Recovery":titles[active];
- $("#page-subtitle").textContent=recoveryBlocked?"The saved data could not be validated.":(MODULE_DESCRIPTIONS[active]||"Your financial workspace.");
+
+ if(settingsOpen){
+  pageKicker.textContent="WORKSPACE CONTROL";
+  pageTitle.textContent="Settings";
+  pageSubtitle.textContent="Preferences and controls for your MONETA workspace.";
+  displayPreferences=readDisplayPreferences();
+  view.innerHTML=renderSettingsPage({
+   section:settingsSection,
+   preferences:displayPreferences,
+   environmentSettings:renderEnvironmentSettings(),
+   financialProfile:renderGlobalSettings()
+  });
+  wireSettingsPageActions();
+  wireSettingsForms();
+  wireBackupActions();
+  return;
+ }
+
+ pageKicker.textContent=recoveryBlocked?"SYSTEM RECOVERY":(getModuleGroup(active)?.label||"PERSONAL FINANCE");
+ pageTitle.textContent=recoveryBlocked?"Recovery":titles[active];
+ pageSubtitle.textContent=recoveryBlocked
+  ?"The saved data could not be validated."
+  :(MODULE_DESCRIPTIONS[active]||"Your financial workspace.");
+
  if(recoveryBlocked){
-  view.innerHTML=panel("Recuperação necessária",'<p>'+esc(loaded.warning)+'</p><p>Importe um backup JSON válido para desbloquear a gravação. O conteúdo original permanece no armazenamento.</p><label class="file-button">Seleccionar backup<input id="recovery-file" type="file" accept="application/json,.json"></label>');
+  view.innerHTML=panel("Recovery required",'<p>'+esc(loaded.warning)+'</p><p>Import a valid JSON backup to unlock saving. The original contents remain in storage.</p><label class="file-button">Select backup<input id="recovery-file" type="file" accept="application/json,.json"></label>');
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=renderModuleContextNavigation(active,esc)+moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderEnvironmentSettings()+renderGlobalSettings():"");
+
+ view.innerHTML=renderModuleContextNavigation(active,esc)+moduleContent(active)+renderWorkspace(state,active,month);
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
-   if(!element.hasAttribute(attribute)) continue;
+   if(!element.hasAttribute(attribute))continue;
    let value=element.getAttribute(attribute);
-   if(activeCurrency==="CAD") value=value.replace(/R\$/g,"CA$");
+   if(activeCurrency==="CAD")value=value.replace(/R\$/g,"CA$");
    value=getInterfaceLanguage()==="pt-BR"?value.replace(/0\.00/g,"0,00"):value.replace(/0,00/g,"0.00");
    element.setAttribute(attribute,value);
   }
  }
  wireWorkspaceActions();
- $("#environment-settings-form")?.addEventListener("submit",event=>{
-  event.preventDefault();
-  const values=Object.fromEntries(new FormData(event.currentTarget).entries());
-  const nextCurrency=values.currency==="CAD"?"CAD":"BRL";
-  const nextLanguage=values.language==="pt-BR"?"pt-BR":"en-CA";
-  if(nextCurrency===activeCurrency&&nextLanguage===getInterfaceLanguage()){
-   notify("Your settings are already up to date.");return;
-  }
-  setInterfaceLanguage(nextLanguage,document);
-  setActiveFinancialCurrency(nextCurrency);
-  const loading=document.createElement("div");
-  loading.id="profile-switch-loading";
-  loading.setAttribute("role","status");
-  loading.setAttribute("aria-live","polite");
-  loading.innerHTML='<div class="profile-loading-spinner"></div><strong>Loading your financial workspace…</strong><span>Keeping your profiles separate.</span>';
-  document.body.append(loading);
-  window.setTimeout(()=>window.location.reload(),180);
- });
- $("#global-profile-form")?.addEventListener("submit",event=>{event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget).entries());state=updateFinancialProfile(state,values);save();notify("Configuração global actualizada.");render();});
  view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add));
  view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
  view.querySelector("[data-add-asset]")?.addEventListener("click",()=>openForm("asset"));
  view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
- $("#export")?.addEventListener("click",()=>{const url=URL.createObjectURL(exportBackup(state));const anchor=document.createElement("a");anchor.href=url;anchor.download="spantial-backup.json";anchor.click();URL.revokeObjectURL(url);});
- $("#import-file")?.addEventListener("change",importFile);
  $("#month-filter").value=month;
- $("#month-filter").nextElementSibling.textContent=new Date(month+"-01T12:00:00").toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"});
+ const monthLabel=$("#month-filter-label");
+ if(monthLabel)monthLabel.textContent=new Date(month+"-01T12:00:00").toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"});
 }
-async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}activeCurrency=restored.settings?.currency==="CAD"?"CAD":"BRL";setActiveFinancialCurrency(activeCurrency);state=restored;recoveryBlocked=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
+
+function handleEnvironmentSettingsSubmit(event){
+ event.preventDefault();
+ const values=Object.fromEntries(new FormData(event.currentTarget).entries());
+ const nextCurrency=values.currency==="CAD"?"CAD":"BRL";
+ const nextLanguage=values.language==="pt-BR"?"pt-BR":"en-CA";
+ if(nextCurrency===activeCurrency&&nextLanguage===getInterfaceLanguage()){
+  notify("Your settings are already up to date.");return;
+ }
+ setInterfaceLanguage(nextLanguage,document);
+ setActiveFinancialCurrency(nextCurrency);
+ const loading=document.createElement("div");
+ loading.id="profile-switch-loading";
+ loading.setAttribute("role","status");
+ loading.setAttribute("aria-live","polite");
+ loading.innerHTML='<div class="profile-loading-spinner"></div><strong>Loading your financial workspace…</strong><span>Keeping your profiles separate.</span>';
+ document.body.append(loading);
+ window.setTimeout(()=>window.location.reload(),180);
+}
+function handleGlobalProfileSubmit(event){
+ event.preventDefault();
+ const values=Object.fromEntries(new FormData(event.currentTarget).entries());
+ state=updateFinancialProfile(state,values);
+ save();
+ notify("Financial profile updated.");
+ render();
+}
+function exportFinancialBackup(){
+ const url=URL.createObjectURL(exportBackup(state));
+ const anchor=document.createElement("a");
+ anchor.href=url;anchor.download="moneta-financial-backup.json";anchor.click();
+ URL.revokeObjectURL(url);
+}
+function wireSettingsForms(){
+ $("#environment-settings-form")?.addEventListener("submit",handleEnvironmentSettingsSubmit);
+ $("#global-profile-form")?.addEventListener("submit",handleGlobalProfileSubmit);
+}
+function wireSettingsPageActions(){
+ view.querySelectorAll("[data-settings-section]").forEach(button=>button.addEventListener("click",()=>{
+  settingsSection=button.dataset.settingsSection;render();
+ }));
+ view.querySelectorAll("[data-display-setting]").forEach(button=>button.addEventListener("click",()=>{
+  displayPreferences=setDisplayPreference(button.dataset.displaySetting,button.dataset.displayValue,{root:document});
+  render();
+ }));
+ view.querySelector("[data-settings-back]")?.addEventListener("click",closeSettingsPage);
+}
+function wireBackupActions(){
+ $("#export")?.addEventListener("click",exportFinancialBackup);
+ $("#import-file")?.addEventListener("change",importFile);
+}
+async function importFile(e){const file=e.target.files?.[0];if(!file)return;try{const raw=await file.text();const parsed=JSON.parse(raw);let restored;if([1,2,3,4].includes(parsed.schemaVersion))restored=restoreBackup(parsed);else{const preview=previewLegacyImport(parsed);restored=validateLegacyImport(preview);localStorage.setItem("financial-power.recovery-backup.v1",raw);saveState(restored);}activeCurrency=restored.settings?.currency==="CAD"?"CAD":"BRL";setActiveFinancialCurrency(activeCurrency);state=restored;recoveryBlocked=false;settingsOpen=false;save();active="administration";render();}catch(err){notify("Importação recusada: "+err.message);}}
 observeWritingFields();
 observeModalPageLock();
-initialiseReadabilityControls();
+displayPreferences=readDisplayPreferences();
+applyDisplayPreferences(document,displayPreferences);
 $("#menu-toggle").addEventListener("click",openCommandCenter);
+$("#settings-open").addEventListener("click",openSettingsPage);
+$("#primary-navigation").addEventListener("click",handlePrimaryNavigationClick);
+$("#mobile-bottom-navigation").addEventListener("click",handlePrimaryNavigationClick);
+$("#sidebar-settings").addEventListener("click",openSettingsPage);
+$("#sidebar-learning").addEventListener("click",openTutorialModule);
 $("#command-close").addEventListener("click",()=>closeCommandCenter(true));
 $("#nav-scrim").addEventListener("click",()=>closeCommandCenter(true));
 $("#command-content").addEventListener("click",handleCommandContentClick);

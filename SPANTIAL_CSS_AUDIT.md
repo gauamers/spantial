@@ -1,6 +1,6 @@
 # SPANTIAL_CSS_AUDIT
 
-## Baseline actual
+## Baseline histórico antes da camada Atlas
 
 Medição no código de `main` após a separação física e a correcção sintáctica:
 

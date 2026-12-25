@@ -6,7 +6,8 @@ A navegação principal passa a ter 10 espaços de utilizador que organizam 15 �
 
 - `src/app.js`: composição, navegação e ciclo de renderização.
 - `src/app/`: composição da aplicação, distribuição de conteúdo legado, interface e controladores.
-- `src/app/navigation/`: definição dos 10 espaços principais e navegação contextual das 15 áreas de trabalho.
+- `src/app/navigation/`: definição dos 10 espaços, navegação lateral desktop, gaveta mobile e navegação contextual das 15 áreas.
+- `src/app/settings/`: preferências de apresentação isoladas do dashboard, página de definições e controlos persistentes de visualização.
 - `src/app/boot/`: ecrã de inicialização e verificações reais de arranque.
 - `src/application/`: casos de uso e comandos que coordenam alterações de estado.
 - `src/domain/core/`: dinheiro, livro de movimentações, contas e estado canónico.
@@ -45,6 +46,12 @@ Os ficheiros em `src/domain/*.js` são fachadas temporárias que reexportam os m
 6. Executar `npm test`, `npm run check` e `npm run test:e2e`.
 7. Não declarar sucesso até Actions concluir.
 
+## Experiência da aplicação
+
+A apresentação principal usa uma navegação lateral persistente no desktop e uma gaveta pesquisável com navegação inferior em dispositivos móveis. O dashboard inicial tem uma hierarquia própria para posição financeira, entradas/saídas confirmadas, liquidez, dívida, compromissos, contas e progresso de orçamento.
+
+As preferências de tema, tamanho de texto, densidade e movimento são guardadas em `src/app/settings/display-preferences.js` e só são alteradas na página dedicada de Settings. Idioma/moeda, pressupostos financeiros, exportação e restauro também são agrupados nessa página. As preferências visuais não alteram o estado financeiro.
+
 ## Próxima etapa
 
-Extrair formulários e renderizadores de `src/app.js` e `src/app/workspace-ui.js` em módulos menores. Fazer isso incrementalmente, sem reescrita global.
+Extrair os renderizadores de módulos e formulários de `src/app.js` e `src/app/workspace-ui.js` em módulos menores. Fazer isso incrementalmente, sem reimplementar regras do livro financeiro nem alterar o schema persistido.

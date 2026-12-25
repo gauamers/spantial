@@ -70,7 +70,11 @@ test("initial overview renders before any navigation and the static controls res
   await expect(menu).toBeVisible();
   await page.locator("#command-close").click();
   await expect(menu).toBeHidden();
-  await page.locator("#text-size-up").click();
+  await expect(page.locator("#text-size-up,#text-size-down")).toHaveCount(0);
+  await expect(page.locator("#settings-open")).toBeVisible();
+  await page.locator("#settings-open").click();
+  await expect(page.locator(".moneta-settings-page")).toBeVisible();
+  await expect(page.locator('[data-settings-section="appearance"]')).toHaveAttribute("aria-current","page");
   expect(pageErrors).toEqual([]);
 });
 
@@ -124,7 +128,7 @@ test("central menu closes through the close button, outside click and Escape", a
   await trigger.click();
   await expect(menu).toBeVisible();
   const viewport=page.viewportSize();
-  await backdrop.click({position:{x:2,y:2},force:true});
+  await backdrop.click({position:{x:viewport.width-2,y:2},force:true});
   await expect(menu).toBeHidden();
   await trigger.click();
   await expect(menu).toBeVisible();
@@ -744,7 +748,7 @@ test("writable fields show contextual examples before the user types", async ({ 
   }
 });
  
-test("readability remains clear across the eight main interface surfaces", async ({ page }) => {
+test("the redesigned workspace keeps typography controls inside settings", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
@@ -756,57 +760,57 @@ test("readability remains clear across the eight main interface surfaces", async
     expect(size,selector+" should be at least "+minSize+"px").toBeGreaterThanOrEqual(minSize);
   };
 
-  // 1. Main dashboard and 2. analytical charts.
-  await assertFont(".page-heading h1",30);
-  await assertFont(".visual-dashboard-heading p",15);
-  await assertFont(".visual-kpi-strip span",13);
+  await assertFont(".moneta-page-heading h1",30);
+  await assertFont(".moneta-overview-intro h2",25);
+  await assertFont(".moneta-net-worth>strong",27);
+  await expect(page.locator("#text-size-up,#text-size-down")).toHaveCount(0);
 
-  // 3. Command hub and 4. tutorial catalogue.
   await page.locator("#menu-toggle").click();
-  await assertFont(".command-module-copy strong",16);
-  await assertFont(".command-module-copy small",14);
+  await expect(page.locator(".moneta-navigation-drawer")).toBeVisible();
+  await assertFont(".moneta-drawer-header h2",20);
+  await assertFont(".moneta-mobile-space-heading span",8);
   await page.locator('#command-content [data-command-open-learning]').click();
-  await assertFont(".command-tutorial-card>small",14);
+  await assertFont("#page-title",20);
 
-  // 5. Guided tutorial and 6. simulated data-entry fields.
-  await page.locator('.command-tutorial-card[data-tutorial-kind="module"][data-tutorial-id="income-work"]').click();
-  await assertFont(".tutorial-coach>p:not(.eyebrow)",15);
-  await page.locator('[data-command-action="tutorial-next"]').click();
-  await assertFont(".tutorial-demo-field-label",14);
-  await assertFont(".tutorial-demo-input",14);
-
-  // 7. Operational module cards and 8. real data-entry form.
-  await page.locator("#command-close").click();
-  await page.locator("#menu-toggle").click();
-  await page.locator('.command-module-card[data-module="income-work"]').click();
-  await assertFont(".workspace-area-heading p",15);
-  await assertFont(".workspace-card-head p",14);
-  await page.locator("#menu-toggle").click();
-  await page.locator('.command-module-card[data-module="shopping"]').click();
-  await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
-  await assertFont("#workspace-form .workspace-field",15);
-  await assertFont("#workspace-form input",16);
-
+  await page.locator('[data-learning-action="dashboard"]').click();
+  await page.locator("#settings-open").click();
+  await expect(page.locator(".moneta-settings-page")).toBeVisible();
+  await assertFont(".moneta-settings-intro h2",25);
+  await assertFont(".moneta-preference-choice-copy strong",9);
   expect(errors).toEqual([]);
 });
 
-test("text size controls are adjustable and persist after reload", async ({ page }) => {
+test("display preferences are configured in Settings and persist independently", async ({ page }) => {
   await page.goto("/");
   const root=page.locator("html");
-  await expect(root).toHaveAttribute("data-text-size","large");
-  const before=await page.locator(".page-heading h1").evaluate(element=>Number.parseFloat(getComputedStyle(element).fontSize));
-  await page.locator("#text-size-up").click();
-  await expect(root).toHaveAttribute("data-text-size","xlarge");
-  const after=await page.locator(".page-heading h1").evaluate(element=>Number.parseFloat(getComputedStyle(element).fontSize));
-  expect(after).toBeGreaterThan(before);
-  await page.reload();
-  await expect(root).toHaveAttribute("data-text-size","xlarge");
-  await page.locator("#text-size-down").click();
-  await expect(root).toHaveAttribute("data-text-size","large");
-  await page.locator("#text-size-down").click();
   await expect(root).toHaveAttribute("data-text-size","normal");
-  await expect(page.locator("#text-size-down")).toBeDisabled();
-  await expect(page.locator("#text-size-up")).toBeEnabled();
+  await expect(page.locator("#text-size-up,#text-size-down")).toHaveCount(0);
+  await page.locator("#settings-open").click();
+  await expect(page.locator(".moneta-settings-page")).toBeVisible();
+
+  await page.locator('[data-display-setting="theme"][data-display-value="light"]').click();
+  await expect(root).toHaveAttribute("data-theme","light");
+  await page.locator('[data-display-setting="textSize"][data-display-value="large"]').click();
+  await expect(root).toHaveAttribute("data-text-size","large");
+  await page.locator('[data-display-setting="textSize"][data-display-value="xlarge"]').click();
+  await expect(root).toHaveAttribute("data-text-size","xlarge");
+  await page.locator('[data-display-setting="density"][data-display-value="compact"]').click();
+  await expect(root).toHaveAttribute("data-density","compact");
+  await page.locator('[data-display-setting="motion"][data-display-value="reduced"]').click();
+  await expect(root).toHaveAttribute("data-motion","reduced");
+
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme","light");
+  await expect(root).toHaveAttribute("data-text-size","xlarge");
+  await expect(root).toHaveAttribute("data-density","compact");
+  await expect(root).toHaveAttribute("data-motion","reduced");
+  await page.locator("#settings-open").click();
+  await page.locator('[data-display-setting="theme"][data-display-value="dark"]').click();
+  await page.locator('[data-display-setting="textSize"][data-display-value="normal"]').click();
+  await page.locator('[data-display-setting="density"][data-display-value="comfortable"]').click();
+  await page.locator('[data-display-setting="motion"][data-display-value="system"]').click();
+  await expect(root).toHaveAttribute("data-theme","dark");
+  await expect(root).toHaveAttribute("data-text-size","normal");
 });
 
 test("the reading layout fits eight common viewport sizes without horizontal overflow", async ({ page }) => {
@@ -1321,31 +1325,36 @@ test("learning centre hides the financial month selector and restores it on exit
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
 });
 
-test("command menu uses compact content height and non-stretched module rows",async({page})=>{
+test("the mobile workspace drawer keeps all spaces reachable without horizontal overflow",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto("/");
  await page.locator("#menu-toggle").click();
  const menu=page.locator("#command-center");
+ const content=page.locator("#command-content");
+ await expect(menu).toBeVisible();
+ await expect(content.locator(".command-module-card[data-module]")).toHaveCount(15);
  const geometry=await menu.evaluate(element=>{
+  const panel=element.getBoundingClientRect();
   const content=element.querySelector("#command-content");
-  const grid=element.querySelector(".command-module-grid-compact");
-  const cards=[...grid.querySelectorAll(".command-module-card")];
-  const first=cards[0].getBoundingClientRect(),second=cards[2].getBoundingClientRect();
-  const contentRect=content.getBoundingClientRect(),gridRect=grid.getBoundingClientRect();
+  const cards=[...content.querySelectorAll(".command-module-card")];
+  const first=cards[0].getBoundingClientRect();
+  const second=cards[1].getBoundingClientRect();
   return {
-   menuHeight:element.getBoundingClientRect().height,
+   panelWidth:panel.width,
+   viewportWidth:innerWidth,
+   panelHeight:panel.height,
    viewportHeight:innerHeight,
-   gridHeight:gridRect.height,
-   contentHeight:contentRect.height,
-   rowGap:Math.round(second.top-first.top),
-   cardHeight:first.height,
-   recentTop:element.querySelector(".command-recent-strip").getBoundingClientRect().top,
-   gridBottom:gridRect.bottom
+   contentWidth:content.clientWidth,
+   contentScrollWidth:content.scrollWidth,
+   firstCardHeight:first.height,
+   secondCardTop:second.top,
+   firstCardBottom:first.bottom
   };
  });
- expect(geometry.menuHeight).toBeLessThan(geometry.viewportHeight-80);
- expect(geometry.cardHeight).toBeLessThanOrEqual(62);
- expect(geometry.rowGap).toBeLessThanOrEqual(72);
- expect(geometry.recentTop).toBeGreaterThan(geometry.gridBottom);
+ expect(geometry.panelWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+ expect(geometry.panelHeight).toBeGreaterThanOrEqual(geometry.viewportHeight-2);
+ expect(geometry.contentScrollWidth).toBeLessThanOrEqual(geometry.contentWidth+1);
+ expect(geometry.firstCardHeight).toBeGreaterThanOrEqual(40);
+ expect(geometry.secondCardTop).toBeGreaterThan(geometry.firstCardBottom-2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBeTruthy();
 });

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MODULES } from "../src/app/module-registry.js";
 import { MODULE_GROUPS, assertModuleGroups, getModuleGroup } from "../src/app/navigation/module-groups.js";
-import { renderPrimaryModuleCard, renderModuleContextNavigation } from "../src/app/navigation/module-navigation.js";
+import { renderPrimaryModuleCard, renderModuleContextNavigation, renderSidebarNavigation, renderMobileNavigation } from "../src/app/navigation/module-navigation.js";
 
 const escapeHtml = value => String(value).replace(/[&<>"]/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
@@ -37,4 +37,27 @@ test("secondary work-area navigation exposes the active destination accessibly",
   assert.match(html, /data-workspace-module="budget"/);
   assert.match(html, /data-workspace-module="commitments"/);
   assert.match(html, /aria-current="page"/);
+});
+
+test("desktop navigation is grouped into the five intended product areas", () => {
+  const html = renderSidebarNavigation("cashflow", escapeHtml);
+  assert.match(html, /Workspace/);
+  assert.match(html, /Understand/);
+  assert.match(html, /Manage/);
+  assert.match(html, /Protect &amp; build/);
+  assert.match(html, /Operations/);
+  assert.match(html, /aria-current="page"/);
+});
+
+test("the mobile drawer keeps all fifteen work areas directly reachable", () => {
+  const html = renderMobileNavigation("commitments", escapeHtml);
+  const ids = [...html.matchAll(/data-module="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, 15);
+  assert.deepEqual(ids, [
+    "overview", "intelligence", "cashflow", "occasional-income", "income-work",
+    "budget", "commitments", "routines", "calendar", "financial-protection",
+    "vault", "goals-projects", "credit-assets", "shopping", "administration"
+  ]);
+  assert.match(html, /data-command-open-learning/);
+  assert.match(html, /id="command-module-search"/);
 });
