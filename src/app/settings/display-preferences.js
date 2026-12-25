@@ -19,10 +19,10 @@ const ALLOWED = Object.freeze({
   motion: ["system", "reduced"]
 });
 
-function safeRead(storage, key, fallback) {
+function safeRead(storage, preferenceKey, storageKey, fallback) {
   try {
-    const value = storage?.getItem?.(key);
-    return ALLOWED[key].includes(value) ? value : fallback;
+    const value = storage?.getItem?.(storageKey);
+    return ALLOWED[preferenceKey].includes(value) ? value : fallback;
   } catch {
     return fallback;
   }
@@ -41,7 +41,7 @@ export function readDisplayPreferences(storage) {
   const target = getStorage(storage);
   return Object.freeze(Object.fromEntries(Object.entries(DEFAULTS).map(([key, fallback]) => [
     key,
-    safeRead(target, STORAGE_KEYS[key], fallback)
+    safeRead(target, key, STORAGE_KEYS[key], fallback)
   ])));
 }
 

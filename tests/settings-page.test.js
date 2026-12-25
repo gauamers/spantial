@@ -19,8 +19,12 @@ test("Settings exposes appearance, regional, financial and data controls in one 
   }
   assert.match(markup, /environment-settings-form/);
   assert.match(markup, /global-profile-form/);
-  assert.match(markup, /Export financial backup/);
-  assert.match(markup, /Restore from backup/);
+  const dataSection = renderSettingsPage({
+    section: "data",
+    preferences: readDisplayPreferences({ getItem: () => null })
+  });
+  assert.match(dataSection, /Export financial backup/);
+  assert.match(dataSection, /Restore from backup/);
 });
 
 test("Settings renders the selected appearance choices as pressed controls", () => {
