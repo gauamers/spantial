@@ -62,8 +62,9 @@ test("initial overview renders before any navigation and the static controls res
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/");
-  await expect(page.locator("#view .workspace-area[data-operational-module=\"overview\"]")).toBeVisible();
-  await expect(page.locator("#view .workspace-card").first()).toBeVisible();
+  await expect(page.locator("#view .bank-overview")).toBeVisible();
+  await expect(page.locator("#view .bank-balance-card")).toBeVisible();
+  await expect(page.locator("#view .bank-primary-action")).toHaveCount(4);
   await expect(page.locator("#page-title")).toHaveText("Resumo");
   const menu = page.locator("#command-center");
   await page.locator("#menu-toggle").click();
@@ -547,17 +548,30 @@ test("invalid backup feedback uses a non-blocking accessible notice", async ({ p
 });
 
 
-test("overview displays responsive financial charts and progress gauges", async ({ page }) => {
+test("bank overview organises real balances, quick actions and confirmed financial activity", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
+  await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  const dashboard=page.locator("#view [data-financial-dashboard]");
+  const dashboard=page.locator("#view .bank-overview");
   await expect(dashboard).toBeVisible();
-  await expect(dashboard.locator("svg.visual-chart")).toHaveCount(2);
-  await expect(dashboard.locator("svg.visual-chart").first()).toBeVisible();
-  await expect(dashboard.locator(".visual-gauge")).toHaveCount(2);
-  await expect(dashboard).toContainText("Fluxo de dinheiro");
-  await expect(dashboard).toContainText("Onde o dinheiro foi gasto");
+  await expect(dashboard.locator(".bank-balance-card")).toBeVisible();
+  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(4);
+  await expect(dashboard.locator(".bank-money-card")).toHaveCount(4);
+  await expect(dashboard.locator(".bank-section-card")).toHaveCount(4);
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+  const analytical=page.locator("#view [data-financial-dashboard]");
+  await expect(analytical).toBeVisible();
+  await expect(analytical.locator("svg.visual-chart")).toHaveCount(2);
+  await expect(analytical.locator(".visual-gauge")).toHaveCount(2);
+  await expect(analytical).toContainText("Fluxo de dinheiro");
+  await expect(analytical).toContainText("Onde o dinheiro foi gasto");
+  const balance=dashboard.locator(".bank-total-balance");
+  const before=await balance.textContent();
+  await dashboard.locator("[data-toggle-balance]").click();
+  await expect(balance).toHaveText("••••••");
+  await dashboard.locator("[data-toggle-balance]").click();
+  await expect(balance).toHaveText(before);
   const dimensions=await page.evaluate(()=>({
     viewport:document.documentElement.clientWidth,
     page:document.documentElement.scrollWidth
@@ -761,8 +775,8 @@ test("the redesigned workspace keeps typography controls inside settings", async
   };
 
   await assertFont(".moneta-page-heading h1",30);
-  await assertFont(".moneta-overview-intro h2",25);
-  await assertFont(".moneta-net-worth>strong",27);
+  await assertFont(".bank-total-balance",34);
+  await assertFont(".bank-section-heading h2",14);
   await expect(page.locator("#text-size-up,#text-size-down")).toHaveCount(0);
 
   await page.locator("#menu-toggle").click();

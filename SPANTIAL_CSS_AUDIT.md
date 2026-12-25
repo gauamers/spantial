@@ -84,3 +84,14 @@ As folhas responsiva e de modais concentram 1.443 das 1.555 declarações (774 +
 - O selector `.workspace-field-checkbox` passou de layout flex com regras sobrepostas para uma grelha explícita de duas colunas: controlo e legenda.
 - Dez declarações `!important` do botão de calendário separado foram eliminadas; o total global recontado é **1.555**.
 - O guardrail foi actualizado para a contagem efectivamente medida, sem aumento de baseline.
+
+
+## Reorientação visual bancária — 25 de Dezembro de 2026
+
+A camada visual MONETA Bank adopta uma superfície clara como padrão, com branco, cinza muito claro, preto para acções principais e cores funcionais para categorias financeiras (verde, coral, azul, violeta e âmbar). A tipografia Manrope e o botão de navegação foram preservados.
+
+O ecrã inicial foi reorganizado como uma página bancária: saldo consolidado com ocultação de valores, acções rápidas, entradas/saídas confirmadas, património, dívida, contas, movimentos recentes, pagamentos próximos, orçamento e cobertura da reserva. Os gráficos financeiros existentes continuam abaixo do resumo e passaram a usar uma paleta clara e semântica.
+
+A preferência de tema passou para uma nova chave versionada `southstar.moneta.display.theme.v2`, de modo que um tema escuro previamente guardado pela versão Atlas não force a nova experiência a abrir em escuro. O modo escuro continua disponível em Settings.
+
+A folha `src/styles/90-app-experience.css` foi reestruturada sem adicionar declarações `!important`. A contagem auditada permanece em 1.555 e mantém-se uma única raiz de tokens em `src/styles/00-foundation-shell.css`.

@@ -1,12 +1,12 @@
 const STORAGE_KEYS = Object.freeze({
-  theme: "southstar.moneta.display.theme.v1",
+  theme: "southstar.moneta.display.theme.v2",
   textSize: "spantial.readability-size.v1",
   density: "southstar.moneta.display.density.v1",
   motion: "southstar.moneta.display.motion.v1"
 });
 
 const DEFAULTS = Object.freeze({
-  theme: "dark",
+  theme: "light",
   textSize: "normal",
   density: "comfortable",
   motion: "system"

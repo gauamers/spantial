@@ -38,6 +38,7 @@ let learningOpen=false;
 let settingsOpen=false;
 let settingsSection="appearance";
 let displayPreferences=readDisplayPreferences();
+let balanceHidden=false;
 let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
 observeCanadianEnglishUI(document);
@@ -246,41 +247,101 @@ function openForm(kind){
  const bal=snapshot?.balances??calculateBalances(profileLedger.accounts,profileLedger.transactions,asOf);
  const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
-  const t=snapshot.monthly;
-  const upcoming=intelligence.forecast.scheduledEvents.slice(0,5).map(event=>({
-   date:event.date,
-   name:(event.type==="income"?"＋ ":"− ")+event.label,
-   amountCents:event.type==="income"?event.amountCents:-event.amountCents
-  }));
+  const monthly=snapshot.monthly;
+  const openCommitments=state.commitments
+   .filter(item=>!["paid","cancelled"].includes(item.status))
+   .sort((a,b)=>String(a.dueDate||"9999-12-31").localeCompare(String(b.dueDate||"9999-12-31")));
+  const recentTransactions=(profileLedger.transactions??[])
+   .filter(item=>item.status==="confirmed")
+   .slice()
+   .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))
+   .slice(0,5);
+  const accountKind=type=>({
+   bank:"Bank account",cash:"Cash",savings:"Savings",reserve:"Reserve",other:"Account"
+  })[type]||"Account";
+  const accountIcons=type=>({
+   bank:"▤",cash:"◈",savings:"▥",reserve:"⬡",other:"▣"
+  })[type]||"▣";
+  const accountCards=state.accounts.map(account=>{
+   const amount=bal[account.id]??0;
+   return '<button type="button" class="bank-account-row" data-overview-module="vault">'+
+    '<span class="bank-account-symbol" aria-hidden="true">'+accountIcons(account.type)+'</span>'+
+    '<span class="bank-account-copy"><strong>'+esc(account.name)+'</strong><small>'+accountKind(account.type)+'</small></span>'+
+    '<span class="bank-account-balance">'+money(amount)+'</span><span class="bank-row-arrow" aria-hidden="true">›</span></button>';
+  }).join("");
+  const activityCards=recentTransactions.map(item=>{
+   const category=TRANSACTION_CATEGORIES.find(([key])=>key===item.categoryId)?.[1];
+   const label=item.description||category||(item.type==="transfer"?"Account transfer":"Financial entry");
+   const date=item.date?new Date(item.date+"T12:00:00").toLocaleDateString(getInterfaceLanguage(),{day:"2-digit",month:"short"}):"Date not recorded";
+   const tone=item.type==="income"?"is-income":item.type==="expense"?"is-expense":"is-transfer";
+   const prefix=item.type==="income"?"+":item.type==="expense"?"−":"";
+   const kind=item.type==="income"?"Money in":item.type==="expense"?"Money out":"Transfer";
+   return '<article class="bank-activity-row">'+
+    '<span class="bank-activity-symbol '+tone+'" aria-hidden="true">'+(item.type==="income"?"↙":item.type==="expense"?"↗":"⇄")+'</span>'+
+    '<span class="bank-activity-copy"><strong>'+esc(label)+'</strong><small>'+esc(kind)+' · '+esc(date)+'</small></span>'+
+    '<strong class="bank-activity-amount '+tone+'">'+prefix+money(item.amountCents??0)+'</strong></article>';
+  }).join("");
+  const commitmentCards=openCommitments.slice(0,4).map(item=>{
+   const parsedDue=item.dueDate?new Date(item.dueDate+"T12:00:00"):null;
+   const dueDay=parsedDue&&!Number.isNaN(parsedDue.getTime())?parsedDue.toLocaleDateString(getInterfaceLanguage(),{day:"2-digit"}):"—";
+   const dueMonth=parsedDue&&!Number.isNaN(parsedDue.getTime())?parsedDue.toLocaleDateString(getInterfaceLanguage(),{month:"short"}):"";
+   return '<article class="bank-schedule-row"><span class="bank-schedule-date"><strong>'+esc(dueDay)+'</strong><small>'+esc(dueMonth)+'</small></span>'+
+    '<span class="bank-schedule-copy"><strong>'+esc(item.name)+'</strong><small>Upcoming payment</small></span>'+
+    '<strong class="bank-schedule-amount">'+money(item.amountCents??0)+'</strong></article>';
+  }).join("");
   const budgetRows=[...intelligence.budgets,...intelligence.envelopes].slice(0,4).map(item=>{
    const limitCents=item.limitCents??item.allocatedCents??0;
    const utilisation=Math.max(0,Math.min(100,Number(item.utilisationPercent??0)));
-   return '<div class="moneta-budget-row"><div><span>'+esc(item.name||item.categoryId||item.category)+'</span><small>'+money(item.spentCents)+' of '+money(limitCents)+'</small></div><strong>'+Math.round(utilisation)+'%</strong><i aria-hidden="true"><b style="width:'+utilisation+'%"></b></i></div>';
+   const over=Number(item.utilisationPercent??0)>100;
+   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents)+' of '+money(limitCents)+'</small></span>'+
+    '<b>'+Math.round(utilisation)+'%</b></div><i class="'+(over?"is-over":"")+'" aria-hidden="true"><b style="width:'+utilisation+'%"></b></i></article>';
   }).join("");
-  const openCommitments=state.commitments.filter(item=>!["paid","cancelled"].includes(item.status));
-  const accountRows=state.accounts.map(account=>({...account,amountCents:bal[account.id]??0}));
-  return '<section class="moneta-overview-hero">'+
-   '<div class="moneta-overview-intro"><p class="moneta-overline">YOUR FINANCIAL POSITION</p><h2>Clarity starts here.</h2>'+
-   '<p>A considered view of what you have, what is moving and what is coming next.</p>'+
-   '<div class="moneta-hero-meta"><span><i></i> Confirmed figures only</span><span>Updated '+esc(asOf)+'</span></div></div>'+
-   '<div class="moneta-net-worth"><span>NET WORTH</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong>'+
-   '<small>Accounts, assets and recorded liabilities</small><div class="moneta-net-worth-rule"></div>'+
-   '<div><span>LOWEST PROJECTED BALANCE</span><b>'+money(intelligence.projectionRisk.lowestProjectedBalanceCents)+'</b></div></div></section>'+
-   '<section class="metrics moneta-overview-metrics">'+
-   metric("INCOME",money(t.income),"Confirmed this month")+
-   metric("SPENDING",money(t.expense),"Confirmed this month")+
-   metric("AVAILABLE LIQUIDITY",money(intelligence.liquidity.totalLiquidCents),"Cash, banks and reserves")+
-   metric("TOTAL DEBT",money(intelligence.liquidity.totalDebtCents),"Cards and recorded liabilities")+
+  const reserveMonths=intelligence.projectionRisk.reserveCoverageMonths;
+  const reserveLabel=reserveMonths===null?"Not enough data":reserveMonths.toFixed(1)+" months";
+  const accountCount=state.accounts.length;
+  return '<section class="bank-overview">' +
+   '<section class="bank-balance-card">'+
+    '<div class="bank-balance-top"><div><p class="bank-eyebrow">TOTAL ACCOUNT BALANCE</p><span class="bank-account-context">'+accountCount+' '+(accountCount===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
+    '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
+    '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
+    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Confirmed account balances</span>'+
+    '<button type="button" class="bank-balance-detail" data-overview-module="vault">View accounts <span aria-hidden="true">↗</span></button></div>'+
    '</section>'+
-   '<section class="moneta-overview-grid">'+
-   '<div class="moneta-overview-column">'+
-   panel("Accounts & balances",rows(accountRows),'<button class="primary-button" data-add="vault">Add account</button>')+
-   panel("Upcoming activity",rows(upcoming))+
-   '</div><div class="moneta-overview-column">'+
-   panel("Open commitments",rows(openCommitments))+
-   '<section class="panel moneta-panel moneta-budget-panel"><div class="panel-head"><h2>Budget progress</h2><span class="moneta-panel-caption">THIS MONTH</span></div>'+
-   (budgetRows||'<p class="empty-state">No budgets have been set up for this month.</p>')+'</section>'+
-   '</div></section>';
+   '<div class="bank-primary-actions">'+
+    '<button type="button" class="bank-primary-action" data-add="cashflow"><span class="bank-action-icon is-black" aria-hidden="true">＋</span><strong>New transaction</strong><small>Record money in or out</small></button>'+
+    '<button type="button" class="bank-primary-action" data-add="vault"><span class="bank-action-icon is-green" aria-hidden="true">▤</span><strong>Add account</strong><small>Connect a balance</small></button>'+
+    '<button type="button" class="bank-primary-action" data-overview-module="credit-assets"><span class="bank-action-icon is-violet" aria-hidden="true">▣</span><strong>Cards & credit</strong><small>Manage limits and bills</small></button>'+
+    '<button type="button" class="bank-primary-action" data-overview-module="budget"><span class="bank-action-icon is-orange" aria-hidden="true">▥</span><strong>Plan a budget</strong><small>Set monthly limits</small></button>'+
+   '</div>'+
+   '<section class="bank-month-overview"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONTH</p><h2>Money movement</h2></div><button type="button" data-overview-module="cashflow">View activity <span aria-hidden="true">↗</span></button></header>'+
+    '<div class="bank-money-cards">'+
+     '<article class="bank-money-card"><span class="bank-money-icon is-green" aria-hidden="true">↙</span><small>Money in</small><strong>'+money(monthly.income)+'</strong><span class="bank-money-note">Confirmed this month</span></article>'+
+     '<article class="bank-money-card"><span class="bank-money-icon is-coral" aria-hidden="true">↗</span><small>Money out</small><strong>'+money(monthly.expense)+'</strong><span class="bank-money-note">Confirmed this month</span></article>'+
+     '<article class="bank-money-card"><span class="bank-money-icon is-blue" aria-hidden="true">◇</span><small>Net worth</small><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><span class="bank-money-note">Assets minus liabilities</span></article>'+
+     '<article class="bank-money-card"><span class="bank-money-icon is-violet" aria-hidden="true">▤</span><small>Total debt</small><strong>'+money(intelligence.liquidity.totalDebtCents)+'</strong><span class="bank-money-note">Recorded liabilities</span></article>'+
+    '</div>'+
+   '</section>'+
+   '<div class="bank-overview-columns">'+
+    '<div class="bank-overview-column">'+
+     '<section class="bank-section-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">See all <span aria-hidden="true">↗</span></button></header>'+
+      (accountCards||'<div class="bank-empty-state"><span aria-hidden="true">▤</span><strong>No accounts yet</strong><p>Add your first account to begin organising your balances.</p><button type="button" data-add="vault">Add account</button></div>')+
+      (accountCards?'<button type="button" class="bank-card-add-link" data-add="vault"><span aria-hidden="true">＋</span> Add another account</button>':"")+
+     '</section>'+
+     '<section class="bank-section-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-overview-module="cashflow">Statement <span aria-hidden="true">↗</span></button></header>'+
+      (activityCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">≋</span><strong>Nothing here yet</strong><p>Your confirmed transactions will appear here.</p><button type="button" data-add="cashflow">Add a transaction</button></div>')+
+     '</section>'+
+    '</div>'+
+    '<div class="bank-overview-column">'+
+     '<section class="bank-section-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">STAY AHEAD</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">See all <span aria-hidden="true">↗</span></button></header>'+
+      (commitmentCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">◷</span><strong>No upcoming payments</strong><p>Commitments you record will appear here.</p><button type="button" data-overview-module="commitments">Manage payments</button></div>')+
+     '</section>'+
+     '<section class="bank-section-card bank-budget-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div><button type="button" data-overview-module="budget">Manage <span aria-hidden="true">↗</span></button></header>'+
+      (budgetRows||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">▥</span><strong>No budgets configured</strong><p>Create a budget to see spending progress here.</p><button type="button" data-overview-module="budget">Create a budget</button></div>')+
+     '</section>'+
+     '<section class="bank-reserve-card"><span class="bank-reserve-icon" aria-hidden="true">✳</span><div><p class="bank-eyebrow">EMERGENCY RESERVE</p><strong>'+esc(reserveLabel)+'</strong><small>Coverage based on declared essential costs</small></div><button type="button" data-overview-module="financial-protection" aria-label="Open financial protection">↗</button></section>'+
+    '</div>'+
+   '</div>'+
+  '</section>';
  }
  if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
@@ -1015,6 +1076,10 @@ function closeSettingsPage(){
 }
 function handleLearningModuleClick(event){
  if(settingsOpen)return;
+ const overviewModule=event.target.closest("[data-overview-module]");
+ if(overviewModule){navigateToModule(overviewModule.dataset.overviewModule);return;}
+ const balanceToggle=event.target.closest("[data-toggle-balance]");
+ if(balanceToggle){balanceHidden=!balanceHidden;render();return;}
  const area=event.target.closest("[data-workspace-module]");
  if(area){const nextId=area.dataset.workspaceModule;if(moduleById(nextId)){active=nextId;learningOpen=false;registerModuleVisit(active);render();}return;}
  const leave=event.target.closest("[data-learning-action]")?.dataset.learningAction;
@@ -1461,8 +1526,23 @@ function render(){
  document.body.classList.toggle("settings-mode",settingsOpen);
  const primaryNavigation=$("#primary-navigation");
  if(primaryNavigation)primaryNavigation.innerHTML=renderSidebarNavigation(active,esc);
- const activeSpace=getModuleGroup(active)?.defaultModule||active;
- $("#mobile-bottom-navigation")?.querySelectorAll("[data-module]").forEach(button=>button.classList.toggle("is-active",button.dataset.module===activeSpace));
+ const tabByModule={
+  intelligence:"overview","financial-protection":"overview",vault:"overview",
+  "occasional-income":"cashflow","income-work":"cashflow",
+  commitments:"budget",routines:"budget",calendar:"budget","goals-projects":"budget"
+ };
+ const activeFinanceTab=tabByModule[active]||active;
+ const activeMobileTab=activeFinanceTab==="shopping"?"":activeFinanceTab;
+ $("#moneta-finance-tabs")?.querySelectorAll("[data-finance-tab]").forEach(button=>{
+  const selected=button.dataset.module===activeFinanceTab;
+  button.classList.toggle("is-active",selected);
+  if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ });
+ $("#mobile-bottom-navigation")?.querySelectorAll("[data-module]").forEach(button=>{
+  const selected=button.dataset.module===activeMobileTab;
+  button.classList.toggle("is-active",selected);
+  if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+ });
  const pageKicker=$("#page-kicker");
  const pageTitle=$("#page-title");
  const pageSubtitle=$("#page-subtitle");
@@ -1584,6 +1664,7 @@ applyDisplayPreferences(document,displayPreferences);
 $("#menu-toggle").addEventListener("click",openCommandCenter);
 $("#settings-open").addEventListener("click",openSettingsPage);
 $("#primary-navigation").addEventListener("click",handlePrimaryNavigationClick);
+$("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
 $("#mobile-bottom-navigation").addEventListener("click",handlePrimaryNavigationClick);
 $("#sidebar-settings").addEventListener("click",openSettingsPage);
 $("#sidebar-learning").addEventListener("click",openTutorialModule);

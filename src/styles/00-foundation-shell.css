@@ -1,41 +1,49 @@
 :root{
-  color-scheme:dark;
-  --bg:#080b0d;
-  --surface:#10161a;
-  --surface2:#151d22;
-  --surface3:#1c262c;
-  --line:rgba(218,231,237,.1);
-  --line-strong:rgba(218,231,237,.18);
-  --text:#f1f5f6;
-  --muted:#a0adb4;
-  --subtle:#74828a;
-  --accent:#e1e9ec;
-  --accent-soft:rgba(225,233,236,.1);
-  --green:#8ebaa0;
-  --red:#cf8c8c;
-  --warning:#d4b17d;
-  --radius:18px;
-  --radius-small:12px;
-  --surface-raised:#192228;
-  --surface-deep:#0b1013;
-  --success:#8ebaa0;
-  --danger:#cf8c8c;
-  --content-width:1440px;
-  --spatial-muted-readable:#c0cbd0;
-  --spatial-muted-strong:#e0e7ea;
+  color-scheme:light;
+  --bg:#f4f5f7;
+  --surface:#ffffff;
+  --surface2:#f5f6f7;
+  --surface3:#eceef0;
+  --surface-raised:#ffffff;
+  --surface-deep:#f8f9fa;
+  --line:rgba(24,30,35,.075);
+  --line-strong:rgba(24,30,35,.14);
+  --text:#171a1d;
+  --muted:#687078;
+  --subtle:#929aa1;
+  --accent:#17191c;
+  --accent-soft:rgba(23,25,28,.07);
+  --green:#1e9b63;
+  --green-soft:#e6f5ec;
+  --red:#d75f68;
+  --red-soft:#fff0f0;
+  --blue:#447bd4;
+  --blue-soft:#edf3ff;
+  --violet:#765fd0;
+  --violet-soft:#f1edff;
+  --orange:#c98a38;
+  --orange-soft:#fff5e8;
+  --warning:#bd8434;
+  --success:#1e9b63;
+  --danger:#d75f68;
+  --radius:20px;
+  --radius-small:13px;
+  --content-width:1480px;
+  --spatial-muted-readable:#59636c;
+  --spatial-muted-strong:#30383f;
   --spatial-text-scale:1;
   --motion-fast:140ms;
   --motion-base:220ms;
   --motion-slow:380ms;
   --motion-ease:cubic-bezier(.2,.75,.25,1);
-  --motion-glow:rgba(219,231,237,.12);
+  --motion-glow:rgba(28,38,45,.08);
   font-family:"Manrope","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html{min-width:320px;min-height:100%;background:var(--bg);text-size-adjust:100%;-webkit-text-size-adjust:100%}
-body{min-width:320px;min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:"Manrope","Helvetica Neue",Arial,sans-serif;font-size:calc(15px * var(--spatial-text-scale));line-height:1.6;letter-spacing:-.012em}
+html{min-width:320px;min-height:100%;background:var(--bg);text-size-adjust:100%;-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{min-width:320px;min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:"Manrope","Helvetica Neue",Arial,sans-serif;font-size:calc(15px * var(--spatial-text-scale));line-height:1.6;letter-spacing:-.014em}
 button,input,select,textarea{font:inherit}
 button{color:inherit}
 a{color:inherit}
 [hidden]{display:none}
-::selection{background:rgba(225,233,236,.23);color:var(--text)}
+::selection{background:rgba(30,155,99,.18);color:var(--text)}

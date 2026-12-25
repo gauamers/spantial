@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#080b0d">
+  <meta name="theme-color" content="#f4f5f7">
   <meta name="description" content="MONETA, a personal finance workspace by SOUTHSTAR.">
   <meta name="application-name" content="MONETA">
-  <title>MONETA · SOUTHSTAR</title>
+  <title>MONETA · Your financial workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css?v=moneta-atlas-20261225">
+  <link rel="stylesheet" href="./src/styles.css?v=moneta-bank-20261225">
 </head>
 <body>
   <div class="app-shell moneta-app-frame" id="workspace-frame">
@@ -39,6 +39,14 @@
         </button>
       </div>
     </header>
+
+    <nav class="moneta-finance-tabs" id="moneta-finance-tabs" aria-label="Main banking sections">
+      <button type="button" class="moneta-finance-tab is-active" data-finance-tab data-module="overview" aria-current="page">Account</button>
+      <button type="button" class="moneta-finance-tab" data-finance-tab data-module="cashflow">Activity</button>
+      <button type="button" class="moneta-finance-tab" data-finance-tab data-module="budget">Planning</button>
+      <button type="button" class="moneta-finance-tab" data-finance-tab data-module="credit-assets">Cards</button>
+      <button type="button" class="moneta-finance-tab" data-finance-tab data-module="shopping">Business</button>
+    </nav>
 
     <div class="moneta-workspace-layout">
       <aside class="moneta-sidebar" aria-label="MONETA workspace">
@@ -68,9 +76,9 @@
         <main class="moneta-main" id="main-content" tabindex="-1">
           <section class="moneta-page-heading">
             <div class="moneta-page-heading-copy">
-              <p class="moneta-overline" id="page-kicker">PERSONAL FINANCE</p>
-              <h1 id="page-title">Overview</h1>
-              <p id="page-subtitle">A clear picture of where your finances stand.</p>
+              <p class="moneta-overline" id="page-kicker">YOUR ACCOUNT</p>
+              <h1 id="page-title">Your money</h1>
+              <p id="page-subtitle">Your balances, accounts and upcoming activity, all in one place.</p>
             </div>
             <label class="moneta-period-picker">
               <span>REPORTING PERIOD</span>
@@ -92,9 +100,9 @@
 
     <nav class="moneta-mobile-bottom-navigation" id="mobile-bottom-navigation" aria-label="Quick navigation">
       <button type="button" data-module="overview" class="is-active"><span aria-hidden="true">⌂</span><small>Home</small></button>
-      <button type="button" data-module="cashflow"><span aria-hidden="true">⇄</span><small>Cash flow</small></button>
-      <button type="button" data-module="budget"><span aria-hidden="true">▦</span><small>Planning</small></button>
-      <button type="button" data-open-navigation><span aria-hidden="true">☷</span><small>All spaces</small></button>
+      <button type="button" data-module="cashflow"><span aria-hidden="true">≋</span><small>Activity</small></button>
+      <button type="button" data-module="credit-assets"><span aria-hidden="true">▤</span><small>Cards</small></button>
+      <button type="button" data-module="budget"><span aria-hidden="true">▥</span><small>Plan</small></button>
     </nav>
   </div>
 
@@ -126,6 +134,6 @@
     </section>
   </div>
 
-  <script type="module" src="./src/bootstrap.js?v=moneta-atlas-20261225"></script>
+  <script type="module" src="./src/bootstrap.js?v=moneta-bank-20261225"></script>
 </body>
 </html>

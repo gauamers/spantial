@@ -48,7 +48,9 @@ Os ficheiros em `src/domain/*.js` são fachadas temporárias que reexportam os m
 
 ## Experiência da aplicação
 
-A apresentação principal usa uma navegação lateral persistente no desktop e uma gaveta pesquisável com navegação inferior em dispositivos móveis. O dashboard inicial tem uma hierarquia própria para posição financeira, entradas/saídas confirmadas, liquidez, dívida, compromissos, contas e progresso de orçamento.
+A apresentação principal usa uma navegação lateral persistente no desktop, separadores bancários para Account, Activity, Planning, Cards e Business, uma gaveta pesquisável e navegação inferior em dispositivos móveis. O tema claro é o padrão; o tema escuro continua opcional.
+
+O dashboard inicial segue uma hierarquia de banco digital: saldo consolidado com ocultação de valores, acções rápidas, entradas/saídas confirmadas, património, dívida, contas registadas, actividade confirmada, pagamentos próximos, progresso de orçamento e cobertura da reserva. A análise visual detalhada e os registos operacionais continuam disponíveis abaixo do resumo bancário.
 
 As preferências de tema, tamanho de texto, densidade e movimento são guardadas em `src/app/settings/display-preferences.js` e só são alteradas na página dedicada de Settings. Idioma/moeda, pressupostos financeiros, exportação e restauro também são agrupados nessa página. As preferências visuais não alteram o estado financeiro.
 
