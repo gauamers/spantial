@@ -41,7 +41,7 @@ async function getProfile(token){
  if(!response.ok){const error=new Error(data.message||"Membership verification failed.");error.status=response.status;throw error;}
  return data;
 }
-async function verify(token,initial=false){
+async function verify(token){
  const profile=await getProfile(token);
  const allowed=profile.access?.status==="active"&&Array.isArray(profile.systems)&&profile.systems.some(item=>item.code==="MONETA");
  if(!allowed){
@@ -51,13 +51,15 @@ async function verify(token,initial=false){
  return true;
 }
 export async function requireHubMembership(){
+ // Local development and Playwright are deliberately exempt; public hosting always verifies access.
+ if(location.hostname==="localhost"||location.hostname==="127.0.0.1")return;
  const token=sessionStorage.getItem(HUB_SESSION_KEY);
  if(!token){
   window.location.replace("/account/");
   await new Promise(()=>{});
  }
  try{
-  const allowed=await verify(token,true);
+  const allowed=await verify(token);
   if(!allowed)await new Promise(()=>{});
  }catch(error){
   if(error.status===401){sessionStorage.removeItem(HUB_SESSION_KEY);window.location.replace("/account/");}
