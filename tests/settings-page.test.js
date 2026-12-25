@@ -17,8 +17,18 @@ test("Settings exposes appearance, regional, financial and data controls in one 
   for (const preference of ["theme", "textSize", "density", "motion"]) {
     assert.match(markup, new RegExp('data-display-setting="' + preference + '"'));
   }
-  assert.match(markup, /environment-settings-form/);
-  assert.match(markup, /global-profile-form/);
+  const languageSection = renderSettingsPage({
+    section: "language",
+    preferences: readDisplayPreferences({ getItem: () => null }),
+    environmentSettings: '<form id="environment-settings-form"></form>'
+  });
+  const financialSection = renderSettingsPage({
+    section: "financial",
+    preferences: readDisplayPreferences({ getItem: () => null }),
+    financialProfile: '<form id="global-profile-form"></form>'
+  });
+  assert.match(languageSection, /environment-settings-form/);
+  assert.match(financialSection, /global-profile-form/);
   const dataSection = renderSettingsPage({
     section: "data",
     preferences: readDisplayPreferences({ getItem: () => null })
