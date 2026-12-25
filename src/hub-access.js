@@ -16,6 +16,7 @@ const styles=`
 .hub-membership-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}
 .hub-membership-actions a,.hub-membership-actions button{display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:0 15px;border:1px solid #e1e5e4;background:#e9ecea;color:#101417;font:700 9px Manrope,system-ui;cursor:pointer;text-decoration:none}
 .hub-membership-actions .secondary{border-color:rgba(255,255,255,.23);background:transparent;color:#e0e5e6}
+`;
 
 function showGate(title,description,status,actionUrl,actionLabel){
  if(accessLocked)return;
