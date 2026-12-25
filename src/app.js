@@ -10,6 +10,7 @@ import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfi
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
+import { MODULE_GROUPS, getModuleGroup, renderPrimaryModuleCard, renderModuleContextNavigation } from "./app/navigation/module-navigation.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
@@ -668,13 +669,6 @@ let backgroundLocked=false;
 let menuScrollPosition=0;
 let previousBodyStyle=null;
 let tutorialFilter="tracks";
-const MODULE_GROUPS=[
- {title:"Panorama e inteligência",description:"Leia a situação actual e explore o que pode acontecer.",ids:["overview","intelligence"]},
- {title:"Rendimentos e movimentos",description:"Organize entradas, fontes de trabalho e movimentações.",ids:["cashflow","occasional-income","income-work"]},
- {title:"Planeamento e compromissos",description:"Distribua limites, acompanhe obrigações e datas recorrentes.",ids:["budget","commitments","routines","calendar"]},
- {title:"Protecção e património",description:"Cuide das reservas, metas, crédito e bens.",ids:["financial-protection","vault","goals-projects","credit-assets"]},
- {title:"Compras e administração",description:"Planeie aquisições e mantenha o sistema íntegro.",ids:["shopping","administration"]}
-];
 const MODULE_DESCRIPTIONS={
  overview:"O panorama, os indicadores e a actividade financeira.",
  intelligence:"Previsões, cenários, anomalias e análise de decisões.",
@@ -710,7 +704,7 @@ function rememberTutorial(tutorial){
 }
 function moduleById(id){return MODULES.find(module=>module.id===id);}
 function moduleGroupName(id){
- return MODULE_GROUPS.find(group=>group.ids.includes(id))?.title||"Módulo";
+ return getModuleGroup(id)?.label||"MONETA";
 }
 function renderCompactModuleCard(module){
  const index=MODULES.findIndex(item=>item.id===module.id);
@@ -742,10 +736,15 @@ function renderRecentActivities(){
 }
 function renderModulesView(){
  const usage=readModuleUsage();
- const modules=MODULE_GROUPS.flatMap(group=>group.ids.map(moduleById).filter(Boolean)
-  .sort((a,b)=>Number(usage[b.id]||0)-Number(usage[a.id]||0)||MODULES.indexOf(a)-MODULES.indexOf(b)));
- return '<section class="command-menu-home"><div class="command-menu-index-label"><div class="command-menu-counts"><span>15 MÓDULOS</span><span>5 CATEGORIAS</span></div><button type="button" class="command-learning-link" data-command-open-learning><span aria-hidden="true">✧</span> Tutoriais <b aria-hidden="true">↗</b></button></div>'+
-  '<div class="command-module-grid command-module-grid-compact">'+modules.map(renderCompactModuleCard).join("")+'</div>'+
+ const cards=MODULE_GROUPS.map(group=>renderPrimaryModuleCard(group,group.ids.reduce((sum,id)=>sum+Number(usage[id]||0),0),esc)).join("");
+ return '<section class="command-menu-home">'+
+  '<div class="command-menu-index-label"><div class="command-menu-counts"><span>10 SPACES</span><span>15 WORK AREAS</span></div>'+
+  '<button type="button" class="command-learning-link" data-command-open-learning><span aria-hidden="true">✧</span> Tutorials <b aria-hidden="true">↗</b></button></div>'+
+  '<div class="command-menu-intro"><div><p class="command-kicker">YOUR FINANCIAL WORKSPACE</p><h3>Everything has its place.</h3>'+
+  '<p>Ten connected spaces. Fifteen focused work areas. Choose where you want to begin.</p></div>'+
+  '<label class="command-module-search"><span aria-hidden="true">⌕</span><input id="command-module-search" type="search" autocomplete="off" placeholder="Find a space or work area" aria-label="Find a space or work area"></label></div>'+
+  '<div class="command-module-grid command-module-grid-compact">'+cards+'</div>'+
+  '<p class="command-module-empty" id="command-module-empty" hidden>No matching spaces or work areas were found.</p>'+
   renderRecentActivities()+'</section>';
 }
 function tutorialCard(kind,item){
@@ -962,6 +961,15 @@ function handleTutorialAction(action){
  if(action==="tutorial-next"&&commandTutorial){commandTutorial.index=Math.min(tutorialSteps(commandTutorial).length-1,commandTutorial.index+1);render();return;}
  if(action==="tutorial-launch")launchTutorialModule();
 }
+function handleCommandSearchInput(event){
+ if(event.target.id!=="command-module-search")return;
+ const term=String(event.target.value||"").trim().toLocaleLowerCase("en-CA");
+ let visible=0;
+ $("#command-content").querySelectorAll("[data-space-card]").forEach(card=>{
+  const matches=!term||card.dataset.searchable.includes(term);card.hidden=!matches;if(matches)visible++;
+ });
+ const empty=$("#command-module-empty");if(empty)empty.hidden=visible!==0;
+}
 function handleCommandContentClick(event){
  if(event.target.closest("[data-command-open-learning]")){openTutorialModule();return;}
  const moduleButton=event.target.closest("[data-module]");
@@ -977,6 +985,8 @@ function handleCommandContentClick(event){
  if(action)handleTutorialAction(action);
 }
 function handleLearningModuleClick(event){
+ const area=event.target.closest("[data-workspace-module]");
+ if(area){const nextId=area.dataset.workspaceModule;if(moduleById(nextId)){active=nextId;learningOpen=false;registerModuleVisit(active);render();}return;}
  const leave=event.target.closest("[data-learning-action]")?.dataset.learningAction;
  if(leave==="dashboard"){learningOpen=false;commandTutorial=null;render();$("#main-content").focus({preventScroll:true});return;}
  if(leave==="catalog"){commandTutorial=null;render();return;}
@@ -1425,14 +1435,16 @@ function render(){
   view.innerHTML=renderTutorialModulePage();
   return;
  }
- $("#page-title").textContent=recoveryBlocked?"Recuperação":titles[active];
- $("#page-subtitle").textContent=recoveryBlocked?"Os dados guardados não passaram na validação.":"Dados ligados ao mesmo livro financeiro e estado canónico.";
+ const currentGroup=getModuleGroup(active);
+ $("#page-kicker") && ($("#page-kicker").textContent=recoveryBlocked?"SYSTEM RECOVERY":(currentGroup?.label||"PERSONAL FINANCE"));
+ $("#page-title").textContent=recoveryBlocked?"Recovery":titles[active];
+ $("#page-subtitle").textContent=recoveryBlocked?"The saved data could not be validated.":(MODULE_DESCRIPTIONS[active]||"Your financial workspace.");
  if(recoveryBlocked){
   view.innerHTML=panel("Recuperação necessária",'<p>'+esc(loaded.warning)+'</p><p>Importe um backup JSON válido para desbloquear a gravação. O conteúdo original permanece no armazenamento.</p><label class="file-button">Seleccionar backup<input id="recovery-file" type="file" accept="application/json,.json"></label>');
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderEnvironmentSettings()+renderGlobalSettings():"");
+ view.innerHTML=renderModuleContextNavigation(active,esc)+moduleContent(active)+renderWorkspace(state,active,month)+(active==="administration"?renderEnvironmentSettings()+renderGlobalSettings():"");
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute)) continue;
@@ -1479,6 +1491,7 @@ $("#menu-toggle").addEventListener("click",openCommandCenter);
 $("#command-close").addEventListener("click",()=>closeCommandCenter(true));
 $("#nav-scrim").addEventListener("click",()=>closeCommandCenter(true));
 $("#command-content").addEventListener("click",handleCommandContentClick);
+$("#command-content").addEventListener("input",handleCommandSearchInput);
 view.addEventListener("click",handleLearningModuleClick);
 view.addEventListener("input",handleLearningModuleInput);
 document.addEventListener("keydown",event=>{

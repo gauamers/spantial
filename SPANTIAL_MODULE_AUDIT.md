@@ -2,7 +2,9 @@
 
 ## Escopo
 
-O registo contém 15 módulos. O renderer tem ramificação específica para 12 deles; três módulos usam a apresentação genérica orientada por descritores. Todos utilizam o estado financeiro canónico e a mesma infraestrutura partilhada de painéis e formulários. Esta tabela documenta as fronteiras existentes, não afirma que cada módulo já é um pacote independente.
+A navegação apresenta 10 espaços principais; as 15 áreas abaixo permanecem acessíveis como destinos internos desses espaços.
+
+O sistema preserva 15 áreas de trabalho operacionais, agora organizadas em 10 espaços principais de navegação. O renderer tem ramificação específica para 12 áreas; três usam a apresentação genérica orientada por descritores. Todos utilizam o estado financeiro canónico e a mesma infraestrutura partilhada de painéis e formulários. A tabela documenta as fronteiras existentes, não afirma que cada área já é um pacote independente.
 
 | Módulo | Responsabilidade operacional | Apresentação |
 |---|---|---|

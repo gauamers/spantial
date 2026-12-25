@@ -1,0 +1,38 @@
+html.is-booting,body.is-booting{overflow:hidden}
+.boot-layer{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;overflow:hidden;background:#070809;color:#f2f3f2;opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
+.boot-layer[hidden]{display:none}
+.boot-splash{position:relative;display:grid;width:100%;min-height:100svh;place-items:center;padding:28px 20px;overflow:hidden;text-align:center}
+.boot-splash::before{position:absolute;inset:-35%;background:radial-gradient(ellipse at center,rgba(255,255,255,.065),transparent 48%);content:"";pointer-events:none}
+.boot-splash-content{position:relative;z-index:1;width:min(100%,480px);display:flex;flex-direction:column;align-items:center}
+.boot-wordmark-row{display:flex;align-items:center;justify-content:center;gap:16px}
+.boot-wordmark{font:800 17px "Manrope",sans-serif;letter-spacing:.25em;padding-left:.25em}
+.boot-spinner{width:18px;height:18px;border:1px solid rgba(255,255,255,.16);border-top-color:#e5e9eb;border-right-color:#e5e9eb;border-radius:50%;animation:moneta-spin .85s linear infinite}
+.boot-message{min-height:25px;margin:18px 0 0;color:#b3b9bd;font-size:12px;letter-spacing:.01em}
+.boot-progress{width:min(100%,360px);height:2px;margin:17px 0 20px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.09)}
+.boot-progress span{display:block;width:0;height:100%;border-radius:inherit;background:#e0e5e8;transition:width .35s ease}
+.boot-checks{display:grid;width:min(100%,360px);margin:0;padding:4px 0;border-top:1px solid rgba(255,255,255,.09);list-style:none;text-align:left}
+.boot-checks li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:1px 9px;align-items:center;min-height:43px;padding:8px 2px;color:#c9cfd2;font-size:11px}
+.boot-checks li+li{border-top:1px solid rgba(255,255,255,.045)}
+.boot-checks li>[data-boot-indicator]{grid-row:span 2;color:#727b80;text-align:center;font-size:14px}
+.boot-checks li[data-status=checking]>[data-boot-indicator]{color:#e1e6e8;animation:moneta-pulse 1s ease-in-out infinite}
+.boot-checks li[data-status=passed]>[data-boot-indicator]{color:#a9c5b0}
+.boot-checks li[data-status=failed]>[data-boot-indicator]{color:#d99a96}
+.boot-checks small{grid-column:2;color:#727a7f;font-size:9px}
+.boot-privacy{margin:20px 0 0;color:#60696e;font:700 8px "DM Mono",ui-monospace,monospace;letter-spacing:.15em}
+.boot-layer.boot-is-exiting{opacity:0;pointer-events:none}
+.boot-layer.boot-is-exiting .boot-splash-content{animation:moneta-exit .72s cubic-bezier(.72,0,.28,1) both}
+.boot-layer.boot-is-exiting .boot-spinner{animation:moneta-spinner-finish .72s ease both}
+.boot-failure{display:grid;width:min(100%,480px);gap:12px;padding:30px;text-align:left}
+.boot-failure-eyebrow{margin:0;color:#c99591;font:700 9px "DM Mono",monospace;letter-spacing:.16em}
+.boot-failure h1{margin:0;font-size:clamp(26px,5vw,36px);letter-spacing:-.05em}
+.boot-failure p{margin:0;color:#adb5b9;font-size:12px;line-height:1.7}
+.boot-failure details{padding:12px 0;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);color:#9ca5aa;font-size:11px}
+.boot-failure summary{cursor:pointer}
+.boot-failure code{display:block;margin-top:10px;color:#c9d0d3;white-space:pre-wrap;overflow-wrap:anywhere}
+.boot-retry{justify-self:start;min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#e4e8e9;color:#0b0d0f;font:700 11px "Manrope",sans-serif;cursor:pointer}
+@keyframes moneta-spin{to{transform:rotate(360deg)}}
+@keyframes moneta-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes moneta-exit{from{clip-path:inset(0 0 0 0);transform:translateY(0)}to{clip-path:inset(0 100% 0 0);transform:translateY(-2px)}}
+@keyframes moneta-spinner-finish{0%{transform:rotate(0) scale(1);opacity:1}75%{transform:rotate(575deg) scale(.92);opacity:1}100%{transform:rotate(720deg) scale(.58);opacity:0}}
+@media(prefers-reduced-motion:reduce){.boot-spinner{animation:none}.boot-layer.boot-is-exiting .boot-splash-content{animation:none;opacity:0;transition:opacity .18s ease}.boot-layer.boot-is-exiting .boot-spinner{animation:none;opacity:0}}
+@media(max-width:600px){.boot-splash{padding:22px 18px}.boot-wordmark{font-size:14px}.boot-checks{width:min(100%,330px)}}

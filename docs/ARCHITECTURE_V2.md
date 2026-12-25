@@ -2,10 +2,12 @@
 
 ## Organização
 
-A navegação da aplicação continua a ter 15 módulos de utilizador. A organização do código é por responsabilidade técnica e de domínio, não por esses 15 ecrãs.
+A navegação principal passa a ter 10 espaços de utilizador que organizam 15 áreas de trabalho operacionais. As áreas incorporadas continuam a existir e são acessíveis como destinos internos. A organização do código é por responsabilidade técnica e de domínio, não por esses 10 espaços.
 
 - `src/app.js`: composição, navegação e ciclo de renderização.
-- `src/app/`: registo de módulos, distribuição de conteúdo legado e interface.
+- `src/app/`: composição da aplicação, distribuição de conteúdo legado, interface e controladores.
+- `src/app/navigation/`: definição dos 10 espaços principais e navegação contextual das 15 áreas de trabalho.
+- `src/app/boot/`: ecrã de inicialização e verificações reais de arranque.
 - `src/application/`: casos de uso e comandos que coordenam alterações de estado.
 - `src/domain/core/`: dinheiro, livro de movimentações, contas e estado canónico.
 - `src/domain/planning/`: fontes/ocorrências de rendimento e compromissos.
