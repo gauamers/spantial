@@ -2240,7 +2240,7 @@ const LAST_UI_TRANSLATIONS = Object.freeze({
 const ENVIRONMENT_TRANSLATIONS = Object.freeze({
   "AMBIENTE DO SISTEMA": "SYSTEM ENVIRONMENT",
   "Idioma e moeda": "Language and currency",
-  "Escolha o idioma da interface e o ambiente financeiro que pretende utilizar. Estas definições são independentes.": "Choose how SPANTIAL looks and which financial environment you want to work in. These settings are independent.",
+  "Escolha o idioma da interface e o ambiente financeiro que pretende utilizar. Estas definições são independentes.": "Choose how MONETA looks and which financial environment you want to work in. These settings are independent.",
   "Idioma da interface": "Interface language",
   "Perfil financeiro": "Financial profile",
   "Inglês (Canadá)": "English (Canada)",
