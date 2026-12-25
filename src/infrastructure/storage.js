@@ -237,7 +237,7 @@ export function exportBackup(state) {
   validateState(state);
   return new Blob([JSON.stringify({
     ...state,
-    app: "SPANTIAL",
+    app: "MONETA",
     format: "financial-power-backup",
     exportedAt: new Date().toISOString()
   }, null, 2)], { type: "application/json" });
