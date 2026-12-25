@@ -591,22 +591,23 @@ test("global financial profile persists and configures forecast and emergency re
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+  await page.locator("#settings-open").click();
+  await page.locator('[data-settings-section="financial"]').click();
   const form=page.locator("#global-profile-form");
   await chooseCustomSelect(form,'[name="employmentStatus"]',"unemployed");
   await chooseCustomSelect(form,'[name="financialMode"]',"emergency");
   await chooseCustomSelect(form,'[name="discipline"]',"emergency");
   await chooseCustomSelect(form,'[name="forecastMonths"]',"12");
   await chooseCustomSelect(form,'[name="emergencyMonths"]',"6");
-  await fillField(form.locator('[name="referenceNetIncome"]'), "1800");
+  await fillField(form.locator('[name="referenceNetIncome"]'),"1800");
   await form.locator('button[type="submit"]').click();
-  await expect(page.locator("#app-notice")).toContainText("Configuração global actualizada");
+  await expect(page.locator("#app-notice")).toContainText("Financial profile updated.");
   await page.reload();
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+  await page.locator("#settings-open").click();
+  await page.locator('[data-settings-section="financial"]').click();
   await expect(page.locator('#global-profile-form [name="discipline"]')).toHaveValue("emergency");
   await expect(page.locator('#global-profile-form [name="referenceNetIncome"]')).toHaveValue("1800.00");
+  await page.locator("[data-settings-back]").click();
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
   await expect(page.locator("#forecast-horizon")).toHaveValue("12");
@@ -618,8 +619,6 @@ test("global financial profile persists and configures forecast and emergency re
   await expect(page.locator("#forecast-expense")).toHaveValue("-5");
   expect(errors).toEqual([]);
 });
-
-
 
 test("switching currency opens a separate financial profile while language stays independent", async ({ page }) => {
   const brlState=createEmptyState({currency:"BRL"});
@@ -635,8 +634,8 @@ test("switching currency opens a separate financial profile while language stays
     sessionStorage.setItem("spantial-profile-test-seeded","1");
   },brlState);
   await page.goto("/");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+  await page.locator("#settings-open").click();
+  await page.locator('[data-settings-section="language"]').click();
   const settings=page.locator("#environment-settings-form");
   await chooseCustomSelect(settings,'[name="language"]',"pt-BR");
   await Promise.all([
@@ -646,8 +645,9 @@ test("switching currency opens a separate financial profile while language stays
   await expect(page.locator("html")).toHaveAttribute("lang","pt-BR");
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("BRL");
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("spantial.interface-language.v1"))).toBe("pt-BR");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+
+  await page.locator("#settings-open").click();
+  await page.locator('[data-settings-section="language"]').click();
   const cadSettings=page.locator("#environment-settings-form");
   await expect(cadSettings.locator('[name="currency"]')).toHaveValue("BRL");
   await chooseCustomSelect(cadSettings,'[name="currency"]',"CAD");
@@ -657,8 +657,9 @@ test("switching currency opens a separate financial profile while language stays
   ]);
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("financial-power.active-profile.v1"))).toBe("CAD");
   await expect.poll(()=>page.evaluate(()=>localStorage.getItem("spantial.interface-language.v1"))).toBe("pt-BR");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="administration"]').click();
+
+  await page.locator("#settings-open").click();
+  await page.locator('[data-settings-section="language"]').click();
   const activeCadSettings=page.locator("#environment-settings-form");
   await expect(activeCadSettings.locator('[name="currency"]')).toHaveValue("CAD");
   await chooseCustomSelect(activeCadSettings,'[name="currency"]',"BRL");
@@ -671,7 +672,6 @@ test("switching currency opens a separate financial profile while language stays
   expect(stored.transactions.map(tx=>tx.id)).toContain("brl-only-entry");
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("financial-power.profile.CAD.v1")).transactions)).toHaveLength(0);
 });
-
 
 test("subscription payment creates a linked ledger entry and advances the renewal cycle", async ({ page }) => {
   const errors=[];
