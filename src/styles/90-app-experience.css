@@ -1,4 +1,8 @@
 /* MONETA Atlas — rebuilt application shell and interaction system. */
+/* Financial reporting controls are contextual, not global page chrome. */
+body.learning-mode .moneta-period-picker,
+body.settings-mode .moneta-period-picker{display:none}
+
 .moneta-overline{margin:0 0 9px;color:var(--subtle);font:700 9px "DM Mono",monospace;letter-spacing:.15em;text-transform:uppercase}
 .moneta-app-frame.app-shell{display:flex;flex-direction:column;width:100%;max-width:none;min-height:100dvh;margin:0;padding:0;background:var(--bg);color:var(--text)}
 .moneta-topbar{position:sticky;top:0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:76px;padding:0 clamp(18px,3vw,38px);border-bottom:1px solid var(--line);background:rgba(8,11,13,.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
