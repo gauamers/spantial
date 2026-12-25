@@ -23,7 +23,7 @@ function showGate(title,description,status,actionUrl,actionLabel){
  if(!document.getElementById("hub-membership-gate-style")){
   const style=document.createElement("style");
   style.id="hub-membership-gate-style";
-  style.textContent=styles.slice("const styles=`".length,-2);
+  style.textContent=styles;
   document.head.append(style);
  }
  const shell=document.querySelector(".app-shell");
