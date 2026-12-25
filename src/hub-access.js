@@ -1,6 +1,5 @@
 const HUB_API_URL="https://br-wild-sun-bmuy3nn2-hubapi.compute.c-18.us-east-1.aws.neon.tech";
 const HUB_SITE_ORIGIN="https://southstabr.github.io";
-const HUB_SESSION_KEY="southstar_hub_session";
 const PRODUCT_CODE="MONETA";
 let checkRunning=false;
 let accessLocked=false;
@@ -70,16 +69,14 @@ function safeHubDestination(rawUrl,fallbackPath){
  }catch{return new URL(fallbackPath,HUB_SITE_ORIGIN).href;}
 }
 async function requestHubDecision(){
- const token=sessionStorage.getItem(HUB_SESSION_KEY);
  const headers=new Headers({"Content-Type":"application/json"});
- if(token)headers.set("Authorization","Bearer "+token);
  const response=await fetch(HUB_API_URL+"/access/check",{
   method:"POST",
   headers,
   body:JSON.stringify({systemCode:PRODUCT_CODE}),
   mode:"cors",
   cache:"no-store",
-  credentials:"omit"
+  credentials:"include"
  });
  let data={authorized:false};
  try{data=await response.json();}catch{throw new Error("The HUB returned an unreadable access decision.");}
