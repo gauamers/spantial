@@ -1,4 +1,4 @@
-# SPANTIAL
+# MONETA
 
 Sistema pessoal de organização financeira, com 15 módulos operacionais, 200 áreas de trabalho e um livro financeiro universal. A aplicação é local-first: os registos permanecem no armazenamento do navegador e não são enviados para um servidor.
 
