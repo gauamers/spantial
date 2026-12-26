@@ -60,18 +60,17 @@ const EXPECTED_MODULES = [
   "administration"
 ];
 
-test("Start opens a bank dashboard with 24 distinct primary actions and global utilities", async ({ page }) => {
+test("Start opens a focused financial dashboard with useful global utilities", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("#view .bank-overview")).toBeVisible();
-  await expect(page.locator("#view .bank-primary-action")).toHaveCount(24);
-  await expect(page.locator("#view .bank-area-group")).toHaveCount(5);
+  await expect(page.locator("#view .bank-primary-action")).toHaveCount(5);
+  await expect(page.locator("#view .bank-area-group")).toHaveCount(0);
+  await expect(page.locator("#view .workspace-area")).toHaveCount(0);
+  await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
   await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
-  await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
-  const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(desktopColumns).toBe(4);
   await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
   const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(4);
@@ -94,17 +93,17 @@ test("Start opens a bank dashboard with 24 distinct primary actions and global u
   expect(errors).toEqual([]);
 });
 
-test("the 24 Start shortcuts have distinct working destinations", async ({ page }) => {
+test("Start actions open their real forms and modules", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   const home=page.locator("#view .bank-primary-actions");
-  await expect(home.locator(".bank-primary-action")).toHaveCount(24);
+  await expect(home.locator(".bank-primary-action")).toHaveCount(5);
   const destinationKeys=await home.locator(".bank-primary-action").evaluateAll(items=>items.map(item=>{
     const data=item.dataset;
     return [data.add||"",data.transactionType||"",data.overviewModule||"",data.addProject||"",data.addAsset||"",data.bottomView||""].join("|");
   }));
-  expect(new Set(destinationKeys).size).toBe(24);
+  expect(new Set(destinationKeys).size).toBe(5);
 
   await home.locator('[data-add="cashflow"]:not([data-transaction-type])').click();
   const transaction=page.locator("#record-form");
@@ -113,12 +112,6 @@ test("the 24 Start shortcuts have distinct working destinations", async ({ page 
   await expect(transaction.locator('[name="amount"]')).toBeVisible();
   await page.locator("#close-modal").click();
   await expect(transaction).toBeHidden();
-
-  await home.locator('[data-add="cashflow"][data-transaction-type="transfer"]').click();
-  const transfer=page.locator("#record-form");
-  await expect(transfer.locator('[name="type"]')).toHaveValue("transfer");
-  await expect(transfer.locator('[name="destinationAccountId"]')).toBeVisible();
-  await page.locator("#close-modal").click();
 
   await home.locator('[data-add="vault"]').click();
   const account=page.locator("#record-form");
@@ -139,6 +132,12 @@ test("the 24 Start shortcuts have distinct working destinations", async ({ page 
   await expect(budget).toBeVisible();
   await expect(budget.locator('[name="limit"]')).toBeVisible();
   await expect(budget.locator('[name="month"]')).toBeVisible();
+  await page.locator("#close-modal").click();
+  await home.locator('[data-add="commitments"]').click();
+  const bill=page.locator("#record-form");
+  await expect(bill).toBeVisible();
+  await expect(bill.locator('[name="name"]')).toBeVisible();
+  await expect(bill.locator('[name="dueDate"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -168,6 +167,7 @@ test("upper bank tabs and lower global utilities have separate jobs", async ({ p
   await expect(categoryPanels.first()).toBeVisible();
   await expect(categoryPanels.nth(1)).toBeHidden();
   await categoryButtons.nth(1).click();
+  await expect(categoryButtons.nth(1)).toHaveAttribute("aria-expanded","true");
   await expect(categoryPanels.first()).toBeHidden();
   await expect(categoryPanels.nth(1)).toBeVisible();
 
@@ -193,7 +193,8 @@ test("the five upper sections preserve all fifteen module destinations", async (
   await expect(page.locator("#menu-toggle,#command-layer,#command-center")).toHaveCount(0);
   for (const moduleId of EXPECTED_MODULES) {
     await navigateToModule(page,moduleId);
-    await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
+    if(moduleId==="overview") await expect(page.locator("#view .bank-overview")).toBeVisible();
+    else await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
   }
 });
 
@@ -503,16 +504,12 @@ test("bank overview organises real balances, quick actions and confirmed financi
   const dashboard=page.locator("#view .bank-overview");
   await expect(dashboard).toBeVisible();
   await expect(dashboard.locator(".bank-balance-card")).toBeVisible();
-  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(4);
-  await expect(dashboard.locator(".bank-money-card")).toHaveCount(4);
-  await expect(dashboard.locator(".bank-section-card")).toHaveCount(4);
+  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(5);
+  await expect(dashboard.locator(".bank-money-stat")).toHaveCount(3);
+  await expect(dashboard.locator(".bank-overview-group")).toHaveCount(3);
+  await expect(dashboard.locator(".bank-recommendation")).toHaveCount(0);
+  await expect(dashboard.locator(".bank-money-card,.bank-section-card,.bank-area-directory")).toHaveCount(0);
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
-  const analytical=page.locator("#view [data-financial-dashboard]");
-  await expect(analytical).toBeVisible();
-  await expect(analytical.locator("svg.visual-chart")).toHaveCount(2);
-  await expect(analytical.locator(".visual-gauge")).toHaveCount(2);
-  await expect(analytical).toContainText("Fluxo de dinheiro");
-  await expect(analytical).toContainText("Onde o dinheiro foi gasto");
   const balance=dashboard.locator(".bank-total-balance");
   const before=await balance.textContent();
   await dashboard.locator("[data-toggle-balance]").click();
@@ -524,6 +521,11 @@ test("bank overview organises real balances, quick actions and confirmed financi
     page:document.documentElement.scrollWidth
   }));
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
+  await navigateToModule(page,"intelligence");
+  const analytical=page.locator("#view [data-financial-dashboard]");
+  await expect(analytical).toBeVisible();
+  await expect(analytical.locator("svg.visual-chart")).toHaveCount(2);
+  await expect(analytical.locator(".visual-gauge")).toHaveCount(2);
   expect(errors).toEqual([]);
 });
 
