@@ -381,3 +381,34 @@
  .bank-statement-main{flex-basis:calc(100% - 90px)}
  .bank-statement-actions{margin-left:46px}
 }
+
+
+/* All record forms use the same restrained, light banking modal system. */
+.sp-modal-backdrop{background:rgba(13,25,21,.54);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.sp-modal-dialog{border:1px solid #dfe9e3;border-radius:19px;background:linear-gradient(150deg,#fff 0%,#f7faf8 100%);color:#243630;box-shadow:0 28px 90px rgba(8,24,17,.28);max-height:calc(100dvh - 28px);overflow-x:hidden;overflow-y:auto}
+.sp-modal-dialog.quick-action-dialog,.sp-modal-dialog.workspace-dialog{border-color:#dfe9e3;background:linear-gradient(150deg,#fff 0%,#f7faf8 100%);color:#243630}
+.sp-modal-header{border-bottom:1px solid #e8efea}
+.sp-modal-title{color:#20372e}
+.sp-modal-description{color:#7b8983}
+.sp-modal-close{border:1px solid #e2eae5;border-radius:10px;background:#f2f6f3;color:#365044}
+.sp-modal-close:hover{background:#e9f1eb}
+.sp-modal-body{color:#43534c}
+.sp-modal-footer{border-top:1px solid #e8efea}
+.sp-modal-footer .form-error{color:#b64f52}
+.sp-modal-footer .primary-button,.sp-modal-dialog .primary-button.block{min-height:43px;border:1px solid #1e3b30;border-radius:11px;background:linear-gradient(135deg,#244c3a,#17362c);color:#fff;font:800 11px "Manrope",sans-serif;box-shadow:0 5px 14px rgba(24,65,45,.13)}
+.sp-modal-dialog.quick-action-dialog .sp-modal-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;min-width:0}
+.sp-modal-dialog.quick-action-dialog .sp-modal-form-grid>label{display:grid;align-content:start;gap:6px;min-width:0;color:#687a71;font-size:10px;font-weight:750;line-height:1.4}
+.sp-modal-dialog.quick-action-dialog .sp-modal-form-grid>label :is(input:not([type="checkbox"]),select,textarea){box-sizing:border-box;width:100%;min-width:0;min-height:41px;padding:9px 11px;border:1px solid #dfe8e2;border-radius:10px;background:#f8fbf9;color:#23372f;font:650 11px "Manrope",sans-serif;box-shadow:none}
+.sp-modal-dialog.quick-action-dialog .sp-modal-form-grid>label :is(input,select,textarea):focus{border-color:#79a78a;outline:0;box-shadow:0 0 0 3px rgba(47,125,78,.1)}
+.sp-modal-dialog.workspace-dialog .workspace-field{color:#6b7b73}
+.sp-modal-dialog.workspace-dialog .workspace-field>label{color:#63756b;font-weight:750}
+.sp-modal-dialog.workspace-dialog .workspace-field>:is(input:not([type="checkbox"]),select,textarea),.sp-modal-dialog.workspace-dialog .workspace-field>.custom-select-field>.custom-select-trigger,.sp-modal-dialog.workspace-dialog .workspace-field>.custom-date-field>.custom-date-display,.sp-modal-dialog.workspace-dialog .workspace-field>.custom-month-field>.custom-month-display{border:1px solid #dfe8e2;border-radius:10px;background:#f8fbf9;color:#24372f;box-shadow:none}
+.sp-modal-dialog.workspace-dialog .workspace-field>:is(input:not([type="checkbox"]),select,textarea):focus,.sp-modal-dialog.workspace-dialog .workspace-field>.custom-select-field>.custom-select-trigger:focus-visible,.sp-modal-dialog.workspace-dialog .workspace-field>.custom-date-field>.custom-date-display:focus-visible{border-color:#79a78a;outline:0;box-shadow:0 0 0 3px rgba(47,125,78,.1)}
+.sp-modal-dialog.workspace-dialog .workspace-multiselect,.sp-modal-dialog.workspace-dialog .workspace-choice{border-color:#e3ebe6;background:#fbfdfb;color:#34473d}
+.sp-modal-dialog.workspace-dialog .workspace-multiselect legend{color:#64766d}
+.sp-modal-dialog.workspace-dialog .workspace-choice span{color:#34473d}
+.sp-modal-dialog.workspace-dialog .workspace-discard-confirm{border-color:#e8d9d8;background:#fff8f7;color:#81494a}
+@media(max-width:640px){
+ .sp-modal-dialog.quick-action-dialog .sp-modal-form-grid{grid-template-columns:1fr}
+ .sp-modal-dialog{max-height:calc(100dvh - 18px);border-radius:15px}
+}
