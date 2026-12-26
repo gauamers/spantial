@@ -3,90 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#f4f5f7">
-  <meta name="description" content="MONETA, your personal banking space by SOUTHSTAR.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f6f5">
+  <meta name="description" content="MONETA, a personal banking environment by SOUTHSTAR.">
   <meta name="application-name" content="MONETA">
-  <title>MONETA · Your personal bank</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css?v=moneta-banking-hubs-20261226-r18">
+  <title>MONETA · Personal banking</title>
+  <link rel="stylesheet" href="./src/bank-shell.css?v=moneta-empty-bank-20261226">
 </head>
 <body>
-  <div class="app-shell moneta-app-frame" id="workspace-frame">
-    <header class="moneta-topbar">
-      <div class="moneta-brand-cluster">
-        <a class="moneta-brand" href="#overview" aria-label="MONETA home" data-bottom-home>
-          <span class="moneta-brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="moneta-brand-name">MONETA</span>
-          <span class="moneta-brand-divider" aria-hidden="true"></span>
-          <span class="moneta-brand-parent">SOUTHSTAR</span>
-        </a>
-      </div>
-      <div class="moneta-header-tools moneta-bank-header-tools">
-        <div class="moneta-user-identity"><span class="moneta-user-greeting" id="moneta-user-greeting">Hello,</span><strong id="moneta-user-name">Your account</strong></div>
-        <button type="button" class="moneta-header-icon" data-open-notifications aria-label="Notifications" title="Notifications"><span aria-hidden="true">🔔</span><i id="moneta-notification-dot" hidden></i></button>
-        <button type="button" class="moneta-header-more" data-open-more aria-label="More" title="More"><span class="moneta-header-more-mark" aria-hidden="true">•••</span><span>More</span></button>
-        <span class="moneta-storage-indicator" title="Your financial records are stored locally"><i aria-hidden="true"></i><span id="storage-status">Saved on this device</span></span>
-        <time class="moneta-today" id="today" hidden></time>
+  <div class="bank-app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="MONETA home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">MONETA</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-parent">SOUTHSTAR</span>
+      </a>
+      <div class="header-right">
+        <div class="identity">
+          <span class="greeting">PERSONAL BANKING</span>
+          <strong>Your account</strong>
+        </div>
+        <span class="icon-button notification" aria-label="Notifications" title="Notifications" role="img">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <i aria-hidden="true"></i>
+        </span>
+        <button class="more-button" type="button" aria-label="More, settings area">
+          <span class="more-dots" aria-hidden="true">•••</span><span>More</span>
+        </button>
       </div>
     </header>
 
-    <nav class="moneta-finance-tabs" id="moneta-finance-tabs" aria-label="Main banking navigation">
-      <button type="button" class="moneta-finance-tab is-active" data-finance-tab data-finance-section="home" data-module="overview" aria-current="page">Home</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="accounts" data-module="vault">Accounts</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="planning" data-module="budget">Planning</button>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <span class="nav-item active" aria-current="page"><span class="nav-symbol">⌂</span>Home</span>
+      <span class="nav-item"><span class="nav-symbol">▤</span>Accounts</span>
+      <span class="nav-item"><span class="nav-symbol">◷</span>Planning</span>
     </nav>
 
-        <div class="moneta-workspace-layout">
-      <div class="moneta-main-column">
-        <main class="moneta-main" id="main-content" tabindex="-1">
-          <section class="moneta-page-heading">
-            <div class="moneta-page-heading-copy">
-              <p class="moneta-overline" id="page-kicker">YOUR ACCOUNT</p>
-              <h1 id="page-title">Your money</h1>
-              <p id="page-subtitle">Your balances, accounts and upcoming activity, all in one place.</p>
-            </div>
-            <label class="moneta-period-picker">
-              <span>REPORTING PERIOD</span>
-              <div class="moneta-period-control">
-                <input id="month-filter" type="month" aria-label="Reporting period">
-                <span id="month-filter-label">Current period</span>
-              </div>
-            </label>
-          </section>
-          <section id="view" aria-live="polite"></section>
-        </main>
-        <footer class="moneta-footer">
-          <span class="moneta-footer-brand">MONETA <b>BY SOUTHSTAR</b></span>
-          <span class="moneta-footer-note"><i aria-hidden="true"></i> Financial records remain on this device</span>
-          <span class="moneta-footer-version">PERSONAL BANKING</span>
-        </footer>
+    <main class="main-content">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL SPACE</p>
+          <h1>Good morning.</h1>
+          <p class="welcome-copy">A clearer view of your money starts here.</p>
+        </div>
+        <div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      </section>
+
+      <section class="balance-card" aria-labelledby="balance-label">
+        <div class="balance-card-top">
+          <div>
+            <p class="balance-label" id="balance-label">ACCOUNT BALANCE</p>
+            <p class="balance-caption">Personal account</p>
+          </div>
+          <span class="account-chip"><i></i> BRL · REAL</span>
+        </div>
+        <div class="balance-amount" aria-label="Zero Brazilian reais">R$ 0,00</div>
+        <div class="balance-card-bottom">
+          <span><i class="status-dot"></i> Account environment</span>
+          <span class="balance-reference">MONETA</span>
+        </div>
+        <span class="balance-orbit orbit-one" aria-hidden="true"></span>
+        <span class="balance-orbit orbit-two" aria-hidden="true"></span>
+      </section>
+
+      <div class="empty-space" aria-hidden="true">
+        <span class="empty-line"></span>
       </div>
-    </div>
+    </main>
 
-
+    <footer class="footer">
+      <span class="footer-brand">MONETA <b>BY SOUTHSTAR</b></span>
+      <span class="footer-note">PERSONAL BANKING ENVIRONMENT</span>
+    </footer>
   </div>
-
-  <div id="boot-layer" class="boot-layer is-visible" role="status" aria-live="polite" aria-hidden="false">
-    <div class="boot-splash"><div class="boot-splash-content">
-      <div class="boot-wordmark-row"><span class="boot-wordmark">MONETA</span><span class="boot-spinner" aria-hidden="true"></span></div>
-      <p class="boot-message" data-boot-message>Verifying your SOUTHSTAR HUB membership…</p>
-      <div class="boot-progress" aria-hidden="true"><span data-boot-progress></span></div>
-      <ul class="boot-checks" aria-label="Startup checks">
-        <li data-boot-check="hub" data-label="HUB membership" data-status="checking"><span data-boot-indicator>·</span><span>HUB membership</span><small>Access authorisation</small></li>
-        <li data-boot-check="application" data-label="Financial engine" data-status="pending"><span data-boot-indicator>·</span><span>Financial engine</span><small>Core services and canonical ledger</small></li>
-        <li data-boot-check="workspace" data-label="Workspace" data-status="pending"><span data-boot-indicator>·</span><span>Workspace</span><small>Initial view and data connections</small></li>
-        <li data-boot-check="navigation" data-label="Navigation" data-status="pending"><span data-boot-indicator>·</span><span>Navigation</span><small>Three banking destinations and More</small></li>
-        <li data-boot-check="design" data-label="Interface" data-status="pending"><span data-boot-indicator>·</span><span>Interface</span><small>SOUTHSTAR visual foundations</small></li>
-      </ul>
-      <p class="boot-privacy">PRIVATE BY DESIGN · STORED ON THIS DEVICE</p>
-    </div></div>
-  </div>
-
-
-  <script type="module" src="./src/bootstrap.js?v=moneta-banking-hubs-20261226-r18"></script>
 </body>
 </html>
