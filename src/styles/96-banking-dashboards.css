@@ -253,6 +253,23 @@
 .planning-story small{color:rgba(255,255,255,.71);font:750 7px "DM Mono",monospace;letter-spacing:.15em}
 .planning-story strong{color:#fff;font-size:14px;font-weight:800;line-height:1.25;letter-spacing:-.025em}
 .planning-story em{margin-top:2px;color:#e0f0e7;font-size:8px;font-style:normal;font-weight:800}
+.planning-tool-rail{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;padding:10px;
+  border:1px solid #e6ecee;border-radius:15px;background:#fff
+}
+.planning-tool-rail button{
+  display:flex;align-items:center;gap:7px;min-width:0;min-height:39px;padding:7px 9px;
+  border:1px solid transparent;border-radius:10px;background:#f6f8f7;color:#53616a;
+  text-align:left;cursor:pointer;transition:background .15s ease,border-color .15s ease
+}
+.planning-tool-rail button:hover{border-color:#dce8e1;background:#edf5f0}
+.planning-tool-rail button>span{
+  display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;
+  background:#e5f0e9;color:#24734f;font-size:11px;font-weight:800
+}
+.planning-tool-rail button>b{
+  overflow:hidden;color:#46545c;font-size:8px;font-weight:800;text-overflow:ellipsis;white-space:nowrap
+}
 
 @media(max-width:980px){
   .accounts-kpi-row,.planning-kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -294,6 +311,10 @@
   .planning-dashboard-panel h3{font-size:13px}
   .planning-story{min-height:120px;padding:15px;border-radius:15px}
   .planning-story strong{font-size:13px}
+  .planning-tool-rail{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px}
+  .planning-tool-rail button{min-height:37px;padding:5px 6px;gap:5px}
+  .planning-tool-rail button>b{font-size:7px}
+  .planning-tool-rail button>span{width:23px;height:23px;flex-basis:23px}
   .moneta-promo-strip{grid-template-columns:1fr}
   .moneta-promo-card{min-height:133px;padding:15px 16px;border-radius:16px}
   .moneta-promo-card>span:last-child{max-width:76%}
