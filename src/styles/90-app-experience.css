@@ -1095,3 +1095,6 @@ html,body{max-width:100%;overflow-x:clip}
 /* The quick-action matrix keeps the icon centred above its label, like the supplied reference. */
 .bank-primary-action{justify-items:center;text-align:center}
 .bank-primary-action strong{text-align:center}
+
+.bank-primary-action:active{transform:scale(.985)}
+.bank-recommendation-action:active{transform:translateY(1px)}
