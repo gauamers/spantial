@@ -107,6 +107,14 @@ test("Home shortcuts and dedicated banking areas open their real forms and dashb
   await expect(account.locator('[name="name"]')).toBeVisible();
   await expect(account.locator('[name="balance"]')).toBeVisible();
   await page.locator("#close-modal").click();
+  await expect(page.locator("#view .workspace-area")).toHaveCount(0);
+  await page.locator('#view .moneta-accounts-hub [data-add="credit-assets"]').click();
+  const card=page.locator("#record-form");
+  await expect(card).toBeVisible();
+  await expect(card.locator('[name="limit"]')).toBeVisible();
+  await expect(card.locator('[name="closingDay"]')).toBeVisible();
+  await expect(card.locator('[name="dueDay"]')).toBeVisible();
+  await page.locator("#close-modal").click();
 
   await page.locator("[data-bottom-home]").click();
   await home.locator('[data-overview-module="credit-assets"]').click();
@@ -120,6 +128,7 @@ test("Home shortcuts and dedicated banking areas open their real forms and dashb
   await expect(budget).toBeVisible();
   await expect(budget.locator('[name="limit"]')).toBeVisible();
   await page.locator("#close-modal").click();
+  await expect(page.locator("#view .workspace-area")).toHaveCount(0);
   await page.locator('#view .moneta-planning-hub [data-add="commitments"]').click();
   const bill=page.locator("#record-form");
   await expect(bill).toBeVisible();
