@@ -2,6 +2,8 @@ import { expect } from "@playwright/test";
 import { WORKSPACE_PANELS } from "../src/app/workspace-ui.js";
 import { getBankingSection } from "../src/app/navigation/module-navigation.js";
 
+const MORE_MODULES = new Set(["intelligence","financial-protection","shopping","administration"]);
+
 export async function returnToStart(page) {
   await page.locator("[data-bottom-home]").click();
   await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
@@ -17,7 +19,7 @@ export async function openGlobalView(page, destination) {
   }
   if (destination === "learn" || destination === "settings") {
     await returnToStart(page);
-    await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+    await page.locator("[data-open-more]").click();
     const action = destination === "learn" ? "[data-open-learning]" : "[data-open-settings]";
     await page.locator("#view " + action).click();
     return;
@@ -33,14 +35,22 @@ export async function navigateToModule(page, moduleId) {
     await expect(page.locator("#view .bank-overview")).toBeVisible();
     return;
   }
-  const topTab = page.locator('#moneta-finance-tabs [data-finance-section="' + section.id + '"]');
-  await expect(topTab).toBeVisible();
-  await topTab.click();
-  if (section.id === "more") {
+  if (MORE_MODULES.has(moduleId)) {
+    await page.locator("[data-open-more]").click();
     await page.locator('#view [data-more-module="' + moduleId + '"]').click();
   } else {
-    const contextualTab = page.locator('#view .moneta-finance-subnav [data-module="' + moduleId + '"]');
-    if (await contextualTab.count()) await contextualTab.click();
+    const topTab = page.locator('#moneta-finance-tabs [data-finance-section="' + section.id + '"]');
+    await expect(topTab).toBeVisible();
+    await topTab.click();
+    if (section.id === "home") {
+      if (moduleId === "vault") await page.locator('#view [data-module="vault"]').first().click();
+      if (moduleId === "credit-assets") await page.locator('#view [data-overview-module="credit-assets"]').first().click();
+    } else if (section.id === "activity" && moduleId !== "cashflow") {
+      await page.locator('#view [data-module="' + moduleId + '"]').first().click();
+    } else if (section.id === "planning" && moduleId !== "budget") {
+      const link = page.locator('#view [data-module="' + moduleId + '"]').first();
+      if (await link.count()) await link.click();
+    }
   }
   await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
 }
@@ -54,14 +64,6 @@ export async function focusWorkspaceCollection(page, collection) {
   if (!(await currentArea.count()) || !(await currentArea.isVisible())) await navigateToModule(page, owner);
 
   const card = page.locator('[data-workspace-collection="workspace.' + collection + '"]').first();
-  const groupIndex = await card.evaluate(element =>
-    element.closest("[data-workspace-section-panel]")?.dataset.workspaceSectionPanel ?? null
-  );
-  if (groupIndex !== null) {
-    const area = card.locator("xpath=ancestor::section[@data-operational-module]");
-    const tab = area.locator('[data-workspace-section="' + groupIndex + '"]');
-    if (await tab.count() && await tab.getAttribute("aria-expanded") !== "true") await tab.click();
-  }
   await expect(card).toBeVisible();
   return card;
 }
