@@ -1090,3 +1090,8 @@ html,body{max-width:100%;overflow-x:clip}
 .bank-eyebrow{font-size:9px;letter-spacing:.12em}
 .bank-account-context{font-size:10px}
 .bank-balance-bottom>span{font-size:10px}
+
+
+/* The quick-action matrix keeps the icon centred above its label, like the supplied reference. */
+.bank-primary-action{justify-items:center;text-align:center}
+.bank-primary-action strong{text-align:center}
