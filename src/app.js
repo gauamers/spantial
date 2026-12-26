@@ -20,7 +20,7 @@ import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addPr
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
 import { createCommitment } from "./domain/planning/commitments.js";
-import { cardAvailableLimit, cardStatement, goalProgress } from "./domain/credit/advanced-finance.js";
+import { cardAvailableLimit, cardStatement, cardCycleForDate, goalProgress } from "./domain/credit/advanced-finance.js";
 import { buildFinancialIntelligence } from "./domain/analytics/financial-intelligence.js";
 import { previewLegacyImport, validateLegacyImport } from "./domain/migration/legacy-import.js";
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
@@ -477,9 +477,9 @@ if(id==="credit-assets"){
  const cardRows=cards.map(card=>{
   const statement=cardStatement(card,state.transactions,month);
   const free=cardAvailableLimit(card,state.transactions);
-  const now=new Date();
-  const close=new Date(now.getFullYear(),now.getMonth(),Math.min(card.closingDay,new Date(now.getFullYear(),now.getMonth()+1,0).getDate()));
-  const due=new Date(now.getFullYear(),now.getMonth(),Math.min(card.dueDay,new Date(now.getFullYear(),now.getMonth()+1,0).getDate()));
+  const cycle=cardCycleForDate(card,state.transactions.filter(tx=>tx.cardId===card.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]?.date||currentLocalISODate());
+  const close=new Date(cycle.closingDate+"T12:00:00");
+  const due=new Date(cycle.dueDate+"T12:00:00");
   const best=new Date(close);best.setDate(best.getDate()+1);
   const used=Math.max(0,Math.min(100,card.limitCents?100*(card.limitCents-free)/card.limitCents:0));
   return '<article class="moneta-card-account"><header><div><small>CREDIT ACCOUNT</small><h3>'+esc(card.name)+'</h3><p>'+esc(card.issuer||"Issuer not provided")+'</p></div><span>◈</span></header>'+
@@ -494,7 +494,9 @@ if(id==="credit-assets"){
   '<div class="moneta-cards-overview"><article><small>TOTAL CREDIT LIMIT</small><strong>'+money(limit)+'</strong></article><article><small>AVAILABLE CREDIT</small><strong>'+money(available)+'</strong></article><article><small>ACTIVE CARDS</small><strong>'+cards.length+'</strong></article></div>'+
   '<div class="moneta-card-grid">'+(cardRows||'<section class="moneta-finance-panel"><h3>No cards added yet</h3><p>Add a card to track statements, due dates, purchases and instalments.</p><button type="button" data-add="credit-assets">Add your first card</button></section>')+'</div>'+
   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">REMAINING PAYMENTS</p><h2>Upcoming instalments</h2></div></header>'+(instalmentRows||'<p class="moneta-empty-inline">No scheduled instalments.</p>')+'</section>'+
-  '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">LEDGER</p><h2>Card history</h2></div></header>'+(history||'<p class="moneta-empty-inline">No confirmed card activity yet.</p>')+'</section></section>';
+  '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">LEDGER</p><h2>Card history</h2></div></header>'+(history||'<p class="moneta-empty-inline">No confirmed card activity yet.</p>')+'</section>'+
+  '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">ASSETS</p><h2>Other assets</h2></div><button type="button" data-add-asset="1">＋ Add asset</button></header>'+
+  ((state.assets??[]).map(asset=>'<article class="moneta-instalment-row"><span>'+esc(asset.kind||"Asset")+'</span><div><b>'+esc(asset.name)+'</b><small>Acquired '+esc(asset.acquiredAt||"Date not recorded")+'</small></div><strong>'+money(asset.currentValueCents)+'</strong></article>').join("")||'<p class="moneta-empty-inline">No assets recorded.</p>')+'</section></section>';
 }
 if(id==="goals-projects"){return panel("Metas",state.goals.map(g=>'<div class="data-row"><div><b>'+esc(g.name)+'</b><small>Alvo: '+money(g.targetCents)+'</small></div><button class="secondary-button" data-quick="goal" data-id="'+esc(g.id)+'">Aportar</button></div>').join("")||'<p class="empty-state">Nenhuma meta.</p>','<button class="primary-button" data-add="goals-projects">Nova meta</button>')+panel("Projectos",state.projects.map(p=>{const usage=projectUsage(p,state.transactions);return '<div class="data-row"><div><b>'+esc(p.name)+'</b><small>Consumido: '+money(usage.spentCents)+' · Disponível: '+money(usage.remainingCents)+'</small></div><button class="secondary-button" data-project-expense="'+esc(p.id)+'">Lançar despesa</button></div>';}).join("")||'<p class="empty-state">Nenhum projecto.</p>','<button class="secondary-button" data-add-project="1">Novo projecto</button>');}
 if(id==="administration"){return panel("Cópia de segurança",'<p class="muted">Exporte o estado completo ou importe um backup JSON validado. A importação preserva uma cópia do estado actual.</p><div class="action-row"><button class="primary-button" id="export">Exportar JSON</button><label class="file-button">Importar JSON<input id="import-file" type="file" accept="application/json,.json"></label></div>')+panel("Integridade",'<p>Diagnóstico executado localmente. Dados inválidos não são corrigidos silenciosamente.</p><pre class="diagnostic">'+esc(JSON.stringify(diagnoseState(state),null,2))+'</pre>');}
