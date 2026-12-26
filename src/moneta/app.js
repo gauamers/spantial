@@ -87,8 +87,8 @@ function saveRecord(form){
   if(!record.nextDate)record.nextDate=shiftDate(record.startDate,record.frequency,record.paidInstallments);
  }
  if(mod.collection==="clients")record.active=true;
- if(mod.collection==="subscriptions")record.active=true;
- if(mod.collection==="bills")record.paid=false;
+ if(mod.collection==="subscriptions")record.active=editing?(state.subscriptions.find(x=>x.id===record.id)?.active!==false):true;
+ if(mod.collection==="bills")record.paid=editing?Boolean(state.bills.find(x=>x.id===record.id)?.paid):false;
  if(mod.collection==="incomeItems"||mod.collection==="expenses")record.accountId=record.accountId||state.accounts[0]?.id||"";
  if(mod.collection==="incomeItems"){record.kind="confirmed";record.source=record.source||"Manual entry";}
  if(mod.collection==="expenses")record.kind="confirmed";

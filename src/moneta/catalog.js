@@ -15,7 +15,7 @@ export const MODULES = [
     ["name","What did you pay for?","text",true],["amount","Amount paid","money",true],["date","Payment date","date",true],["category","Category","select",true,[["home","Home"],["food","Food"],["transport","Transport"],["health","Health"],["education","Education"],["leisure","Leisure"],["work","Work"],["other","Other"]]],["accountId","Paid from","account",false]
   ]},
   { id:"budgets", title:"Budgets", subtitle:"Set limits that make sense", description:"Compare your monthly spending with the limit you chose for each category.", group:"money", icon:"▥", kind:"budgets", collection:"budgets", fields:[
-    ["category","Budget category","text",true],["limitAmount","Monthly limit","money",true],["period","Period","select",true,[["monthly","Monthly"],["weekly","Weekly"]]],["notes","Notes","text",false]
+    ["category","Budget category","select",true,[["home","Home"],["food","Food"],["transport","Transport"],["health","Health"],["education","Education"],["leisure","Leisure"],["work","Work"],["other","Other"]]],["limitAmount","Monthly limit","money",true],["period","Period","select",true,[["monthly","Monthly"],["weekly","Weekly"]]],["notes","Notes","text",false]
   ]},
   { id:"bills", title:"Bills & due dates", subtitle:"Know what is coming up", description:"List bills before they are paid. Marking a bill as paid creates one confirmed expense.", group:"commitments", icon:"▤", kind:"bills", collection:"bills", fields:[
     ["name","Bill name","text",true],["amount","Amount due","money",true],["dueDate","Due date","date",true],["category","Category","select",false,[["home","Home"],["utilities","Utilities"],["transport","Transport"],["health","Health"],["other","Other"]]],["accountId","Pay from","account",false]

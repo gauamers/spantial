@@ -56,3 +56,22 @@ test("expected income remains a forecast until a receipt is recorded", async ({ 
   await expect(page.locator(".balance-panel > strong")).toHaveText("R$ 0,00");
   await expect(page.getByText("R$ 450,00").first()).toBeVisible();
 });
+
+test("the service calculator adds multiple line items and saves a quote", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('.workspace-link[data-module="work-calculator"]').click();
+  const form = page.locator("[data-quote-form]");
+  await form.locator('[name="name"]').fill("Monthly website support");
+  await form.locator('[name="unitPrice"]').fill("100,00");
+  await form.locator('[name="quantity"]').fill("2");
+  await page.getByRole("button", { name: /Add another item/ }).click();
+  const lines = form.locator(".quote-line");
+  await expect(lines).toHaveCount(2);
+  await lines.nth(1).locator('[name="unitPrice"]').fill("50,00");
+  await lines.nth(1).locator('[name="quantity"]').fill("1");
+  await form.locator('[name="costs"]').fill("20,00");
+  await form.locator('[name="margin"]').fill("10");
+  await expect(form.locator("[data-quote-total]")).toHaveText("R$ 297,00");
+  await form.getByRole("button", { name: "Save quote" }).click();
+  await expect(page.locator(".quote-saved-row")).toContainText("Monthly website support");
+});
