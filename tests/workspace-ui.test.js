@@ -164,9 +164,9 @@ test("the expanded operational catalogue contains exactly 200 distinct areas wit
   }
 });
 
-test("overview renders real-data charts and gauges without fabricating empty financial data", () => {
+test("intelligence renders real-data charts and gauges without fabricating empty financial data", () => {
   const state = createEmptyState();
-  const html = renderWorkspace(state, "overview", "2026-12");
+  const html = renderWorkspace(state, "intelligence", "2026-12");
   assert.match(html, /data-financial-dashboard/);
   assert.match(html, /data-financial-chart|visual-chart/);
   assert.match(html, /visual-gauge/);
@@ -182,7 +182,7 @@ test("financial chart summaries exclude pending transactions and transfers", () 
     { id:"income-pending", type:"income", status:"pending", amountCents:900000, date:"2026-12-04", accountId:"cash" },
     { id:"transfer", type:"transfer", status:"confirmed", amountCents:500000, date:"2026-12-05", accountId:"cash", destinationAccountId:"bank" }
   ];
-  const html = renderWorkspace(state, "overview", "2026-12");
+  const html = renderWorkspace(state, "intelligence", "2026-12");
   assert.match(html, /R\$\s?1,000\.00/);
   assert.match(html, /R\$\s?250\.00/);
   assert.doesNotMatch(html, /9\.000,00|5\.000,00/);
@@ -229,7 +229,7 @@ test("intelligence forecast scenario control has explicit preset assumptions", (
   assert.match(html, /forecast-expense/);
 });
 
-test("overview reserve gauge excludes confirmed transactions dated after the local reference date",()=>{
+test("intelligence reserve gauge excludes confirmed transactions dated after the local reference date",()=>{
   const state=createEmptyState();
   state.accounts.push({id:"reserve",name:"Reserva",type:"reserve",openingBalanceCents:10000,currency:"BRL"});
   state.financialWorkspace.reservePlans=[{id:"emergency",name:"Reserva",targetCents:100000,active:true}];
@@ -237,7 +237,7 @@ test("overview reserve gauge excludes confirmed transactions dated after the loc
   const future=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12,0,0);
   const futureDate=currentLocalISODate(future);
   state.transactions=[{id:"future-reserve",type:"income",status:"confirmed",amountCents:90000,date:futureDate,accountId:"reserve"}];
-  const html=renderWorkspace(state,"overview",currentLocalISODate().slice(0,7));
+  const html=renderWorkspace(state,"intelligence",currentLocalISODate().slice(0,7));
   const gauges=[...html.matchAll(/<div class="visual-gauge ([^"]+)" style="([^"]+)" role="img" aria-label="([^"]+)"/g)];
   assert.equal(gauges.length,2);
   assert.match(gauges[1][1],/tone-blue/);
