@@ -12,8 +12,8 @@ const escapeHtml = value => String(value).replace(/[&<>"]/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
 }[character]));
 
-test("the five upper banking sections contain every one of the fifteen work areas exactly once", () => {
-  assert.equal(BANKING_SECTIONS.length, 5);
+test("the six primary banking destinations contain every one of the fifteen work areas exactly once", () => {
+  assert.equal(BANKING_SECTIONS.length, 6);
   assert.equal(MODULES.length, 15);
   assert.equal(assertBankingSections(), true);
   const ids = BANKING_SECTIONS.flatMap(section => section.moduleIds);
