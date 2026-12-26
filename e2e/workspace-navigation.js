@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { WORKSPACE_PANELS } from "../src/app/workspace-ui.js";
 import { getBankingSection } from "../src/app/navigation/module-navigation.js";
+import { isBankingHubModule } from "../src/app/navigation/banking-hubs.js";
 
 const MORE_MODULES = new Set(["intelligence","financial-protection","shopping","administration"]);
 
@@ -42,17 +43,19 @@ export async function navigateToModule(page, moduleId) {
     const topTab = page.locator('#moneta-finance-tabs [data-finance-section="' + section.id + '"]');
     await expect(topTab).toBeVisible();
     await topTab.click();
-    if (section.id === "home") {
-      if (moduleId === "vault") await page.locator('#view [data-module="vault"]').first().click();
-      if (moduleId === "credit-assets") await page.locator('#view [data-overview-module="credit-assets"]').first().click();
-    } else if (section.id === "activity" && moduleId !== "cashflow") {
-      await page.locator('#view [data-module="' + moduleId + '"]').first().click();
+    if (section.id === "accounts" && moduleId !== "vault") {
+      const link = page.locator('#view [data-module="' + moduleId + '"]').first();
+      if (await link.count()) await link.click();
     } else if (section.id === "planning" && moduleId !== "budget") {
       const link = page.locator('#view [data-module="' + moduleId + '"]').first();
       if (await link.count()) await link.click();
     }
   }
-  await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
+  if (isBankingHubModule(moduleId)) {
+    await expect(page.locator("#view .moneta-financial-hub")).toBeVisible();
+  } else {
+    await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
+  }
 }
 
 export async function focusWorkspaceCollection(page, collection) {
@@ -60,8 +63,15 @@ export async function focusWorkspaceCollection(page, collection) {
     .find(([, panels]) => panels.some(panel => panel.collection === collection))?.[0];
   if (!owner) throw new Error("No operational module owns collection: " + collection);
 
-  const currentArea = page.locator('#view [data-operational-module="' + owner + '"]');
-  if (!(await currentArea.count()) || !(await currentArea.isVisible())) await navigateToModule(page, owner);
+  if (!isBankingHubModule(owner)) {
+    const currentArea = page.locator('#view [data-operational-module="' + owner + '"]');
+    if (!(await currentArea.count()) || !(await currentArea.isVisible())) await navigateToModule(page, owner);
+  } else {
+    const currentHub = page.locator("#view .moneta-financial-hub");
+    if (!(await currentHub.count()) || !(await currentHub.isVisible())) await navigateToModule(page, owner);
+    const recordsTab = page.locator('#view [data-hub-tab="records"]');
+    if (await recordsTab.count()) await recordsTab.click();
+  }
 
   const card = page.locator('[data-workspace-collection="workspace.' + collection + '"]').first();
   await expect(card).toBeVisible();
