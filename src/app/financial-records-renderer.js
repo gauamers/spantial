@@ -58,7 +58,7 @@ function displayValue(field, value, context) {
   if (value === null || value === undefined || value === "") return "";
   if (field?.type === "money" || /Cents$/.test(field?.key || "")) return context.money(Number(value) || 0);
   if (field?.type === "checkbox" || typeof value === "boolean") return value ? "Yes" : "No";
-  if (field?.type === "date" || (/date|at$/i.test(field?.key || "") && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(value)))) return context.dateLabel(value);
+  if (field?.type === "date" || /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(value))) return context.dateLabel(value);
   if (field?.type === "month") return String(value);
   if (field?.type === "select" && Array.isArray(field.options)) {
     const option = field.options.find(item => String(item[0]) === String(value));
