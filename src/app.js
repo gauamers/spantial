@@ -345,6 +345,7 @@ function openForm(kind){
     '</div>'+
    '</div>'+
   '</section>';
+ }
 if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
   const alertRows=intelligence.alerts.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
