@@ -32,7 +32,7 @@ test("every work area belongs to exactly one banking section", () => {
 
 test("the selected upper tab exposes only its own secondary services", () => {
   const html = renderBankingSectionNavigation("commitments", escapeHtml);
-  assert.match(html, /Planning/);
+  assert.match(html, /Planejamento/);
   assert.match(html, /data-module="budget"/);
   assert.match(html, /data-module="commitments"/);
   assert.match(html, /data-module="routines"/);
