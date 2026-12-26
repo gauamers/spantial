@@ -123,6 +123,11 @@ const UI_TRANSLATIONS = Object.freeze({
   "Idioma, moeda, aparência, privacidade e cópias de segurança.": "Language, currency, appearance, privacy and backups.",
   "Ajuda e aprendizagem": "Help and learning",
   "Guias e explicações práticas sobre o Moneta.": "Guides and practical explanations for Moneta.",
+  "DINHEIRO DE LONGO PRAZO": "LONG-TERM MONEY",
+  "Metas e reservas": "Goals & reserves",
+  "Ver planejamento": "View planning",
+  "Conta poupança": "Savings account",
+  "Conta de reserva": "Reserve account",
 
   "Fluxo financeiro": "Cash flow",
   "Entradas avulsas": "One-off income",
