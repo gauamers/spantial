@@ -297,7 +297,7 @@ function openForm(kind,preset={}){
   const budgetRows=[...(intelligence.budgets??[]),...(intelligence.envelopes??[])].slice(0,3).map(item=>{
    const limit=item.limitCents??item.allocatedCents??0;
    const used=Math.max(0,Math.min(100,Number(item.utilisationPercent??(limit>0?((item.spentCents??0)/limit)*100:0))));
-   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents)+' of '+money(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
+   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents??0)+' of '+money(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
     '<i aria-hidden="true"><b style="width:'+used+'%"></b></i></article>';
   }).join("");
   const hasBudget=(state.budgets??[]).length>0||(state.financialWorkspace?.envelopes??[]).length>0;
