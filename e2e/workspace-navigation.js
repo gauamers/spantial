@@ -69,8 +69,7 @@ export async function focusWorkspaceCollection(page, collection) {
     const currentArea = page.locator('#view [data-operational-module="' + owner + '"]');
     if (!(await currentArea.count()) || !(await currentArea.isVisible())) await navigateToModule(page, owner);
   } else {
-    const currentHub = page.locator("#view .moneta-financial-hub");
-    if (!(await currentHub.count()) || !(await currentHub.isVisible())) await navigateToModule(page, owner);
+    await navigateToModule(page, owner);
     const recordsTab = page.locator('#view [data-hub-tab="records"]');
     if (await recordsTab.count()) await recordsTab.click();
   }
