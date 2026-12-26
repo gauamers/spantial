@@ -50,7 +50,7 @@ Os ficheiros em `src/domain/*.js` são fachadas temporárias que reexportam os m
 
 A navegação principal segue uma estrutura bancária em camadas, sem menu lateral ou gaveta Navigate. A área Start agrupa cinco separadores superiores — Account, Activity, Planning, Cards e Business — que distribuem exactamente os quinze módulos operacionais. Quando a família seleccionada contém vários módulos, a subnavegação contextual apresenta apenas os serviços dessa família.
 
-A navegação global é distinta da navegação bancária. No telemóvel, a barra inferior contém Start, Statement, Learn e Settings; no desktop, Statement, Learn e Settings ficam no cabeçalho, enquanto a identidade MONETA permite regressar ao Start. Estes quatro destinos globais não repetem os cinco separadores bancários.
+A navegação global é distinta da navegação bancária. Em todos os tamanhos de ecrã, a barra inferior contém Start, Statement, Learn e Settings. Estes quatro destinos utilitários não repetem os cinco separadores bancários; Settings concentra preferências e personalização.
 
 O Start é um dashboard bancário balance-first: saldo consolidado, uma grelha responsiva de 24 acções rápidas com destinos próprios (transacções, transferências, receitas, contas, cartões, orçamentos, compromissos, metas, activos, protecção, agenda, compras e ferramentas globais), cinco grupos de áreas e indicadores do mês. A grelha usa quatro colunas em ecrãs largos e duas em dispositivos estreitos; cada acção abre um formulário específico ou o módulo correspondente, sem criar registos fictícios. A análise visual mais detalhada pertence ao módulo Intelligence, não ao dashboard inicial.
 
