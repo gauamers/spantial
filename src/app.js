@@ -37,6 +37,7 @@ let active="overview";
 let learningOpen=false;
 let settingsOpen=false;
 let statementOpen=false;
+let moreOpen=false;
 let statementFilter="all";
 let bottomView="start";
 let settingsSection="appearance";
@@ -247,7 +248,25 @@ function openForm(kind,preset={}){
    state=next;save();mounted.close();render();
   }catch(error){form.querySelector("#form-error").textContent=error.message;}
  };
-}function moduleContent(id){
+}function renderMorePage(){
+ const groups=[
+  {title:"Financial wellbeing",description:"Understand your position and protect what matters.",items:[
+   ["intelligence","Financial insights","Trends, reviews and financial decisions.","◫"],
+   ["financial-protection","Financial protection","Coverage, safeguards and risk planning.","◇"]
+  ]},
+  {title:"Business and commerce",description:"Keep business-related records available without crowding personal banking.",items:[
+   ["shopping","Purchases and supplies","Shopping lists, stock and purchasing records.","▤"],
+   ["administration","Administration","Data integrity, diagnostics and system records.","⚙"]
+  ]}
+ ];
+ const groupMarkup=groups.map(group=>'<section class="moneta-more-group"><header><h2>'+esc(group.title)+'</h2><p>'+esc(group.description)+'</p></header><div class="moneta-more-links">'+group.items.map(item=>'<button type="button" class="moneta-more-link" data-module="'+esc(item[0])+'"><span class="moneta-more-icon" aria-hidden="true">'+item[3]+'</span><span><strong>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small></span><b aria-hidden="true">↗</b></button>').join("")+'</div></section>').join("");
+ return '<section class="moneta-more-page"><div class="moneta-more-intro"><p class="bank-eyebrow">YOUR FINANCIAL SPACE</p><h2>Everything else, in its place.</h2><p>Personal banking stays focused. The tools below remain available whenever you need them.</p></div>'+groupMarkup+
+  '<section class="moneta-more-group"><header><h2>Preferences and support</h2><p>Make Moneta work the way you prefer.</p></header><div class="moneta-more-links">'+
+  '<button type="button" class="moneta-more-link" data-open-settings><span class="moneta-more-icon" aria-hidden="true">⚙</span><span><strong>Settings and preferences</strong><small>Language, currency, appearance, privacy and backups.</small></span><b aria-hidden="true">↗</b></button>'+
+  '<button type="button" class="moneta-more-link" data-open-learning><span class="moneta-more-icon" aria-hidden="true">◇</span><span><strong>Help and learning</strong><small>Guides and practical explanations for Moneta.</small></span><b aria-hidden="true">↗</b></button>'+
+  '</div></section></section>';
+}
+function moduleContent(id){
  const asOf=currentLocalISODate();
  const needsIntelligence=["overview","intelligence","financial-protection"].includes(id);
  const intelligence=needsIntelligence?buildFinancialIntelligence(state,{asOf,month,forecastMonths:state.financialWorkspace?.settings?.forecastMonths??6}):null;
@@ -1042,15 +1061,24 @@ function navigateToModule(moduleId){
  statementOpen=false;
  learningOpen=false;
  settingsOpen=false;
+ moreOpen=false;
  commandTutorial=null;
  registerModuleVisit(active);
  render();
 }
+function openMorePage(){
+ learningOpen=false;settingsOpen=false;statementOpen=false;commandTutorial=null;
+ moreOpen=true;bottomView="start";render();
+ $("#main-content").focus({preventScroll:true});
+}
 function handlePrimaryNavigationClick(event){
+ const moreButton=event.target.closest("[data-open-more]");
+ if(moreButton){openMorePage();return;}
  const moduleButton=event.target.closest("[data-module]");
  if(moduleButton)navigateToModule(moduleButton.dataset.module);
 }
 function openStatementPage(){
+ moreOpen=false;
  learningOpen=false;
  settingsOpen=false;
  commandTutorial=null;
@@ -1072,6 +1100,7 @@ function handleBottomNavigationClick(event){
  if(destination==="settings"){openSettingsPage();return;}
 }
 function openSettingsPage(){
+ moreOpen=false;
  learningOpen=false;statementOpen=false;commandTutorial=null;
  bottomView="settings";settingsOpen=true;render();
  $("#main-content").focus({preventScroll:true});
@@ -1082,6 +1111,10 @@ function closeSettingsPage(){
 }
 function handleLearningModuleClick(event){
  if(settingsOpen)return;
+ const settingsAction=event.target.closest("[data-open-settings]");
+ if(settingsAction){openSettingsPage();return;}
+ const learningAction=event.target.closest("[data-open-learning]");
+ if(learningAction){openTutorialModule();return;}
  const bottomAction=event.target.closest("[data-bottom-view]");
  if(bottomAction){handleBottomNavigationClick(event);return;}
  const sectionButton=event.target.closest("[data-workspace-section]");
@@ -1614,14 +1647,9 @@ function render(){
  document.body.classList.toggle("settings-mode",settingsOpen);
  const showBankNavigation=bottomView==="start"&&!learningOpen&&!settingsOpen&&!statementOpen;
  const financeTabs=$("#moneta-finance-tabs");
- const financeSubnav=$("#moneta-finance-subnav");
- if(financeTabs)financeTabs.hidden=!showBankNavigation;
  const activeBankingSection=getBankingSection(active);
- const activeFinanceSection=activeBankingSection?.id??"account";
- if(financeSubnav){
-  financeSubnav.hidden=!showBankNavigation;
-  financeSubnav.innerHTML=showBankNavigation?renderBankingSectionNavigation(active,esc):"";
- }
+ const activeFinanceSection=moreOpen?"more":(activeBankingSection?.id??"home");
+ if(financeTabs)financeTabs.hidden=!showBankNavigation;
  financeTabs?.querySelectorAll("[data-finance-tab]").forEach(button=>{
   const selected=button.dataset.financeSection===activeFinanceSection;
   button.classList.toggle("is-active",selected);
@@ -1632,9 +1660,11 @@ function render(){
   button.classList.toggle("is-active",selected);
   if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
+ const pageHeading=$(".moneta-page-heading");
  const pageKicker=$("#page-kicker");
  const pageTitle=$("#page-title");
  const pageSubtitle=$("#page-subtitle");
+ if(pageHeading)pageHeading.hidden=active==="overview"||moreOpen;
 
  if(learningOpen){
   pageKicker.textContent="CENTRO DE APRENDIZAGEM";
@@ -1655,6 +1685,13 @@ function render(){
   wireSettingsPageActions();wireSettingsForms();wireBackupActions();
   return;
  }
+ if(moreOpen){
+  pageKicker.textContent="YOUR MONETA";
+  pageTitle.textContent="More";
+  pageSubtitle.textContent="Additional tools, protection and preferences for your financial space.";
+  view.innerHTML=renderMorePage();
+  return;
+ }
  if(statementOpen){
   pageKicker.textContent="LIVRO FINANCEIRO";
   pageTitle.textContent="Extrato";
@@ -1672,7 +1709,7 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=moduleContent(active)+(active==="overview"?"":renderWorkspace(state,active,month));
+ view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"?"":renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
@@ -1742,7 +1779,7 @@ applyDisplayPreferences(document,displayPreferences);
 $("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;render();});
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
 $("#moneta-finance-subnav").addEventListener("click",handlePrimaryNavigationClick);
-$("#mobile-bottom-navigation").addEventListener("click",handleBottomNavigationClick);
+$("#mobile-bottom-navigation")?.addEventListener("click",handleBottomNavigationClick);
 view.addEventListener("click",handleLearningModuleClick);
 view.addEventListener("input",handleLearningModuleInput);
 document.addEventListener("keydown",event=>{
