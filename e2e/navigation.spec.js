@@ -17,6 +17,7 @@ async function fillField(locator, value) {
 import { test, expect } from "@playwright/test";
 import { createEmptyState } from "../src/domain/core/financial-state.js";
 import { createTransaction } from "../src/domain/core/ledger.js";
+import { createAccount } from "../src/domain/core/accounts.js";
 
 import { focusWorkspaceCollection, navigateToModule, openGlobalView } from "./workspace-navigation.js";
 
@@ -144,7 +145,7 @@ test("Start actions open their real forms and modules", async ({ page }) => {
 
 test("Transfer shortcut appears only with two active accounts and preselects the transfer form", async ({ page }) => {
   const state=createEmptyState();
-  state.accounts.push({id:"bank-main",name:"Main bank",type:"bank",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  state.accounts.push(createAccount({id:"bank-main",name:"Main bank",type:"bank",openingBalanceCents:0,currency:"BRL"}));
   await page.addInitScript(serializedState=>{
     localStorage.setItem("financial-power.v1",serializedState);
   },JSON.stringify(state));
