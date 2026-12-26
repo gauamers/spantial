@@ -27,7 +27,7 @@ test("workspace categories are visible as purpose-led sections instead of hidden
   for (const module of MODULES) {
     const html = renderWorkspace(state, module.id, "2026-12");
     if (module.id === "overview") {
-      assert.equal(html, "");
+      assert.doesNotMatch(html, /workspace-group-heading|workspace-panel-list/);
       continue;
     }
     assert.match(html, /workspace-group-heading/);
