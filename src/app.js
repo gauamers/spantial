@@ -259,7 +259,7 @@ function openForm(kind,preset={}){
    ["administration","Administration","Data integrity, diagnostics and system records.","⚙"]
   ]}
  ];
- const groupMarkup=groups.map(group=>'<section class="moneta-more-group"><header><h2>'+esc(group.title)+'</h2><p>'+esc(group.description)+'</p></header><div class="moneta-more-links">'+group.items.map(item=>'<button type="button" class="moneta-more-link" data-module="'+esc(item[0])+'"><span class="moneta-more-icon" aria-hidden="true">'+item[3]+'</span><span><strong>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small></span><b aria-hidden="true">↗</b></button>').join("")+'</div></section>').join("");
+ const groupMarkup=groups.map(group=>'<section class="moneta-more-group"><header><h2>'+esc(group.title)+'</h2><p>'+esc(group.description)+'</p></header><div class="moneta-more-links">'+group.items.map(item=>'<button type="button" class="moneta-more-link" data-more-module="'+esc(item[0])+'"><span class="moneta-more-icon" aria-hidden="true">'+item[3]+'</span><span><strong>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small></span><b aria-hidden="true">↗</b></button>').join("")+'</div></section>').join("");
  return '<section class="moneta-more-page"><div class="moneta-more-intro"><p class="bank-eyebrow">YOUR FINANCIAL SPACE</p><h2>Everything else, in its place.</h2><p>Personal banking stays focused. The tools below remain available whenever you need them.</p></div>'+groupMarkup+
   '<section class="moneta-more-group"><header><h2>Preferences and support</h2><p>Make Moneta work the way you prefer.</p></header><div class="moneta-more-links">'+
   '<button type="button" class="moneta-more-link" data-open-settings><span class="moneta-more-icon" aria-hidden="true">⚙</span><span><strong>Settings and preferences</strong><small>Language, currency, appearance, privacy and backups.</small></span><b aria-hidden="true">↗</b></button>'+
@@ -384,13 +384,15 @@ function moduleContent(id){
   const cardSummary=activeCards.length
    ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
    : "";
+  const hour=new Date().getHours();
+  const greeting=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
   return '<section class="bank-overview">'+
-   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">CONFIRMED BALANCE</p><span class="bank-account-context">'+visibleAccounts.length+' '+(visibleAccounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
+   '<section class="bank-home-welcome"><div><p class="bank-eyebrow">PERSONAL BANKING</p><h1>'+greeting+'</h1><p>Your money, organised around you.</p></div><span aria-hidden="true">MONETA</span></section>'+
+   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">TOTAL CONFIRMED BALANCE</p><span class="bank-account-context">'+visibleAccounts.length+' '+(visibleAccounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
-    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Based on confirmed account balances</span></div></section>'+
+    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Confirmed balances across your active accounts</span><button type="button" data-module="vault">View accounts <span aria-hidden="true">↗</span></button></div></section>'+
    '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">QUICK ACCESS</p><h2 id="bank-quick-access-title">What would you like to do?</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
-   recommendationMarkup+
    '<section class="bank-month-overview" aria-label="Monthly financial summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">THIS MONTH</p><h2>Your financial snapshot</h2></div></header>'+
     '<div class="bank-money-summary"><div class="bank-money-stat"><span>Income</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmed this month</small></div>'+
      '<div class="bank-money-stat"><span>Expenses</span><strong class="is-expense">'+money(monthly.expense)+'</strong><small>Confirmed this month</small></div>'+
@@ -407,7 +409,7 @@ function moduleContent(id){
     '</section>'+
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
     cardSummary+
-    '</div></section></section>';
+    '</div></section>'+recommendationMarkup+'</section>';
  }
  if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
@@ -1002,6 +1004,7 @@ function renderTutorialPlayer(){
   '<div class="tutorial-disclaimer"><span>ⓘ</span> Os dados apresentados são hipotéticos. Nada será adicionado, editado ou guardado durante este tutorial.</div></div>';
 }
 function openTutorialModule(){
+ moreOpen=false;
  commandTutorial=null;
  settingsOpen=false;
  statementOpen=false;
@@ -1013,6 +1016,7 @@ function openTutorialModule(){
 }
 function launchTutorialModule(){
  if(!commandTutorial)return;
+ moreOpen=false;
  const tutorial=commandTutorial;
  const moduleId=tutorial.moduleId;
  const collection=tutorial.panel?.collection;
@@ -1106,11 +1110,14 @@ function openSettingsPage(){
  $("#main-content").focus({preventScroll:true});
 }
 function closeSettingsPage(){
+ moreOpen=false;
  settingsOpen=false;bottomView="start";render();
  $("#main-content").focus({preventScroll:true});
 }
 function handleLearningModuleClick(event){
  if(settingsOpen)return;
+ const moreModule=event.target.closest("[data-more-module]");
+ if(moreModule){navigateToModule(moreModule.dataset.moreModule);return;}
  const settingsAction=event.target.closest("[data-open-settings]");
  if(settingsAction){openSettingsPage();return;}
  const learningAction=event.target.closest("[data-open-learning]");
