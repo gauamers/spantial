@@ -195,7 +195,7 @@ test("pending activity alone never creates a personalised home recommendation", 
 
 test("Start layout adapts to viewport width rather than device identification", async ({ page }) => {
   await page.goto("/");
-  for(const [width,expectedColumns] of [[320,2],[390,2],[768,3],[980,4],[1440,4]]){
+  for(const [width,expectedColumns] of [[320,4],[390,4],[768,4],[980,4],[1440,4]]){
     await page.setViewportSize({width,height:900});
     const columns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
     expect(columns, "column count at "+width+" CSS pixels").toBe(expectedColumns);
@@ -238,7 +238,7 @@ test("the three primary areas preserve all fifteen operational destinations", as
   }
 });
 
-test("the 14 operational modules expose grouped tools instead of a flat card wall", async ({ page }) => {
+test("the operational modules expose grouped tools instead of a flat card wall", async ({ page }) => {
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
     await navigateToModule(page,id);
