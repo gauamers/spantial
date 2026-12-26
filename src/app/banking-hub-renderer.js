@@ -532,11 +532,16 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       content = '<section class="hub-content-panel">' + panelHeader("WHERE IT GOES", "Spending by category", "Based on confirmed expenses in the selected month.") +
         (categoryRows || emptyState("No spending categories yet", "Confirmed expenses will create this breakdown.")) + '</section>';
     } else if (activeTab === "forecast") {
+      const assumptions = state.financialWorkspace?.budgetScenarioAssumptions ?? {};
+      const scenario = assumptions.moderate ?? { incomePercent: 0, variablePercent: 0 };
+      const horizon = Number(state.financialWorkspace?.settings?.forecastMonths ?? 6);
       content = '<section class="hub-content-panel">' + panelHeader("EXPECTED ACTIVITY", "Planning outlook", "Forecast values are not included in confirmed balances.") +
         kpis([
           { label: "EXPECTED INCOME", value: money(expectedIncome), note: "Awaiting receipt" },
           { label: "UPCOMING BILLS", value: money(expectedBills), note: "Open commitments" }
-        ]) + '<div class="hub-inline-promo"><span>⌁</span><div><b>Keep forecasts grounded</b><small>Only saved expected income and open commitments are included.</small></div><button type="button" data-module="commitments">Payments ↗</button></div></section>';
+        ]) + '<div class="hub-inline-promo"><span>⌁</span><div><b>Keep forecasts grounded</b><small>Only saved expected income and open commitments are included.</small></div><button type="button" data-module="commitments">Payments ↗</button></div></section>' +
+        '<section class="hub-content-panel">' + panelHeader("SCENARIO ANALYSIS", "Forecast and stress test", "Adjust assumptions and calculate a projection without changing confirmed balances.") +
+        '<div class="hub-tool-form"><label>Forecast horizon<select id="forecast-horizon">' + [3,6,12,18,24,36].map(value => '<option value="' + value + '"' + (value === horizon ? ' selected' : '') + '>' + value + ' months</option>').join("") + '</select></label><label>Scenario<select id="forecast-scenario"><option value="conservative">Conservative</option><option value="moderate" selected>Moderate</option><option value="optimistic">Optimistic</option></select></label><label>Income change (%)<input id="forecast-income" type="number" step="any" value="' + Number(scenario.incomePercent ?? 0) + '"></label><label>Expense change (%)<input id="forecast-expense" type="number" step="any" value="' + Number(scenario.variablePercent ?? 0) + '"></label><button type="button" data-calculate-forecast>Calculate projection</button></div><div id="forecast-result" class="hub-tool-result" aria-live="polite"><span>Choose assumptions and run the projection.</span></div></section>';
     } else {
       content = kpis([
         { label: "CONFIRMED INCOME", value: money(income), note: month },
