@@ -421,6 +421,33 @@ function moduleContent(id){
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
     '</div></section>'+monthly+goalsAndReserves+recommendationMarkup+'</section>';
  }
+ if(id==="budget"){
+  const budgets=(state.budgets??[]).filter(item=>!item.archivedAt);
+  const commitments=(state.commitments??[]).filter(item=>!["paid","cancelled"].includes(item.status)).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
+  const recurring=(state.recurrenceRules??[]).filter(item=>item.active!==false);
+  const goals=(state.goals??[]).filter(item=>!["completed","archived"].includes(item.status));
+  const income=(state.incomeOccurrences??[]).filter(item=>!["received","cancelled"].includes(item.status)).sort((a,b)=>String(a.expectedDate).localeCompare(String(b.expectedDate)));
+  const budgetRows=budgets.map(item=>{
+   const spent=(profileLedger.transactions??[]).filter(tx=>tx.status==="confirmed"&&tx.type==="expense"&&tx.date?.startsWith(item.month||month)&&tx.categoryId===item.categoryId).reduce((sum,tx)=>sum+(tx.amountCents??0),0);
+   const limit=item.limitCents??0;
+   const percent=limit>0?Math.min(100,Math.round(spent/limit*100)):0;
+   return '<article class="moneta-plan-row"><div><span><b>'+esc(item.name||item.categoryId||"Budget")+'</b><small>'+esc(item.month||month)+' · '+money(spent)+' of '+money(limit)+'</small></span><strong>'+percent+'%</strong></div><i><b style="width:'+percent+'%"></b></i></article>';
+  }).join("");
+  const commitmentRows=commitments.slice(0,5).map(item=>'<article class="moneta-instalment-row"><span>'+esc(item.dueDate||"No date")+'</span><div><b>'+esc(item.name)+'</b><small>'+esc(item.status||"Open")+'</small></div><strong>'+money(item.amountCents)+'</strong></article>').join("");
+  const recurringRows=recurring.slice(0,5).map(item=>'<article class="moneta-instalment-row"><span>'+esc(item.frequency)+'</span><div><b>'+esc(item.name)+'</b><small>'+(item.type==="income"?"Recurring income":"Recurring expense")+'</small></div><strong>'+money(item.amountCents)+'</strong></article>').join("");
+  const goalRows=goals.slice(0,5).map(goal=>{const progress=goalProgress(goal,profileLedger.transactions??[]);const pct=Math.round(progress.ratio*100);return '<article class="moneta-plan-row"><div><span><b>'+esc(goal.name)+'</b><small>'+money(progress.contributedCents)+' of '+money(goal.targetCents)+'</small></span><strong>'+pct+'%</strong></div><i><b style="width:'+pct+'%"></b></i></article>';}).join("");
+  const incomeRows=income.slice(0,5).map(item=>{const source=(state.incomeSources??[]).find(entry=>entry.id===item.sourceId);return '<article class="moneta-instalment-row"><span>'+esc(item.expectedDate||"No date")+'</span><div><b>'+esc(source?.name||"Expected income")+'</b><small>Forecast · not included in confirmed balances</small></div><strong>'+money(item.amountCents)+'</strong></article>';}).join("");
+  const dueTotal=commitments.reduce((sum,item)=>sum+(item.amountCents??0),0);
+  return '<section class="moneta-planning-dashboard"><header class="moneta-cards-hero moneta-planning-hero"><div><p class="bank-eyebrow">PLAN AHEAD</p><h2>Your financial plan</h2><p>Budgets, upcoming bills, recurring movements and savings goals, connected in one place.</p></div><button type="button" data-add="budget">＋ Create budget</button></header>'+
+   '<div class="moneta-cards-overview"><article><small>ACTIVE BUDGETS</small><strong>'+budgets.length+'</strong></article><article><small>UPCOMING COMMITMENTS</small><strong>'+money(dueTotal)+'</strong></article><article><small>ACTIVE SAVINGS GOALS</small><strong>'+goals.length+'</strong></article></div>'+
+   '<div class="moneta-planning-grid">'+
+    '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">SPENDING CONTROL</p><h2>Budgets</h2></div><button type="button" data-add="budget">＋ Add</button></header>'+(budgetRows||'<p class="moneta-empty-inline">Create a budget to track spending by category.</p>')+'</section>'+
+    '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">WHAT IS DUE</p><h2>Upcoming payments</h2></div><button type="button" data-add="commitments">＋ Add</button></header>'+(commitmentRows||'<p class="moneta-empty-inline">No upcoming payments recorded.</p>')+'</section>'+
+    '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">REPEATING MOVEMENTS</p><h2>Recurring</h2></div><button type="button" data-add="routines">＋ Add</button></header>'+(recurringRows||'<p class="moneta-empty-inline">No recurring rules yet.</p>')+'</section>'+
+    '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">LONG-TERM MONEY</p><h2>Savings goals</h2></div><button type="button" data-add="goals-projects">＋ Add</button></header>'+(goalRows||'<p class="moneta-empty-inline">No active savings goals.</p>')+'</section>'+
+    '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">EXPECTED, NOT CONFIRMED</p><h2>Upcoming income</h2></div><button type="button" data-add="occasional-income">＋ Add</button></header>'+(incomeRows||'<p class="moneta-empty-inline">No income forecasts recorded.</p>')+'</section>'+
+   '</div></section>';
+ }
  if(id==="vault"){
   const accounts=(profileLedger.accounts??[]).filter(account=>!account.archivedAt);
   const reserves=accounts.filter(account=>["savings","reserve"].includes(account.type));
@@ -1786,7 +1813,7 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"||active==="vault"||active==="credit-assets"?"":renderWorkspace(state,active,month));
+ view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"||active==="vault"||active==="credit-assets"||active==="budget"?"":renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
