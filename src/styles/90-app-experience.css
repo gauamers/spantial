@@ -1309,3 +1309,28 @@ html[data-theme="dark"] .moneta-more-icon{background:var(--surface2)}
  .moneta-card-cycle-grid b{font-size:10px}
  .moneta-instalment-row{grid-template-columns:76px minmax(0,1fr) auto;gap:8px}
 }
+
+
+.moneta-account-dashboard{display:grid;gap:16px}
+.moneta-account-hero{background:linear-gradient(120deg,#1c3843,#477b78 58%,#9ebc9e)}
+.moneta-account-tile{display:flex;align-items:center;gap:13px;padding:12px 0;border-top:1px solid #edf0f1}
+.moneta-account-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:#eaf1f3;color:#315966;font-size:17px}
+.moneta-account-tile>div{display:grid;gap:3px;min-width:0;flex:1}
+.moneta-account-tile small{color:#879198;font-size:8px}
+.moneta-account-tile h3{margin:0;color:#26343a;font-size:11px}
+.moneta-account-tile>div strong{color:#19252b;font-size:15px}
+.moneta-account-state{padding:5px 8px;border-radius:999px;background:#e8f6ee;color:#26845d;font:750 7px "DM Mono",monospace;letter-spacing:.08em}
+.moneta-savings-goal{display:grid;gap:8px;padding:12px 0;border-top:1px solid #edf0f1}
+.moneta-savings-goal>div{display:flex;justify-content:space-between;gap:12px}
+.moneta-savings-goal>div span{display:grid;gap:4px}
+.moneta-savings-goal b{color:#29343a;font-size:10px}
+.moneta-savings-goal small{color:#859198;font-size:8px}
+.moneta-savings-goal>div>strong{color:#287d60;font-size:11px}
+.moneta-savings-goal>i{height:6px;overflow:hidden;border-radius:99px;background:#edf1ef}
+.moneta-savings-goal>i>b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#32a77a,#a1d9ad)}
+.moneta-account-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.moneta-account-tools button{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #e9edef;border-radius:13px;background:#f8f9f9;text-align:left;cursor:pointer}
+.moneta-account-tools button>b{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#e9f1f2;color:#345c68;font-size:16px}
+.moneta-account-tools button span{display:grid;gap:4px}
+.moneta-account-tools button strong{color:#2b363c;font-size:9px}
+.moneta-account-tools button small{color:#89939a;font-size:8px;line-height:1.4}
