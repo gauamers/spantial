@@ -15,6 +15,7 @@ async function fillField(locator, value) {
 }
 
 import { test, expect } from "@playwright/test";
+import { focusWorkspaceCollection } from "./workspace-navigation.js";
 
 async function fillCustomDate(page, scope, selector, isoDate) {
   const hidden=scope.locator(selector);
@@ -66,6 +67,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
 
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="shopping"]').click();
+  await focusWorkspaceCollection(page, "marketProducts");
   await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
   await fillField(page.locator('#workspace-form [name="name"]'), "Arroz mobile");
   await chooseCustomSelect(page.locator("#workspace-form"), '[name="unit"]', "kg");

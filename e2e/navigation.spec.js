@@ -16,27 +16,8 @@ async function fillField(locator, value) {
 
 import { test, expect } from "@playwright/test";
 import { createEmptyState } from "../src/domain/core/financial-state.js";
-import { WORKSPACE_PANELS } from "../src/app/workspace-ui.js";
 
-async function focusWorkspaceCollection(page, collection) {
-  const owner=Object.entries(WORKSPACE_PANELS).find(([,panels])=>panels.some(panel=>panel.collection===collection))?.[0];
-  if(owner){
-    const currentArea=page.locator('#view [data-operational-module="'+owner+'"]');
-    if(!(await currentArea.count())){
-      if(await page.locator("#menu-toggle").getAttribute("aria-expanded")!=="true") await page.locator("#menu-toggle").click();
-      await page.locator('#command-content .command-module-card[data-module="'+owner+'"]').click();
-    }
-  }
-  const card=page.locator('[data-workspace-collection="workspace.'+collection+'"]').first();
-  const groupIndex=await card.evaluate(element=>element.closest("[data-workspace-section-panel]")?.dataset.workspaceSectionPanel ?? null);
-  if(groupIndex!==null){
-    const area=card.locator("xpath=ancestor::section[@data-operational-module]");
-    const tab=area.locator('[data-workspace-section="'+groupIndex+'"]');
-    if(await tab.count()&&await tab.getAttribute("aria-pressed")!=="true") await tab.click();
-  }
-  await expect(card).toBeVisible();
-  return card;
-}
+import { focusWorkspaceCollection } from "./workspace-navigation.js";
 
 async function fillCustomDate(page, scope, selector, isoDate) {
   const hidden=scope.locator(selector);

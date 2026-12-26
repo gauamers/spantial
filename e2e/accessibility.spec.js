@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { focusWorkspaceCollection } from "./workspace-navigation.js";
 
 const WCAG_TAGS = [
   "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"
@@ -46,6 +47,7 @@ test.describe("WCAG 2.2 AA automated accessibility scan", () => {
     await page.goto("/");
     await page.locator("#menu-toggle").click();
     await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+    await focusWorkspaceCollection(page, "monthClosures");
     await page.locator('[data-workspace-add="workspace.monthClosures"]').click();
     await expect(page.locator("#workspace-modal")).toBeVisible();
     await auditSurface(page, testInfo, "workspace-modal");

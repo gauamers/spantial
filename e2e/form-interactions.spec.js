@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { focusWorkspaceCollection } from "./workspace-navigation.js";
 
 test("workspace forms keep text entry guarded while date and choice controls remain directly usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -6,6 +7,7 @@ test("workspace forms keep text entry guarded while date and choice controls rem
 
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="calendar"]').click();
+  await focusWorkspaceCollection(page, "schoolCalendarItems");
   await page.locator('[data-workspace-add="workspace.schoolCalendarItems"]').click();
 
   const calendarForm = page.locator("#workspace-form");
@@ -40,6 +42,7 @@ test("workspace forms keep text entry guarded while date and choice controls rem
 
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  await focusWorkspaceCollection(page, "lifeAdminChecklist");
   await page.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
 
   const checklistForm = page.locator("#workspace-form");
@@ -71,11 +74,18 @@ test("every workspace form across all 15 modules exposes working choices and cal
     await expect(moduleCard).toBeVisible();
     await moduleCard.click();
 
-    const addButtons = page.locator("[data-workspace-add]");
-    const formCount = await addButtons.count();
-    for (let formIndex = 0; formIndex < formCount; formIndex++) {
-      await addButtons.nth(formIndex).click();
-      const form = page.locator("#workspace-form");
+    const area = page.locator('#view [data-operational-module="' + moduleId + '"]');
+    const categoryPanels = area.locator("[data-workspace-section-panel]");
+    const categoryButtons = area.locator("[data-workspace-section]");
+    const categoryCount = await categoryPanels.count();
+    expect(categoryCount, moduleId + " must render at least one operational category").toBeGreaterThan(0);
+    for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
+      if (categoryIndex > 0) await categoryButtons.nth(categoryIndex).click();
+      const addButtons = categoryPanels.nth(categoryIndex).locator("[data-workspace-add]");
+      const formCount = await addButtons.count();
+      for (let formIndex = 0; formIndex < formCount; formIndex++) {
+        await addButtons.nth(formIndex).click();
+        const form = page.locator("#workspace-form");
       await expect(form).toBeVisible();
 
       const noteLabels = await form.locator("textarea").evaluateAll(fields =>
@@ -130,8 +140,9 @@ test("every workspace form across all 15 modules exposes working choices and cal
         await expect(popup).toBeHidden();
       }
 
-      await page.locator("#workspace-close").click();
-      await expect(form).toBeHidden();
+        await page.locator("#workspace-close").click();
+        await expect(form).toBeHidden();
+      }
     }
   }
 });
@@ -143,6 +154,7 @@ test("the first tap expires after three seconds and restores the original button
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="calendar"]').click();
+  await focusWorkspaceCollection(page, "schoolCalendarItems");
   await page.locator('[data-workspace-add="workspace.schoolCalendarItems"]').click();
 
   const form = page.locator("#workspace-form");
@@ -167,6 +179,7 @@ test("an unlocked field relocks after twenty seconds without writing", async ({ 
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await focusWorkspaceCollection(page, "jobOffers");
   await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
 
   const form = page.locator("#workspace-form");
@@ -191,6 +204,7 @@ test("typing refreshes the inactivity timer instead of interrupting active writi
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await focusWorkspaceCollection(page, "jobOffers");
   await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
 
   const company = page.locator('#workspace-form input[name="company"]');
@@ -212,6 +226,7 @@ test("rapid field switching never leaves stale fields permanently unlocked or ar
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await focusWorkspaceCollection(page, "jobOffers");
   await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
 
   const form = page.locator("#workspace-form");

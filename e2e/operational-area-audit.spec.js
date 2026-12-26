@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { MODULES } from "../src/app/module-registry.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
+import { focusWorkspaceCollection } from "./workspace-navigation.js";
 
 const VIEWPORTS = [
   { name: "mobile", width: 360, height: 780 },
@@ -27,7 +28,8 @@ test("all operational forms pass responsive geometry and interaction audits", as
 
       for (const panel of WORKSPACE_PANELS[module.id] ?? []) {
         const areaId = module.id + "::" + panel.collection;
-        const opener = page.locator('[data-workspace-add="workspace.' + panel.collection + '"]');
+        const areaCard = await focusWorkspaceCollection(page, panel.collection);
+        const opener = areaCard.locator('[data-workspace-add="workspace.' + panel.collection + '"]');
         await expect(opener, "area " + areaId + " must be rendered").toHaveCount(1);
         await opener.click();
 
