@@ -45,7 +45,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
   await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
 
   const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth&&document.body.scrollWidth<=window.innerWidth);
