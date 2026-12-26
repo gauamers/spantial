@@ -26,9 +26,8 @@ test("Start owns the five upper bank tabs and the bottom bar contains four globa
   assert.match(page, /data-bottom-view="statement"/);
   assert.match(page, /data-bottom-view="learn"/);
   assert.match(page, /data-bottom-view="settings"/);
-  assert.match(page, /id="statement-open"/);
-  assert.match(page, /id="learning-open"/);
-  assert.match(page, /id="settings-open"/);
+  assert.doesNotMatch(page, /id="statement-open"|id="learning-open"|id="settings-open"/);
+  assert.match(bank, /\.moneta-mobile-bottom-navigation\{\s*position:fixed/);
   assert.match(page, /id="moneta-finance-subnav"/);
   assert.doesNotMatch(page, /Navigate|menu-toggle|command-layer|command-center|command-content|moneta-sidebar|primary-navigation/);
   assert.doesNotMatch(app, /openCommandCenter|closeCommandCenter|renderMobileNavigation|handleCommandContentClick/);
