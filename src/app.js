@@ -257,6 +257,7 @@ function openForm(kind,preset={}){
  const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
   const monthly=snapshot.monthly;
+  const visibleAccounts=(profileLedger.accounts??[]).filter(account=>!account.archivedAt);
   const openCommitments=(state.commitments??[])
    .filter(item=>!["paid","cancelled"].includes(item.status)&&isISODate(item.dueDate)&&item.dueDate>=asOf)
    .sort((a,b)=>String(a.dueDate||"9999-12-31").localeCompare(String(b.dueDate||"9999-12-31")));
@@ -266,7 +267,7 @@ function openForm(kind,preset={}){
    .slice(0,4);
   const accountKind=type=>({bank:"Bank account",cash:"Cash",savings:"Savings",reserve:"Reserve",other:"Account"})[type]||"Account";
   const accountIcons=type=>({bank:"▤",cash:"◈",savings:"▥",reserve:"⬡",other:"▣"})[type]||"▣";
-  const accountRows=(state.accounts??[]).slice(0,3).map(account=>{
+  const accountRows=visibleAccounts.slice(0,3).map(account=>{
    const amount=bal[account.id]??0;
    return '<article class="bank-account-row">'+
     '<span class="bank-account-symbol" aria-hidden="true">'+accountIcons(account.type)+'</span>'+
@@ -295,14 +296,14 @@ function openForm(kind,preset={}){
   const availableCredit=activeCards.reduce((sum,card)=>sum+cardAvailableLimit(card,state.transactions),0);
   const budgetRows=[...(intelligence.budgets??[]),...(intelligence.envelopes??[])].slice(0,3).map(item=>{
    const limit=item.limitCents??item.allocatedCents??0;
-   const used=Math.max(0,Math.min(100,Number(item.utilisationPercent??0)));
+   const used=Math.max(0,Math.min(100,Number(item.utilisationPercent??(limit>0?((item.spentCents??0)/limit)*100:0))));
    return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents)+' of '+money(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
     '<i aria-hidden="true"><b style="width:'+used+'%"></b></i></article>';
   }).join("");
   const hasBudget=(state.budgets??[]).length>0||(state.financialWorkspace?.envelopes??[]).length>0;
   const actions=[
-   ...(state.accounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
-   ...(state.accounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>']:[]),
+   ...(visibleAccounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
+   ...(visibleAccounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>']:[]),
    '<button type="button" class="bank-primary-action tone-green" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>',
    '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>',
    hasBudget
@@ -351,14 +352,14 @@ function openForm(kind,preset={}){
       '<button type="button" class="bank-recommendation-action" '+(recommendation.actionType==="add"?'data-recommendation-add="'+esc(recommendation.action)+'"':'data-recommendation-module="'+esc(recommendation.action)+'"')+'>'+esc(recommendation.label)+' <span aria-hidden="true">↗</span></button></div>'+
       '<button type="button" class="bank-recommendation-dismiss" data-recommendation-dismiss="'+esc(recommendation.id)+'" aria-label="Dispensar recomendação">×</button></section>'
    : "";
-  const accountEmpty=state.accounts.length===0;
+  const accountEmpty=visibleAccounts.length===0;
   const activityEmpty=recentTransactions.length===0;
   const commitmentsEmpty=openCommitments.length===0;
   const cardSummary=activeCards.length
    ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
    : "";
   return '<section class="bank-overview">'+
-   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">CONFIRMED BALANCE</p><span class="bank-account-context">'+state.accounts.length+' '+(state.accounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
+   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">CONFIRMED BALANCE</p><span class="bank-account-context">'+visibleAccounts.length+' '+(visibleAccounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
     '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Based on confirmed account balances</span></div></section>'+
