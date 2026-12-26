@@ -1,6 +1,6 @@
 # MONETA
 
-Sistema pessoal de organização financeira com uma experiência de banco digital: Home, Accounts e Planning, além de More para configurações e utilitários. Os 15 centros financeiros reúnem 200 tipos de registo e um livro financeiro universal. A aplicação é local-first: os registos permanecem no armazenamento do navegador e não são enviados para um servidor.
+Sistema pessoal de organização financeira com uma experiência de banco digital: Home, Accounts e Planning, além de More para configurações e utilitários. Os 15 módulos registados reúnem 200 tipos de registo e um livro financeiro universal. A aplicação é local-first: os registos permanecem no armazenamento do navegador e não são enviados para um servidor.
 
 ## Executar localmente
 
