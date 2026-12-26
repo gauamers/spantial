@@ -67,13 +67,13 @@ test("Start opens a focused financial dashboard with useful global utilities", a
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("#view .bank-overview")).toBeVisible();
-  await expect(page.locator("#view .bank-primary-action")).toHaveCount(5);
+  await expect(page.locator("#view .bank-primary-action")).toHaveCount(6);
   await expect(page.locator("#view .bank-area-group")).toHaveCount(0);
   await expect(page.locator("#view .workspace-area")).toHaveCount(0);
   await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
-  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
-  await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
-  await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+  await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
+  await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
   const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(4);
   await expect(page.locator("#menu-toggle,#command-layer,#command-center,#primary-navigation")).toHaveCount(0);
@@ -100,7 +100,7 @@ test("Start actions open their real forms and modules", async ({ page }) => {
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   const home=page.locator("#view .bank-primary-actions");
-  await expect(home.locator(".bank-primary-action")).toHaveCount(5);
+  await expect(home.locator(".bank-primary-action")).toHaveCount(6);
   const destinationKeys=await home.locator(".bank-primary-action").evaluateAll(items=>items.map(item=>{
     const data=item.dataset;
     return [data.add||"",data.transactionType||"",data.overviewModule||"",data.addProject||"",data.addAsset||"",data.bottomView||""].join("|");
@@ -212,24 +212,20 @@ test("Start layout adapts to viewport width rather than device identification", 
   }
 });
 
-test("upper bank tabs and lower global utilities have separate jobs", async ({ page }) => {
+test("six primary banking destinations and contextual tools replace the secondary navigation rail", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  const mobileColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(mobileColumns).toBe(2);
   const top=page.locator("#moneta-finance-tabs [data-finance-tab]");
-  const bottom=page.locator("#mobile-bottom-navigation [data-bottom-view]");
-  await expect(top).toHaveCount(5);
-  await expect(bottom).toHaveCount(4);
- await expect(bottom).toBeVisible();
-  expect(await bottom.evaluateAll(items=>items.map(item=>item.dataset.bottomView))).toEqual(["start","statement","learn","settings"]);
+  await expect(top).toHaveCount(6);
+  expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Accounts","Activity","Cards","Planning","More"]);
+  await expect(page.locator("#mobile-bottom-navigation,#moneta-finance-subnav")).toHaveCount(0);
+  await expect(page.locator(".moneta-page-heading")).toBeHidden();
 
   await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
-  await expect(page.locator('#moneta-finance-tabs [data-finance-section="activity"]')).toHaveAttribute("aria-current","page");
-  await expect(page.locator("#moneta-finance-subnav [data-module]")).toHaveCount(3);
-  await page.locator('#moneta-finance-subnav [data-module="income-work"]').click();
+  await expect(page.locator('#view .moneta-finance-subnav [data-module]')).toHaveCount(3);
+  await page.locator('#view .moneta-finance-subnav [data-module="income-work"]').click();
   const area=page.locator('#view [data-operational-module="income-work"]');
   await expect(area).toBeVisible();
   const categoryButtons=area.locator("[data-workspace-section]");
@@ -242,18 +238,13 @@ test("upper bank tabs and lower global utilities have separate jobs", async ({ p
   await expect(categoryPanels.first()).toBeHidden();
   await expect(categoryPanels.nth(1)).toBeVisible();
 
-  await page.locator('#moneta-finance-tabs [data-finance-section="business"]').click();
+  await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+  await expect(page.locator("#view .moneta-more-page")).toBeVisible();
+  await page.locator('#view [data-more-module="shopping"]').click();
   await expect(page.locator('#view [data-operational-module="shopping"]')).toBeVisible();
-  await expect(page.locator("#moneta-finance-subnav [data-module]")).toHaveCount(2);
-  await bottom.locator('[data-bottom-view="statement"]').click();
-  await expect(page.locator("#view [data-statement-page]")).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
-  await bottom.locator('[data-bottom-view="start"]').click();
-  await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
-  await expect(page.locator('#moneta-finance-tabs [data-finance-section="business"]')).toHaveAttribute("aria-current","page");
-  await bottom.locator('[data-bottom-view="learn"]').click();
-  await expect(page.locator("#view .tutorial-module-page")).toBeVisible();
-  await bottom.locator('[data-bottom-view="settings"]').click();
+
+  await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+  await page.locator("#view [data-open-settings]").click();
   await expect(page.locator(".moneta-settings-page")).toBeVisible();
   await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
   expect(errors).toEqual([]);
@@ -579,12 +570,12 @@ test("bank overview organises real balances, quick actions and confirmed financi
   const dashboard=page.locator("#view .bank-overview");
   await expect(dashboard).toBeVisible();
   await expect(dashboard.locator(".bank-balance-card")).toBeVisible();
-  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(5);
+  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(6);
   await expect(dashboard.locator(".bank-money-stat")).toHaveCount(3);
   await expect(dashboard.locator(".bank-overview-group")).toHaveCount(3);
   await expect(dashboard.locator(".bank-recommendation")).toHaveCount(0);
   await expect(dashboard.locator(".bank-money-card,.bank-section-card,.bank-area-directory")).toHaveCount(0);
-  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
   const balance=dashboard.locator(".bank-total-balance");
   const before=await balance.textContent();
   await dashboard.locator("[data-toggle-balance]").click();
@@ -786,8 +777,7 @@ test("writable fields show contextual examples before the user types", async ({ 
 test("typography preferences remain available through Settings without a navigation drawer", async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
-  await page.locator('[data-bottom-view="learn"]').click();
+  await openGlobalView(page, "learn");
   await expect(page.locator("#view .tutorial-module-page")).toBeVisible();
   await page.locator('[data-learning-action="dashboard"]').click();
   await openGlobalView(page, "settings");
@@ -835,8 +825,8 @@ test("Start and its five bank tabs fit common viewport sizes without horizontal 
     await page.goto("/");
     const pageFits=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
     expect(pageFits,"Start overflows at "+viewport.width+"px").toBeTruthy();
-    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
-    await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
+    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+    await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
     await page.locator('#moneta-finance-tabs [data-finance-section="planning"]').click();
     const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
     expect(fits,"Planning overflows at "+viewport.width+"px").toBeTruthy();
@@ -1308,50 +1298,49 @@ test("date fields open only the calendar and contain no orphan calendar button",
 });
 
 
-test("learning centre hides the financial month selector and restores it on exit",async({page})=>{
+test("Home stays free of reporting-period controls while Activity retains historical filtering",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto("/");
- const monthPicker=page.locator(".page-heading .month-picker");
- await expect(monthPicker).toBeVisible();
+ const monthPicker=page.locator(".moneta-page-heading .moneta-period-picker");
+ await expect(monthPicker).toBeHidden();
  const originalMonth=await page.locator("#month-filter").inputValue();
+ await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
+ await expect(monthPicker).toBeVisible();
  await openGlobalView(page, "learn");
- await expect(page.locator("#page-title")).toHaveText("Centro de aprendizagem");
+ await expect(page.locator("#page-title")).toHaveText("Aprender");
  await expect(monthPicker).toBeHidden();
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
  await page.locator('[data-learning-action="dashboard"]').click();
+ await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
  await expect(monthPicker).toBeVisible();
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
 });
 
-test("mobile Start keeps bank areas and global utilities in separate navigation rows",async({page})=>{
+test("mobile banking navigation uses one six-destination rail with no horizontal page overflow",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto("/");
- const bottom=page.locator("#mobile-bottom-navigation");
- await expect(bottom).toBeVisible();
- await expect(bottom.locator("[data-bottom-view]")).toHaveCount(4);
- await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+ const tabs=page.locator("#moneta-finance-tabs [data-finance-tab]");
+ await expect(tabs).toHaveCount(6);
  const width=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
  expect(width).toBeTruthy();
- await bottom.locator('[data-bottom-view="statement"]').click();
- await expect(page.locator("#view [data-statement-page]")).toBeVisible();
- await bottom.locator('[data-bottom-view="start"]').click();
- await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
+ await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
+ await expect(page.locator('#view [data-operational-module="vault"]')).toBeVisible();
+ await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+ await expect(page.locator("#view .moneta-more-page")).toBeVisible();
+ await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
 });
 
 
-test("global destinations are the only lower navigation and stay visible on desktop", async ({page}) => {
+test("desktop navigation exposes six bank destinations and keeps More tools contextual", async ({page}) => {
  await page.setViewportSize({width:1440,height:900});
  await page.goto("/");
- const bottom=page.locator("#mobile-bottom-navigation");
- await expect(bottom).toBeVisible();
- expect(await bottom.locator("[data-bottom-view]").evaluateAll(items=>items.map(item=>item.dataset.bottomView)))
-  .toEqual(["start","statement","learn","settings"]);
- await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
- await bottom.locator('[data-bottom-view="settings"]').click();
+ await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+ await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+ await expect(page.locator("#view .moneta-more-page")).toBeVisible();
+ await page.locator("#view [data-open-settings]").click();
  await expect(page.locator(".moneta-settings-page")).toBeVisible();
  await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
- await expect(bottom).toBeVisible();
- await bottom.locator('[data-bottom-view="start"]').click();
+ await page.locator("[data-bottom-home]").click();
  await expect(page.locator("#view .bank-overview")).toBeVisible();
  await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
 });
