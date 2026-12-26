@@ -152,6 +152,7 @@ test("Start recommendations use confirmed activity and remember dismissals", asy
   await page.addInitScript(({serializedState,usage})=>{
     localStorage.setItem("financial-power.v1",serializedState);
     localStorage.setItem("spantial.module-usage.v1",JSON.stringify(usage));
+    localStorage.setItem("spantial.module-recent.v1",JSON.stringify([{id:"cashflow",visitedAt:new Date().toISOString()}]));
   },{serializedState:JSON.stringify(state),usage:{cashflow:2}});
   await page.goto("/");
   const recommendation=page.locator("#view .bank-recommendation");
@@ -177,6 +178,7 @@ test("pending activity alone never creates a personalised home recommendation", 
   await page.addInitScript(({serializedState,usage})=>{
     localStorage.setItem("financial-power.v1",serializedState);
     localStorage.setItem("spantial.module-usage.v1",JSON.stringify(usage));
+    localStorage.setItem("spantial.module-recent.v1",JSON.stringify([{id:"cashflow",visitedAt:new Date().toISOString()}]));
   },{serializedState:JSON.stringify(state),usage:{cashflow:8}});
   await page.goto("/");
   await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
