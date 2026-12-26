@@ -476,14 +476,17 @@ if(id==="credit-assets"){
  const cardRows=cards.map(card=>{
   const statement=cardStatement(card,state.transactions,month);
   const free=cardAvailableLimit(card,state.transactions);
-  const cycle=cardCycleForDate(card,currentLocalISODate());
+  const today=currentLocalISODate();
+  const cycle=cardCycleForDate(card,today.slice(0,7)+"-01");
   const close=new Date(cycle.closingDate+"T12:00:00");
   const due=new Date(cycle.dueDate+"T12:00:00");
   const best=new Date(close);best.setDate(best.getDate()+1);
+  const statementStatus=today<=cycle.closingDate?"OPEN":"CLOSED";
+  const remainingInstallments=plans.filter(plan=>plan.cardId===card.id).reduce((sum,plan)=>sum+(plan.transactionIds??[]).map(id=>state.transactions.find(tx=>tx.id===id)).filter(tx=>tx&&tx.status!=="confirmed"&&tx.status!=="cancelled").length,0);
   const used=Math.max(0,Math.min(100,card.limitCents?100*(card.limitCents-free)/card.limitCents:0));
   return '<article class="moneta-card-account"><header><div><small>CREDIT ACCOUNT</small><h3>'+esc(card.name)+'</h3><p>'+esc(card.issuer||"Issuer not provided")+'</p></div><span>◈</span></header>'+
    '<div class="moneta-card-balance"><small>AVAILABLE LIMIT</small><strong>'+money(free)+'</strong><span>of '+money(card.limitCents)+'</span></div><div class="moneta-card-limit-track"><i style="width:'+used+'%"></i></div>'+
-   '<div class="moneta-card-cycle-grid"><div><small>OPEN BALANCE</small><b>'+money(statement.outstandingCents)+'</b></div><div><small>STATEMENT CLOSES</small><b>'+dateLabel(close)+'</b></div><div><small>PAYMENT DUE</small><b>'+dateLabel(due)+'</b></div><div><small>BEST DAY TO BUY</small><b>'+dateLabel(best)+'</b></div></div>'+
+   '<div class="moneta-card-cycle-grid"><div><small>'+statementStatus+' STATEMENT</small><b>'+money(statement.outstandingCents)+'</b></div><div><small>STATEMENT CLOSES</small><b>'+dateLabel(close)+'</b></div><div><small>PAYMENT DUE</small><b>'+dateLabel(due)+'</b></div><div><small>BEST DAY TO BUY</small><b>'+dateLabel(best)+'</b></div></div>'+
    '<div class="moneta-card-cycle-foot"><span>Purchases <b>'+money(statement.purchasesCents)+'</b></span><span>Payments <b>'+money(statement.paymentsCents)+'</b></span></div>'+
    '<div class="moneta-card-actions"><button type="button" data-quick="card-purchase" data-id="'+esc(card.id)+'">Add purchase</button><button type="button" data-quick="card-payment" data-id="'+esc(card.id)+'">Pay statement</button><button type="button" data-installment-card="'+esc(card.id)+'">Create instalment plan</button></div></article>';
  }).join("");
