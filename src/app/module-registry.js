@@ -10,9 +10,9 @@ export const MODULES = Object.freeze([
   { id: "routines", label: "Rotinas e assinaturas" },
   { id: "calendar", label: "Calendário financeiro" },
   { id: "shopping", label: "Compras e abastecimento" },
-  { id: "vault", label: "Cofre e reservas" },
+  { id: "vault", label: "Contas" },
   { id: "goals-projects", label: "Metas e projectos" },
-  { id: "credit-assets", label: "Crédito e património" },
+  { id: "credit-assets", label: "Cartões e crédito" },
   { id: "administration", label: "Administração e integridade" }
 ].map(module => Object.freeze(module)));
 
