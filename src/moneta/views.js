@@ -7,6 +7,7 @@ const empty = (t,d,a="") => '<div class="empty-state"><b>＋</b><strong>'+e(t)+'
 const head = (m,a="") => '<header class="module-heading"><div><p class="eyebrow">MONETA / '+e(m.group.toUpperCase())+'</p><h1>'+e(m.title)+'</h1><p>'+e(m.description)+'</p></div><div>'+a+B("Overview",'data-nav="home"')+'</div></header>';
 const stat = (label,value) => '<div class="metric"><span>'+e(label)+'</span><strong>'+money(value)+'</strong></div>';
 const actions = (id,edit=true) => '<span class="row-actions">'+(edit?'<button data-edit="'+e(id)+'">Edit</button>':'')+'<button data-delete="'+e(id)+'">Delete</button></span>';
+const action = (label,kind,id,variant="quiet") => B(label,`data-action="${kind}" data-id="${e(id)}"`,variant);
 const rows = (items,fn,title,copy) => items.length?'<div class="record-list">'+items.map(fn).join("")+'</div>':empty(title,copy);
 
 export function renderFormModal(id,state,editing){
