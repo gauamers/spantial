@@ -4,7 +4,7 @@ const MODULE_BY_ID = new Map(MODULES.map(module => [module.id, module]));
 
 export const BANKING_SECTIONS = Object.freeze([
   Object.freeze({ id: "home", label: "Home", defaultModule: "overview", moduleIds: ["overview"] }),
-  Object.freeze({ id: "accounts", label: "Accounts", defaultModule: "credit-assets", moduleIds: ["credit-assets", "vault", "cashflow"] }),
+  Object.freeze({ id: "accounts", label: "Accounts", defaultModule: "vault", moduleIds: ["credit-assets", "vault", "cashflow"] }),
   Object.freeze({ id: "planning", label: "Planning", defaultModule: "budget", moduleIds: ["budget", "commitments", "routines", "calendar", "goals-projects", "intelligence", "financial-protection", "shopping", "administration", "occasional-income", "income-work"] })
 ]);
 
