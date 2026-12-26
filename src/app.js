@@ -299,12 +299,13 @@ function openForm(kind,preset={}){
    return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents)+' of '+money(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
     '<i aria-hidden="true"><b style="width:'+used+'%"></b></i></article>';
   }).join("");
+  const hasBudget=(state.budgets??[]).length>0||(state.financialWorkspace?.envelopes??[]).length>0;
   const actions=[
    ...(state.accounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
    ...(state.accounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>']:[]),
    '<button type="button" class="bank-primary-action tone-green" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>',
    '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>',
-   (state.budgets??[]).length
+   hasBudget
     ? '<button type="button" class="bank-primary-action tone-orange" data-overview-module="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Manage budget</strong></button>'
     : '<button type="button" class="bank-primary-action tone-orange" data-add="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Create a budget</strong></button>',
    '<button type="button" class="bank-primary-action tone-neutral" data-add="commitments"><span class="bank-action-icon" aria-hidden="true">◷</span><strong>Add a bill</strong></button>'
@@ -322,7 +323,7 @@ function openForm(kind,preset={}){
   const recommendationCandidates=[
    {
     id:"budget-from-activity",
-    eligible:confirmedExpenses.length>=3&&Number(usage.cashflow??0)>=2&&!(state.budgets??[]).length&&Number(usage.budget??0)===0,
+    eligible:confirmedExpenses.length>=3&&Number(usage.cashflow??0)>=2&&!hasBudget&&Number(usage.budget??0)===0,
     title:"Turn your activity into a spending plan",
     body:"You have been keeping track of expenses. A budget can help you organise categories and see what remains available.",
     action:"budget",actionType:"add",label:"Create a budget"
@@ -338,7 +339,7 @@ function openForm(kind,preset={}){
     id:"organise-recurring-payments",
     eligible:openCommitments.length>=2&&!(state.recurrenceRules??[]).length&&Number(usage.routines??0)===0,
     title:"Bring recurring payments into one place",
-    body:"You have several upcoming commitments. Review recurring payments to organise the ones that repeat.",
+    body:"You have several open commitments. Review recurring payments to organise the ones that repeat.",
     action:"routines",actionType:"module",label:"Explore recurring payments"
    }
   ];
@@ -377,7 +378,7 @@ function openForm(kind,preset={}){
     '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
      (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p><button type="button" data-add="commitments">Add a bill</button></div>':commitmentRows)+
     '</section>'+
-    ((state.budgets??[]).length?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div><button type="button" data-overview-module="budget">Manage <span aria-hidden="true">↗</span></button></header>'+budgetRows+'</section>':"")+
+    (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div><button type="button" data-overview-module="budget">Manage <span aria-hidden="true">↗</span></button></header>'+budgetRows+'</section>':"")+
     cardSummary+
     '</div></section></section>';
  }
