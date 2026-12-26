@@ -1884,7 +1884,7 @@ applyDisplayPreferences(document,displayPreferences);
 $("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;moreOpen=false;render();});
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
 $("[data-open-more]")?.addEventListener("click",openMorePage);
-$("[data-open-notifications]")?.addEventListener("click",()=>navigateToModule("commitments"));
+$("[data-open-notifications]")?.addEventListener("click",()=>navigateToModule("budget"));
 
 $("#mobile-bottom-navigation")?.addEventListener("click",handleBottomNavigationClick);
 view.addEventListener("click",handleLearningModuleClick);
