@@ -9,7 +9,7 @@ import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfi
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
-import { getBankingSection, renderBankingSectionNavigation, renderMobileNavigation } from "./app/navigation/module-navigation.js";
+import { getBankingSection, renderBankingSectionNavigation } from "./app/navigation/module-navigation.js";
 import { readDisplayPreferences, setDisplayPreference, applyDisplayPreferences } from "./app/settings/display-preferences.js";
 import { renderSettingsPage } from "./app/settings/settings-page.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
@@ -36,6 +36,9 @@ let state=loaded.state ?? createEmptyState({ currency: activeCurrency });
 let active="overview";
 let learningOpen=false;
 let settingsOpen=false;
+let statementOpen=false;
+let statementFilter="all";
+let bottomView="start";
 let settingsSection="appearance";
 let displayPreferences=readDisplayPreferences();
 let balanceHidden=false;
@@ -301,49 +304,48 @@ function openForm(kind){
   const accountCount=state.accounts.length;
   return '<section class="bank-overview">' +
    '<section class="bank-balance-card">'+
-    '<div class="bank-balance-top"><div><p class="bank-eyebrow">TOTAL ACCOUNT BALANCE</p><span class="bank-account-context">'+accountCount+' '+(accountCount===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
-    '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
+    '<div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL</p><span class="bank-account-context">'+accountCount+' '+(accountCount===1?"conta":"contas")+' · '+esc(asOf)+'</span></div>'+
+    '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Mostrar saldo":"Ocultar saldo")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
-    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Confirmed account balances</span>'+
-    '<button type="button" class="bank-balance-detail" data-overview-module="vault">View accounts <span aria-hidden="true">↗</span></button></div>'+
+    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos de contas confirmados</span>'+
+    '<button type="button" class="bank-balance-detail" data-overview-module="vault">Ver contas <span aria-hidden="true">↗</span></button></div>'+
    '</section>'+
-   '<div class="bank-primary-actions">'+
-    '<button type="button" class="bank-primary-action" data-add="cashflow"><span class="bank-action-icon is-black" aria-hidden="true">＋</span><strong>New transaction</strong><small>Record money in or out</small></button>'+
-    '<button type="button" class="bank-primary-action" data-add="vault"><span class="bank-action-icon is-green" aria-hidden="true">▤</span><strong>Add account</strong><small>Connect a balance</small></button>'+
-    '<button type="button" class="bank-primary-action" data-overview-module="credit-assets"><span class="bank-action-icon is-violet" aria-hidden="true">▣</span><strong>Cards & credit</strong><small>Manage limits and bills</small></button>'+
-    '<button type="button" class="bank-primary-action" data-overview-module="budget"><span class="bank-action-icon is-orange" aria-hidden="true">▥</span><strong>Plan a budget</strong><small>Set monthly limits</small></button>'+
+   '<div class="bank-primary-actions" aria-label="Ações principais">'+
+    '<button type="button" class="bank-primary-action" data-add="cashflow"><span class="bank-action-icon is-neutral" aria-hidden="true">＋</span><strong>Nova transação</strong></button>'+
+    '<button type="button" class="bank-primary-action" data-add="vault"><span class="bank-action-icon is-green" aria-hidden="true">▤</span><strong>Adicionar conta</strong></button>'+
+    '<button type="button" class="bank-primary-action" data-overview-module="credit-assets"><span class="bank-action-icon is-violet" aria-hidden="true">▣</span><strong>Cartões e crédito</strong></button>'+
+    '<button type="button" class="bank-primary-action" data-add="budget"><span class="bank-action-icon is-orange" aria-hidden="true">▥</span><strong>Planejar orçamento</strong></button>'+
    '</div>'+
-   '<section class="bank-month-overview"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONTH</p><h2>Money movement</h2></div><button type="button" data-overview-module="cashflow">View activity <span aria-hidden="true">↗</span></button></header>'+
-    '<div class="bank-money-cards">'+
-     '<article class="bank-money-card"><span class="bank-money-icon is-green" aria-hidden="true">↙</span><small>Money in</small><strong>'+money(monthly.income)+'</strong><span class="bank-money-note">Confirmed this month</span></article>'+
-     '<article class="bank-money-card"><span class="bank-money-icon is-coral" aria-hidden="true">↗</span><small>Money out</small><strong>'+money(monthly.expense)+'</strong><span class="bank-money-note">Confirmed this month</span></article>'+
-     '<article class="bank-money-card"><span class="bank-money-icon is-blue" aria-hidden="true">◇</span><small>Net worth</small><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><span class="bank-money-note">Assets minus liabilities</span></article>'+
-     '<article class="bank-money-card"><span class="bank-money-icon is-violet" aria-hidden="true">▤</span><small>Total debt</small><strong>'+money(intelligence.liquidity.totalDebtCents)+'</strong><span class="bank-money-note">Recorded liabilities</span></article>'+
+   '<section class="bank-month-overview"><header class="bank-section-heading"><div><p class="bank-eyebrow">SEU MÊS</p><h2>Movimentação financeira</h2></div><button type="button" data-bottom-view="statement">Abrir extrato <span aria-hidden="true">↗</span></button></header>'+
+    '<div class="bank-money-summary">'+
+     '<div class="bank-money-stat"><span>Receitas</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmadas neste mês</small></div>'+
+     '<div class="bank-money-stat"><span>Despesas</span><strong class="is-expense">'+money(monthly.expense)+'</strong><small>Confirmadas neste mês</small></div>'+
+     '<div class="bank-money-stat"><span>Património líquido</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><small>Activos menos passivos</small></div>'+
+     '<div class="bank-money-stat"><span>Dívida total</span><strong>'+money(intelligence.liquidity.totalDebtCents)+'</strong><small>Passivos registados</small></div>'+
     '</div>'+
    '</section>'+
    '<div class="bank-overview-columns">'+
     '<div class="bank-overview-column">'+
-     '<section class="bank-section-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">See all <span aria-hidden="true">↗</span></button></header>'+
-      (accountCards||'<div class="bank-empty-state"><span aria-hidden="true">▤</span><strong>No accounts yet</strong><p>Add your first account to begin organising your balances.</p><button type="button" data-add="vault">Add account</button></div>')+
-      (accountCards?'<button type="button" class="bank-card-add-link" data-add="vault"><span aria-hidden="true">＋</span> Add another account</button>':"")+
+     '<section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SEU DINHEIRO</p><h2>Contas</h2></div><button type="button" data-overview-module="vault">Ver todas <span aria-hidden="true">↗</span></button></header>'+
+      (accountCards||'<div class="bank-empty-state"><span aria-hidden="true">▤</span><strong>Nenhuma conta cadastrada</strong><p>Adicione a primeira conta para organizar seus saldos.</p><button type="button" data-add="vault">Adicionar conta</button></div>')+
+      (accountCards?'<button type="button" class="bank-list-action" data-add="vault"><span aria-hidden="true">＋</span> Adicionar outra conta</button>':"")+
      '</section>'+
-     '<section class="bank-section-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-overview-module="cashflow">Statement <span aria-hidden="true">↗</span></button></header>'+
-      (activityCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">≋</span><strong>Nothing here yet</strong><p>Your confirmed transactions will appear here.</p><button type="button" data-add="cashflow">Add a transaction</button></div>')+
+     '<section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">ÚLTIMOS LANÇAMENTOS CONFIRMADOS</p><h2>Atividade recente</h2></div><button type="button" data-bottom-view="statement">Extrato <span aria-hidden="true">↗</span></button></header>'+
+      (activityCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">≋</span><strong>Nenhuma movimentação ainda</strong><p>As transações confirmadas aparecerão aqui.</p><button type="button" data-add="cashflow">Registar transação</button></div>')+
      '</section>'+
     '</div>'+
     '<div class="bank-overview-column">'+
-     '<section class="bank-section-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">STAY AHEAD</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">See all <span aria-hidden="true">↗</span></button></header>'+
-      (commitmentCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">◷</span><strong>No upcoming payments</strong><p>Commitments you record will appear here.</p><button type="button" data-overview-module="commitments">Manage payments</button></div>')+
+     '<section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">PLANEJAMENTO</p><h2>Próximos pagamentos</h2></div><button type="button" data-overview-module="commitments">Ver todos <span aria-hidden="true">↗</span></button></header>'+
+      (commitmentCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">◷</span><strong>Nenhum pagamento previsto</strong><p>Os compromissos cadastrados aparecerão aqui.</p><button type="button" data-overview-module="commitments">Gerir pagamentos</button></div>')+
      '</section>'+
-     '<section class="bank-section-card bank-budget-card"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div><button type="button" data-overview-module="budget">Manage <span aria-hidden="true">↗</span></button></header>'+
-      (budgetRows||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">▥</span><strong>No budgets configured</strong><p>Create a budget to see spending progress here.</p><button type="button" data-overview-module="budget">Create a budget</button></div>')+
+     '<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">PLANO DE DESPESAS</p><h2>Progresso do orçamento</h2></div><button type="button" data-overview-module="budget">Gerir <span aria-hidden="true">↗</span></button></header>'+
+      (budgetRows||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">▥</span><strong>Nenhum orçamento configurado</strong><p>Crie limites para acompanhar seu consumo.</p><button type="button" data-add="budget">Criar orçamento</button></div>')+
      '</section>'+
-     '<section class="bank-reserve-card"><span class="bank-reserve-icon" aria-hidden="true">✳</span><div><p class="bank-eyebrow">EMERGENCY RESERVE</p><strong>'+esc(reserveLabel)+'</strong><small>Coverage based on declared essential costs</small></div><button type="button" data-overview-module="financial-protection" aria-label="Open financial protection">↗</button></section>'+
+     '<div class="bank-reserve-row"><span class="bank-reserve-icon" aria-hidden="true">✳</span><div><p class="bank-eyebrow">RESERVA DE EMERGÊNCIA</p><strong>'+esc(reserveLabel)+'</strong><small>Cobertura calculada a partir das despesas essenciais informadas</small></div><button type="button" data-overview-module="financial-protection" aria-label="Abrir protecção financeira">↗</button></div>'+
     '</div>'+
    '</div>'+
   '</section>';
- }
- if(id==="intelligence"){
+if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
   const alertRows=intelligence.alerts.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
   const issueRows=diagnosis.issues.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
@@ -743,9 +745,6 @@ const MODULE_RECENT_KEY="spantial.module-recent.v1";
 const TUTORIAL_RECENT_KEY="spantial.tutorial-recent.v1";
 const learningCatalog=getLearningCatalog();
 let commandTutorial=null;
-let backgroundLocked=false;
-let menuScrollPosition=0;
-let previousBodyStyle=null;
 let tutorialFilter="tracks";
 const MODULE_DESCRIPTIONS={
  overview:"O panorama, os indicadores e a actividade financeira.",
@@ -812,10 +811,6 @@ function renderRecentActivities(){
  return '<section class="command-recent-strip" aria-label="Seis acessos recentes"><div class="command-section-title"><span>ACESSOS RECENTES</span><small>Últimos 6</small></div>'+
   (cards?'<div class="command-recent-grid">'+cards+'</div>':'<p class="command-empty">Os módulos e tutoriais utilizados aparecerão aqui.</p>')+'</section>';
 }
-function renderModulesView(){
- return '<section class="moneta-drawer-view"><header class="moneta-drawer-intro"><p class="moneta-overline">MONETA NAVIGATION</p><h3>Choose a workspace.</h3><p>All fifteen work areas remain available within ten focused spaces.</p></header>'+
-  renderMobileNavigation(active,esc)+renderRecentActivities()+'</section>';
-}
 function tutorialCard(kind,item){
  const module=moduleById(item.moduleId);
  const tag=kind==="module"?"GUIA DE MÓDULO":kind==="topic"?"TUTORIAL PRÁTICO":"GUIA DE ÁREA";
@@ -869,7 +864,9 @@ function startTutorial(kind,id){
  rememberTutorial(tutorial);
  commandTutorial=tutorial;
  learningOpen=true;
- closeCommandCenter(false);
+ statementOpen=false;
+ settingsOpen=false;
+ bottomView="learn";
  render();
  $("#main-content").focus({preventScroll:true});
 }
@@ -939,81 +936,42 @@ function renderTutorialPlayer(){
   (index<steps.length-1?'<button type="button" class="tutorial-next" data-command-action="tutorial-next">Continuar <b>→</b></button>':'<button type="button" class="tutorial-next" data-command-action="tutorial-launch">Abrir área real <b>↗</b></button>')+'</div></aside></div>'+
   '<div class="tutorial-disclaimer"><span>ⓘ</span> Os dados apresentados são hipotéticos. Nada será adicionado, editado ou guardado durante este tutorial.</div></div>';
 }
-function renderCommandCenter(){
- const layer=$("#command-layer");if(!layer)return;
- $("#command-center").setAttribute("aria-hidden","false");
- $("#command-heading").textContent="Explore MONETA";
- $("#command-subheading").textContent="Move between the ten spaces and their fifteen work areas.";
- $("#command-content").innerHTML=renderModulesView();
-}
-function lockCommandBackground(){
- if(backgroundLocked)return;
- backgroundLocked=true;
- menuScrollPosition=window.scrollY||document.documentElement.scrollTop||0;
- previousBodyStyle=document.body.getAttribute("style");
- const shell=$(".app-shell");
- if(shell){shell.inert=true;shell.setAttribute("aria-hidden","true");}
- document.documentElement.classList.add("command-scroll-locked");
- document.body.style.position="fixed";
- document.body.style.top="-"+menuScrollPosition+"px";
- document.body.style.left="0";
- document.body.style.right="0";
- document.body.style.width="100%";
- document.body.style.overflow="hidden";
-}
-function unlockCommandBackground(){
- if(!backgroundLocked)return;
- const restoreY=menuScrollPosition;
- const shell=$(".app-shell");
- if(shell){shell.inert=false;shell.removeAttribute("aria-hidden");}
- document.documentElement.classList.remove("command-scroll-locked");
- if(previousBodyStyle===null)document.body.removeAttribute("style");
- else document.body.setAttribute("style",previousBodyStyle);
- backgroundLocked=false;
- previousBodyStyle=null;
- window.scrollTo(0,restoreY);
-}
 function openTutorialModule(){
  commandTutorial=null;
  settingsOpen=false;
+ statementOpen=false;
+ bottomView="learn";
  learningOpen=true;
  tutorialFilter="tracks";
- closeCommandCenter(false);
  render();
  $("#main-content").focus({preventScroll:true});
 }
-function openCommandCenter(){
- if(document.body.classList.contains("command-menu-open"))return;
- commandTutorial=null;
- lockCommandBackground();
- document.body.classList.add("command-menu-open");
- $("#command-layer").setAttribute("aria-hidden","false");
- $("#command-center").setAttribute("aria-hidden","false");
- $("#menu-toggle").setAttribute("aria-expanded","true");
- renderCommandCenter();
- $("#command-close").focus({preventScroll:true});
-}
-function closeCommandCenter(returnFocus=true){
- if(!document.body.classList.contains("command-menu-open"))return;
- document.body.classList.remove("command-menu-open");
- $("#command-layer").setAttribute("aria-hidden","true");
- $("#command-center").setAttribute("aria-hidden","true");
- $("#menu-toggle").setAttribute("aria-expanded","false");
- unlockCommandBackground();
- if(returnFocus)$("#menu-toggle").focus({preventScroll:true});
-}
 function launchTutorialModule(){
  if(!commandTutorial)return;
- const tutorial=commandTutorial;const moduleId=tutorial.moduleId;const collection=tutorial.panel?.collection;
- active=moduleId||"overview";learningOpen=false;settingsOpen=false;registerModuleVisit(active);closeCommandCenter(false);commandTutorial=null;render();
+ const tutorial=commandTutorial;
+ const moduleId=tutorial.moduleId;
+ const collection=tutorial.panel?.collection;
+ active=moduleId||"overview";
+ bottomView="start";
+ statementOpen=false;
+ learningOpen=false;
+ settingsOpen=false;
+ registerModuleVisit(active);
+ commandTutorial=null;
+ render();
  if(collection){
   requestAnimationFrame(()=>{
    const selector="workspace."+collection;
    const card=[...document.querySelectorAll("[data-workspace-collection]")].find(item=>item.getAttribute("data-workspace-collection")===selector);
    if(!card)return;
-   card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("tutorial-target");
-   const add=card.querySelector("[data-workspace-add]");
-   if(add){add.focus({preventScroll:true});}
+   const group=card.closest("[data-workspace-section-panel]");
+   if(group?.hidden){
+    const area=card.closest(".workspace-area");
+    area?.querySelector('[data-workspace-section="'+group.dataset.workspaceSectionPanel+'"]')?.click();
+   }
+   card.scrollIntoView({behavior:"smooth",block:"center"});
+   card.classList.add("tutorial-target");
+   card.querySelector("[data-workspace-add]")?.focus({preventScroll:true});
    window.setTimeout(()=>card.classList.remove("tutorial-target"),2600);
   });
  }
@@ -1031,51 +989,55 @@ function handleTutorialAction(action){
  if(action==="tutorial-next"&&commandTutorial){commandTutorial.index=Math.min(tutorialSteps(commandTutorial).length-1,commandTutorial.index+1);render();return;}
  if(action==="tutorial-launch")launchTutorialModule();
 }
-function handleCommandSearchInput(event){
- if(event.target.id!=="command-module-search")return;
- const term=String(event.target.value||"").trim().toLocaleLowerCase("en-CA");
- let visible=0;
- $("#command-content").querySelectorAll("[data-space-card]").forEach(card=>{
-  const matches=!term||card.dataset.searchable.includes(term);card.hidden=!matches;if(matches)visible++;
- });
- const empty=$("#command-module-empty");if(empty)empty.hidden=visible!==0;
-}
-function navigateToModule(moduleId,{fromDrawer=false}={}){
+function navigateToModule(moduleId){
  if(!moduleById(moduleId))return;
- active=moduleId;learningOpen=false;settingsOpen=false;commandTutorial=null;
+ active=moduleId;
+ bottomView="start";
+ statementOpen=false;
+ learningOpen=false;
+ settingsOpen=false;
+ commandTutorial=null;
  registerModuleVisit(active);
- if(fromDrawer)closeCommandCenter(false);
  render();
 }
 function handlePrimaryNavigationClick(event){
- if(event.target.closest("[data-open-settings]")){openSettingsPage();return;}
- if(event.target.closest("[data-open-learning]")){openTutorialModule();return;}
- if(event.target.closest("[data-open-navigation]")){openCommandCenter();return;}
  const moduleButton=event.target.closest("[data-module]");
  if(moduleButton)navigateToModule(moduleButton.dataset.module);
 }
-function handleCommandContentClick(event){
- if(event.target.closest("[data-command-open-learning]")){openTutorialModule();return;}
- const moduleButton=event.target.closest("[data-module]");
- if(moduleButton){navigateToModule(moduleButton.dataset.module,{fromDrawer:true});return;}
- const tutorialButton=event.target.closest("[data-tutorial-kind]");
- if(tutorialButton){startTutorial(tutorialButton.dataset.tutorialKind,tutorialButton.dataset.tutorialId);return;}
- const action=event.target.closest("[data-command-action]")?.dataset.commandAction;
- if(action)handleTutorialAction(action);
-}
-function openSettingsPage(){
- if(document.body.classList.contains("command-menu-open"))closeCommandCenter(false);
- learningOpen=false;commandTutorial=null;settingsOpen=true;
+function openStatementPage(){
+ learningOpen=false;
+ settingsOpen=false;
+ commandTutorial=null;
+ statementOpen=true;
+ bottomView="statement";
  render();
  $("#main-content").focus({preventScroll:true});
 }
+function handleBottomNavigationClick(event){
+ const button=event.target.closest("[data-bottom-view]");
+ if(!button)return;
+ const destination=button.dataset.bottomView;
+ if(destination==="start"){
+  bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;commandTutorial=null;
+  render();$("#main-content").focus({preventScroll:true});return;
+ }
+ if(destination==="statement"){openStatementPage();return;}
+ if(destination==="learn"){openTutorialModule();return;}
+ if(destination==="settings"){openSettingsPage();return;}
+}
+function openSettingsPage(){
+ learningOpen=false;statementOpen=false;commandTutorial=null;
+ bottomView="settings";settingsOpen=true;render();
+ $("#main-content").focus({preventScroll:true});
+}
 function closeSettingsPage(){
- settingsOpen=false;
- render();
+ settingsOpen=false;bottomView="start";render();
  $("#main-content").focus({preventScroll:true});
 }
 function handleLearningModuleClick(event){
  if(settingsOpen)return;
+ const bottomAction=event.target.closest("[data-bottom-view]");
+ if(bottomAction){handleBottomNavigationClick(event);return;}
  const sectionButton=event.target.closest("[data-workspace-section]");
  if(sectionButton){
   const area=sectionButton.closest(".workspace-area");
@@ -1097,9 +1059,9 @@ function handleLearningModuleClick(event){
  const balanceToggle=event.target.closest("[data-toggle-balance]");
  if(balanceToggle){balanceHidden=!balanceHidden;render();return;}
  const area=event.target.closest("[data-workspace-module]");
- if(area){const nextId=area.dataset.workspaceModule;if(moduleById(nextId)){active=nextId;learningOpen=false;registerModuleVisit(active);render();}return;}
+ if(area){const nextId=area.dataset.workspaceModule;if(moduleById(nextId)){active=nextId;bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;registerModuleVisit(active);render();}return;}
  const leave=event.target.closest("[data-learning-action]")?.dataset.learningAction;
- if(leave==="dashboard"){learningOpen=false;commandTutorial=null;render();$("#main-content").focus({preventScroll:true});return;}
+ if(leave==="dashboard"){learningOpen=false;statementOpen=false;bottomView="start";commandTutorial=null;render();$("#main-content").focus({preventScroll:true});return;}
  if(leave==="catalog"){commandTutorial=null;render();return;}
  const filter=event.target.closest("[data-tutorial-filter]");
  if(filter){tutorialFilter=filter.dataset.tutorialFilter;render();return;}
@@ -1537,20 +1499,82 @@ function renderGlobalSettings(){
  return '<section class="global-settings"><header><p class="eyebrow">PERFIL FINANCEIRO GLOBAL</p><h2>Configuração central</h2><p>Estas premissas alimentam previsões, limites, alertas e planeamento nos restantes módulos. Altere-as quando a sua situação mudar.</p></header><form id="global-profile-form" class="global-settings-grid"><label>Situação actual<select name="employmentStatus">'+options([["employed","Empregado"],["self-employed","Trabalhador por conta própria"],["unemployed","Desempregado"],["student","Estudante"],["retired","Aposentado"],["mixed","Mais de uma situação"],["unknown","Ainda não definida"]],"employmentStatus")+'</select></label><label>Tipo de trabalho principal<select name="employmentType">'+options(EMPLOYMENT_TYPES,"employmentType")+'</select></label><label>Periodicidade de rendimento<select name="incomeFrequency">'+options([["weekly","Semanal"],["biweekly","Quinzenal"],["monthly","Mensal"],["variable","Variável"],["irregular","Irregular"]],"incomeFrequency")+'</select></label><label>Net monthly reference income ('+currencySymbol+')<input name="referenceNetIncome" type="number" min="0" step="0.01" inputmode="decimal" value="'+(settings.referenceNetIncomeCents==null?"":(Number(settings.referenceNetIncomeCents)/100).toFixed(2))+'" placeholder="0,00"></label><label>Estabilidade do rendimento<select name="incomeStability">'+options([["stable","Estável"],["variable","Variável"],["seasonal","Sazonal"],["uncertain","Incerta"],["none","Sem rendimento actualmente"]],"incomeStability")+'</select></label><label>Pessoas sustentadas pelo orçamento<select name="householdSize">'+options(Array.from({length:10},(_,i)=>[String(i+1),String(i+1)+(i===0?" pessoa":" pessoas")]),"householdSize")+'</select></label><label>Disciplina financeira<select name="discipline">'+options(DISCIPLINE_MODES,"discipline")+'</select></label><label>Modo de situação financeira<select name="financialMode">'+options([["normal","Normal"],["tight","Orçamento apertado"],["recovery","Recuperação de dívidas"],["emergency","Emergência / contenção"],["transition","Transição de trabalho ou renda"]],"financialMode")+'</select></label><label>Horizonte das previsões<select name="forecastMonths">'+options([["3","3 meses"],["6","6 meses"],["12","12 meses"],["18","18 meses"],["24","24 meses"]],"forecastMonths")+'</select></label><label>Meta inicial de reserva<select name="emergencyMonths">'+options([["1","1 mês"],["2","2 meses"],["3","3 meses"],["6","6 meses"],["9","9 meses"],["12","12 meses"]],"emergencyMonths")+'</select></label><div class="global-settings-actions"><p>Não precisa preencher tudo imediatamente. Valores desconhecidos devem permanecer indefinidos, não estimados pelo sistema.</p><button class="primary-button" type="submit">Guardar configuração global</button></div></form></section>';
 }
 
+function renderStatementPage(){
+ const ledger=selectFinancialProfileLedger(state).transactions??[];
+ const periodRows=ledger.filter(item=>String(item.date||"").startsWith(month));
+ const confirmed=periodRows.filter(item=>item.status==="confirmed"&&item.type!=="transfer");
+ const total=items=>items.reduce((sum,item)=>sum+(Number.isSafeInteger(item.amountCents)?item.amountCents:0),0);
+ const income=total(confirmed.filter(item=>item.type==="income"));
+ const expense=total(confirmed.filter(item=>item.type==="expense"));
+ const filtered=periodRows.filter(item=>{
+  if(statementFilter==="income")return item.type==="income";
+  if(statementFilter==="expense")return item.type==="expense";
+  if(statementFilter==="transfer")return item.type==="transfer";
+  if(statementFilter==="pending")return item.status==="pending";
+  return true;
+ }).sort((left,right)=>String(right.date||"").localeCompare(String(left.date||""))||String(right.createdAt||"").localeCompare(String(left.createdAt||"")));
+ const accountById=new Map((state.accounts??[]).map(account=>[account.id,account.name]));
+ const rows=filtered.map(item=>{
+  const category=TRANSACTION_CATEGORIES.find(([key])=>key===item.categoryId)?.[1];
+  const label=item.description||category||(item.type==="transfer"?"Transferência entre contas":"Movimentação financeira");
+  const date=isISODate(item.date)?new Date(item.date+"T12:00:00").toLocaleDateString(getInterfaceLanguage(),{day:"2-digit",month:"short",year:"numeric"}):"Data não informada";
+  const type=item.type==="income"?"Receita":item.type==="expense"?"Despesa":"Transferência";
+  const stateLabel=item.status==="confirmed"?"Confirmada":item.status==="pending"?"Pendente":item.status==="reversed"?"Revertida":String(item.status||"Sem estado");
+  const sign=item.type==="income"?"+":item.type==="expense"?"−":"";
+  const account=accountById.get(item.accountId)||"Conta não identificada";
+  const tone=item.type==="income"?"is-income":item.type==="expense"?"is-expense":"is-transfer";
+  return '<article class="bank-statement-row">'+
+   '<span class="bank-statement-kind '+tone+'" aria-hidden="true">'+(item.type==="income"?"↙":item.type==="expense"?"↗":"⇄")+'</span>'+
+   '<span class="bank-statement-main"><strong>'+esc(label)+'</strong><small>'+esc(type)+' · '+esc(account)+' · '+esc(date)+'</small></span>'+
+   '<span class="bank-statement-value"><strong class="'+tone+'">'+sign+money(item.amountCents??0)+'</strong><small>'+esc(stateLabel)+'</small></span></article>';
+ }).join("");
+ const filters=[["all","Todas"],["income","Receitas"],["expense","Despesas"],["transfer","Transferências"],["pending","Pendentes"]];
+ return '<section class="bank-statement-page" data-statement-page>'+
+  '<header class="bank-statement-heading"><div><p class="bank-eyebrow">LIVRO FINANCEIRO</p><h2>Extrato</h2><p>Movimentações do período selecionado, separadas por estado e natureza.</p></div><button type="button" class="bank-statement-add" data-add="cashflow"><span aria-hidden="true">＋</span> Nova transação</button></header>'+
+  '<div class="bank-statement-summary"><div><span>Receitas confirmadas</span><strong class="is-income">'+money(income)+'</strong></div><div><span>Despesas confirmadas</span><strong class="is-expense">'+money(expense)+'</strong></div><div><span>Registos no período</span><strong>'+periodRows.length+'</strong></div></div>'+
+  '<div class="bank-statement-toolbar"><span class="bank-eyebrow">MOVIMENTAÇÕES</span><nav aria-label="Filtrar extrato">'+filters.map(([key,label])=>'<button type="button" data-statement-filter="'+key+'" class="'+(statementFilter===key?"is-active":"")+'" aria-pressed="'+(statementFilter===key?"true":"false")+'">'+label+'</button>').join("")+'</nav></div>'+
+  '<div class="bank-statement-list">'+(rows||'<div class="bank-statement-empty"><strong>Nenhuma movimentação neste filtro.</strong><span>Registos e previsões do período aparecerão aqui, sem alterar os saldos até serem confirmados.</span></div>')+'</div>'+
+ '</section>';
+}
+
+function wireViewActions(){
+ view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add));
+ view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
+ view.querySelector("[data-add-asset]")?.addEventListener("click",()=>openForm("asset"));
+ view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
+}
+function updatePeriodLabel(){
+ $("#month-filter").value=month;
+ const monthLabel=$("#month-filter-label");
+ if(monthLabel)monthLabel.textContent=new Date(month+"-01T12:00:00").toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"});
+}
+function wireStatementActions(){
+ view.querySelectorAll("[data-statement-filter]").forEach(button=>button.addEventListener("click",()=>{
+  statementFilter=button.dataset.statementFilter||"all";
+  render();
+ }));
+}
+
 function render(){
  document.body.classList.toggle("learning-mode",learningOpen);
  document.body.classList.toggle("settings-mode",settingsOpen);
+ const showBankNavigation=bottomView==="start"&&!learningOpen&&!settingsOpen&&!statementOpen;
+ const financeTabs=$("#moneta-finance-tabs");
+ const financeSubnav=$("#moneta-finance-subnav");
+ if(financeTabs)financeTabs.hidden=!showBankNavigation;
  const activeBankingSection=getBankingSection(active);
  const activeFinanceSection=activeBankingSection?.id??"account";
- const financeSubnav=$("#moneta-finance-subnav");
- if(financeSubnav)financeSubnav.innerHTML=renderBankingSectionNavigation(active,esc);
- $("#moneta-finance-tabs")?.querySelectorAll("[data-finance-tab]").forEach(button=>{
+ if(financeSubnav){
+  financeSubnav.hidden=!showBankNavigation;
+  financeSubnav.innerHTML=showBankNavigation?renderBankingSectionNavigation(active,esc):"";
+ }
+ financeTabs?.querySelectorAll("[data-finance-tab]").forEach(button=>{
   const selected=button.dataset.financeSection===activeFinanceSection;
   button.classList.toggle("is-active",selected);
   if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
- $("#mobile-bottom-navigation")?.querySelectorAll("[data-module]").forEach(button=>{
-  const selected=getBankingSection(button.dataset.module)?.id===activeFinanceSection;
+ $("#mobile-bottom-navigation")?.querySelectorAll("[data-bottom-view]").forEach(button=>{
+  const selected=button.dataset.bottomView===bottomView;
   button.classList.toggle("is-active",selected);
   if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
@@ -1559,64 +1583,53 @@ function render(){
  const pageSubtitle=$("#page-subtitle");
 
  if(learningOpen){
-  pageKicker.textContent="LEARNING CENTRE";
-  pageTitle.textContent=commandTutorial?"Guided tutorial":"Learning centre";
-  pageSubtitle.textContent=commandTutorial
-   ?"Follow a practical walkthrough, one step at a time."
-   :"Guides, tutorials and explanations for every operational work area.";
+  pageKicker.textContent="CENTRO DE APRENDIZAGEM";
+  pageTitle.textContent=commandTutorial?"Tutorial guiado":"Aprender";
+  pageSubtitle.textContent=commandTutorial?"Siga um percurso prático, uma etapa de cada vez.":"Guias, tutoriais e explicações para as áreas operacionais do MONETA.";
   view.innerHTML=renderTutorialModulePage();
   return;
  }
-
  if(settingsOpen){
-  pageKicker.textContent="WORKSPACE CONTROL";
-  pageTitle.textContent="Settings";
-  pageSubtitle.textContent="Preferences and controls for your MONETA workspace.";
+  pageKicker.textContent="CONTROLES DO ESPAÇO";
+  pageTitle.textContent="Configurações";
+  pageSubtitle.textContent="Preferências de apresentação, idioma, moeda e perfil financeiro.";
   displayPreferences=readDisplayPreferences();
   view.innerHTML=renderSettingsPage({
-   section:settingsSection,
-   preferences:displayPreferences,
-   environmentSettings:renderEnvironmentSettings(),
-   financialProfile:renderGlobalSettings()
+   section:settingsSection,preferences:displayPreferences,
+   environmentSettings:renderEnvironmentSettings(),financialProfile:renderGlobalSettings()
   });
-  wireSettingsPageActions();
-  wireSettingsForms();
-  wireBackupActions();
+  wireSettingsPageActions();wireSettingsForms();wireBackupActions();
+  return;
+ }
+ if(statementOpen){
+  pageKicker.textContent="LIVRO FINANCEIRO";
+  pageTitle.textContent="Extrato";
+  pageSubtitle.textContent="Consulte receitas, despesas, transferências e registos pendentes.";
+  view.innerHTML=renderStatementPage();
+  wireStatementActions();wireViewActions();updatePeriodLabel();
   return;
  }
 
- pageKicker.textContent=recoveryBlocked?"SYSTEM RECOVERY":(activeBankingSection?.label||"PERSONAL FINANCE");
- pageTitle.textContent=recoveryBlocked?"Recovery":titles[active];
- pageSubtitle.textContent=recoveryBlocked
-  ?"The saved data could not be validated."
-  :(MODULE_DESCRIPTIONS[active]||"Your financial workspace.");
-
+ pageKicker.textContent=recoveryBlocked?"RECUPERAÇÃO DO SISTEMA":(activeBankingSection?.label||"FINANÇAS PESSOAIS");
+ pageTitle.textContent=recoveryBlocked?"Recuperação":titles[active];
+ pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro.");
  if(recoveryBlocked){
-  view.innerHTML=panel("Recovery required",'<p>'+esc(loaded.warning)+'</p><p>Import a valid JSON backup to unlock saving. The original contents remain in storage.</p><label class="file-button">Select backup<input id="recovery-file" type="file" accept="application/json,.json"></label>');
+  view.innerHTML=panel("Recuperação necessária",'<p>'+esc(loaded.warning)+'</p><p>Importe uma cópia JSON válida para desbloquear gravações. O conteúdo original permanece no armazenamento.</p><label class="file-button">Seleccionar cópia<input id="recovery-file" type="file" accept="application/json,.json"></label>');
   $("#recovery-file").onchange=importFile;
   return;
  }
-
  view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month);
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
    let value=element.getAttribute(attribute);
-   if(activeCurrency==="CAD")value=value.replace(/R\$/g,"CA$");
-   value=getInterfaceLanguage()==="pt-BR"?value.replace(/0\.00/g,"0,00"):value.replace(/0,00/g,"0.00");
+   if(activeCurrency==="CAD")value=value.replace(/R\\$/g,"CA$");
+   value=getInterfaceLanguage()==="pt-BR"?value.replace(/0\\.00/g,"0,00"):value.replace(/0,00/g,"0.00");
    element.setAttribute(attribute,value);
   }
  }
- wireWorkspaceActions();
- view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add));
- view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
- view.querySelector("[data-add-asset]")?.addEventListener("click",()=>openForm("asset"));
- view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
- $("#month-filter").value=month;
- const monthLabel=$("#month-filter-label");
- if(monthLabel)monthLabel.textContent=new Date(month+"-01T12:00:00").toLocaleDateString(getInterfaceLanguage(),{month:"long",year:"numeric"});
+ wireWorkspaceActions();wireViewActions();updatePeriodLabel();
 }
-
 function handleEnvironmentSettingsSubmit(event){
  event.preventDefault();
  const values=Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -1672,29 +1685,21 @@ observeWritingFields();
 observeModalPageLock();
 displayPreferences=readDisplayPreferences();
 applyDisplayPreferences(document,displayPreferences);
-$("#menu-toggle").addEventListener("click",openCommandCenter);
 $("#settings-open").addEventListener("click",openSettingsPage);
+$("#learning-open")?.addEventListener("click",openTutorialModule);
+$("#learning-open")?.addEventListener("click",openTutorialModule);
+$("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;render();});
+$("#statement-open")?.addEventListener("click",openStatementPage);
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
 $("#moneta-finance-subnav").addEventListener("click",handlePrimaryNavigationClick);
-$("#mobile-bottom-navigation").addEventListener("click",handlePrimaryNavigationClick);
-$("#command-close").addEventListener("click",()=>closeCommandCenter(true));
-$("#nav-scrim").addEventListener("click",()=>closeCommandCenter(true));
-$("#command-content").addEventListener("click",handleCommandContentClick);
-$("#command-content").addEventListener("input",handleCommandSearchInput);
+$("#mobile-bottom-navigation").addEventListener("click",handleBottomNavigationClick);
 view.addEventListener("click",handleLearningModuleClick);
 view.addEventListener("input",handleLearningModuleInput);
 document.addEventListener("keydown",event=>{
- if(!document.body.classList.contains("command-menu-open"))return;
- if(event.key==="Escape"){event.preventDefault();closeCommandCenter(true);return;}
- if(event.key==="Tab"){
-  const focusable=[...$("#command-center").querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(item=>item.offsetParent!==null);
-  if(!focusable.length)return;
-  const first=focusable[0],last=focusable[focusable.length-1];
-  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
- }
+ if(event.key==="Escape"&&statementOpen){event.preventDefault();bottomView="start";statementOpen=false;render();$("#main-content").focus({preventScroll:true});}
 });
-$("#month-filter").value=month;$("#month-filter").addEventListener("change",e=>{month=e.target.value||month;render();});
+$("#month-filter").value=month;
+$("#month-filter").addEventListener("change",event=>{month=event.target.value||month;render();});
 $("#today").textContent=new Intl.DateTimeFormat("en-CA",{dateStyle:"medium"}).format(new Date());
 if(loaded.status==="legacy-imported"||loaded.status==="migrated")$("#storage-status").textContent="Dados migrados";
 render();

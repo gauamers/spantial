@@ -48,11 +48,15 @@ Os ficheiros em `src/domain/*.js` são fachadas temporárias que reexportam os m
 
 ## Experiência da aplicação
 
-A navegação principal segue uma estrutura bancária em camadas. No desktop e no telemóvel, cinco separadores horizontais — Account, Activity, Planning, Cards e Business — agrupam exactamente os quinze destinos operacionais. A selecção de uma família apresenta apenas os respectivos serviços na subnavegação contextual. A gaveta Navigate mantém a pesquisa e o acesso directo a todos os quinze destinos; Settings e Learning centre continuam separados da navegação financeira. O tema claro é o padrão; o tema escuro continua opcional.
+A navegação principal segue uma estrutura bancária em camadas, sem menu lateral ou gaveta Navigate. A área Start agrupa cinco separadores superiores — Account, Activity, Planning, Cards e Business — que distribuem exactamente os quinze módulos operacionais. Quando a família seleccionada contém vários módulos, a subnavegação contextual apresenta apenas os serviços dessa família.
 
-Dentro de cada módulo, as categorias operacionais aparecem como separadores próprios. Apenas a categoria seleccionada é exibida; os restantes grupos ficam ocultos até serem escolhidos. Os cartões usam resumos compactos dos campos e acentos de cor distintos, sem prévias escuras repetitivas. Esta camada altera apenas a apresentação: os 200 formulários operacionais, as colecções, o livro canónico e as regras de confirmação continuam preservados.
+A navegação global é distinta da navegação bancária. No telemóvel, a barra inferior contém Start, Statement, Learn e Settings; no desktop, Statement, Learn e Settings ficam no cabeçalho, enquanto a identidade MONETA permite regressar ao Start. Estes quatro destinos globais não repetem os cinco separadores bancários.
 
-O dashboard inicial segue uma hierarquia de banco digital: saldo consolidado com ocultação de valores, acções rápidas, entradas/saídas confirmadas, património, dívida, contas registadas, actividade confirmada, pagamentos próximos, progresso de orçamento e cobertura da reserva. A análise visual detalhada e os registos operacionais continuam ligados ao mesmo estado financeiro.
+O Start é um dashboard bancário balance-first: saldo consolidado, quatro acções primárias independentes — nova transacção, adicionar conta, cartões/crédito e criar orçamento —, indicadores do mês e grupos compactos para contas, actividade recente, próximos pagamentos, progresso do orçamento e cobertura da reserva. A análise visual mais detalhada pertence ao módulo Intelligence, não ao dashboard inicial.
+
+Statement é uma vista própria do livro financeiro, com filtros por receitas, despesas, transferências e pendentes. Os totais confirmados excluem transferências e registos pendentes; a vista não altera o livro nem os saldos.
+
+Dentro de cada módulo, as categorias operacionais aparecem como separadores próprios. Apenas a categoria seleccionada é exibida; os restantes grupos ficam ocultos até serem escolhidos. Os 200 formulários são apresentados como listas de ferramentas com divisórias, resumos compactos dos campos e acentos cromáticos discretos, em vez de uma grelha de cartões repetidos. Esta camada altera apenas a apresentação: as colecções, o livro canónico e as regras de confirmação continuam preservados.
 
 As preferências de tema, tamanho de texto, densidade e movimento são guardadas em `src/app/settings/display-preferences.js` e só são alteradas na página dedicada de Settings. Idioma/moeda, pressupostos financeiros, exportação e restauro também são agrupados nessa página. As preferências visuais não alteram o estado financeiro.
 

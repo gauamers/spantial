@@ -15,7 +15,7 @@ async function fillField(locator, value) {
 }
 
 import { test, expect } from "@playwright/test";
-import { focusWorkspaceCollection } from "./workspace-navigation.js";
+import { navigateToModule, focusWorkspaceCollection } from "./workspace-navigation.js";
 
 async function fillCustomDate(page, scope, selector, isoDate) {
   const hidden=scope.locator(selector);
@@ -45,13 +45,13 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  await expect(page.locator("#menu-toggle")).toBeVisible();
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+  await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
 
   const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth&&document.body.scrollWidth<=window.innerWidth);
   expect(await overflow()).toBeTruthy();
 
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="commitments"]').click();
+  await navigateToModule(page, "commitments");
   await page.locator("[data-record-meter]").click();
   const meterDialog=page.locator("#meter-form");
   await expect(meterDialog).toBeVisible();
@@ -65,8 +65,8 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   await meterDialog.locator("button.primary-button").click();
   await expect(page.locator("#view")).toContainText("Leituras e reconciliação de consumo");
 
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="shopping"]').click();
+  await navigateToModule(page, "shopping");
+  await focusWorkspaceCollection(page, "marketProducts");
   await focusWorkspaceCollection(page, "marketProducts");
   await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
   await fillField(page.locator('#workspace-form [name="name"]'), "Arroz mobile");

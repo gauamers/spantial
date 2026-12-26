@@ -35,15 +35,16 @@ test("workspace categories show one group at a time instead of dumping every are
   }
 });
 
-test("operational cards use compact field summaries and distinct light colour accents", () => {
+test("operational tools use compact summaries in grouped lists rather than repeated cards", () => {
   const state = createEmptyState();
   const html = renderWorkspace(state, "overview", "2026-12");
+  assert.match(html, /workspace-panel-list/);
   assert.match(html, /workspace-field-summary/);
   assert.match(html, /workspace-field-chip/);
   assert.match(html, /data-tone="mint"/);
   assert.doesNotMatch(html, /workspace-preview/);
   assert.doesNotMatch(html, /What you can keep track of here/);
-  assert.doesNotMatch(html, /#222222|#1b1b1b/);
+  assert.doesNotMatch(html, /workspace-panel-grid|#222222|#1b1b1b/);
 });
 
 test("every operational form is backed by a persistent workspace array", () => {

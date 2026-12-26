@@ -12,17 +12,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css?v=moneta-bank-navigation-20261225">
+  <link rel="stylesheet" href="./src/styles.css?v=moneta-start-dashboard-20261226-r3">
 </head>
 <body>
   <div class="app-shell moneta-app-frame" id="workspace-frame">
     <header class="moneta-topbar">
       <div class="moneta-brand-cluster">
-        <button class="moneta-navigation-trigger" id="menu-toggle" type="button" aria-label="Open MONETA navigation" aria-controls="command-center" aria-expanded="false">
-          <span class="moneta-trigger-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="moneta-trigger-label">Navigate</span>
-        </button>
-        <a class="moneta-brand" href="#overview" aria-label="MONETA home">
+        <a class="moneta-brand" href="#overview" aria-label="MONETA home" data-bottom-home>
           <span class="moneta-brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="moneta-brand-name">MONETA</span>
           <span class="moneta-brand-divider" aria-hidden="true"></span>
@@ -34,6 +30,12 @@
           <i aria-hidden="true"></i><span id="storage-status">Saved on this device</span>
         </div>
         <time class="moneta-today" id="today"></time>
+        <button class="moneta-settings-trigger moneta-statement-trigger" id="statement-open" type="button" aria-label="Open statement" title="Statement">
+          <span aria-hidden="true">≋</span><b>Statement</b>
+        </button>
+        <button class="moneta-settings-trigger moneta-learning-trigger" id="learning-open" type="button" aria-label="Open learning centre" title="Learning centre">
+          <span aria-hidden="true">◇</span><b>Learn</b>
+        </button>
         <button class="moneta-settings-trigger" id="settings-open" type="button" aria-label="Open settings" title="Settings">
           <span aria-hidden="true">⚙</span><b>Settings</b>
         </button>
@@ -76,12 +78,11 @@
       </div>
     </div>
 
-    <nav class="moneta-mobile-bottom-navigation" id="mobile-bottom-navigation" aria-label="Navegação bancária rápida">
-      <button type="button" data-module="overview" class="is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>Início</small></button>
-      <button type="button" data-module="cashflow"><span aria-hidden="true">≋</span><small>Atividade</small></button>
-      <button type="button" data-module="budget"><span aria-hidden="true">▥</span><small>Planejamento</small></button>
-      <button type="button" data-module="credit-assets"><span aria-hidden="true">▤</span><small>Cartões</small></button>
-      <button type="button" data-module="shopping"><span aria-hidden="true">▱</span><small>Negócios</small></button>
+    <nav class="moneta-mobile-bottom-navigation" id="mobile-bottom-navigation" aria-label="Navegação principal">
+      <button type="button" data-bottom-view="start" class="is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>Início</small></button>
+      <button type="button" data-bottom-view="statement"><span aria-hidden="true">≋</span><small>Extrato</small></button>
+      <button type="button" data-bottom-view="learn"><span aria-hidden="true">◇</span><small>Aprender</small></button>
+      <button type="button" data-bottom-view="settings"><span aria-hidden="true">⚙</span><small>Configurações</small></button>
     </nav>
   </div>
 
@@ -94,25 +95,14 @@
         <li data-boot-check="hub" data-label="HUB membership" data-status="checking"><span data-boot-indicator>·</span><span>HUB membership</span><small>Access authorisation</small></li>
         <li data-boot-check="application" data-label="Financial engine" data-status="pending"><span data-boot-indicator>·</span><span>Financial engine</span><small>Core services and canonical ledger</small></li>
         <li data-boot-check="workspace" data-label="Workspace" data-status="pending"><span data-boot-indicator>·</span><span>Workspace</span><small>Initial view and data connections</small></li>
-        <li data-boot-check="navigation" data-label="Navigation" data-status="pending"><span data-boot-indicator>·</span><span>Navigation</span><small>Ten spaces and fifteen work areas</small></li>
+        <li data-boot-check="navigation" data-label="Navigation" data-status="pending"><span data-boot-indicator>·</span><span>Navigation</span><small>Five banking areas and four global destinations</small></li>
         <li data-boot-check="design" data-label="Interface" data-status="pending"><span data-boot-indicator>·</span><span>Interface</span><small>SOUTHSTAR visual foundations</small></li>
       </ul>
       <p class="boot-privacy">PRIVATE BY DESIGN · STORED ON THIS DEVICE</p>
     </div></div>
   </div>
 
-  <div id="command-layer" class="moneta-drawer-layer" aria-hidden="true">
-    <button id="nav-scrim" class="moneta-drawer-backdrop" type="button" aria-label="Close MONETA navigation"></button>
-    <section id="command-center" class="moneta-navigation-drawer" role="dialog" aria-modal="true" aria-labelledby="command-heading" aria-hidden="true">
-      <header class="moneta-drawer-header">
-        <div><p class="moneta-overline">SOUTHSTAR · MONETA</p><h2 id="command-heading">Explore MONETA</h2><p id="command-subheading">Move between all financial spaces.</p></div>
-        <button class="moneta-drawer-close" id="command-close" type="button" aria-label="Close navigation">×</button>
-      </header>
-      <div id="command-content" class="moneta-drawer-content"></div>
-      <footer class="moneta-drawer-footer"><span><i aria-hidden="true"></i> Your data stays on this device</span><span>10 SPACES · 15 WORK AREAS</span></footer>
-    </section>
-  </div>
 
-  <script type="module" src="./src/bootstrap.js?v=moneta-bank-navigation-20261225"></script>
+  <script type="module" src="./src/bootstrap.js?v=moneta-start-dashboard-20261226-r3"></script>
 </body>
 </html>

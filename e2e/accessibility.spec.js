@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { focusWorkspaceCollection } from "./workspace-navigation.js";
+import { navigateToModule, focusWorkspaceCollection, openGlobalView } from "./workspace-navigation.js";
 
 const WCAG_TAGS = [
   "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"
@@ -34,19 +34,23 @@ async function auditSurface(page, testInfo, surface) {
 }
 
 test.describe("WCAG 2.2 AA automated accessibility scan", () => {
-  test("home and global navigation", async ({ page }, testInfo) => {
+  test("home and banking navigation", async ({ page }, testInfo) => {
     await page.goto("/");
     await expect(page.locator("#main-content")).toBeVisible();
+    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+    await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
+    await expect(page.locator("#menu-toggle,#command-layer,#primary-navigation")).toHaveCount(0);
     await auditSurface(page, testInfo, "home");
-    await page.locator("#menu-toggle").click();
-    await expect(page.locator("#command-center")).toBeVisible();
-    await auditSurface(page, testInfo, "command-menu");
+    await navigateToModule(page, "income-work");
+    await auditSurface(page, testInfo, "banking-navigation");
+    await openGlobalView(page, "learn");
+    await expect(page.locator("#view .tutorial-module-page")).toBeVisible();
+    await auditSurface(page, testInfo, "learning-centre");
   });
 
   test("operational form modal", async ({ page }, testInfo) => {
     await page.goto("/");
-    await page.locator("#menu-toggle").click();
-    await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+    await navigateToModule(page, "overview");
     await focusWorkspaceCollection(page, "monthClosures");
     await page.locator('[data-workspace-add="workspace.monthClosures"]').click();
     await expect(page.locator("#workspace-modal")).toBeVisible();

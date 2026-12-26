@@ -13,10 +13,13 @@ export async function runStartupChecks(boot) {
     {
       id: "navigation",
       verify() {
-        if (!document.getElementById("command-center") ||
-            !document.getElementById("menu-toggle") ||
-            !document.getElementById("command-content")) {
-          throw new Error("The primary navigation contract is incomplete.");
+        const bankingTabs = document.querySelectorAll("#moneta-finance-tabs [data-finance-tab]");
+        const globalViews = document.querySelectorAll("#mobile-bottom-navigation [data-bottom-view]");
+        if (bankingTabs.length !== 5 ||
+            globalViews.length !== 4 ||
+            !document.getElementById("moneta-finance-subnav") ||
+            !document.querySelector("[data-bottom-home]")) {
+          throw new Error("The Start banking navigation contract is incomplete.");
         }
       }
     },

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { MODULES } from "../src/app/module-registry.js";
 import { WORKSPACE_PANELS } from "../src/app/workspace-panels.js";
-import { focusWorkspaceCollection } from "./workspace-navigation.js";
+import { navigateToModule, focusWorkspaceCollection } from "./workspace-navigation.js";
 
 const VIEWPORTS = [
   { name: "mobile", width: 360, height: 780 },
@@ -21,10 +21,7 @@ test("all operational forms pass responsive geometry and interaction audits", as
     await page.locator("html").evaluate(element => element.setAttribute("data-text-size", "normal"));
 
     for (const module of MODULES) {
-      await page.locator("#menu-toggle").click();
-      const moduleCard = page.locator('#command-content .command-module-card[data-module="' + module.id + '"]');
-      await expect(moduleCard, "module " + module.id + " must be reachable at " + viewport.name).toHaveCount(1);
-      await moduleCard.click();
+      await navigateToModule(page, module.id);
 
       for (const panel of WORKSPACE_PANELS[module.id] ?? []) {
         const areaId = module.id + "::" + panel.collection;

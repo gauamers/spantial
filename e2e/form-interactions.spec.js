@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { focusWorkspaceCollection } from "./workspace-navigation.js";
+import { navigateToModule, focusWorkspaceCollection } from "./workspace-navigation.js";
 
 test("workspace forms keep text entry guarded while date and choice controls remain directly usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="calendar"]').click();
+  await navigateToModule(page, "calendar");
   await focusWorkspaceCollection(page, "schoolCalendarItems");
   await page.locator('[data-workspace-add="workspace.schoolCalendarItems"]').click();
 
@@ -40,8 +39,7 @@ test("workspace forms keep text entry guarded while date and choice controls rem
   await page.locator("#workspace-close").click();
   await page.locator("#workspace-discard-changes").click();
 
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  await navigateToModule(page, "overview");
   await focusWorkspaceCollection(page, "lifeAdminChecklist");
   await page.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
 
@@ -69,10 +67,7 @@ test("every workspace form across all 15 modules exposes working choices and cal
   ];
 
   for (const moduleId of modules) {
-    await page.locator("#menu-toggle").click();
-    const moduleCard = page.locator('#command-content .command-module-card[data-module="' + moduleId + '"]');
-    await expect(moduleCard).toBeVisible();
-    await moduleCard.click();
+    await navigateToModule(page, moduleId);
 
     const area = page.locator('#view [data-operational-module="' + moduleId + '"]');
     const categoryPanels = area.locator("[data-workspace-section-panel]");
@@ -152,8 +147,7 @@ test("the first tap expires after three seconds and restores the original button
   await page.clock.install();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="calendar"]').click();
+  await navigateToModule(page, "calendar");
   await focusWorkspaceCollection(page, "schoolCalendarItems");
   await page.locator('[data-workspace-add="workspace.schoolCalendarItems"]').click();
 
@@ -177,8 +171,7 @@ test("an unlocked field relocks after twenty seconds without writing", async ({ 
   await page.clock.install();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await navigateToModule(page, "income-work");
   await focusWorkspaceCollection(page, "jobOffers");
   await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
 
@@ -202,8 +195,7 @@ test("typing refreshes the inactivity timer instead of interrupting active writi
   await page.clock.install();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await navigateToModule(page, "income-work");
   await focusWorkspaceCollection(page, "jobOffers");
   await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
 
@@ -224,8 +216,7 @@ test("typing refreshes the inactivity timer instead of interrupting active writi
 test("rapid field switching never leaves stale fields permanently unlocked or armed", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.locator("#menu-toggle").click();
-  await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
+  await navigateToModule(page, "income-work");
   await focusWorkspaceCollection(page, "jobOffers");
   await page.locator('[data-workspace-add="workspace.jobOffers"]').click();
 
