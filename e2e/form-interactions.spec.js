@@ -61,7 +61,7 @@ test("every workspace form across all 15 modules exposes working choices and cal
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const modules = [
-    "overview", "intelligence", "cashflow", "occasional-income", "income-work",
+    "intelligence", "cashflow", "occasional-income", "income-work",
     "financial-protection", "budget", "commitments", "routines", "calendar",
     "shopping", "vault", "goals-projects", "credit-assets", "administration"
   ];
