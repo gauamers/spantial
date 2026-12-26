@@ -348,6 +348,7 @@ test("project expenses and asset revaluations are available as domain operations
 test("recurrence batch generation creates pending occurrences only once", async ({ page }) => {
  await page.goto("/");
  await navigateToModule(page, "routines");
+ await page.locator('#view [data-hub-tab="records"]').click();
  await expect(page.locator("[data-generate-due-recurrences]")).toBeVisible();
  await fillCustomDate(page, page, "#recurrence-through-date", "2026-12-16");
  await page.locator("[data-generate-due-recurrences]").click();
