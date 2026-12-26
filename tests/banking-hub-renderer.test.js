@@ -84,6 +84,16 @@ test("the card forecast groups only recorded future instalments by month", () =>
   assert.match(html, /R\$ 120\.00/);
 });
 
+test("Assets and property live inside Accounts instead of a standalone tool page", () => {
+  const context = makeContext();
+  context.state.assets = [{ id: "asset-1", name: "Laptop", kind: "equipment", acquiredAt: "2026-10-10", currentValueCents: 250000 }];
+  const html = renderBankingHub("vault", "assets", context);
+  assert.match(html, /Assets &amp; property|Assets & property/);
+  assert.match(html, /Laptop/);
+  assert.match(html, /data-revalue-asset="asset-1"/);
+  assert.match(html, /R\\$ 2500\\.00/);
+});
+
 test("the Activity centre keeps transfers separate from income and expenses", () => {
   const context = makeContext();
   context.state.transactions = [
