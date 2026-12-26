@@ -46,7 +46,7 @@ test("a client service supports multiple amounts and only becomes income when re
 test("expected income remains a forecast until a receipt is recorded", async ({ page }) => {
   await page.goto("/");
   await page.locator('.workspace-link[data-module="income-sources"]').click();
-  await page.getByRole("button", { name: /Add income-sources/ }).click();
+  await page.getByRole("button", { name: /Add income sources/ }).click();
   await page.getByLabel("Income source").fill("Expected freelance work");
   await page.getByLabel("Expected amount").fill("450,00");
   await page.getByLabel("Frequency").selectOption("monthly");
