@@ -258,7 +258,7 @@ function openForm(kind,preset={}){
  if(id==="overview"){
   const monthly=snapshot.monthly;
   const openCommitments=(state.commitments??[])
-   .filter(item=>!["paid","cancelled"].includes(item.status))
+   .filter(item=>!["paid","cancelled"].includes(item.status)&&isISODate(item.dueDate)&&item.dueDate>=asOf)
    .sort((a,b)=>String(a.dueDate||"9999-12-31").localeCompare(String(b.dueDate||"9999-12-31")));
   const recentTransactions=(profileLedger.transactions??[])
    .filter(item=>item.status==="confirmed")
@@ -268,10 +268,10 @@ function openForm(kind,preset={}){
   const accountIcons=type=>({bank:"▤",cash:"◈",savings:"▥",reserve:"⬡",other:"▣"})[type]||"▣";
   const accountRows=(state.accounts??[]).slice(0,3).map(account=>{
    const amount=bal[account.id]??0;
-   return '<button type="button" class="bank-account-row" data-overview-module="vault">'+
+   return '<article class="bank-account-row">'+
     '<span class="bank-account-symbol" aria-hidden="true">'+accountIcons(account.type)+'</span>'+
     '<span class="bank-account-copy"><strong>'+esc(account.name)+'</strong><small>'+accountKind(account.type)+'</small></span>'+
-    '<span class="bank-account-balance">'+money(amount)+'</span><span class="bank-row-arrow" aria-hidden="true">›</span></button>';
+    '<span class="bank-account-balance">'+money(amount)+'</span></article>';
   }).join("");
   const activityRows=recentTransactions.map(item=>{
    const category=TRANSACTION_CATEGORIES.find(([key])=>key===item.categoryId)?.[1];
@@ -355,30 +355,30 @@ function openForm(kind,preset={}){
   const activityEmpty=recentTransactions.length===0;
   const commitmentsEmpty=openCommitments.length===0;
   const cardSummary=activeCards.length
-   ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div><button type="button" data-overview-module="credit-assets">Open <span aria-hidden="true">↗</span></button></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
+   ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
    : "";
   return '<section class="bank-overview">'+
    '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">CONFIRMED BALANCE</p><span class="bank-account-context">'+state.accounts.length+' '+(state.accounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
-    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Based on confirmed account balances</span><button type="button" class="bank-balance-detail" data-overview-module="vault">View accounts <span aria-hidden="true">↗</span></button></div></section>'+
+    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Based on confirmed account balances</span></div></section>'+
    '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">QUICK ACCESS</p><h2 id="bank-quick-access-title">What would you like to do?</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
    recommendationMarkup+
-   '<section class="bank-month-overview" aria-label="Monthly financial summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">THIS MONTH</p><h2>Your financial snapshot</h2></div><button type="button" data-bottom-view="statement">View statement <span aria-hidden="true">↗</span></button></header>'+
+   '<section class="bank-month-overview" aria-label="Monthly financial summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">THIS MONTH</p><h2>Your financial snapshot</h2></div></header>'+
     '<div class="bank-money-summary"><div class="bank-money-stat"><span>Income</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmed this month</small></div>'+
      '<div class="bank-money-stat"><span>Expenses</span><strong class="is-expense">'+money(monthly.expense)+'</strong><small>Confirmed this month</small></div>'+
      '<div class="bank-money-stat"><span>Net worth</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><small>Recorded assets and liabilities</small></div></div></section>'+
    '<section class="bank-overview-columns">'+
     '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">View all <span aria-hidden="true">↗</span></button></header>'+
-     (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p><button type="button" data-add="vault">Add account</button></div>':accountRows)+
+     (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p></div>':accountRows)+
      (state.accounts.length>3?'<button type="button" class="bank-list-action" data-overview-module="vault">View all '+state.accounts.length+' accounts <span aria-hidden="true">↗</span></button>':"")+
     '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-bottom-view="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
      (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
     '</section></div>'+
     '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
-     (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p><button type="button" data-add="commitments">Add a bill</button></div>':commitmentRows)+
+     (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p></div>':commitmentRows)+
     '</section>'+
-    (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div><button type="button" data-overview-module="budget">Manage <span aria-hidden="true">↗</span></button></header>'+budgetRows+'</section>':"")+
+    (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
     cardSummary+
     '</div></section></section>';
  }
