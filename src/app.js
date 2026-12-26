@@ -275,6 +275,7 @@ function moduleContent(id){
  const bal=snapshot?.balances??calculateBalances(profileLedger.accounts,profileLedger.transactions,asOf);
  const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
+  const displayHomeMoney=cents=>balanceHidden?"••••••":displayHomeMoney(cents??0);
   const monthly=snapshot.monthly;
   const visibleAccounts=(profileLedger.accounts??[]).filter(account=>!account.archivedAt);
   const openCommitments=(state.commitments??[])
@@ -291,7 +292,7 @@ function moduleContent(id){
    return '<article class="bank-account-row">'+
     '<span class="bank-account-symbol" aria-hidden="true">'+accountIcons(account.type)+'</span>'+
     '<span class="bank-account-copy"><strong>'+esc(account.name)+'</strong><small>'+accountKind(account.type)+'</small></span>'+
-    '<span class="bank-account-balance">'+money(amount)+'</span></article>';
+    '<span class="bank-account-balance">'+displayHomeMoney(amount)+'</span></article>';
   }).join("");
   const activityRows=recentTransactions.map(item=>{
    const category=TRANSACTION_CATEGORIES.find(([key])=>key===item.categoryId)?.[1];
@@ -302,21 +303,21 @@ function moduleContent(id){
    const kind=item.type==="income"?"Money in":item.type==="expense"?"Money out":"Transfer";
    return '<article class="bank-activity-row"><span class="bank-activity-symbol '+tone+'" aria-hidden="true">'+(item.type==="income"?"↙":item.type==="expense"?"↗":"⇄")+'</span>'+
     '<span class="bank-activity-copy"><strong>'+esc(label)+'</strong><small>'+esc(kind)+' · '+esc(date)+'</small></span>'+
-    '<strong class="bank-activity-amount '+tone+'">'+prefix+money(item.amountCents??0)+'</strong></article>';
+    '<strong class="bank-activity-amount '+tone+'">'+prefix+displayHomeMoney(item.amountCents??0)+'</strong></article>';
   }).join("");
   const commitmentRows=openCommitments.slice(0,3).map(item=>{
    const due=item.dueDate?new Date(item.dueDate+"T12:00:00"):null;
    const date=due&&!Number.isNaN(due.getTime())?due.toLocaleDateString(getInterfaceLanguage(),{day:"2-digit",month:"short"}):"Date not set";
    return '<article class="bank-schedule-row"><span class="bank-schedule-date"><strong>'+esc(date)+'</strong></span>'+
     '<span class="bank-schedule-copy"><strong>'+esc(item.name)+'</strong><small>Upcoming payment</small></span>'+
-    '<strong class="bank-schedule-amount">'+money(item.amountCents??0)+'</strong></article>';
+    '<strong class="bank-schedule-amount">'+displayHomeMoney(item.amountCents??0)+'</strong></article>';
   }).join("");
   const activeCards=(state.creditCards??[]).filter(card=>card.active!==false);
   const availableCredit=activeCards.reduce((sum,card)=>sum+cardAvailableLimit(card,state.transactions),0);
   const budgetRows=[...(intelligence.budgets??[]),...(intelligence.envelopes??[])].slice(0,3).map(item=>{
    const limit=item.limitCents??item.allocatedCents??0;
    const used=Math.max(0,Math.min(100,Number(item.utilisationPercent??(limit>0?((item.spentCents??0)/limit)*100:0))));
-   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents??0)+' of '+money(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
+   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+displayHomeMoney(item.spentCents??0)+' of '+displayHomeMoney(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
     '<i aria-hidden="true"><b style="width:'+used+'%"></b></i></article>';
   }).join("");
   const hasBudget=(state.budgets??[]).length>0||(state.financialWorkspace?.envelopes??[]).length>0;
@@ -325,10 +326,10 @@ function moduleContent(id){
   const goalRows=activeGoals.slice(0,2).map(goal=>{
    const progress=goalProgress(goal,profileLedger.transactions??[]);
    const percent=Math.round(progress.ratio*100);
-   return '<article class="bank-goal-row"><div><span><strong>'+esc(goal.name)+'</strong><small>'+money(progress.contributedCents)+' of '+money(goal.targetCents)+'</small></span><b>'+percent+'%</b></div><i aria-hidden="true"><b style="width:'+percent+'%"></b></i></article>';
+   return '<article class="bank-goal-row"><div><span><strong>'+esc(goal.name)+'</strong><small>'+displayHomeMoney(progress.contributedCents)+' of '+displayHomeMoney(goal.targetCents)+'</small></span><b>'+percent+'%</b></div><i aria-hidden="true"><b style="width:'+percent+'%"></b></i></article>';
   }).join("");
   const reserveRows=reserveAccounts.slice(0,2).map(account=>
-   '<article class="bank-reserve-row"><span><strong>'+esc(account.name)+'</strong><small>'+(account.type==="savings"?"Conta poupança":"Conta de reserva")+'</small></span><b>'+money(bal[account.id]??0)+'</b></article>'
+   '<article class="bank-reserve-row"><span><strong>'+esc(account.name)+'</strong><small>'+(account.type==="savings"?"Conta poupança":"Conta de reserva")+'</small></span><b>'+displayHomeMoney(bal[account.id]??0)+'</b></article>'
   ).join("");
   const goalsAndReserves=activeGoals.length||reserveAccounts.length
    ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">DINHEIRO DE LONGO PRAZO</p><h2>Metas e reservas</h2></div><button type="button" data-overview-module="goals-projects">Ver planejamento <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
@@ -395,7 +396,7 @@ function moduleContent(id){
   const activityEmpty=recentTransactions.length===0;
   const commitmentsEmpty=openCommitments.length===0;
   const cardSummary=activeCards.length
-   ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
+   ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+displayHomeMoney(availableCredit)+'</b><small>available credit</small></div></section>'
    : "";
   const hour=new Date().getHours();
   const greeting=hour<12?"Bom dia":hour<18?"Boa tarde":"Boa noite";
@@ -403,7 +404,7 @@ function moduleContent(id){
    '<section class="bank-home-welcome"><div><p class="bank-eyebrow">BANCO PESSOAL</p><h1>'+greeting+'</h1><p>Seu dinheiro, organizado ao seu redor.</p></div><span aria-hidden="true">MONETA</span></section>'+
    '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL CONFIRMADO</p><span class="bank-account-context">'+visibleAccounts.length+' '+(getInterfaceLanguage()==="pt-BR"?(visibleAccounts.length===1?"conta":"contas"):(visibleAccounts.length===1?"account":"accounts"))+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
-    '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
+    '<strong class="bank-total-balance">'+displayHomeMoney(total)+'</strong>'+
     '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos confirmados das suas contas activas</span><button type="button" data-module="vault">Ver contas <span aria-hidden="true">↗</span></button></div></section>'+
    '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">QUICK ACCESS</p><h2 id="bank-quick-access-title">What would you like to do?</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
 
