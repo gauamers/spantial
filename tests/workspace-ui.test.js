@@ -41,6 +41,7 @@ test("workspace categories show one group at a time instead of dumping every are
 
 test("operational tools use compact summaries in grouped lists rather than repeated cards", () => {
   const state = createEmptyState();
+  state.financialWorkspace.scenarios=[{id:"scenario-test",name:"Baseline",incomePercent:0,expensePercent:0,horizonMonths:6}];
   const html = renderWorkspace(state, "intelligence", "2026-12");
   assert.match(html, /workspace-panel-list/);
   assert.match(html, /workspace-record-details-disclosure/);
