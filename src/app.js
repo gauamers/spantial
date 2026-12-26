@@ -421,7 +421,7 @@ function moduleContent(id){
     '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
      (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p></div>':commitmentRows)+
     '</section>'+cardSummary+'</div>'+
-    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-bottom-view="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
+    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-hub-destination="cashflow" data-hub-tab-target="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
      (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
     '</section>'+
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
@@ -1089,10 +1089,10 @@ function handleTutorialAction(action){
  if(action==="tutorial-next"&&commandTutorial){commandTutorial.index=Math.min(tutorialSteps(commandTutorial).length-1,commandTutorial.index+1);render();return;}
  if(action==="tutorial-launch")launchTutorialModule();
 }
-function navigateToModule(moduleId){
+function navigateToHubTab(moduleId,tab){
  if(!moduleById(moduleId))return;
  active=moduleId;
- hubTab=getHubDefaultTab(moduleId);
+ hubTab=tab||getHubDefaultTab(moduleId);
  bottomView="start";
  statementOpen=false;
  learningOpen=false;
@@ -1101,6 +1101,9 @@ function navigateToModule(moduleId){
  commandTutorial=null;
  registerModuleVisit(active);
  render();
+}
+function navigateToModule(moduleId){
+ navigateToHubTab(moduleId,getHubDefaultTab(moduleId));
 }
 function openMorePage(){
  learningOpen=false;settingsOpen=false;statementOpen=false;commandTutorial=null;
@@ -1172,6 +1175,8 @@ function handleLearningModuleClick(event){
   }
   return;
  }
+ const hubDestination=event.target.closest("[data-hub-destination]");
+ if(hubDestination){navigateToHubTab(hubDestination.dataset.hubDestination,hubDestination.dataset.hubTabTarget);return;}
  const moduleButton=event.target.closest("[data-module]");
  if(moduleButton){navigateToModule(moduleButton.dataset.module);return;}
  const overviewModule=event.target.closest("[data-overview-module]");
