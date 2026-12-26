@@ -12,8 +12,8 @@ const escapeHtml = value => String(value).replace(/[&<>"]/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
 }[character]));
 
-test("the six primary banking destinations contain every one of the fifteen work areas exactly once", () => {
-  assert.equal(BANKING_SECTIONS.length, 6);
+test("the three primary banking destinations contain every one of the fifteen work areas exactly once", () => {
+  assert.equal(BANKING_SECTIONS.length, 3);
   assert.equal(MODULES.length, 15);
   assert.equal(assertBankingSections(), true);
   const ids = BANKING_SECTIONS.flatMap(section => section.moduleIds);
@@ -44,12 +44,12 @@ test("the selected upper tab exposes only its own secondary services", () => {
 
 test("Home and More map to their intended personal banking areas", () => {
   assert.equal(getBankingSection("overview")?.id, "home");
-  assert.equal(getBankingSection("vault")?.id, "accounts");
+  assert.equal(getBankingSection("vault")?.id, "home");
   assert.equal(getBankingSection("cashflow")?.id, "activity");
-  assert.equal(getBankingSection("credit-assets")?.id, "cards");
+  assert.equal(getBankingSection("credit-assets")?.id, "home");
   assert.equal(getBankingSection("budget")?.id, "planning");
-  assert.equal(getBankingSection("shopping")?.id, "more");
-  assert.equal(getBankingSection("administration")?.id, "more");
+  assert.equal(getBankingSection("shopping")?.id, "planning");
+  assert.equal(getBankingSection("administration")?.id, "planning");
   assert.match(renderBankingSectionNavigation("shopping", escapeHtml), /data-module="administration"/);
 });
 test("a one-module bank section does not invent a redundant second row", () => {
