@@ -5,7 +5,7 @@ import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field
 import { renderModalShell } from "./app/forms/modal-shell.js";
 import { observeModalPageLock } from "./app/forms/modal-page-lock.js";
 import { formatMoney, toCents } from "./domain/core/money.js";
-import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfileLedger } from "./domain/core/ledger.js";
+import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfileLedger, isISODate } from "./domain/core/ledger.js";
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
