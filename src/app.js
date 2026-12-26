@@ -427,8 +427,7 @@ function moduleContent(id){
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
     '</div></section>'+goalsAndReserves+recommendationMarkup+'</section>';
  }
- if(id==="cashflow")return renderStatementPage();
- if(id==="budget"){
+  if(id==="budget"){
   const transactions=profileLedger.transactions??[];
   const budgets=(state.budgets??[]).filter(item=>!item.archivedAt);
   const commitments=(state.commitments??[]).filter(item=>!["paid","cancelled"].includes(item.status)).sort((a,b)=>String(a.dueDate||"9999-12-31").localeCompare(String(b.dueDate||"9999-12-31")));
