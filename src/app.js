@@ -421,6 +421,7 @@ function moduleContent(id){
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
     '</div></section>'+monthly+goalsAndReserves+recommendationMarkup+'</section>';
  }
+ if(id==="cashflow")return renderStatementPage();
  if(id==="budget"){
   const budgets=(state.budgets??[]).filter(item=>!item.archivedAt);
   const commitments=(state.commitments??[]).filter(item=>!["paid","cancelled"].includes(item.status)).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
@@ -1813,7 +1814,7 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"||active==="vault"||active==="credit-assets"||active==="budget"?"":renderWorkspace(state,active,month));
+ view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"||active==="vault"||active==="credit-assets"||active==="budget"||active==="cashflow"?"":renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
@@ -1823,7 +1824,7 @@ function render(){
    element.setAttribute(attribute,value);
   }
  }
- wireWorkspaceActions();wireViewActions();updatePeriodLabel();
+ wireWorkspaceActions();wireViewActions();if(active==="cashflow")wireStatementActions();updatePeriodLabel();
 }
 function handleEnvironmentSettingsSubmit(event){
  event.preventDefault();
