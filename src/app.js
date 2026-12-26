@@ -388,7 +388,7 @@ function moduleContent(id){
   const greeting=hour<12?"Bom dia":hour<18?"Boa tarde":"Boa noite";
   return '<section class="bank-overview">'+
    '<section class="bank-home-welcome"><div><p class="bank-eyebrow">BANCO PESSOAL</p><h1>'+greeting+'</h1><p>Seu dinheiro, organizado ao seu redor.</p></div><span aria-hidden="true">MONETA</span></section>'+
-   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL CONFIRMADO</p><span class="bank-account-context">'+visibleAccounts.length+' '+(visibleAccounts.length===1?"Conta":"Contas")+' · '+esc(asOf)+'</span></div>'+
+   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL CONFIRMADO</p><span class="bank-account-context">'+visibleAccounts.length+' '+(getInterfaceLanguage()==="pt-BR"?(visibleAccounts.length===1?"conta":"contas"):(visibleAccounts.length===1?"account":"accounts"))+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
     '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos confirmados das suas contas activas</span><button type="button" data-module="vault">Ver contas <span aria-hidden="true">↗</span></button></div></section>'+
