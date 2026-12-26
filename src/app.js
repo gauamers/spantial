@@ -1696,10 +1696,14 @@ function renderStatementPage(){
   const sign=item.type==="income"?"+":item.type==="expense"?"−":"";
   const account=accountById.get(item.accountId)||"Conta não identificada";
   const tone=item.type==="income"?"is-income":item.type==="expense"?"is-expense":"is-transfer";
+  const actions=item.status==="cancelled"||item.status==="reversed"?"":'<div class="bank-statement-actions">'+
+   (item.status!=="reversed"?'<button type="button" data-edit-transaction="'+esc(item.id)+'">Edit</button>':"")+
+   (item.status==="confirmed"?'<button type="button" class="is-danger" data-reverse-transaction="'+esc(item.id)+'">Reverse</button>':"")+
+   '</div>';
   return '<article class="bank-statement-row">'+
    '<span class="bank-statement-kind '+tone+'" aria-hidden="true">'+(item.type==="income"?"↙":item.type==="expense"?"↗":"⇄")+'</span>'+
    '<span class="bank-statement-main"><strong>'+esc(label)+'</strong><small>'+esc(type)+' · '+esc(account)+' · '+esc(date)+'</small></span>'+
-   '<span class="bank-statement-value"><strong class="'+tone+'">'+sign+money(item.amountCents??0)+'</strong><small>'+esc(stateLabel)+'</small></span></article>';
+   '<span class="bank-statement-value"><strong class="'+tone+'">'+sign+money(item.amountCents??0)+'</strong><small>'+esc(stateLabel)+'</small></span>'+actions+'</article>';
  }).join("");
  const filters=[["all","Todas"],["income","Receitas"],["expense","Despesas"],["transfer","Transferências"],["pending","Pendentes"]];
  return '<section class="bank-statement-page" data-statement-page>'+
@@ -1807,7 +1811,7 @@ function render(){
   pageTitle.textContent="Extrato";
   pageSubtitle.textContent="Consulte receitas, despesas, transferências e registos pendentes.";
   view.innerHTML=renderStatementPage();
-  wireStatementActions();wireViewActions();updatePeriodLabel();
+  wireStatementActions();wireWorkspaceActions();wireViewActions();updatePeriodLabel();
   return;
  }
 
