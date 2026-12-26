@@ -51,7 +51,9 @@ export async function navigateToModule(page, moduleId) {
       if (await link.count()) await link.click();
     }
   }
-  if (isBankingHubModule(moduleId)) {
+  if (moduleId === "budget") {
+    await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
+  } else if (isBankingHubModule(moduleId)) {
     await expect(page.locator("#view .moneta-financial-hub")).toBeVisible();
   } else {
     await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
