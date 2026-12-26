@@ -11,7 +11,7 @@ test("MONETA opens as a manual personal-finance workspace with twenty areas", as
   await expect(page.locator(".workspace-link")).toHaveCount(20);
   await expect(page.getByText("MANUAL WORKSPACE", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Income received/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Spending/ })).toBeVisible();
+  await expect(page.locator("button.quick-action.negative")).toBeVisible();
 });
 
 test("a client service supports multiple amounts and only becomes income when received", async ({ page }) => {
@@ -25,6 +25,7 @@ test("a client service supports multiple amounts and only becomes income when re
 
   await expect(page.getByText("Northstar Client").first()).toBeVisible();
   const serviceForm = page.locator("[data-service-form]");
+  await expect(serviceForm.locator('[name="partAmount"]')).toHaveValue("25,00");
   await serviceForm.locator('[name="partAmount"]').fill("12,50");
   await serviceForm.getByRole("button", { name: /Add amount/ }).click();
   const parts = serviceForm.locator('[name="partAmount"]');
@@ -47,7 +48,7 @@ test("expected income remains a forecast until a receipt is recorded", async ({ 
   await page.goto("/");
   await page.locator('.workspace-link[data-module="income-sources"]').click();
   await page.getByRole("button", { name: /Add income sources/ }).click();
-  await page.getByLabel("Income source").fill("Expected freelance work");
+  await page.getByLabel("Income source", { exact: true }).fill("Expected freelance work");
   await page.getByLabel("Expected amount").fill("450,00");
   await page.getByLabel("Frequency").selectOption("monthly");
   await page.getByLabel("Next expected date").fill("2027-01-15");

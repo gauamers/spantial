@@ -205,17 +205,17 @@ document.addEventListener("click",event=>{
   if(m?.collection)commit(s=>{s[m.collection]=s[m.collection].filter(x=>x.id!==id);},"Record deleted.");
   closeModal();return;
  }
- if(target.dataset.addAmount){
+ if(target.hasAttribute("data-add-amount")){
   const holder=document.querySelector(".amount-parts");
   holder?.insertAdjacentHTML("beforeend",'<input name="partAmount" inputmode="decimal" placeholder="0,00">');
   return;
  }
- if(target.dataset.addQuoteLine){
+ if(target.hasAttribute("data-add-quote-line")){
   const holder=document.querySelector(".quote-items");
   holder?.insertAdjacentHTML("beforeend",'<div class="quote-line"><input name="itemName" placeholder="Service item" value="Additional item"><input name="unitPrice" inputmode="decimal" placeholder="0,00"><input name="quantity" type="number" min=".01" step=".01" value="1"><b data-line-total>R$ 0,00</b><button type="button" data-remove-line>×</button></div>');
   quoteValues(document.querySelector("[data-quote-form]"));return;
  }
- if(target.dataset.removeLine){target.closest(".quote-line")?.remove();quoteValues(document.querySelector("[data-quote-form]"));return;}
+ if(target.hasAttribute("data-remove-line")){target.closest(".quote-line")?.remove();quoteValues(document.querySelector("[data-quote-form]"));return;}
  if(target.dataset.action==="export"){exportBackup();return;}
  if(target.dataset.action==="goal-contribute"||target.dataset.action==="reserve-contribute"||target.dataset.action==="purchase-contribute"){
   amountModal(target.dataset.action,target.dataset.id,"Add to your target");return;
