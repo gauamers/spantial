@@ -91,7 +91,7 @@ test("Assets and property live inside Accounts instead of a standalone tool page
   assert.match(html, /Assets &amp; property|Assets & property/);
   assert.match(html, /Laptop/);
   assert.match(html, /data-revalue-asset="asset-1"/);
-  assert.match(html, /R\\$ 2500\\.00/);
+  assert.match(html, /R\$ 2500\.00/);
 });
 
 test("the Activity centre keeps transfers separate from income and expenses", () => {
