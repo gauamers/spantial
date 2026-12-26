@@ -2,11 +2,11 @@
 
 ## Organização
 
-A navegação principal passa a ter 10 espaços de utilizador que organizam 15 áreas de trabalho operacionais. As áreas incorporadas continuam a existir e são acessíveis como destinos internos. A organização do código é por responsabilidade técnica e de domínio, não por esses 10 espaços.
+A navegação principal tem cinco áreas bancárias superiores — Account, Activity, Planning, Cards e Business — que organizam 15 módulos operacionais. Não existe menu lateral nem gaveta Navigate. As áreas incorporadas continuam acessíveis como destinos internos. A organização do código é por responsabilidade técnica e de domínio.
 
 - `src/app.js`: composição, navegação e ciclo de renderização.
 - `src/app/`: composição da aplicação, distribuição de conteúdo legado, interface e controladores.
-- `src/app/navigation/`: definição dos 10 espaços, navegação lateral desktop, gaveta mobile e navegação contextual das 15 áreas.
+- `src/app/navigation/`: definição das cinco áreas bancárias e navegação contextual dos 15 módulos, sem menu lateral.
 - `src/app/settings/`: preferências de apresentação isoladas do dashboard, página de definições e controlos persistentes de visualização.
 - `src/app/boot/`: ecrã de inicialização e verificações reais de arranque.
 - `src/application/`: casos de uso e comandos que coordenam alterações de estado.
