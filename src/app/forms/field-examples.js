@@ -224,6 +224,7 @@ export function observeWritingFields(root = document) {
   };
 
   const resolveField = target => {
+    if (target.closest?.('[data-writing-exempt="true"]')) return null;
     const label = target.closest?.("label");
     const labelledField = label?.htmlFor
       ? label.ownerDocument?.getElementById(label.htmlFor)
