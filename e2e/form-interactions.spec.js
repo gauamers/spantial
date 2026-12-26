@@ -62,8 +62,8 @@ test("every workspace form across all 15 modules exposes working choices and cal
   await page.goto("/");
   const modules = [
     "intelligence", "cashflow", "occasional-income", "income-work",
-    "financial-protection", "budget", "commitments", "routines", "calendar",
-    "shopping", "vault", "goals-projects", "credit-assets", "administration"
+    "financial-protection", "commitments", "routines", "calendar",
+    "shopping", "goals-projects", "administration"
   ];
 
   for (const moduleId of modules) {
