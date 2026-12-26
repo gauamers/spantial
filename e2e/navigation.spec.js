@@ -138,16 +138,18 @@ test("Home shortcuts lead to feature hubs and real actions stay inside those hub
   expect(errors).toEqual([]);
 });
 
-test("Transfer shortcut appears only with two active accounts and preselects the transfer form", async ({ page }) => {
+test("Transfer shortcut appears when two active accounts exist and opens the transfer flow inside Activity", async ({ page }) => {
   const state=createEmptyState();
   state.accounts.push(createAccount({id:"bank-main",name:"Main bank",type:"bank",openingBalanceCents:0,currency:"BRL"}));
   await page.addInitScript(serializedState=>{
     localStorage.setItem("financial-power.v1",serializedState);
   },JSON.stringify(state));
   await page.goto("/");
-  const transfer=page.locator('#view .bank-primary-actions [data-add="cashflow"][data-transaction-type="transfer"]');
+  const transfer=page.locator('#view .bank-primary-actions .bank-primary-action').filter({hasText:"Transfer"});
   await expect(transfer).toBeVisible();
   await transfer.click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-activity")).toBeVisible();
+  await page.locator('#view .hub-activity [data-add="cashflow"][data-transaction-type="transfer"]').first().click();
   const form=page.locator("#record-form");
   await expect(form.locator('[name="type"]')).toHaveValue("transfer");
   await expect(form.locator('[name="destinationAccountId"]')).toBeVisible();
@@ -234,27 +236,22 @@ test("three banking destinations and contextual tools replace the secondary navi
   expect(errors).toEqual([]);
 });
 
-test("the three primary areas preserve all fifteen operational destinations", async ({ page }) => {
+test("the three primary areas preserve all fifteen destinations as feature hubs", async ({ page }) => {
   await page.goto("/");
   for (const moduleId of EXPECTED_MODULES) {
     await navigateToModule(page,moduleId);
     if(moduleId==="overview") await expect(page.locator("#view .bank-overview")).toBeVisible();
-    else if(["credit-assets","vault"].includes(moduleId)) await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
     else if(moduleId==="budget") await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
-    else await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
+    else await expect(page.locator("#view .moneta-financial-hub")).toBeVisible();
   }
 });
 
-test("the operational modules expose grouped tools instead of a flat card wall", async ({ page }) => {
+test("every feature hub keeps its detailed operational records available on demand", async ({ page }) => {
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
+    if(id==="overview") continue;
     await navigateToModule(page,id);
-    if(["overview","credit-assets","vault","budget"].includes(id)){
-      if(id==="overview") await expect(page.locator("#view .bank-overview")).toBeVisible();
-      else if(["credit-assets","vault"].includes(id)) await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
-      else await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
-      continue;
-    }
+    await page.locator('#view [data-hub-tab="records"]').click();
     const area=page.locator('#view [data-operational-module="' + id + '"]');
     await expect(area).toBeVisible();
     expect(await area.locator(".workspace-card").count()).toBeGreaterThan(0);
@@ -1270,7 +1267,8 @@ test("Home stays free of reporting-period controls while Accounts retains statem
  const originalMonth=await page.locator("#month-filter").inputValue();
  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
  await expect(monthPicker).toBeHidden();
- await page.locator('#view [data-bottom-view="statement"]').first().click();
+ await page.locator('#view .hub-accounts [data-module="cashflow"]').click();
+ await page.locator('#view .hub-activity [data-hub-tab="statement"]').click();
  await expect(monthPicker).toBeVisible();
  await openGlobalView(page, "learn");
  await expect(page.locator("#page-title")).toHaveText("Aprender");
@@ -1279,7 +1277,8 @@ test("Home stays free of reporting-period controls while Accounts retains statem
  await page.locator('[data-learning-action="dashboard"]').click();
  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
  await expect(monthPicker).toBeHidden();
- await page.locator('#view [data-bottom-view="statement"]').first().click();
+ await page.locator('#view .hub-accounts [data-module="cashflow"]').click();
+ await page.locator('#view .hub-activity [data-hub-tab="statement"]').click();
  await expect(monthPicker).toBeVisible();
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
 });
