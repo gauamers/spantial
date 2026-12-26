@@ -1787,7 +1787,7 @@ displayPreferences=readDisplayPreferences();
 applyDisplayPreferences(document,displayPreferences);
 $("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;render();});
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
-$("#moneta-finance-subnav").addEventListener("click",handlePrimaryNavigationClick);
+
 $("#mobile-bottom-navigation")?.addEventListener("click",handleBottomNavigationClick);
 view.addEventListener("click",handleLearningModuleClick);
 view.addEventListener("input",handleLearningModuleInput);
