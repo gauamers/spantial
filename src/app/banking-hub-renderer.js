@@ -187,7 +187,17 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       detail: account.type === "savings" ? "Savings account" : "Dedicated reserve",
       amount: money(balances[account.id] ?? 0)
     })).join("");
-    const tabs = tabBar([["overview", "Overview"], ["activity", "Activity"], ["reserves", "Savings & reserves"], ["records", "All records"]], activeTab, "Account tools");
+    const assets = state.assets ?? [];
+    const assetTotal = assets.reduce((sum, asset) => sum + (asset.currentValueCents ?? 0), 0);
+    const assetRows = assets.map(asset => financeRow({
+      mark: "◇",
+      tone: "hub-mark-blue",
+      title: esc(asset.name || "Unnamed asset"),
+      detail: esc(asset.kind || "Asset") + " · Acquired " + dateLabel(asset.acquiredAt),
+      amount: money(asset.currentValueCents ?? 0),
+      action: '<button type="button" data-revalue-asset="' + esc(asset.id) + '">Revalue</button>'
+    })).join("");
+    const tabs = tabBar([["overview", "Overview"], ["activity", "Activity"], ["reserves", "Savings & reserves"], ["assets", "Assets & property"], ["records", "All records"]], activeTab, "Account tools");
     let content = "";
     if (activeTab === "activity") {
       content = '<section class="hub-content-panel">' + panelHeader("ACCOUNT MOVEMENTS", "Recent activity", "Confirmed movements across your accounts.", '<button type="button" data-hub-destination="cashflow" data-hub-tab-target="statement">Full statement ↗</button>') +
@@ -196,6 +206,10 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       content = '<section class="hub-content-panel">' + panelHeader("SAVINGS POCKETS", "Your reserves", "Separate everyday cash from money set aside for later.", '<button type="button" data-add="vault">＋ Add reserve</button>') +
         (reserveRows || emptyState("No reserves yet", "Add a savings account or emergency reserve.", '<button type="button" data-add="vault">Create a reserve ↗</button>')) +
         '<div class="hub-inline-promo"><span>✳</span><div><b>Build a savings habit</b><small>Set a target and follow contributions in Savings.</small></div><button type="button" data-module="goals-projects">Open Savings ↗</button></div></section>';
+    } else if (activeTab === "assets") {
+      content = '<section class="hub-content-panel">' + panelHeader("PROPERTY & VALUABLES", "Assets", "Track property and other assets separately from cash and bank balances.", '<button type="button" data-add-asset="1">＋ Add asset</button>') +
+        (assetRows || emptyState("No assets recorded", "Add property or valuables with a current value to include them in your financial picture.", '<button type="button" data-add-asset="1">Add an asset ↗</button>')) +
+        '<div class="hub-inline-promo"><span>◈</span><div><b>Total recorded asset value</b><small>Kept separate from your available cash balance.</small></div><b>' + money(assetTotal) + '</b></div></section>';
     } else {
       const reserveTotal = reserves.reduce((sum, account) => sum + (balances[account.id] ?? 0), 0);
       content = kpis([
@@ -206,7 +220,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       ]) +
       '<div class="hub-dual-panel"><section class="hub-content-panel">' + panelHeader("YOUR MONEY", "Accounts", "Confirmed balances only. Forecasts are kept separate.", '<button type="button" data-add="vault">＋ Add</button>') +
       (accountRows || emptyState("No accounts yet", "Add a bank account, cash balance or savings reserve.", '<button type="button" data-add="vault">Create account ↗</button>')) + '</section>' +
-      '<section class="hub-account-actions"><p class="bank-eyebrow">EVERYDAY BANKING</p><h3>Where do you want to go?</h3><button type="button" data-module="credit-assets"><span>▣</span><b>Cards</b><small>Statements, instalments and limits</small><i>↗</i></button><button type="button" data-module="cashflow"><span>⇄</span><b>Transfers & activity</b><small>Move money and review movements</small><i>↗</i></button><button type="button" data-module="commitments"><span>▤</span><b>Payments</b><small>Bills and recurring expenses</small><i>↗</i></button></section></div>';
+      '<section class="hub-account-actions"><p class="bank-eyebrow">EVERYDAY BANKING</p><h3>Where do you want to go?</h3><button type="button" data-module="credit-assets"><span>▣</span><b>Cards</b><small>Statements, instalments and limits</small><i>↗</i></button><button type="button" data-module="cashflow"><span>⇄</span><b>Transfers & activity</b><small>Move money and review movements</small><i>↗</i></button><button type="button" data-module="commitments"><span>▤</span><b>Payments</b><small>Bills and recurring expenses</small><i>↗</i></button><button type="button" data-hub-tab="assets"><span>◇</span><b>Assets & property</b><small>Valuables and recorded asset value</small><i>↗</i></button></section></div>';
     }
     return '<section class="moneta-financial-hub hub-accounts">' +
       hero("accounts", "ACCOUNTS / YOUR MONEY", "Your money, organised.", "Everyday accounts, savings reserves and connected banking activity.", '<button type="button" data-add="vault">＋ Add account</button><button type="button" data-add="cashflow" data-transaction-type="transfer">↗ New transfer</button>') +
