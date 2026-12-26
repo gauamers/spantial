@@ -371,14 +371,14 @@ function moduleContent(id){
     eligible:confirmedExpenses.length>=3&&Number(usage.cashflow??0)>=2&&recentlyVisited("cashflow")&&!hasBudget&&Number(usage.budget??0)===0,
     title:"Turn your activity into a spending plan",
     body:"You have been keeping track of expenses. A budget can help you organise categories and see what remains available.",
-    action:"budget",actionType:"add",label:"Create a budget"
+    action:"budget",actionType:"module",label:"Explore budgets"
    },
    {
     id:"first-savings-goal",
     eligible:visibleAccounts.length>0&&confirmedTransactions.length>=3&&(recentlyVisited("cashflow")||recentlyVisited("vault"))&&(Number(usage.cashflow??0)>=2||Number(usage.vault??0)>=1)&&!(state.goals??[]).length&&Number(usage["goals-projects"]??0)===0,
     title:"Give your next goal a clear target",
     body:"Set a savings target and deadline, then track contributions against the account you choose.",
-    action:"goals-projects",actionType:"add",label:"Create a savings goal"
+    action:"goals-projects",actionType:"module",label:"Explore savings goals"
    },
    {
     id:"organise-recurring-payments",
