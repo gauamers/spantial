@@ -72,7 +72,7 @@ test("new operational collections survive normalisation defaults", () => {
   }
 });
 
-test("all 15 modules expose at least six grouped workspaces with fillable fields", () => {
+test("all operational modules expose at least six grouped workspaces with fillable fields", () => {
   const state = createEmptyState();
   const collections = new Set();
   for (const module of MODULES) {
