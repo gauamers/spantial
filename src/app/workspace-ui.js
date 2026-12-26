@@ -263,8 +263,6 @@ function renderPanel(state, spec, panelIndex = 0) {
   const items = getCollection(state, spec.collection);
   const safeItems = Array.isArray(items) ? items : [];
   const collection = esc("workspace." + spec.collection);
-  const tones = ["mint", "blue", "violet", "coral", "amber", "slate"];
-  const tone = tones[panelIndex % tones.length];
   const mark = spec.fields.some(field => field.type === "money") ? "¤" :
     spec.fields.some(field => field.type === "date" || field.type === "month") ? "◷" :
     spec.fields.some(field => field.type === "select" || field.type === "category") ? "⌄" : "▤";
@@ -284,22 +282,14 @@ function renderPanel(state, spec, panelIndex = 0) {
       : '<small class="workspace-legacy-note">Registo importado sem ID: edição protegida até à reconciliação.</small>';
     return '<article class="workspace-record"><div class="workspace-record-top"><strong>' + esc(title) + "</strong>" + controls + '</div><div class="workspace-record-details">' + details + "</div></article>";
   }).join("");
-  const previewContext=workspaceChoiceContext(state,spec.fields);
-  const previewFields=spec.fields.slice(0,4).map(field=>{
-    const type=resolveFieldControl(field,previewContext).type;
-    const icon=type==="money"?"R$":type==="date"||type==="month"?"◷":type==="checkbox"?"✓":["select","quantity","category"].includes(type)?"⌄":type==="textarea"?"≡":"Aa";
-    return '<span class="workspace-field-chip"><i aria-hidden="true">'+icon+'</i>'+esc(field.label)+'</span>';
-  }).join("");
-  const remaining=spec.fields.length-previewFields.length;
-  const summary='<div class="workspace-field-summary" aria-label="Informações principais desta área"><span class="workspace-field-summary-label">CAMPOS PRINCIPAIS</span><div class="workspace-field-summary-list">'+previewFields+(remaining>0?'<span class="workspace-field-more">+'+remaining+' campos</span>':"")+'</div></div>';
-  return '<article class="workspace-card" data-tone="' + tone + '" data-workspace-collection="' + collection + '">' +
-    '<header class="workspace-card-head"><div class="workspace-card-title-group"><span class="workspace-card-mark" aria-hidden="true">' + mark + '</span><div><p class="eyebrow">FERRAMENTA</p><h2>' + esc(spec.title) + '</h2><p>' + esc(spec.description) + '</p></div></div>' +
-    '<span class="workspace-count">' + safeItems.length + '</span></header>' +
-    '<div class="workspace-card-body"><div class="workspace-card-toolbar"><span>' + safeItems.length + (safeItems.length === 1 ? " registo" : " registos") + '</span><button type="button" class="workspace-add-link" data-workspace-add="' + collection + '"><span aria-hidden="true">＋</span> Adicionar</button></div>' +
-    summary +
-    '<div class="workspace-record-list">' + (rows || '<div class="workspace-empty"><strong>Nenhum registo ainda</strong><span>Adicione o primeiro registo para começar a organizar esta área.</span></div>') + '</div></div></article>';
+  const recordDisclosure = safeItems.length
+    ? '<details class="workspace-record-details-disclosure"><summary>Ver registos <span>' + safeItems.length + '</span></summary><div class="workspace-record-list">' + rows + '</div></details>'
+    : '<p class="workspace-tool-empty">Ainda sem registos nesta ferramenta.</p>';
+  return '<article class="workspace-card" data-workspace-collection="' + collection + '">' +
+    '<header class="workspace-card-head"><div class="workspace-card-title-group"><span class="workspace-card-mark" aria-hidden="true">' + mark + '</span><div><h3>' + esc(spec.title) + '</h3><p>' + esc(spec.description) + '</p></div></div>' +
+    '<button type="button" class="workspace-add-link" data-workspace-add="' + collection + '"><span aria-hidden="true">＋</span> Adicionar</button></header>' +
+    recordDisclosure + '</article>';
 }
-
 
 function renderIntelligenceAnalyticsTool(state, month) {
   const asOf=currentLocalISODate();
@@ -468,22 +458,16 @@ export function renderWorkspace(state, moduleId, month) {
     groups.get(title).panels.push(spec);
   }
   const availableGroups = [...groups.entries()].filter(([, group]) => group.panels.length > 0);
-  const sectionSwitcher = availableGroups.length > 1
-    ? '<nav class="workspace-section-switcher" aria-label="Categorias operacionais">' +
-      '<div class="workspace-section-switcher-heading"><span>ORGANIZE SEU ESPAÇO DE TRABALHO</span><small>Selecione uma categoria para focar a visualização.</small></div>' +
-      '<div class="workspace-section-switcher-tabs">' + availableGroups.map(([title, group], index) =>
-        '<button type="button" class="workspace-section-tab' + (index === 0 ? ' is-active' : '') +
-        '" data-workspace-section="' + index + '" aria-pressed="' + (index === 0 ? 'true' : 'false') +
-        '" aria-controls="workspace-section-' + esc(moduleId) + '-' + index + '">' +
-        '<span>' + esc(title) + '</span><small>' + group.panels.length + '</small></button>'
-      ).join("") + '</div></nav>'
-    : "";
   const groupedMarkup = availableGroups.map(([title, group], index) =>
-    '<section class="workspace-group" id="workspace-section-' + esc(moduleId) + '-' + index +
-    '" data-workspace-section-panel="' + index + '"' + (index === 0 ? '' : ' hidden') + '>' +
-      '<header class="workspace-group-heading"><div><p class="eyebrow">SECÇÃO OPERACIONAL</p><h3>' + esc(title) + '</h3><p>' + esc(group.description) + '</p></div>' +
-      '<span class="workspace-group-count">' + group.panels.length + '</span></header>' +
-      '<div class="workspace-panel-list">' + group.panels.map((spec, panelIndex) => renderPanel(state, spec, panelIndex)).join("") + '</div></section>'
+    '<section class="workspace-group">' +
+      '<button type="button" class="workspace-group-toggle' + (index === 0 ? ' is-active' : '') +
+      '" data-workspace-section="' + index + '" aria-expanded="' + (index === 0 ? 'true' : 'false') +
+      '" aria-controls="workspace-section-' + esc(moduleId) + '-' + index + '">' +
+      '<span><strong>' + esc(title) + '</strong><small>' + esc(group.description) + '</small></span>' +
+      '<i aria-hidden="true">⌄</i></button>' +
+      '<div class="workspace-group-content" id="workspace-section-' + esc(moduleId) + '-' + index +
+      '" data-workspace-section-panel="' + index + '"' + (index === 0 ? '' : ' hidden') + '>' +
+      '<div class="workspace-panel-list">' + group.panels.map((spec, panelIndex) => renderPanel(state, spec, panelIndex)).join("") + '</div></div></section>'
   ).join("");
   const extra = moduleId === "overview" ? "" :
     moduleId === "intelligence" ? renderFinancialVisualDashboard(state, month) + renderIntelligenceAnalyticsTool(state, month) + renderForecastTool(state) + renderReconciliationTools(state,moduleId,month) :
@@ -494,10 +478,9 @@ export function renderWorkspace(state, moduleId, month) {
     ["commitments","shopping","cashflow"].includes(moduleId) ? renderReconciliationTools(state,moduleId,month) : "";
   const description = definitions?.description ?? "Ferramentas operacionais e registos deste módulo.";
   return '<section class="workspace-area" data-operational-module="' + esc(moduleId) + '">' +
-    '<header class="workspace-area-heading"><div><p class="eyebrow">CENTRO DE OPERAÇÕES</p><h2>Ferramentas e registos</h2><p>' + esc(description) + '</p></div>' +
-    '<span class="workspace-count">' + panels.length + ' áreas</span></header>' +
+    '<header class="workspace-area-heading"><div><p class="eyebrow">ÁREA DE TRABALHO</p><h2>Ferramentas e registos</h2><p>' + esc(description) + '</p></div></header>' +
     (extra || "") + (moduleId === "goals-projects" ? renderGoalProgressMeters(state) : "") +
-    sectionSwitcher + '<div class="workspace-groups">' + groupedMarkup + '</div></section>';
+    '<div class="workspace-groups">' + groupedMarkup + '</div></section>';
 }
 
 export function getWorkspacePanel(collection) {
