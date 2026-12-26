@@ -172,9 +172,9 @@ test("Start recommendations use confirmed activity and remember dismissals", asy
   const recommendation=page.locator("#view .bank-recommendation");
   await expect(recommendation).toBeVisible();
   await expect(recommendation).toContainText("Turn your activity into a spending plan");
-  await recommendation.locator('[data-recommendation-add="budget"]').click();
-  await expect(page.locator("#record-form")).toBeVisible();
-  await page.locator("#close-modal").click();
+  await recommendation.locator('[data-recommendation-module="budget"]').click();
+  await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
+  await expect(page.locator("#view .workspace-area")).toHaveCount(0);
   await recommendation.locator("[data-recommendation-dismiss]").click();
   await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
   await page.reload();
