@@ -1657,7 +1657,7 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month);
+ view.innerHTML=moduleContent(active)+(active==="overview"?"":renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
