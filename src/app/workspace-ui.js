@@ -283,7 +283,7 @@ function renderPanel(state, spec, panelIndex = 0) {
     return '<article class="workspace-record"><div class="workspace-record-top"><strong>' + esc(title) + "</strong>" + controls + '</div><div class="workspace-record-details">' + details + "</div></article>";
   }).join("");
   const recordDisclosure = safeItems.length
-    ? '<details class="workspace-record-details-disclosure"><summary>Ver registos <span>' + safeItems.length + '</span></summary><div class="workspace-record-list">' + rows + '</div></details>'
+    ? '<details class="workspace-record-details-disclosure"' + (safeItems.length <= 2 ? ' open' : '') + '><summary>Ver registos <span>' + safeItems.length + '</span></summary><div class="workspace-record-list">' + rows + '</div></details>'
     : '<p class="workspace-tool-empty">Ainda sem registos nesta ferramenta.</p>';
   return '<article class="workspace-card" data-workspace-collection="' + collection + '">' +
     '<header class="workspace-card-head"><div class="workspace-card-title-group"><span class="workspace-card-mark" aria-hidden="true">' + mark + '</span><div><h3>' + esc(spec.title) + '</h3><p>' + esc(spec.description) + '</p></div></div>' +
