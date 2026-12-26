@@ -309,8 +309,14 @@ function openForm(kind,preset={}){
     : '<button type="button" class="bank-primary-action tone-orange" data-add="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Create a budget</strong></button>',
    '<button type="button" class="bank-primary-action tone-neutral" data-add="commitments"><span class="bank-action-icon" aria-hidden="true">◷</span><strong>Add a bill</strong></button>'
   ].join("");
-  const confirmedExpenses=(profileLedger.transactions??[]).filter(item=>item.status==="confirmed"&&item.type==="expense");
-  const confirmedTransactions=(profileLedger.transactions??[]).filter(item=>item.status==="confirmed");
+  const recentWindowStart=new Date();
+  recentWindowStart.setDate(recentWindowStart.getDate()-90);
+  const recentWindowKey=currentLocalISODate(recentWindowStart);
+  const recentConfirmed=(profileLedger.transactions??[]).filter(item=>
+   item.status==="confirmed"&&item.type!=="transfer"&&isISODate(item.date)&&item.date>=recentWindowKey&&item.date<=asOf
+  );
+  const confirmedExpenses=recentConfirmed.filter(item=>item.type==="expense");
+  const confirmedTransactions=recentConfirmed;
   const usage=readModuleUsage();
   const dismissed=readStoredArray(HOME_RECOMMENDATIONS_DISMISSED_KEY);
   const recommendationCandidates=[
