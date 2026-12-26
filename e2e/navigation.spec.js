@@ -268,6 +268,15 @@ test("every feature hub keeps detailed operational records available on demand",
     if(id==="overview") continue;
     await navigateToModule(page,id);
     await page.locator('#view [data-hub-tab="records"]').click();
+    if(id==="vault"){
+      const register=page.locator("#view .hub-record-register");
+      await expect(register).toBeVisible();
+      await expect(register).toContainText("Your financial records");
+      await expect(register).not.toContainText("Savings goals");
+      await expect(register).not.toContainText("Smart allocation");
+      await expect(page.locator("#view .workspace-card")).toHaveCount(0);
+      continue;
+    }
     const area=page.locator('#view [data-operational-module="' + id + '"]');
     await expect(area).toBeVisible();
     expect(await area.locator(".workspace-card").count()).toBeGreaterThan(0);
