@@ -6,7 +6,7 @@ import { calculateBalances, currentLocalISODate, isISODate, isISOMonth, selectFi
 import { formatMoney, assertSafeIntegerCents } from "../domain/core/money.js";
 import { goalProgress } from "../domain/credit/advanced-finance.js";
 
-import { WORKSPACE_PANELS } from "./workspace-panels.js";
+import { WORKSPACE_PANELS } from "./workspace-panels.js?v=moneta-focused-home-20261225-r7";
 import { TRANSACTION_CATEGORIES } from "../domain/finance-catalog.js";
 import { nameOptionsFrom, resolveFieldControl } from "./forms/field-catalogs.js";
 export { WORKSPACE_PANELS };
