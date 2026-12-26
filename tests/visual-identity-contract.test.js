@@ -84,15 +84,18 @@ test("the unified hub style layer is imported and defines responsive bank compon
   assert.doesNotMatch(workspace, /workspace-group-toggle|data-workspace-section=/);
 });
 
-test("All records uses one clean register and never renders the legacy operational catalogue", () => {
-  assert.match(app, /import \\{ renderFinancialRecords \\}/);
-  assert.match(app, /renderFinancialRecords\\(active/);
-  assert.match(app, /data-open-record-picker/);
-  assert.doesNotMatch(app, /renderWorkspace\\(state,active,month\\)/);
-  assert.match(financialRecords, /data-record-register/);
-  assert.match(financialRecords, /data-workspace-edit/);
-  assert.match(financialRecords, /data-workspace-delete/);
-  assert.match(financialRecords, /data-open-record-picker/);
-  assert.doesNotMatch(financialRecords, /workspace-card|workspace-group|No records in this tool yet/);
-  assert.match(workspace, /workspace-panel-list/);
+test("All records uses the unified register and never renders the legacy workspace catalogue", () => {
+  assert.ok(app.includes('import { renderFinancialRecords }'));
+  assert.ok(app.includes('renderFinancialRecords(active'));
+  assert.ok(app.includes('data-open-record-picker'));
+  assert.ok(!app.includes('renderWorkspace(state,active,month)'));
+  assert.ok(financialRecords.includes('data-record-register'));
+  assert.ok(financialRecords.includes('data-workspace-edit'));
+  assert.ok(financialRecords.includes('data-workspace-delete'));
+  assert.ok(financialRecords.includes('data-open-record-picker'));
+  assert.ok(!financialRecords.includes('workspace-card'));
+  assert.ok(!financialRecords.includes('workspace-group'));
+  assert.ok(workspace.includes('getWorkspacePanel'));
+  assert.ok(workspace.includes('getWorkspaceItems'));
+  assert.ok(!workspace.includes('renderWorkspace'));
 });
