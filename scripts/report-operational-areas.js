@@ -137,7 +137,8 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const nativeControlTypes = new Set(["select", "quantity", "category", "date", "month"]);
     const usesNativeControls = fields.some(field => nativeControlTypes.has(field.type) || ["product", "productName", "source", "sourceName"].includes(field.key));
     const dependencies = [
-      { layer: "module-presentation", file: "src/app/module-renderer.js", role: "module-specific or descriptor renderer" },
+      { layer: "banking-centre-presentation", file: "src/app/banking-hub-renderer.js", role: "feature-centre views and specialist tools" },
+      { layer: "record-register", file: "src/app/financial-records-renderer.js", role: "saved-record register and contextual creation" },
       { layer: "workspace-view", file: "src/app/workspace-ui.js", role: "record-type registry and form collection accessors" },
       { layer: "state", file: "src/app.js", role: "application composition and current state" },
       { layer: "form-controller", file: "src/app/forms/workspace-form-controller.js", role: "create/edit/delete/cancel and audit trail" },
