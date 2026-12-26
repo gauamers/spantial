@@ -1808,7 +1808,7 @@ function render(){
  const hubContent=recordsMode&&active==="vault"
   ? renderBankingHub(active,"records",hubContext)
   : (recordsMode
-    ? renderFinancialRecords(active,{state,money,esc,title:titles[active]||active,getInterfaceLanguage})
+    ? renderFinancialRecords(active,{state,profileLedger,money,esc,title:titles[active]||active,getInterfaceLanguage})
     : (isBankingHubModule(active)&&active!=="budget"
       ? renderBankingHub(active,hubTab,hubContext)
       : moduleContent(active)));
