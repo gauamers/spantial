@@ -274,3 +274,21 @@
   .hub-hero h2{font-size:22px}
   .hub-hero-actions button{padding:5px 7px}
 }
+
+.hub-record-register{display:grid;gap:13px;min-width:0}
+.hub-record-register-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:17px 19px;border:1px solid #e3eae7;border-radius:17px;background:linear-gradient(115deg,#fff 0%,#f4f8f5 100%)}
+.hub-record-register-heading h3{margin:4px 0;color:#20343a;font-size:18px;font-weight:850;letter-spacing:-.04em}
+.hub-record-register-heading p:last-child{margin:4px 0 0;color:#7f8e91;font-size:9px;line-height:1.5}
+.hub-record-register-heading>span{flex:0 0 auto;padding:7px 10px;border:1px solid #dfe9e2;border-radius:999px;background:#fff;color:#397454;font-size:8px;font-weight:800;font-variant-numeric:tabular-nums}
+.hub-record-register-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:start}
+.hub-record-register-grid>.hub-content-panel{min-width:0}
+.hub-record-register-wide{grid-column:1/-1}
+@media(max-width:680px){
+ .hub-record-register{gap:9px}
+ .hub-record-register-heading{align-items:flex-start;padding:13px;border-radius:14px}
+ .hub-record-register-heading h3{font-size:15px}
+ .hub-record-register-heading p:last-child{font-size:8px}
+ .hub-record-register-heading>span{font-size:7px;padding:6px 8px}
+ .hub-record-register-grid{grid-template-columns:1fr;gap:8px}
+ .hub-record-register-wide{grid-column:auto}
+}
