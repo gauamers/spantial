@@ -477,7 +477,7 @@ if(id==="credit-assets"){
  const cardRows=cards.map(card=>{
   const statement=cardStatement(card,state.transactions,month);
   const free=cardAvailableLimit(card,state.transactions);
-  const cycle=cardCycleForDate(card,state.transactions.filter(tx=>tx.cardId===card.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]?.date||currentLocalISODate());
+  const cycle=cardCycleForDate(card,currentLocalISODate());
   const close=new Date(cycle.closingDate+"T12:00:00");
   const due=new Date(cycle.dueDate+"T12:00:00");
   const best=new Date(close);best.setDate(best.getDate()+1);
