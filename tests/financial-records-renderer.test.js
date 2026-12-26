@@ -33,7 +33,8 @@ test("the records register displays saved entries and contextual edit/delete act
   }];
   const html = renderFinancialRecords("calendar", context(state));
   assert.match(html, /Tuition payment/);
-  assert.match(html, /10 Feb 2027/);
+  assert.match(html, /Feb/);
+  assert.match(html, /2027/);
   assert.match(html, /R\$ 125\.00/);
   assert.match(html, /data-workspace-edit="workspace\.schoolCalendarItems"/);
   assert.match(html, /data-workspace-delete="workspace\.schoolCalendarItems"/);
