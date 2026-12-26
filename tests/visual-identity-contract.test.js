@@ -17,24 +17,25 @@ test("MONETA uses a bright banking palette while retaining its Manrope wordmark"
   assert.match(foundation, /font-family:"Manrope"/);
 });
 
-test("Start owns the five upper bank tabs and the bottom bar contains four global utilities", async () => {
+test("the six primary bank destinations replace the global utility rail", async () => {
   const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
   const categoryStyles = await readFile(new URL("../src/styles/11-workspace-preview.css", import.meta.url), "utf8");
-  assert.equal((page.match(/data-finance-section=/g) || []).length, 5);
-  assert.equal((page.match(/data-bottom-view=/g) || []).length, 4);
-  assert.match(page, /data-bottom-view="start"/);
-  assert.match(page, /data-bottom-view="statement"/);
-  assert.match(page, /data-bottom-view="learn"/);
-  assert.match(page, /data-bottom-view="settings"/);
-  assert.doesNotMatch(page, /id="statement-open"|id="learning-open"|id="settings-open"/);
-  assert.match(bank, /\.moneta-mobile-bottom-navigation\{\s*position:fixed/);
-  assert.match(page, /id="moneta-finance-subnav"/);
-  assert.doesNotMatch(page, /Navigate|menu-toggle|command-layer|command-center|command-content|moneta-sidebar|primary-navigation/);
+  assert.equal((page.match(/data-finance-section=/g) || []).length, 6);
+  assert.doesNotMatch(page, /mobile-bottom-navigation|moneta-finance-subnav|data-bottom-view/);
+  assert.match(page, /data-finance-section="home"/);
+  assert.match(page, /data-finance-section="accounts"/);
+  assert.match(page, /data-finance-section="activity"/);
+  assert.match(page, /data-finance-section="cards"/);
+  assert.match(page, /data-finance-section="planning"/);
+  assert.match(page, /data-finance-section="more"/);
+  assert.doesNotMatch(page, /data-finance-section="business"|Navigate|menu-toggle|command-layer|command-center|command-content|moneta-sidebar|primary-navigation/);
   assert.doesNotMatch(app, /openCommandCenter|closeCommandCenter|renderMobileNavigation|handleCommandContentClick/);
   assert.match(app, /function renderStatementPage\(\)/);
-  assert.match(app, /function handleBottomNavigationClick\(event\)/);
+  assert.match(app, /function renderMorePage\(\)/);
   assert.match(bank, /\.moneta-finance-tabs/);
+  assert.match(bank, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(bank, /\.moneta-finance-subnav/);
+  assert.match(bank, /\.moneta-more-page/);
   assert.match(bank, /\.bank-primary-actions/);
   assert.match(bank, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(bank, /\.bank-recommendation/);
