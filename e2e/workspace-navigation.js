@@ -63,16 +63,18 @@ export async function focusWorkspaceCollection(page, collection) {
     .find(([, panels]) => panels.some(panel => panel.collection === collection))?.[0];
   if (!owner) throw new Error("No operational module owns collection: " + collection);
 
-  if (!isBankingHubModule(owner)) {
-    const currentArea = page.locator('#view [data-operational-module="' + owner + '"]');
-    if (!(await currentArea.count()) || !(await currentArea.isVisible())) await navigateToModule(page, owner);
-  } else {
+  const picker = page.locator("#record-picker-dialog");
+  if (!(await picker.isVisible().catch(() => false))) {
     await navigateToModule(page, owner);
     const recordsTab = page.locator('#view [data-hub-tab="records"]');
-    if (await recordsTab.count()) await recordsTab.click();
+    await expect(recordsTab, owner + " must expose its records register").toBeVisible();
+    await recordsTab.click();
+    const opener = page.locator('#view [data-open-record-picker="' + owner + '"]');
+    await expect(opener, owner + " must expose contextual record creation").toBeVisible();
+    await opener.click();
   }
 
-  const card = page.locator('[data-workspace-collection="workspace.' + collection + '"]').first();
-  await expect(card).toBeVisible();
-  return card;
+  await expect(picker).toBeVisible();
+  await expect(picker.locator('[data-workspace-add="workspace.' + collection + '"]')).toBeVisible();
+  return picker;
 }
