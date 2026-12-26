@@ -10,6 +10,8 @@ import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getAc
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
 import { getBankingSection, renderBankingSectionNavigation } from "./app/navigation/module-navigation.js";
+import { isBankingHubModule, getHubDefaultTab } from "./app/navigation/banking-hubs.js";
+import { renderBankingHub } from "./app/banking-hub-renderer.js";
 import { readDisplayPreferences, setDisplayPreference, applyDisplayPreferences } from "./app/settings/display-preferences.js";
 import { renderSettingsPage } from "./app/settings/settings-page.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
@@ -46,6 +48,7 @@ let balanceHidden=false;
 let showAllCards=false;
 let showAllAccounts=false;
 let showAllBudgets=false;
+let hubTab="overview";
 let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
 observeCanadianEnglishUI(document);
@@ -337,13 +340,13 @@ function moduleContent(id){
    ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">DINHEIRO DE LONGO PRAZO</p><h2>Metas e reservas</h2></div><button type="button" data-overview-module="goals-projects">Ver planejamento <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
    : "";
   const actions=[
-   ...(visibleAccounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon">↗</span><strong>Transfer</strong><small>Move between accounts</small></button>']:[]),
-   '<button type="button" class="bank-primary-action tone-green" data-add="cashflow" data-transaction-type="income"><span class="bank-action-icon">＋</span><strong>Add money</strong><small>Record incoming funds</small></button>',
-   '<button type="button" class="bank-primary-action tone-violet" data-add="commitments"><span class="bank-action-icon">▤</span><strong>Pay bills</strong><small>Manage what is due</small></button>',
-   '<button type="button" class="bank-primary-action tone-orange" data-overview-module="goals-projects"><span class="bank-action-icon">✳</span><strong>Invest & save</strong><small>Build future reserves</small></button>',
-   '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="credit-assets"><span class="bank-action-icon">▣</span><strong>Cards</strong><small>Statements and limits</small></button>',
-   '<button type="button" class="bank-primary-action tone-blue" data-overview-module="financial-protection"><span class="bank-action-icon">◇</span><strong>Protection</strong><small>Cover and safeguards</small></button>',
-   '<button type="button" class="bank-primary-action tone-green" data-add="cashflow"><span class="bank-action-icon">↙</span><strong>New expense</strong><small>Record spending</small></button>'
+   ...(visibleAccounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-overview-module="cashflow"><span class="bank-action-icon">↗</span><strong>Transfer</strong><small>Move money between accounts</small></button>']:[]),
+   '<button type="button" class="bank-primary-action tone-green" data-overview-module="income-work"><span class="bank-action-icon">＋</span><strong>Income</strong><small>Sources and forecasts</small></button>',
+   '<button type="button" class="bank-primary-action tone-violet" data-overview-module="commitments"><span class="bank-action-icon">▤</span><strong>Payments</strong><small>Bills and recurring costs</small></button>',
+   '<button type="button" class="bank-primary-action tone-orange" data-overview-module="goals-projects"><span class="bank-action-icon">✳</span><strong>Savings</strong><small>Goals and reserves</small></button>',
+   '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="credit-assets"><span class="bank-action-icon">▣</span><strong>Cards</strong><small>Statements and instalments</small></button>',
+   '<button type="button" class="bank-primary-action tone-blue" data-overview-module="intelligence"><span class="bank-action-icon">⌁</span><strong>Insights</strong><small>Trends and forecasts</small></button>',
+   '<button type="button" class="bank-primary-action tone-green" data-overview-module="cashflow"><span class="bank-action-icon">↙</span><strong>Activity</strong><small>Transfers and transactions</small></button>'
   ].join("");
   const recentWindowStart=new Date();
   recentWindowStart.setDate(recentWindowStart.getDate()-90);
@@ -409,7 +412,7 @@ function moduleContent(id){
     '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos confirmados das suas contas activas</span><button type="button" data-module="credit-assets">Ver contas <span aria-hidden="true">↗</span></button></div></section>'+
    '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">EVERYDAY BANKING</p><h2 id="bank-quick-access-title">Your shortcuts</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
    '<section class="moneta-promo-strip" aria-label="Featured tools">'+
-    '<button type="button" class="moneta-promo-card moneta-promo-transfer" data-add="cashflow" data-transaction-type="transfer"><span class="moneta-promo-art">↗</span><span><small>MOVE MONEY</small><strong>Send money with a clearer view.</strong><em>Make a transfer →</em></span></button>'+
+    '<button type="button" class="moneta-promo-card moneta-promo-transfer" data-overview-module="cashflow"><span class="moneta-promo-art">↗</span><span><small>MOVE MONEY</small><strong>Send money with a clearer view.</strong><em>Make a transfer →</em></span></button>'+
     '<button type="button" class="moneta-promo-card moneta-promo-savings" data-overview-module="goals-projects"><span class="moneta-promo-art">✳</span><span><small>BUILD YOUR RESERVE</small><strong>Give your next goal a place to grow.</strong><em>Explore savings →</em></span></button>'+
    '</section>'+
    '<section class="bank-overview-columns">'+
@@ -1153,6 +1156,7 @@ function handleTutorialAction(action){
 function navigateToModule(moduleId){
  if(!moduleById(moduleId))return;
  active=moduleId;
+ hubTab=getHubDefaultTab(moduleId);
  bottomView="start";
  statementOpen=false;
  learningOpen=false;
@@ -1734,6 +1738,9 @@ function wireViewActions(){
  view.querySelector("[data-expand-cards]")?.addEventListener("click",()=>{showAllCards=!showAllCards;render();});
  view.querySelector("[data-expand-accounts]")?.addEventListener("click",()=>{showAllAccounts=!showAllAccounts;render();});
  view.querySelector("[data-expand-budgets]")?.addEventListener("click",()=>{showAllBudgets=!showAllBudgets;render();});
+ view.querySelectorAll("[data-hub-tab]").forEach(button=>button.addEventListener("click",()=>{hubTab=button.dataset.hubTab||"overview";render();}));
+ view.querySelector("#export")?.addEventListener("click",exportFinancialBackup);
+ view.querySelector("#import-file")?.addEventListener("change",importFile);
 }
 function updatePeriodLabel(){
  $("#month-filter").value=month;
@@ -1777,7 +1784,7 @@ function render(){
  const pageKicker=$("#page-kicker");
  const pageTitle=$("#page-title");
  const pageSubtitle=$("#page-subtitle");
- if(pageHeading)pageHeading.hidden=moreOpen||(!statementOpen&&!learningOpen&&!settingsOpen&&["overview","credit-assets","vault","budget"].includes(active));
+ if(pageHeading)pageHeading.hidden=moreOpen||(!statementOpen&&!learningOpen&&!settingsOpen&&(active==="overview"||isBankingHubModule(active)));
 
  if(learningOpen){
   pageKicker.textContent="CENTRO DE APRENDIZAGEM";
@@ -1822,8 +1829,14 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- const primaryDashboard=["overview","credit-assets","vault","budget"].includes(active);
- view.innerHTML=(primaryDashboard?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(primaryDashboard?"":renderWorkspace(state,active,month));
+ const primaryDashboard=active==="overview"||isBankingHubModule(active);
+ const recordsMode=isBankingHubModule(active)&&hubTab==="records";
+ const hubContent=recordsMode
+  ? '<section class="hub-records-view"><header><button type="button" data-hub-tab="'+esc(getHubDefaultTab(active))+'">← Back to '+esc(titles[active]||"Overview")+'</button><div><p class="bank-eyebrow">ADVANCED RECORDS</p><h2>'+esc(titles[active]||"Financial tools")+'</h2><p>Detailed registers and specialist tools remain available here.</p></div></header>'+renderWorkspace(state,active,month)+'</section>'
+  : (isBankingHubModule(active)&&active!=="budget"
+    ? renderBankingHub(active,hubTab,{state,profileLedger:selectFinancialProfileLedger(state),balances:calculateBalances(selectFinancialProfileLedger(state).accounts,selectFinancialProfileLedger(state).transactions,currentLocalISODate()),money,esc,month,currentDate:currentLocalISODate(),getInterfaceLanguage,cardAvailableLimit,cardStatement,cardCycleForDate,goalProgress,projectUsage,renderStatementPage,diagnoseState,buildFinancialIntelligence})
+    : moduleContent(active));
+ view.innerHTML=(primaryDashboard?"":renderBankingSectionNavigation(active,esc))+hubContent+(primaryDashboard? (recordsMode?"":"") : renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
@@ -1833,7 +1846,7 @@ function render(){
    element.setAttribute(attribute,value);
   }
  }
- wireWorkspaceActions();wireViewActions();if(active==="cashflow")wireStatementActions();updatePeriodLabel();
+ wireWorkspaceActions();wireViewActions();if(active==="cashflow"|| (isBankingHubModule(active)&&hubTab==="statement"))wireStatementActions();updatePeriodLabel();
 }
 function handleEnvironmentSettingsSubmit(event){
  event.preventDefault();
