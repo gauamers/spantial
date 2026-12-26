@@ -1354,3 +1354,21 @@ html[data-theme="dark"] .moneta-more-icon{background:var(--surface2)}
 .moneta-inline-form-shell.is-budget,.moneta-inline-form-shell.is-goal{border-top:4px solid #9272bb}
 .moneta-inline-form-shell.is-commitments{border-top:4px solid #d49a52}
 @media(max-width:640px){.moneta-inline-form-shell{padding:15px;border-radius:16px}.moneta-inline-form-shell>header h2{font-size:21px}.moneta-inline-form .sp-modal-form-grid{grid-template-columns:1fr}.moneta-inline-form footer{align-items:stretch;flex-direction:column}.moneta-inline-form footer .primary-button{width:100%}}
+
+
+.workspace-groups{display:grid;gap:15px}
+.workspace-group{overflow:hidden;border:1px solid #e6ebed;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(20,30,36,.025)}
+.workspace-group-heading{display:flex;align-items:center;gap:12px;padding:17px 18px;border-bottom:1px solid #edf0f1}
+.workspace-group-heading>div{display:grid;gap:4px;min-width:0;flex:1}
+.workspace-group-heading h3{margin:0;color:#202b31;font-size:14px;font-weight:850;letter-spacing:-.025em}
+.workspace-group-heading p{margin:0;color:#7f8b91;font-size:9px;line-height:1.45}
+.workspace-group-marker{width:9px;height:34px;flex:0 0 9px;border-radius:99px;background:#4789a2}
+.workspace-group-tone-1 .workspace-group-marker{background:#48a77f}
+.workspace-group-tone-2 .workspace-group-marker{background:#9a7cc2}
+.workspace-group-tone-3 .workspace-group-marker{background:#d49a57}
+.workspace-group-tone-4 .workspace-group-marker{background:#d87578}
+.workspace-group-count{display:grid;place-items:center;min-width:25px;height:25px;border-radius:9px;background:#f1f4f5;color:#68757c;font:700 9px "DM Mono",monospace}
+.workspace-group-content{padding:12px 16px 16px}
+.workspace-panel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.workspace-panel-list>.workspace-panel,.workspace-panel-list>.workspace-card{min-width:0;border:1px solid #edf0f1;border-radius:13px;background:#fafbfb}
+@media(max-width:680px){.workspace-panel-list{grid-template-columns:1fr}.workspace-group-heading{padding:14px}.workspace-group-content{padding:10px}}
