@@ -23,6 +23,10 @@ export async function navigateToModule(page, moduleId) {
   const section = getBankingSection(moduleId);
   if (!section) throw new Error("No banking section for module: " + moduleId);
   await returnToStart(page);
+  if (moduleId === "overview") {
+    await expect(page.locator("#view .bank-overview")).toBeVisible();
+    return;
+  }
   const topTab = page.locator('#moneta-finance-tabs [data-finance-section="' + section.id + '"]');
   await expect(topTab).toBeVisible();
   await topTab.click();
@@ -46,7 +50,7 @@ export async function focusWorkspaceCollection(page, collection) {
   if (groupIndex !== null) {
     const area = card.locator("xpath=ancestor::section[@data-operational-module]");
     const tab = area.locator('[data-workspace-section="' + groupIndex + '"]');
-    if (await tab.count() && await tab.getAttribute("aria-pressed") !== "true") await tab.click();
+    if (await tab.count() && await tab.getAttribute("aria-expanded") !== "true") await tab.click();
   }
   await expect(card).toBeVisible();
   return card;
