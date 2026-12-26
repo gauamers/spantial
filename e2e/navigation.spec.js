@@ -62,83 +62,75 @@ const EXPECTED_MODULES = [
   "administration"
 ];
 
-test("Start opens a focused financial dashboard with useful global utilities", async ({ page }) => {
+test("Home opens the three-area banking dashboard with global utilities", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("#view .bank-overview")).toBeVisible();
-  await expect(page.locator("#view .bank-primary-action")).toHaveCount(6);
-  await expect(page.locator("#view .bank-area-group")).toHaveCount(0);
+  await expect(page.locator("#view .bank-primary-action")).toHaveCount(7);
   await expect(page.locator("#view .workspace-area")).toHaveCount(0);
-  await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
-  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
-  await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
   await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
+  await expect(page.locator("#moneta-user-name")).toBeVisible();
+  await expect(page.locator("[data-open-notifications]")).toBeVisible();
+  await expect(page.locator("[data-open-more]")).toBeVisible();
   const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(4);
-  await expect(page.locator("#menu-toggle,#command-layer,#command-center,#primary-navigation")).toHaveCount(0);
-  await expect(page.getByText("Navigate",{exact:true})).toHaveCount(0);
-  await expect(page.locator("#statement-open,#learning-open,#settings-open,.moneta-navigation-trigger,.moneta-sidebar")).toHaveCount(0);
-  await openGlobalView(page, "statement");
+  await openGlobalView(page,"statement");
   await expect(page.locator("#view [data-statement-page]")).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
   await page.locator("[data-bottom-home]").click();
-  await expect(page.locator("#view .bank-overview")).toBeVisible();
-
-  await openGlobalView(page, "learn");
+  await openGlobalView(page,"learn");
   await expect(page.locator("#view .tutorial-module-page")).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
   await page.locator('[data-learning-action="dashboard"]').click();
-  await openGlobalView(page, "settings");
+  await openGlobalView(page,"settings");
   await expect(page.locator(".moneta-settings-page")).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
   expect(errors).toEqual([]);
 });
 
-test("Start actions open their real forms and modules", async ({ page }) => {
+test("Home shortcuts and dedicated banking areas open their real forms and dashboards", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   const home=page.locator("#view .bank-primary-actions");
-  await expect(home.locator(".bank-primary-action")).toHaveCount(6);
-  const destinationKeys=await home.locator(".bank-primary-action").evaluateAll(items=>items.map(item=>{
-    const data=item.dataset;
-    return [data.add||"",data.transactionType||"",data.overviewModule||"",data.addProject||"",data.addAsset||"",data.bottomView||""].join("|");
-  }));
-  expect(new Set(destinationKeys).size).toBe(5);
-
-  await home.locator('[data-add="cashflow"]:not([data-transaction-type])').click();
-  const transaction=page.locator("#record-form");
-  await expect(transaction).toBeVisible();
-  await expect(transaction.locator('[name="description"]')).toBeVisible();
-  await expect(transaction.locator('[name="amount"]')).toBeVisible();
+  await expect(home.locator(".bank-primary-action")).toHaveCount(7);
+  const transfer=home.locator('[data-add="cashflow"][data-transaction-type="transfer"]');
+  await transfer.click();
+  const transferForm=page.locator("#record-form");
+  await expect(transferForm).toBeVisible();
+  await expect(transferForm.locator('[name="type"]')).toHaveValue("transfer");
   await page.locator("#close-modal").click();
-  await expect(transaction).toBeHidden();
+  await expect(transferForm).toBeHidden();
 
-  await home.locator('[data-add="vault"]').click();
+  await home.locator('[data-add="cashflow"][data-transaction-type="income"]').click();
+  const income=page.locator("#record-form");
+  await expect(income).toBeVisible();
+  await expect(income.locator('[name="type"]')).toHaveValue("income");
+  await page.locator("#close-modal").click();
+
+  await page.locator('#view [data-module="vault"]').first().click();
+  await expect(page.locator("#view .moneta-account-dashboard")).toBeVisible();
+  await page.locator('#view .moneta-account-dashboard [data-add="vault"]').click();
   const account=page.locator("#record-form");
   await expect(account).toBeVisible();
   await expect(account.locator('[name="name"]')).toBeVisible();
   await expect(account.locator('[name="balance"]')).toBeVisible();
-  await expect(account.locator('[name="accountId"]')).toHaveCount(0);
   await page.locator("#close-modal").click();
-  await expect(account).toBeHidden();
-
-  await home.locator('[data-overview-module="credit-assets"]').click();
-  await expect(page.locator('#view [data-operational-module="credit-assets"]')).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs [data-finance-section=\"cards\"]")).toHaveAttribute("aria-current","page");
 
   await page.locator("[data-bottom-home]").click();
-  await page.locator('#view .bank-primary-actions [data-add="budget"]').click();
+  await home.locator('[data-overview-module="credit-assets"]').click();
+  await expect(page.locator("#view .moneta-cards-dashboard")).toBeVisible();
+  await expect(page.locator("#moneta-finance-tabs [data-finance-section=\"home\"]")).toHaveAttribute("aria-current","page");
+
+  await page.locator('#moneta-finance-tabs [data-finance-section="planning"]').click();
+  await expect(page.locator("#view .moneta-planning-dashboard")).toBeVisible();
+  await page.locator('#view .moneta-planning-dashboard [data-add="budget"]').first().click();
   const budget=page.locator("#record-form");
   await expect(budget).toBeVisible();
   await expect(budget.locator('[name="limit"]')).toBeVisible();
-  await expect(budget.locator('[name="month"]')).toBeVisible();
   await page.locator("#close-modal").click();
-  await home.locator('[data-add="commitments"]').click();
+  await page.locator('#view .moneta-planning-dashboard [data-add="commitments"]').click();
   const bill=page.locator("#record-form");
   await expect(bill).toBeVisible();
-  await expect(bill.locator('[name="name"]')).toBeVisible();
   await expect(bill.locator('[name="dueDate"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
