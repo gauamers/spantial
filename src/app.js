@@ -257,135 +257,125 @@ function openForm(kind,preset={}){
  const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
   const monthly=snapshot.monthly;
-  const openCommitments=state.commitments
+  const openCommitments=(state.commitments??[])
    .filter(item=>!["paid","cancelled"].includes(item.status))
    .sort((a,b)=>String(a.dueDate||"9999-12-31").localeCompare(String(b.dueDate||"9999-12-31")));
   const recentTransactions=(profileLedger.transactions??[])
    .filter(item=>item.status==="confirmed")
-   .slice()
-   .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))
-   .slice(0,5);
-  const accountKind=type=>({
-   bank:"Bank account",cash:"Cash",savings:"Savings",reserve:"Reserve",other:"Account"
-  })[type]||"Account";
-  const accountIcons=type=>({
-   bank:"▤",cash:"◈",savings:"▥",reserve:"⬡",other:"▣"
-  })[type]||"▣";
-  const accountCards=state.accounts.map(account=>{
+   .slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))
+   .slice(0,4);
+  const accountKind=type=>({bank:"Bank account",cash:"Cash",savings:"Savings",reserve:"Reserve",other:"Account"})[type]||"Account";
+  const accountIcons=type=>({bank:"▤",cash:"◈",savings:"▥",reserve:"⬡",other:"▣"})[type]||"▣";
+  const accountRows=(state.accounts??[]).slice(0,3).map(account=>{
    const amount=bal[account.id]??0;
    return '<button type="button" class="bank-account-row" data-overview-module="vault">'+
     '<span class="bank-account-symbol" aria-hidden="true">'+accountIcons(account.type)+'</span>'+
     '<span class="bank-account-copy"><strong>'+esc(account.name)+'</strong><small>'+accountKind(account.type)+'</small></span>'+
     '<span class="bank-account-balance">'+money(amount)+'</span><span class="bank-row-arrow" aria-hidden="true">›</span></button>';
   }).join("");
-  const activityCards=recentTransactions.map(item=>{
+  const activityRows=recentTransactions.map(item=>{
    const category=TRANSACTION_CATEGORIES.find(([key])=>key===item.categoryId)?.[1];
    const label=item.description||category||(item.type==="transfer"?"Account transfer":"Financial entry");
    const date=item.date?new Date(item.date+"T12:00:00").toLocaleDateString(getInterfaceLanguage(),{day:"2-digit",month:"short"}):"Date not recorded";
    const tone=item.type==="income"?"is-income":item.type==="expense"?"is-expense":"is-transfer";
    const prefix=item.type==="income"?"+":item.type==="expense"?"−":"";
    const kind=item.type==="income"?"Money in":item.type==="expense"?"Money out":"Transfer";
-   return '<article class="bank-activity-row">'+
-    '<span class="bank-activity-symbol '+tone+'" aria-hidden="true">'+(item.type==="income"?"↙":item.type==="expense"?"↗":"⇄")+'</span>'+
+   return '<article class="bank-activity-row"><span class="bank-activity-symbol '+tone+'" aria-hidden="true">'+(item.type==="income"?"↙":item.type==="expense"?"↗":"⇄")+'</span>'+
     '<span class="bank-activity-copy"><strong>'+esc(label)+'</strong><small>'+esc(kind)+' · '+esc(date)+'</small></span>'+
     '<strong class="bank-activity-amount '+tone+'">'+prefix+money(item.amountCents??0)+'</strong></article>';
   }).join("");
-  const commitmentCards=openCommitments.slice(0,4).map(item=>{
-   const parsedDue=item.dueDate?new Date(item.dueDate+"T12:00:00"):null;
-   const dueDay=parsedDue&&!Number.isNaN(parsedDue.getTime())?parsedDue.toLocaleDateString(getInterfaceLanguage(),{day:"2-digit"}):"—";
-   const dueMonth=parsedDue&&!Number.isNaN(parsedDue.getTime())?parsedDue.toLocaleDateString(getInterfaceLanguage(),{month:"short"}):"";
-   return '<article class="bank-schedule-row"><span class="bank-schedule-date"><strong>'+esc(dueDay)+'</strong><small>'+esc(dueMonth)+'</small></span>'+
+  const commitmentRows=openCommitments.slice(0,3).map(item=>{
+   const due=item.dueDate?new Date(item.dueDate+"T12:00:00"):null;
+   const date=due&&!Number.isNaN(due.getTime())?due.toLocaleDateString(getInterfaceLanguage(),{day:"2-digit",month:"short"}):"Date not set";
+   return '<article class="bank-schedule-row"><span class="bank-schedule-date"><strong>'+esc(date)+'</strong></span>'+
     '<span class="bank-schedule-copy"><strong>'+esc(item.name)+'</strong><small>Upcoming payment</small></span>'+
     '<strong class="bank-schedule-amount">'+money(item.amountCents??0)+'</strong></article>';
   }).join("");
-  const budgetRows=[...intelligence.budgets,...intelligence.envelopes].slice(0,4).map(item=>{
-   const limitCents=item.limitCents??item.allocatedCents??0;
-   const utilisation=Math.max(0,Math.min(100,Number(item.utilisationPercent??0)));
-   const over=Number(item.utilisationPercent??0)>100;
-   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents)+' of '+money(limitCents)+'</small></span>'+
-    '<b>'+Math.round(utilisation)+'%</b></div><i class="'+(over?"is-over":"")+'" aria-hidden="true"><b style="width:'+utilisation+'%"></b></i></article>';
+  const activeCards=(state.creditCards??[]).filter(card=>card.active!==false);
+  const availableCredit=activeCards.reduce((sum,card)=>sum+cardAvailableLimit(card,state.transactions),0);
+  const budgetRows=[...(intelligence.budgets??[]),...(intelligence.envelopes??[])].slice(0,3).map(item=>{
+   const limit=item.limitCents??item.allocatedCents??0;
+   const used=Math.max(0,Math.min(100,Number(item.utilisationPercent??0)));
+   return '<article class="bank-budget-row"><div><span><strong>'+esc(item.name||item.categoryId||item.category)+'</strong><small>'+money(item.spentCents)+' of '+money(limit)+'</small></span><b>'+Math.round(used)+'%</b></div>'+
+    '<i aria-hidden="true"><b style="width:'+used+'%"></b></i></article>';
   }).join("");
-  const reserveMonths=intelligence.projectionRisk.reserveCoverageMonths;
-  const reserveLabel=reserveMonths===null?"Not enough data":reserveMonths.toFixed(1)+" months";
-  const accountCount=state.accounts.length;
-  return '<section class="bank-overview">' +
-   '<section class="bank-balance-card">'+
-    '<div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL</p><span class="bank-account-context">'+accountCount+' '+(accountCount===1?"conta":"contas")+' · '+esc(asOf)+'</span></div>'+
-    '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Mostrar saldo":"Ocultar saldo")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
+  const actions=[
+   ...(state.accounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
+   ...(state.accounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>']:[]),
+   '<button type="button" class="bank-primary-action tone-green" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>',
+   '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>',
+   (state.budgets??[]).length
+    ? '<button type="button" class="bank-primary-action tone-orange" data-overview-module="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Manage budget</strong></button>'
+    : '<button type="button" class="bank-primary-action tone-orange" data-add="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Create a budget</strong></button>',
+   '<button type="button" class="bank-primary-action tone-neutral" data-add="commitments"><span class="bank-action-icon" aria-hidden="true">◷</span><strong>Add a bill</strong></button>'
+  ].join("");
+  const confirmedExpenses=(profileLedger.transactions??[]).filter(item=>item.status==="confirmed"&&item.type==="expense");
+  const confirmedTransactions=(profileLedger.transactions??[]).filter(item=>item.status==="confirmed");
+  const usage=readModuleUsage();
+  const dismissed=readStoredArray(HOME_RECOMMENDATIONS_DISMISSED_KEY);
+  const recommendationCandidates=[
+   {
+    id:"budget-from-activity",
+    eligible:confirmedExpenses.length>=3&&Number(usage.cashflow??0)>=2&&!(state.budgets??[]).length&&Number(usage.budget??0)===0,
+    title:"Turn your activity into a spending plan",
+    body:"You have been keeping track of expenses. A budget can help you organise categories and see what remains available.",
+    action:"budget",actionType:"add",label:"Create a budget"
+   },
+   {
+    id:"first-savings-goal",
+    eligible:state.accounts.length>0&&confirmedTransactions.length>=3&&!(state.goals??[]).length&&Number(usage["goals-projects"]??0)===0,
+    title:"Give your next goal a clear target",
+    body:"Set a savings target and deadline, then track contributions against the account you choose.",
+    action:"goals-projects",actionType:"add",label:"Create a savings goal"
+   },
+   {
+    id:"organise-recurring-payments",
+    eligible:openCommitments.length>=2&&!(state.recurrenceRules??[]).length&&Number(usage.routines??0)===0,
+    title:"Bring recurring payments into one place",
+    body:"You have several upcoming commitments. Review recurring payments to organise the ones that repeat.",
+    action:"routines",actionType:"module",label:"Explore recurring payments"
+   }
+  ];
+  const recommendation=recommendationCandidates.find(item=>item.eligible&&!dismissed.includes(item.id));
+  const recommendationMarkup=recommendation
+   ? '<section class="bank-recommendation" aria-labelledby="bank-recommendation-title" data-recommendation-id="'+esc(recommendation.id)+'">'+
+      '<div class="bank-recommendation-art" aria-hidden="true"><span>✳</span><i></i><b></b></div>'+
+      '<div class="bank-recommendation-copy"><p class="bank-eyebrow">A SUGESTÃO DO MONETA</p><h2 id="bank-recommendation-title">'+esc(recommendation.title)+'</h2><p>'+esc(recommendation.body)+'</p>'+
+      '<button type="button" class="bank-recommendation-action" '+(recommendation.actionType==="add"?'data-recommendation-add="'+esc(recommendation.action)+'"':'data-recommendation-module="'+esc(recommendation.action)+'"')+'>'+esc(recommendation.label)+' <span aria-hidden="true">↗</span></button></div>'+
+      '<button type="button" class="bank-recommendation-dismiss" data-recommendation-dismiss="'+esc(recommendation.id)+'" aria-label="Dispensar recomendação">×</button></section>'
+   : "";
+  const accountEmpty=state.accounts.length===0;
+  const activityEmpty=recentTransactions.length===0;
+  const commitmentsEmpty=openCommitments.length===0;
+  const cardSummary=activeCards.length
+   ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div><button type="button" data-overview-module="credit-assets">Open <span aria-hidden="true">↗</span></button></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
+   : "";
+  return '<section class="bank-overview">'+
+   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">CONFIRMED BALANCE</p><span class="bank-account-context">'+state.accounts.length+' '+(state.accounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
+    '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
-    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos de contas confirmados</span>'+
-    '<button type="button" class="bank-balance-detail" data-overview-module="vault">Ver contas <span aria-hidden="true">↗</span></button></div>'+
-   '</section>'+
-   '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title">'+
-    '<header class="bank-section-heading"><div><p class="bank-eyebrow">ACESSO DIRECTO</p><h2 id="bank-quick-access-title">Quick actions</h2></div><span class="bank-quick-access-count">24 ACTIONS</span></header>'+
-    '<div class="bank-primary-actions" aria-label="24 quick actions">'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-green" data-add="cashflow" data-transaction-type="income"><span class="bank-action-icon" aria-hidden="true">↙</span><strong>Add income</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-green" data-add="occasional-income"><span class="bank-action-icon" aria-hidden="true">↗</span><strong>Income forecast</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="vault"><span class="bank-action-icon" aria-hidden="true">◈</span><strong>Accounts & reserves</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-violet" data-add="credit-assets"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>Add credit card</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-orange" data-add="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Plan a budget</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-orange" data-add="commitments"><span class="bank-action-icon" aria-hidden="true">▧</span><strong>Add a bill</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-orange" data-overview-module="routines"><span class="bank-action-icon" aria-hidden="true">↻</span><strong>Recurring payments</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-green" data-overview-module="income-work"><span class="bank-action-icon" aria-hidden="true">⌁</span><strong>Income sources</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-blue" data-overview-module="goals-projects"><span class="bank-action-icon" aria-hidden="true">◎</span><strong>Goals & projects</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-blue" data-add="goals-projects"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>Create a goal</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-blue" data-add-project="1"><span class="bank-action-icon" aria-hidden="true">⌑</span><strong>New project</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-add-asset="1"><span class="bank-action-icon" aria-hidden="true">◇</span><strong>Add an asset</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-green" data-overview-module="financial-protection"><span class="bank-action-icon" aria-hidden="true">⬡</span><strong>Financial protection</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-orange" data-overview-module="calendar"><span class="bank-action-icon" aria-hidden="true">▦</span><strong>Financial calendar</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-violet" data-overview-module="shopping"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Shopping & stock</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-blue" data-overview-module="intelligence"><span class="bank-action-icon" aria-hidden="true">⌁</span><strong>Financial intelligence</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="administration"><span class="bank-action-icon" aria-hidden="true">⚙</span><strong>Backup & diagnostics</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="statement"><span class="bank-action-icon" aria-hidden="true">≋</span><strong>Statement</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="settings"><span class="bank-action-icon" aria-hidden="true">⚙</span><strong>Settings</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="learn"><span class="bank-action-icon" aria-hidden="true">◇</span><strong>Learning centre</strong></button>'+
-    '</div>'+
-   '</section>'+
-   '<section class="bank-area-directory" aria-labelledby="bank-area-directory-title">'+
-    '<header class="bank-area-directory-heading"><div><p class="bank-eyebrow">EXPLORE THE WORKSPACE</p><h2 id="bank-area-directory-title">Your financial areas</h2></div></header>'+
-    '<div class="bank-area-directory-grid">'+
-     '<section class="bank-area-group"><strong>Account</strong><p>Balances, reserves and financial health.</p><div class="bank-area-links"><button type="button" data-overview-module="overview">Account overview <span>↗</span></button><button type="button" data-overview-module="intelligence">Financial intelligence <span>↗</span></button><button type="button" data-overview-module="vault">Accounts & reserves <span>↗</span></button><button type="button" data-overview-module="financial-protection">Protection plans <span>↗</span></button></div></section>'+
-     '<section class="bank-area-group"><strong>Activity</strong><p>Transactions and incoming money.</p><div class="bank-area-links"><button type="button" data-overview-module="cashflow">Universal ledger <span>↗</span></button><button type="button" data-overview-module="occasional-income">One-off income <span>↗</span></button><button type="button" data-overview-module="income-work">Income & work <span>↗</span></button></div></section>'+
-     '<section class="bank-area-group"><strong>Planning</strong><p>Budgets, commitments and goals.</p><div class="bank-area-links"><button type="button" data-overview-module="budget">Budgets <span>↗</span></button><button type="button" data-overview-module="commitments">Bills & commitments <span>↗</span></button><button type="button" data-overview-module="routines">Recurring payments <span>↗</span></button><button type="button" data-overview-module="calendar">Financial calendar <span>↗</span></button><button type="button" data-overview-module="goals-projects">Goals & projects <span>↗</span></button></div></section>'+
-     '<section class="bank-area-group"><strong>Cards & Credit</strong><p>Credit cards, limits, statements and assets.</p><div class="bank-area-links"><button type="button" data-overview-module="credit-assets">Cards & credit centre <span>↗</span></button></div></section>'+
-     '<section class="bank-area-group"><strong>Business</strong><p>Purchases, stock and system administration.</p><div class="bank-area-links"><button type="button" data-overview-module="shopping">Shopping & stock <span>↗</span></button><button type="button" data-overview-module="administration">Backup & diagnostics <span>↗</span></button></div></section>'+
-    '</div>'+
-   '</section>'+
-   '<section class="bank-month-overview"><header class="bank-section-heading"><div><p class="bank-eyebrow">SEU MÊS</p><h2>Movimentação financeira</h2></div><button type="button" data-bottom-view="statement">Abrir extrato <span aria-hidden="true">↗</span></button></header>'+
-    '<div class="bank-money-summary">'+
-     '<div class="bank-money-stat"><span>Receitas</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmadas neste mês</small></div>'+
-     '<div class="bank-money-stat"><span>Despesas</span><strong class="is-expense">'+money(monthly.expense)+'</strong><small>Confirmadas neste mês</small></div>'+
-     '<div class="bank-money-stat"><span>Património líquido</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><small>Activos menos passivos</small></div>'+
-     '<div class="bank-money-stat"><span>Dívida total</span><strong>'+money(intelligence.liquidity.totalDebtCents)+'</strong><small>Passivos registados</small></div>'+
-    '</div>'+
-   '</section>'+
-   '<div class="bank-overview-columns">'+
-    '<div class="bank-overview-column">'+
-     '<section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SEU DINHEIRO</p><h2>Contas</h2></div><button type="button" data-overview-module="vault">Ver todas <span aria-hidden="true">↗</span></button></header>'+
-      (accountCards||'<div class="bank-empty-state"><span aria-hidden="true">▤</span><strong>Nenhuma conta cadastrada</strong><p>Adicione a primeira conta para organizar seus saldos.</p><button type="button" data-add="vault">Adicionar conta</button></div>')+
-      (accountCards?'<button type="button" class="bank-list-action" data-add="vault"><span aria-hidden="true">＋</span> Adicionar outra conta</button>':"")+
-     '</section>'+
-     '<section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">ÚLTIMOS LANÇAMENTOS CONFIRMADOS</p><h2>Atividade recente</h2></div><button type="button" data-bottom-view="statement">Extrato <span aria-hidden="true">↗</span></button></header>'+
-      (activityCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">≋</span><strong>Nenhuma movimentação ainda</strong><p>As transações confirmadas aparecerão aqui.</p><button type="button" data-add="cashflow">Registar transação</button></div>')+
-     '</section>'+
-    '</div>'+
-    '<div class="bank-overview-column">'+
-     '<section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">PLANEJAMENTO</p><h2>Próximos pagamentos</h2></div><button type="button" data-overview-module="commitments">Ver todos <span aria-hidden="true">↗</span></button></header>'+
-      (commitmentCards||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">◷</span><strong>Nenhum pagamento previsto</strong><p>Os compromissos cadastrados aparecerão aqui.</p><button type="button" data-overview-module="commitments">Gerir pagamentos</button></div>')+
-     '</section>'+
-     '<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">PLANO DE DESPESAS</p><h2>Progresso do orçamento</h2></div><button type="button" data-overview-module="budget">Gerir <span aria-hidden="true">↗</span></button></header>'+
-      (budgetRows||'<div class="bank-empty-state bank-empty-compact"><span aria-hidden="true">▥</span><strong>Nenhum orçamento configurado</strong><p>Crie limites para acompanhar seu consumo.</p><button type="button" data-add="budget">Criar orçamento</button></div>')+
-     '</section>'+
-     '<div class="bank-reserve-row"><span class="bank-reserve-icon" aria-hidden="true">✳</span><div><p class="bank-eyebrow">RESERVA DE EMERGÊNCIA</p><strong>'+esc(reserveLabel)+'</strong><small>Cobertura calculada a partir das despesas essenciais informadas</small></div><button type="button" data-overview-module="financial-protection" aria-label="Abrir protecção financeira">↗</button></div>'+
-    '</div>'+
-   '</div>'+
-  '</section>';
+    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Based on confirmed account balances</span><button type="button" class="bank-balance-detail" data-overview-module="vault">View accounts <span aria-hidden="true">↗</span></button></div></section>'+
+   '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">QUICK ACCESS</p><h2 id="bank-quick-access-title">What would you like to do?</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
+   recommendationMarkup+
+   '<section class="bank-month-overview" aria-label="Monthly financial summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">THIS MONTH</p><h2>Your financial snapshot</h2></div><button type="button" data-bottom-view="statement">View statement <span aria-hidden="true">↗</span></button></header>'+
+    '<div class="bank-money-summary"><div class="bank-money-stat"><span>Income</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmed this month</small></div>'+
+     '<div class="bank-money-stat"><span>Expenses</span><strong class="is-expense">'+money(monthly.expense)+'</strong><small>Confirmed this month</small></div>'+
+     '<div class="bank-money-stat"><span>Net worth</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><small>Recorded assets and liabilities</small></div></div></section>'+
+   '<section class="bank-overview-columns">'+
+    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">View all <span aria-hidden="true">↗</span></button></header>'+
+     (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p><button type="button" data-add="vault">Add account</button></div>':accountRows)+
+     (state.accounts.length>3?'<button type="button" class="bank-list-action" data-overview-module="vault">View all '+state.accounts.length+' accounts <span aria-hidden="true">↗</span></button>':"")+
+    '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-bottom-view="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
+     (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
+    '</section></div>'+
+    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
+     (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p><button type="button" data-add="commitments">Add a bill</button></div>':commitmentRows)+
+    '</section>'+
+    ((state.budgets??[]).length?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div><button type="button" data-overview-module="budget">Manage <span aria-hidden="true">↗</span></button></header>'+budgetRows+'</section>':"")+
+    cardSummary+
+    '</div></section></section>';
  }
-if(id==="intelligence"){
+ if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
   const alertRows=intelligence.alerts.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
   const issueRows=diagnosis.issues.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
@@ -783,6 +773,7 @@ enhanceMonthInputs(document);
 const MODULE_USAGE_KEY="spantial.module-usage.v1";
 const MODULE_RECENT_KEY="spantial.module-recent.v1";
 const TUTORIAL_RECENT_KEY="spantial.tutorial-recent.v1";
+const HOME_RECOMMENDATIONS_DISMISSED_KEY="spantial.home-recommendations.dismissed.v1";
 const learningCatalog=getLearningCatalog();
 let commandTutorial=null;
 let tutorialFilter="tracks";
@@ -1579,6 +1570,14 @@ function renderStatementPage(){
 
 function wireViewActions(){
  view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add,button.dataset.transactionType?{type:button.dataset.transactionType}:{}));
+ view.querySelectorAll("[data-recommendation-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.recommendationAdd));
+ view.querySelectorAll("[data-recommendation-module]").forEach(button=>button.onclick=()=>navigateToModule(button.dataset.recommendationModule));
+ view.querySelectorAll("[data-recommendation-dismiss]").forEach(button=>button.onclick=()=>{
+  const dismissed=readStoredArray(HOME_RECOMMENDATIONS_DISMISSED_KEY);
+  const id=button.dataset.recommendationDismiss;
+  if(id&&!dismissed.includes(id)){dismissed.push(id);try{localStorage.setItem(HOME_RECOMMENDATIONS_DISMISSED_KEY,JSON.stringify(dismissed));}catch{}}
+  render();
+ });
  view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
  view.querySelector("[data-add-asset]")?.addEventListener("click",()=>openForm("asset"));
  view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
