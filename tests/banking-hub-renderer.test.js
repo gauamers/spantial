@@ -80,7 +80,8 @@ test("the card forecast groups only recorded future instalments by month", () =>
   assert.equal((html.match(/class="hub-forecast-month"/g) || []).length, 2);
   assert.match(html, /Past due/);
   assert.match(html, /Upcoming/);
-  assert.match(html, /36 scheduled/);
+  assert.match(html, /R\\$ 240\\.00/);
+  assert.match(html, /R\\$ 120\\.00/);
 });
 
 test("the Activity centre keeps transfers separate from income and expenses", () => {
