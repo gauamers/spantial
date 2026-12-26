@@ -1,6 +1,6 @@
 # MONETA
 
-Sistema pessoal de organização financeira, com 15 módulos operacionais, 200 áreas de trabalho e um livro financeiro universal. A aplicação é local-first: os registos permanecem no armazenamento do navegador e não são enviados para um servidor.
+Sistema pessoal de organização financeira com uma experiência de banco digital: Home, Accounts e Planning, além de More para configurações e utilitários. Os 15 centros financeiros reúnem 200 tipos de registo e um livro financeiro universal. A aplicação é local-first: os registos permanecem no armazenamento do navegador e não são enviados para um servidor.
 
 ## Executar localmente
 
@@ -28,7 +28,7 @@ O projecto utiliza módulos JavaScript nativos do navegador. Sirva a pasta por H
 - `src/domain`: regras financeiras, livro universal, planeamento, crédito, operações, migração e análise.
 - `src/application`: comandos e orquestração de casos de uso.
 - `src/infrastructure`: persistência local, validação, migração e backups.
-- `src/app`: interface, catálogo de módulos, áreas de trabalho e tutoriais.
+- `src/app`: interface bancária, centros financeiros, registos contextuais, formulários e tutoriais.
 - `tests` e `e2e`: testes de domínio, regressão, navegação e fluxos móveis.
 
 ## Limitações deliberadas
