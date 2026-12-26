@@ -8,7 +8,7 @@ import { MODULES, GROUPS } from "../src/moneta/catalog.js";
 
 test("MONETA exposes twenty-four distinct work areas", () => {
   assert.equal(MODULES.length, 24);
-  assert.equal(new Set(MODULES.map(item => item.id)).size, 20);
+  assert.equal(new Set(MODULES.map(item => item.id)).size, 24);
   assert.equal(GROUPS.reduce((sum, group) => sum + group.modules.length, 0), 24);
 });
 

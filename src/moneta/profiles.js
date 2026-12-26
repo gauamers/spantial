@@ -158,10 +158,10 @@ export function switchActiveProfile(index,profileId,storage){
 }
 
 export function createFinancialProfile(index,currency,name="",storage){
-  if(index.profiles.length>=MAX_PROFILES)throw new Error("MONETA supports up to two separate financial profiles.");
   const spec=CURRENCY_PROFILES[currency];
   if(!spec)throw new Error("Choose BRL, USD or CAD.");
   if(index.profiles.some(profile=>profile.currency===currency))throw new Error("A profile for this currency already exists.");
+  if(index.profiles.length>=MAX_PROFILES)throw new Error("MONETA supports up to two separate financial profiles.");
   const foreignAlreadyExists=index.profiles.some(profile=>profile.currency==="USD"||profile.currency==="CAD");
   if(currency!=="BRL"&&foreignAlreadyExists)throw new Error("The second profile can use either USD or CAD, not both.");
   const profile={
