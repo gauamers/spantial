@@ -45,6 +45,7 @@ let displayPreferences=readDisplayPreferences();
 let balanceHidden=false;
 let showAllCards=false;
 let showAllAccounts=false;
+let showAllBudgets=false;
 let month=new Date().toISOString().slice(0,7);
 const $=(s,r=document)=>r.querySelector(s);
 observeCanadianEnglishUI(document);
@@ -433,7 +434,7 @@ function moduleContent(id){
   const income=(state.incomeOccurrences??[]).filter(item=>!["received","cancelled"].includes(item.status)).sort((a,b)=>String(a.expectedDate||"9999-12-31").localeCompare(String(b.expectedDate||"9999-12-31")));
   const dueTotal=commitments.reduce((sum,item)=>sum+(item.amountCents??0),0);
   const forecastTotal=income.reduce((sum,item)=>sum+(item.amountCents??0),0);
-  const budgetRows=budgets.slice(0,3).map(item=>{
+  const budgetRows=budgets.slice(0,showAllBudgets?budgets.length:3).map(item=>{
    const spent=transactions.filter(tx=>tx.status==="confirmed"&&tx.type==="expense"&&tx.date?.startsWith(item.month||month)&&tx.categoryId===item.categoryId).reduce((sum,tx)=>sum+(tx.amountCents??0),0);
    const limit=item.limitCents??0;
    const percent=limit>0?Math.min(100,Math.round(spent/limit*100)):0;
@@ -456,7 +457,7 @@ function moduleContent(id){
    '<div class="planning-kpi-row"><article><span>ACTIVE BUDGETS</span><strong>'+budgets.length+'</strong><small>Spending limits</small></article><article><span>UPCOMING PAYMENTS</span><strong>'+dueLabel+'</strong><small>'+commitments.length+' open commitments</small></article><article><span>SAVINGS GOALS</span><strong>'+goals.length+'</strong><small>Active targets</small></article><article><span>EXPECTED INCOME</span><strong>'+money(forecastTotal)+'</strong><small>Forecast only, not balance</small></article></div>'+
    '<div class="planning-dashboard-grid"><section class="planning-dashboard-panel planning-budget-panel"><header><div><p class="bank-eyebrow">SPENDING PLAN</p><h3>Budget progress</h3><p>Keep monthly spending within clear limits.</p></div><button type="button" data-add="budget">＋ Add</button></header>'+
     (budgetRows||'<div class="planning-empty"><strong>No budgets yet</strong><span>Create a limit for any spending category.</span><button type="button" data-add="budget">Create a budget ↗</button></div>')+
-    '<button type="button" class="planning-text-link" data-module="budget">Manage all budgets ↗</button></section>'+
+    (budgets.length>3?'<button type="button" class="planning-text-link" data-expand-budgets>'+(showAllBudgets?'Show fewer budgets ↑':'Show all '+budgets.length+' budgets ↓')+'</button>':"")+'</section>'+
    '<section class="planning-dashboard-panel planning-payments-panel"><header><div><p class="bank-eyebrow">COMING UP</p><h3>Next payments</h3><p>'+(nextPayment?esc(nextPayment.name)+" · "+esc(nextDate):"Your upcoming commitments")+'</p></div><button type="button" data-add="commitments">＋ Add</button></header>'+
     (paymentRows||'<div class="planning-empty"><strong>Nothing due is recorded</strong><span>Registered commitments will appear here.</span><button type="button" data-add="commitments">Add a payment ↗</button></div>')+
     '<button type="button" class="planning-text-link" data-module="commitments">View payment schedule ↗</button></section>'+
@@ -467,6 +468,7 @@ function moduleContent(id){
     (recurring.slice(0,3).map(item=>'<article class="planning-list-row"><span class="planning-recurring-mark">↻</span><span><strong>'+esc(item.name)+'</strong><small>'+(item.type==="income"?"Recurring income":"Recurring expense")+' · '+esc(item.frequency)+'</small></span><b>'+money(item.amountCents??0)+'</b></article>').join("")||'<div class="planning-empty"><strong>No recurring rules</strong><span>Add regular income or expenses to simplify forecasting.</span><button type="button" data-add="routines">Add recurring item ↗</button></div>')+
     '<button type="button" class="planning-text-link" data-module="routines">Manage recurring activity ↗</button></section></div>'+
    '<div class="planning-story-row"><button type="button" class="planning-story planning-story-goals" data-module="goals-projects"><span><small>BUILD SOMETHING THAT LASTS</small><strong>Turn a distant goal into a practical plan.</strong><em>Explore savings goals ↗</em></span></button><button type="button" class="planning-story planning-story-insights" data-module="intelligence"><span><small>SEE THE BIGGER PICTURE</small><strong>Understand where your money is heading.</strong><em>Review financial insights ↗</em></span></button></div>'+
+   '<nav class="planning-tool-rail" aria-label="More planning tools"><button type="button" data-module="occasional-income"><span>↗</span><b>Income forecasts</b></button><button type="button" data-module="income-work"><span>◉</span><b>Income sources</b></button><button type="button" data-module="financial-protection"><span>◇</span><b>Protection</b></button><button type="button" data-module="shopping"><span>▤</span><b>Purchases & stock</b></button><button type="button" data-module="administration"><span>⚙</span><b>Records & backups</b></button><button type="button" data-add-asset="1"><span>＋</span><b>Add an asset</b></button></nav>'+
   '</section>';
  }
 if(id==="vault")return moduleContent("credit-assets");
@@ -1731,6 +1733,7 @@ function wireViewActions(){
  view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
  view.querySelector("[data-expand-cards]")?.addEventListener("click",()=>{showAllCards=!showAllCards;render();});
  view.querySelector("[data-expand-accounts]")?.addEventListener("click",()=>{showAllAccounts=!showAllAccounts;render();});
+ view.querySelector("[data-expand-budgets]")?.addEventListener("click",()=>{showAllBudgets=!showAllBudgets;render();});
 }
 function updatePeriodLabel(){
  $("#month-filter").value=month;
