@@ -416,7 +416,7 @@ function moduleContent(id){
     '<button type="button" class="moneta-promo-card moneta-promo-savings" data-overview-module="goals-projects"><span class="moneta-promo-art">✳</span><span><small>BUILD YOUR RESERVE</small><strong>Give your next goal a place to grow.</strong><em>Explore savings →</em></span></button>'+
    '</section>'+
    '<section class="bank-overview-columns">'+
-    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="credit-assets">View all <span aria-hidden="true">↗</span></button></header>'+
+    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">View all <span aria-hidden="true">↗</span></button></header>'+
      (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p></div>':accountRows)+
     '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
      (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p></div>':commitmentRows)+
