@@ -61,8 +61,8 @@ test("all feature destinations render as contextual hubs with dedicated inner ta
   assert.match(hubRenderer, /Payment history/);
   assert.match(hubRenderer, /Income sources/);
   assert.match(hubRenderer, /Data integrity/);
-  assert.match(hubRenderer, /data-statement-page/);
-  assert.match(hubRenderer, /Recorded future obligations/);
+  assert.match(hubRenderer, /renderStatementPage\(\)/);
+  assert.match(hubRenderer, /RECORDED FUTURE OBLIGATIONS/);
 });
 
 test("the unified hub style layer is imported and defines responsive bank components", () => {
