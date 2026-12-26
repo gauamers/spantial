@@ -20,7 +20,7 @@ import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addPr
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
 import { createCommitment } from "./domain/planning/commitments.js";
-import { cardAvailableLimit, cardStatement } from "./domain/credit/advanced-finance.js";
+import { cardAvailableLimit, cardStatement, goalProgress } from "./domain/credit/advanced-finance.js";
 import { buildFinancialIntelligence } from "./domain/analytics/financial-intelligence.js";
 import { previewLegacyImport, validateLegacyImport } from "./domain/migration/legacy-import.js";
 import { confirmIncomeOccurrence, payCommitment } from "./application/commands/financial-commands.js";
@@ -320,6 +320,19 @@ function moduleContent(id){
     '<i aria-hidden="true"><b style="width:'+used+'%"></b></i></article>';
   }).join("");
   const hasBudget=(state.budgets??[]).length>0||(state.financialWorkspace?.envelopes??[]).length>0;
+  const activeGoals=(state.goals??[]).filter(goal=>!["completed","archived"].includes(goal.status));
+  const reserveAccounts=visibleAccounts.filter(account=>["reserve","savings"].includes(account.type));
+  const goalRows=activeGoals.slice(0,2).map(goal=>{
+   const progress=goalProgress(goal,profileLedger.transactions??[]);
+   const percent=Math.round(progress.ratio*100);
+   return '<article class="bank-goal-row"><div><span><strong>'+esc(goal.name)+'</strong><small>'+money(progress.contributedCents)+' of '+money(goal.targetCents)+'</small></span><b>'+percent+'%</b></div><i aria-hidden="true"><b style="width:'+percent+'%"></b></i></article>';
+  }).join("");
+  const reserveRows=reserveAccounts.slice(0,2).map(account=>
+   '<article class="bank-reserve-row"><span><strong>'+esc(account.name)+'</strong><small>'+(account.type==="savings"?"Savings account":"Reserve account")+'</small></span><b>'+money(bal[account.id]??0)+'</b></article>'
+  ).join("");
+  const goalsAndReserves=activeGoals.length||reserveAccounts.length
+   ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">LONG-TERM MONEY</p><h2>Goals & reserves</h2></div><button type="button" data-overview-module="goals-projects">View planning <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
+   : "";
   const actions=[
    ...(visibleAccounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
    ...(visibleAccounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>']:[]),
@@ -404,7 +417,7 @@ function moduleContent(id){
      (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
     '</section>'+
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
-    '</div></section>'+monthly+recommendationMarkup+'</section>';
+    '</div></section>'+monthly+goalsAndReserves+recommendationMarkup+'</section>';
  }
  if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
