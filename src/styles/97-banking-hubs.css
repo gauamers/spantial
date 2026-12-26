@@ -344,3 +344,26 @@
  .hub-record-item-copy>strong{font-size:10px}
  .record-picker-options{grid-template-columns:1fr;max-height:58vh}
 }
+
+
+/* Specialist workflows live inside their financial centre, never in a global catalogue. */
+.hub-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.hub-tool-grid>.hub-content-panel{min-width:0}
+.hub-tool-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end;margin-top:12px}
+.hub-tool-form label{display:grid;gap:5px;color:#74838a;font-size:9px;font-weight:750}
+.hub-tool-form input,.hub-tool-form select{width:100%;min-height:37px;padding:8px 10px;border:1px solid #dfe7e4;border-radius:9px;background:#f8faf9;color:#26373e;font:650 10px "Manrope",sans-serif}
+.hub-tool-form button,.hub-tool-actions button,.hub-tool-row button,.hub-tool-grid>.hub-content-panel>button{min-height:35px;padding:8px 11px;border:1px solid #d8e7de;border-radius:9px;background:#edf5ef;color:#216b4a;font:800 9px "Manrope",sans-serif;cursor:pointer}
+.hub-tool-form button{grid-column:1/-1;justify-self:start}
+.hub-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hub-tool-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #edf0f1}
+.hub-tool-row>span{display:grid;gap:4px;min-width:0}
+.hub-tool-row strong{color:#2b3a40;font-size:10px}
+.hub-tool-row small,.hub-tool-result{color:#829096;font-size:8px;line-height:1.5}
+.hub-tool-result{margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:680px){
+ .hub-tool-grid{grid-template-columns:1fr;gap:8px}
+ .hub-tool-form{grid-template-columns:1fr}
+ .hub-tool-form button{grid-column:auto}
+ .hub-tool-actions{display:grid;grid-template-columns:1fr}
+ .hub-tool-actions button{width:100%}
+}
