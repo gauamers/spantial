@@ -17,6 +17,35 @@ test("each canonical module renders operational controls instead of a legacy hea
   }
 });
 
+
+test("workspace categories show one group at a time instead of dumping every area into the page", () => {
+  const state = createEmptyState();
+  for (const module of MODULES) {
+    const html = renderWorkspace(state, module.id, "2026-12");
+    const buttons = [...html.matchAll(/data-workspace-section="(\d+)"/g)];
+    const panels = [...html.matchAll(/data-workspace-section-panel="(\d+)"([^>]*)/g)];
+    if (buttons.length === 0) {
+      assert.equal(panels.length, 1, module.id + " may omit category buttons only when it has one category");
+      continue;
+    }
+    assert.equal(panels.length, buttons.length, module.id + " category buttons must match their content panels");
+    assert.match(html, /data-workspace-section="0" aria-pressed="true"/);
+    assert.doesNotMatch(html, /data-workspace-section-panel="0" hidden/);
+    if (panels.length > 1) assert.match(html, /data-workspace-section-panel="1" hidden/);
+  }
+});
+
+test("operational cards use compact field summaries and distinct light colour accents", () => {
+  const state = createEmptyState();
+  const html = renderWorkspace(state, "overview", "2026-12");
+  assert.match(html, /workspace-field-summary/);
+  assert.match(html, /workspace-field-chip/);
+  assert.match(html, /data-tone="mint"/);
+  assert.doesNotMatch(html, /workspace-preview/);
+  assert.doesNotMatch(html, /What you can keep track of here/);
+  assert.doesNotMatch(html, /#222222|#1b1b1b/);
+});
+
 test("every operational form is backed by a persistent workspace array", () => {
   const state = createEmptyState();
   for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {

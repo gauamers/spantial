@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MODULES } from "../src/app/module-registry.js";
 import { MODULE_GROUPS, assertModuleGroups, getModuleGroup } from "../src/app/navigation/module-groups.js";
-import { renderPrimaryModuleCard, renderModuleContextNavigation, renderSidebarNavigation, renderMobileNavigation } from "../src/app/navigation/module-navigation.js";
+import { BANKING_SECTIONS, assertBankingSections, getBankingSection, renderBankingSectionNavigation, renderPrimaryModuleCard, renderModuleContextNavigation, renderSidebarNavigation, renderMobileNavigation } from "../src/app/navigation/module-navigation.js";
 
 const escapeHtml = value => String(value).replace(/[&<>"]/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
@@ -47,6 +47,29 @@ test("desktop navigation is grouped into the five intended product areas", () =>
   assert.match(html, /Protect &amp; build/);
   assert.match(html, /Operations/);
   assert.match(html, /aria-current="page"/);
+});
+
+
+test("the five banking tabs group all 15 work areas exactly once", () => {
+  assert.equal(assertBankingSections(), true);
+  assert.equal(BANKING_SECTIONS.length, 5);
+  assert.deepEqual(
+    new Set(BANKING_SECTIONS.flatMap(section => section.moduleIds)),
+    new Set(MODULES.map(module => module.id))
+  );
+  for (const module of MODULES) assert.ok(getBankingSection(module.id), module.id);
+});
+
+test("banking service tabs expose only the selected area's work areas", () => {
+  const html = renderBankingSectionNavigation("commitments", escapeHtml);
+  assert.match(html, /Planejamento/);
+  assert.match(html, /data-module="budget"/);
+  assert.match(html, /data-module="commitments"/);
+  assert.match(html, /data-module="routines"/);
+  assert.match(html, /data-module="calendar"/);
+  assert.match(html, /data-module="goals-projects"/);
+  assert.match(html, /aria-current="page"/);
+  assert.equal(renderBankingSectionNavigation("credit-assets", escapeHtml), "");
 });
 
 test("the mobile drawer keeps all fifteen work areas directly reachable", () => {

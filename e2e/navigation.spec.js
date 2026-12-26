@@ -16,6 +16,27 @@ async function fillField(locator, value) {
 
 import { test, expect } from "@playwright/test";
 import { createEmptyState } from "../src/domain/core/financial-state.js";
+import { WORKSPACE_PANELS } from "../src/app/workspace-ui.js";
+
+async function focusWorkspaceCollection(page, collection) {
+  const owner=Object.entries(WORKSPACE_PANELS).find(([,panels])=>panels.some(panel=>panel.collection===collection))?.[0];
+  if(owner){
+    const currentArea=page.locator('#view [data-operational-module="'+owner+'"]');
+    if(!(await currentArea.count())){
+      if(await page.locator("#menu-toggle").getAttribute("aria-expanded")!=="true") await page.locator("#menu-toggle").click();
+      await page.locator('#command-content .command-module-card[data-module="'+owner+'"]').click();
+    }
+  }
+  const card=page.locator('[data-workspace-collection="workspace.'+collection+'"]').first();
+  const groupIndex=await card.evaluate(element=>element.closest("[data-workspace-section-panel]")?.dataset.workspaceSectionPanel ?? null);
+  if(groupIndex!==null){
+    const area=card.locator("xpath=ancestor::section[@data-operational-module]");
+    const tab=area.locator('[data-workspace-section="'+groupIndex+'"]');
+    if(await tab.count()&&await tab.getAttribute("aria-pressed")!=="true") await tab.click();
+  }
+  await expect(card).toBeVisible();
+  return card;
+}
 
 async function fillCustomDate(page, scope, selector, isoDate) {
   const hidden=scope.locator(selector);
@@ -77,6 +98,44 @@ test("initial overview renders before any navigation and the static controls res
   await expect(page.locator(".moneta-settings-page")).toBeVisible();
   await expect(page.locator('[data-settings-section="appearance"]')).toHaveAttribute("aria-current","page");
   expect(pageErrors).toEqual([]);
+});
+
+test("bank tabs switch whole service areas and workspace category buttons show one group at a time", async ({ page }) => {
+  const errors=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  await page.goto("/");
+  await expect(page.locator(".moneta-sidebar,#primary-navigation")).toHaveCount(0);
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+  const tabs=page.locator("#moneta-finance-tabs [data-finance-tab]");
+  await expect(tabs).toHaveCount(5);
+  await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
+  await expect(page.locator('#moneta-finance-tabs [data-finance-section="activity"]')).toHaveAttribute("aria-current","page");
+  await expect(page.locator("#moneta-finance-subnav [data-module]")).toHaveCount(3);
+  await page.locator('#moneta-finance-subnav [data-module="income-work"]').click();
+  const area=page.locator('#view [data-operational-module="income-work"]');
+  await expect(area).toBeVisible();
+  const categoryButtons=area.locator("[data-workspace-section]");
+  const categoryPanels=area.locator("[data-workspace-section-panel]");
+  const count=await categoryButtons.count();
+  expect(count).toBeGreaterThan(1);
+  await expect(categoryButtons.first()).toHaveAttribute("aria-pressed","true");
+  await expect(categoryPanels.first()).toBeVisible();
+  await expect(categoryPanels.nth(1)).toBeHidden();
+  await categoryButtons.nth(1).click();
+  await expect(categoryButtons.nth(1)).toHaveAttribute("aria-pressed","true");
+  await expect(categoryPanels.first()).toBeHidden();
+  await expect(categoryPanels.nth(1)).toBeVisible();
+  await page.locator('#moneta-finance-tabs [data-finance-section="business"]').click();
+  await expect(page.locator('#view [data-operational-module="shopping"]')).toBeVisible();
+  await expect(page.locator("#moneta-finance-subnav [data-module]")).toHaveCount(2);
+  await page.setViewportSize({width:390,height:844});
+  const bottom=page.locator("#mobile-bottom-navigation");
+  await expect(bottom).toBeVisible();
+  await expect(bottom.locator("[data-module]")).toHaveCount(5);
+  await bottom.locator('[data-module="credit-assets"]').click();
+  await expect(page.locator('#view [data-operational-module="credit-assets"]')).toBeVisible();
+  await expect(page.locator('#moneta-finance-tabs [data-finance-section="cards"]')).toHaveAttribute("aria-current","page");
+  expect(errors).toEqual([]);
 });
 
 test("opens the central command menu and selects one of the 15 modules", async ({ page }) => {
@@ -246,7 +305,7 @@ test("tutorials open in a separate private learning module, not inside the menu"
   expect([...coveredPanels]).toContain("Perfil de emprego");
   await player.locator('[data-command-action="tutorial-launch"]').click();
   await expect(page.locator("#page-title")).toHaveText("Renda e trabalho");
-  const target=page.locator('[data-workspace-collection="workspace.jobOffers"]');
+  const target=await focusWorkspaceCollection(page,"jobOffers");
   await expect(target).toBeVisible();
   await expect(target.locator("[data-workspace-add]")).toBeFocused();
   expect(errors).toEqual([]);
@@ -275,7 +334,7 @@ test("workspace records can be created, edited and deleted with an audit trail",
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
 
-  const scenarios = page.locator('[data-workspace-collection="workspace.scenarios"]');
+  const scenarios=await focusWorkspaceCollection(page,"scenarios");
   await scenarios.locator('[data-workspace-add="workspace.scenarios"]').click();
   await fillField(page.locator('#workspace-form [name="name"]'), "Teste de queda de renda");
   await fillField(page.locator('#workspace-form [name="incomePercent"]'), "-25");
@@ -365,7 +424,7 @@ test("income source fields reuse the registered income-source catalogue", async 
 
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="occasional-income"]').click();
- const incomePanel=page.locator('[data-workspace-collection="workspace.oneOffIncome"]');
+ const incomePanel=await focusWorkspaceCollection(page,"oneOffIncome");
  await incomePanel.locator('[data-workspace-add="workspace.oneOffIncome"]').click();
  const form=page.locator("#workspace-form");
  await expect(form.locator('select[name="source"]')).toHaveCount(1);
@@ -378,12 +437,13 @@ test("shopping stock purchase writes a ledger expense and price history", async 
  await page.goto("/");
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="shopping"]').click();
- await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
+ await focusWorkspaceCollection(page,"marketProducts");
+  await page.locator('[data-workspace-add="workspace.marketProducts"]').click();
  await fillField(page.locator('#workspace-form [name="name"]'), "Arroz");
  await chooseCustomSelect(page.locator("#workspace-form"), '[name="unit"]', "kg");
  await page.locator('#workspace-form button[type="submit"]').click();
 
- const stockPanel=page.locator('[data-workspace-collection="workspace.productStock"]');
+ const stockPanel=await focusWorkspaceCollection(page,"productStock");
  await stockPanel.locator('[data-workspace-add="workspace.productStock"]').click();
  const stockForm=page.locator("#workspace-form");
  await chooseCustomSelect(stockForm,'[name="productName"]',"Arroz");
@@ -431,7 +491,7 @@ test("30-option checklist supports selection, persistence, editing and deletion"
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.lifeAdminChecklist"]');
+  const card=await focusWorkspaceCollection(page,"lifeAdminChecklist");
   await card.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
   const form=page.locator("#workspace-form");
   await fillField(form.locator('[name="title"]'), "Revisão de teste visual");
@@ -461,6 +521,7 @@ test("30-option checklist adapts its columns to the available modal width", asyn
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
+  await focusWorkspaceCollection(page,"lifeAdminChecklist");
   await page.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
   const form=page.locator("#workspace-form");
   await expect(form).toBeVisible();
@@ -515,7 +576,7 @@ test("ordinary record forms do not inherit unrelated 30-option checklists and st
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.monthClosures"]');
+  const card=await focusWorkspaceCollection(page,"monthClosures");
   await card.locator('[data-workspace-add="workspace.monthClosures"]').click();
   const form=page.locator("#workspace-form");
   await expect(form).toBeVisible();
@@ -587,7 +648,7 @@ test("operational category editor uses the custom fixed catalogue and persists a
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  const card=await focusWorkspaceCollection(page,"analysisReviews");
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
   await chooseCustomSelect(form,'[name="category"]',"groceries");
@@ -693,7 +754,7 @@ test("subscription payment creates a linked ledger entry and advances the renewa
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="routines"]').click();
-  const subscriptions=page.locator('[data-workspace-collection="workspace.subscriptions"]');
+  const subscriptions=await focusWorkspaceCollection(page,"subscriptions");
   await subscriptions.locator('[data-workspace-add="workspace.subscriptions"]').click();
   const form=page.locator("#workspace-form");
   await fillField(form.locator('[name="name"]'),"Streaming plan");
@@ -749,6 +810,7 @@ test("ledger category choices follow transaction type and hide irrelevant transf
 
 test("writable fields show contextual examples before the user types", async ({ page }) => {
   await page.goto("/");
+  await focusWorkspaceCollection(page,"marketProducts");
   const products=page.locator('[data-workspace-add="workspace.marketProducts"]');
   await products.click();
   const form=page.locator("#workspace-form");
@@ -852,7 +914,7 @@ test("custom select labels cannot open the hidden native control", async ({ page
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.upcomingExpenseRegister"]');
+  const card=await focusWorkspaceCollection(page,"upcomingExpenseRegister");
   await card.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]').click();
   const form=page.locator("#workspace-form");
   const source=form.locator('select[name="status"]');
@@ -878,7 +940,7 @@ test("workspace field labels and calendar controls share compact content-sized r
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  const card=await focusWorkspaceCollection(page,"analysisReviews");
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
   await expect(form.locator(".workspace-field").filter({hasText:"Análise"}).locator("> label")).toHaveText("Análise");
@@ -914,7 +976,7 @@ test("workspace forms use natural content height and responsive field rows", asy
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.monthClosures"]');
+  const card=await focusWorkspaceCollection(page,"monthClosures");
   await card.locator('[data-workspace-add="workspace.monthClosures"]').click();
   const modal=page.locator("#workspace-modal");
   await expect(modal).toBeVisible();
@@ -956,7 +1018,7 @@ test("long record dialogs lock the page and use the outer modal as the scroll su
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
-  const offers=page.locator('[data-workspace-collection="workspace.jobOffers"]');
+  const offers=await focusWorkspaceCollection(page,"jobOffers");
   await expect(offers).toBeVisible();
   await page.evaluate(()=>window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-window.innerHeight)));
   const opener=offers.locator('[data-workspace-add="workspace.jobOffers"]');
@@ -1003,7 +1065,7 @@ test("checkbox labels stay beside their controls and preset work fields are sele
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
 
-  const offers=page.locator('[data-workspace-collection="workspace.jobOffers"]');
+  const offers=await focusWorkspaceCollection(page,"jobOffers");
   await offers.locator('[data-workspace-add="workspace.jobOffers"]').click();
   const benefits=page.locator("#workspace-form .workspace-multiselect").filter({hasText:"Benefícios oferecidos"});
   await expect(benefits.locator(".workspace-choice")).toHaveCount(11);
@@ -1028,18 +1090,18 @@ test("checkbox labels stay beside their controls and preset work fields are sele
   }
   await page.locator("#workspace-close").click();
 
-  const applications=page.locator('[data-workspace-collection="workspace.jobApplications"]');
+  const applications=await focusWorkspaceCollection(page,"jobApplications");
   await applications.locator('[data-workspace-add="workspace.jobApplications"]').click();
   await expect(page.locator('#workspace-form select[name="channel"] option')).toHaveCount(8);
   await page.locator("#workspace-form [data-dialog-close], #workspace-form .icon-button").first().click().catch(()=>{});
 
-  const schedules=page.locator('[data-workspace-collection="workspace.workSchedules"]');
+  const schedules=await focusWorkspaceCollection(page,"workSchedules");
   await schedules.locator('[data-workspace-add="workspace.workSchedules"]').click();
   await expect(page.locator('#workspace-form input[name="startTime"]')).toHaveAttribute("type","time");
   await expect(page.locator('#workspace-form input[name="endTime"]')).toHaveAttribute("type","time");
   await page.locator("#workspace-form [data-dialog-close], #workspace-form .icon-button").first().click().catch(()=>{});
 
-  const payslips=page.locator('[data-workspace-collection="workspace.payslipRecords"]');
+  const payslips=await focusWorkspaceCollection(page,"payslipRecords");
   await payslips.locator('[data-workspace-add="workspace.payslipRecords"]').click();
   const checkbox=page.locator("#workspace-form .workspace-field-checkbox");
   await expect(checkbox).toContainText("Conferido com recibo");
@@ -1056,7 +1118,8 @@ test("operational forms protect unsaved work and provide an accessible modal foc
  await page.goto("/");
  await page.locator("#menu-toggle").click();
  await page.locator('#command-content .command-module-card[data-module="commitments"]').click();
- const opener=page.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]');
+ await focusWorkspaceCollection(page,"upcomingExpenseRegister");
+  const opener=page.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]');
  await opener.click();
  const form=page.locator("#workspace-form");
  await expect(form).toBeVisible();
@@ -1125,7 +1188,7 @@ test("adaptive workspace dialogs preserve natural height across narrow, zoomed, 
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="overview"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.lifeAdminChecklist"]');
+  const card=await focusWorkspaceCollection(page,"lifeAdminChecklist");
   await card.locator('[data-workspace-add="workspace.lifeAdminChecklist"]').click();
   const modal=page.locator("#workspace-modal");
   const form=page.locator("#workspace-form");
@@ -1207,7 +1270,7 @@ test("date and month pickers are button controls and remain unclipped",async({pa
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  const card=await focusWorkspaceCollection(page,"analysisReviews");
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
   const dateDisplay=form.locator(".custom-date-display").first();
@@ -1257,7 +1320,7 @@ test("checkbox-only fields render as one aligned row without an orphan square",a
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="income-work"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.payslipRecords"]');
+  const card=await focusWorkspaceCollection(page,"payslipRecords");
   await card.locator('[data-workspace-add="workspace.payslipRecords"]').click();
   const checkbox=page.locator("#workspace-form .workspace-field-checkbox");
   const geometry=await checkbox.evaluate(element=>{
@@ -1276,7 +1339,7 @@ test("writing fields require a deliberate second tap and reset after leaving",as
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="commitments"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.upcomingExpenseRegister"]');
+  const card=await focusWorkspaceCollection(page,"upcomingExpenseRegister");
   await card.locator('[data-workspace-add="workspace.upcomingExpenseRegister"]').click();
   const form=page.locator("#workspace-form");
   const field=form.locator('input[name="title"]');
@@ -1307,7 +1370,7 @@ test("date fields open only the calendar and contain no orphan calendar button",
   await page.goto("/");
   await page.locator("#menu-toggle").click();
   await page.locator('#command-content .command-module-card[data-module="intelligence"]').click();
-  const card=page.locator('[data-workspace-collection="workspace.analysisReviews"]');
+  const card=await focusWorkspaceCollection(page,"analysisReviews");
   await card.locator('[data-workspace-add="workspace.analysisReviews"]').click();
   const form=page.locator("#workspace-form");
   const date=form.locator(".custom-date-display").first();

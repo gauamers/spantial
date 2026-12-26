@@ -9,7 +9,7 @@ import { calculateBalances, summarize, currentLocalISODate, selectFinancialProfi
 import { loadState, saveState, exportBackup, restoreBackup, diagnoseState, getActiveFinancialCurrency, setActiveFinancialCurrency } from "./infrastructure/storage.js";
 import { createEmptyState, appendAudit } from "./domain/core/financial-state.js";
 import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
-import { MODULE_GROUPS, getModuleGroup, renderModuleContextNavigation, renderSidebarNavigation, renderMobileNavigation } from "./app/navigation/module-navigation.js";
+import { getBankingSection, renderBankingSectionNavigation, renderMobileNavigation } from "./app/navigation/module-navigation.js";
 import { readDisplayPreferences, setDisplayPreference, applyDisplayPreferences } from "./app/settings/display-preferences.js";
 import { renderSettingsPage } from "./app/settings/settings-page.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
@@ -1076,6 +1076,22 @@ function closeSettingsPage(){
 }
 function handleLearningModuleClick(event){
  if(settingsOpen)return;
+ const sectionButton=event.target.closest("[data-workspace-section]");
+ if(sectionButton){
+  const area=sectionButton.closest(".workspace-area");
+  if(area){
+   const selected=sectionButton.dataset.workspaceSection;
+   area.querySelectorAll("[data-workspace-section]").forEach(button=>{
+    const current=button.dataset.workspaceSection===selected;
+    button.classList.toggle("is-active",current);
+    button.setAttribute("aria-pressed",String(current));
+   });
+   area.querySelectorAll("[data-workspace-section-panel]").forEach(panel=>{
+    panel.hidden=panel.dataset.workspaceSectionPanel!==selected;
+   });
+  }
+  return;
+ }
  const overviewModule=event.target.closest("[data-overview-module]");
  if(overviewModule){navigateToModule(overviewModule.dataset.overviewModule);return;}
  const balanceToggle=event.target.closest("[data-toggle-balance]");
@@ -1524,22 +1540,17 @@ function renderGlobalSettings(){
 function render(){
  document.body.classList.toggle("learning-mode",learningOpen);
  document.body.classList.toggle("settings-mode",settingsOpen);
- const primaryNavigation=$("#primary-navigation");
- if(primaryNavigation)primaryNavigation.innerHTML=renderSidebarNavigation(active,esc);
- const tabByModule={
-  intelligence:"overview","financial-protection":"overview",vault:"overview",
-  "occasional-income":"cashflow","income-work":"cashflow",
-  commitments:"budget",routines:"budget",calendar:"budget","goals-projects":"budget"
- };
- const activeFinanceTab=tabByModule[active]||active;
- const activeMobileTab=activeFinanceTab==="shopping"?"":activeFinanceTab;
+ const activeBankingSection=getBankingSection(active);
+ const activeFinanceSection=activeBankingSection?.id??"account";
+ const financeSubnav=$("#moneta-finance-subnav");
+ if(financeSubnav)financeSubnav.innerHTML=renderBankingSectionNavigation(active,esc);
  $("#moneta-finance-tabs")?.querySelectorAll("[data-finance-tab]").forEach(button=>{
-  const selected=button.dataset.module===activeFinanceTab;
+  const selected=button.dataset.financeSection===activeFinanceSection;
   button.classList.toggle("is-active",selected);
   if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
  $("#mobile-bottom-navigation")?.querySelectorAll("[data-module]").forEach(button=>{
-  const selected=button.dataset.module===activeMobileTab;
+  const selected=getBankingSection(button.dataset.module)?.id===activeFinanceSection;
   button.classList.toggle("is-active",selected);
   if(selected)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
  });
@@ -1574,7 +1585,7 @@ function render(){
   return;
  }
 
- pageKicker.textContent=recoveryBlocked?"SYSTEM RECOVERY":(getModuleGroup(active)?.label||"PERSONAL FINANCE");
+ pageKicker.textContent=recoveryBlocked?"SYSTEM RECOVERY":(activeBankingSection?.label||"PERSONAL FINANCE");
  pageTitle.textContent=recoveryBlocked?"Recovery":titles[active];
  pageSubtitle.textContent=recoveryBlocked
   ?"The saved data could not be validated."
@@ -1586,7 +1597,7 @@ function render(){
   return;
  }
 
- view.innerHTML=renderModuleContextNavigation(active,esc)+moduleContent(active)+renderWorkspace(state,active,month);
+ view.innerHTML=moduleContent(active)+renderWorkspace(state,active,month);
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
@@ -1663,11 +1674,9 @@ displayPreferences=readDisplayPreferences();
 applyDisplayPreferences(document,displayPreferences);
 $("#menu-toggle").addEventListener("click",openCommandCenter);
 $("#settings-open").addEventListener("click",openSettingsPage);
-$("#primary-navigation").addEventListener("click",handlePrimaryNavigationClick);
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
+$("#moneta-finance-subnav").addEventListener("click",handlePrimaryNavigationClick);
 $("#mobile-bottom-navigation").addEventListener("click",handlePrimaryNavigationClick);
-$("#sidebar-settings").addEventListener("click",openSettingsPage);
-$("#sidebar-learning").addEventListener("click",openTutorialModule);
 $("#command-close").addEventListener("click",()=>closeCommandCenter(true));
 $("#nav-scrim").addEventListener("click",()=>closeCommandCenter(true));
 $("#command-content").addEventListener("click",handleCommandContentClick);

@@ -15,24 +15,36 @@ test("MONETA uses a bright banking palette while retaining its Manrope wordmark"
   assert.match(foundation, /font-family:"Manrope"/);
 });
 
-test("the banking dashboard has account tabs, a balance-first home and dedicated settings", async () => {
+test("bank navigation and workspace categories behave as a focused financial app", async () => {
   const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
+  const categoryStyles = await readFile(new URL("../src/styles/11-workspace-preview.css", import.meta.url), "utf8");
   assert.match(bank, /\.moneta-finance-tabs/);
+  assert.match(bank, /\.moneta-finance-subnav/);
+  assert.doesNotMatch(page, /moneta-sidebar|primary-navigation/);
   assert.match(bank, /\.bank-balance-card/);
   assert.match(bank, /\.bank-primary-actions/);
   assert.match(bank, /\.bank-activity-row/);
   assert.match(bank, /\.moneta-navigation-drawer/);
   assert.match(bank, /\.moneta-settings-page/);
+  assert.match(categoryStyles, /\.workspace-section-switcher/);
+  assert.match(categoryStyles, /\.workspace-field-summary/);
+  assert.match(categoryStyles, /\.workspace-card\[data-tone=/);
+  assert.doesNotMatch(categoryStyles, /#222222|#1b1b1b/);
   assert.match(page, /id="menu-toggle"/);
   assert.match(page, /id="moneta-finance-tabs"/);
-  assert.match(page, /id="primary-navigation"/);
+  assert.match(page, /id="moneta-finance-subnav"/);
+  assert.match(page, /data-finance-section="business"/);
   assert.match(page, /id="mobile-bottom-navigation"/);
+  assert.equal((page.match(/data-finance-section=/g) || []).length, 5);
+  assert.ok(page.includes("<small>Negócios</small>"));
   assert.match(page, /id="settings-open"/);
   assert.doesNotMatch(page, /id="text-size-(up|down)"/);
 });
 
-test("MONETA explains its HUB account requirement instead of claiming no account is needed", () => {
+test("all fifteen work areas remain discoverable through the navigation drawer", () => {
   assert.match(page, /SOUTHSTAR/);
+  assert.match(page, /id="command-center"/);
+  assert.match(page, /id="command-content"/);
   assert.match(page, /id="boot-layer"/);
   assert.doesNotMatch(page, /No account/);
 });

@@ -48,9 +48,11 @@ Os ficheiros em `src/domain/*.js` são fachadas temporárias que reexportam os m
 
 ## Experiência da aplicação
 
-A apresentação principal usa uma navegação lateral persistente no desktop, separadores bancários para Account, Activity, Planning, Cards e Business, uma gaveta pesquisável e navegação inferior em dispositivos móveis. O tema claro é o padrão; o tema escuro continua opcional.
+A navegação principal segue uma estrutura bancária em camadas. No desktop e no telemóvel, cinco separadores horizontais — Account, Activity, Planning, Cards e Business — agrupam exactamente os quinze destinos operacionais. A selecção de uma família apresenta apenas os respectivos serviços na subnavegação contextual. A gaveta Navigate mantém a pesquisa e o acesso directo a todos os quinze destinos; Settings e Learning centre continuam separados da navegação financeira. O tema claro é o padrão; o tema escuro continua opcional.
 
-O dashboard inicial segue uma hierarquia de banco digital: saldo consolidado com ocultação de valores, acções rápidas, entradas/saídas confirmadas, património, dívida, contas registadas, actividade confirmada, pagamentos próximos, progresso de orçamento e cobertura da reserva. A análise visual detalhada e os registos operacionais continuam disponíveis abaixo do resumo bancário.
+Dentro de cada módulo, as categorias operacionais aparecem como separadores próprios. Apenas a categoria seleccionada é exibida; os restantes grupos ficam ocultos até serem escolhidos. Os cartões usam resumos compactos dos campos e acentos de cor distintos, sem prévias escuras repetitivas. Esta camada altera apenas a apresentação: os 200 formulários operacionais, as colecções, o livro canónico e as regras de confirmação continuam preservados.
+
+O dashboard inicial segue uma hierarquia de banco digital: saldo consolidado com ocultação de valores, acções rápidas, entradas/saídas confirmadas, património, dívida, contas registadas, actividade confirmada, pagamentos próximos, progresso de orçamento e cobertura da reserva. A análise visual detalhada e os registos operacionais continuam ligados ao mesmo estado financeiro.
 
 As preferências de tema, tamanho de texto, densidade e movimento são guardadas em `src/app/settings/display-preferences.js` e só são alteradas na página dedicada de Settings. Idioma/moeda, pressupostos financeiros, exportação e restauro também são agrupados nessa página. As preferências visuais não alteram o estado financeiro.
 

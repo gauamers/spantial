@@ -405,8 +405,7 @@ html[data-text-size="xlarge"]{--spatial-text-scale:1.32}
 }
 @media(max-width:940px){
  .moneta-workspace-layout{display:block;min-height:calc(100dvh - 134px)}
- .moneta-sidebar{display:none}
- .moneta-main{padding:24px 20px 95px}
+  .moneta-main{padding:24px 20px 95px}
  .moneta-footer{margin:0 20px 78px}
  .moneta-mobile-bottom-navigation{position:fixed;right:12px;bottom:calc(9px + env(safe-area-inset-bottom));left:12px;z-index:1000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:64px;padding:6px 8px;border:1px solid rgba(24,30,35,.08);border-radius:19px;background:rgba(255,255,255,.94);box-shadow:0 9px 30px rgba(26,34,39,.13);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
  .moneta-mobile-bottom-navigation button{display:grid;align-content:center;justify-items:center;gap:3px;min-width:0;border:0;border-radius:12px;background:transparent;color:#919ba1;cursor:pointer}
@@ -589,3 +588,42 @@ html[data-theme="dark"] .boot-failure p,html[data-theme="dark"] .boot-failure de
  .moneta-main .visual-kpi-strip strong{font-size:12px}
  .moneta-main .visual-panel{padding:12px}
 }
+
+/* Bank-style navigation: a compact primary rail and one selected service family. */
+.moneta-workspace-layout{display:block;min-height:auto}
+.moneta-sidebar{display:none}
+.moneta-main-column{width:100%;min-width:0}
+.moneta-main{width:min(100%,1560px);margin:0 auto}
+.moneta-finance-subnav{position:sticky;top:134px;z-index:65;display:block;min-width:0;border-bottom:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.moneta-finance-subnav:empty{display:none}
+.moneta-finance-subnav-inner{display:flex;align-items:center;gap:13px;min-height:48px;padding:0 clamp(18px,3.4vw,48px);overflow-x:auto;scrollbar-width:none}
+.moneta-finance-subnav-inner::-webkit-scrollbar{display:none}
+.moneta-finance-subnav-label{flex:0 0 auto;color:#929ca2;font:750 8px "DM Mono",monospace;letter-spacing:.13em;text-transform:uppercase}
+.moneta-finance-subnav-links{display:flex;align-items:center;gap:5px;min-width:0}
+.moneta-finance-subtab{display:inline-flex;align-items:center;justify-content:center;min-height:30px;flex:0 0 auto;padding:6px 11px;border:1px solid transparent;border-radius:999px;background:transparent;color:#69747b;font-size:9px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.moneta-finance-subtab:hover{background:#f0f3f2;color:#273137}
+.moneta-finance-subtab.is-active{border-color:#dcefe4;background:#eaf7ef;color:#207b50}
+.bank-action-icon.is-black{background:#eef0f1;color:#3e494f}
+.bank-primary-action:hover .bank-action-icon.is-black{background:#e2e7e9}
+@media(max-width:940px){
+ .moneta-workspace-layout{display:block;min-height:auto}
+ .moneta-finance-subnav{top:118px}
+ .moneta-mobile-bottom-navigation{grid-template-columns:repeat(5,minmax(0,1fr));}
+ .moneta-mobile-bottom-navigation button>small{font-size:7px}
+}
+@media(max-width:680px){
+ .moneta-finance-subnav-inner{gap:8px;min-height:43px;padding:0 13px}
+ .moneta-finance-subnav-label{font-size:7px}
+ .moneta-finance-subtab{min-height:29px;padding:6px 9px;font-size:8px}
+ .moneta-mobile-bottom-navigation{right:8px;left:8px;min-height:62px;padding:5px}
+ .moneta-mobile-bottom-navigation button>span{font-size:16px}
+ .moneta-mobile-bottom-navigation button>small{font-size:7px}
+ .moneta-main{padding-bottom:94px}
+}
+html[data-theme="dark"] .moneta-finance-subnav{background:rgba(26,32,36,.96);border-color:var(--line)}
+html[data-theme="dark"] .moneta-finance-subnav-label{color:#9aa6ad}
+html[data-theme="dark"] .moneta-finance-subtab{color:#bac4c9}
+html[data-theme="dark"] .moneta-finance-subtab:hover{background:#2a343a;color:#f1f5f6}
+html[data-theme="dark"] .moneta-finance-subtab.is-active{background:rgba(30,155,99,.15);border-color:rgba(30,155,99,.3);color:#a7e0bd}
+html[data-theme="dark"] .bank-action-icon.is-black{background:#2a343a;color:#edf2f4}
+html[data-theme="dark"] .bank-primary-action:hover .bank-action-icon.is-black{background:#354148}
