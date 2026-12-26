@@ -65,10 +65,13 @@ test("Start opens a bank dashboard with four distinct primary actions and global
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("#view .bank-overview")).toBeVisible();
-  await expect(page.locator("#view .bank-primary-action")).toHaveCount(4);
+  await expect(page.locator("#view .bank-primary-action")).toHaveCount(24);
+  await expect(page.locator("#view .bank-area-group")).toHaveCount(5);
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
   await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
   await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
+  const mobileColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(mobileColumns).toBe(2);
   await expect(page.locator("#menu-toggle,#command-layer,#command-center,#primary-navigation")).toHaveCount(0);
   await expect(page.getByText("Navigate",{exact:true})).toHaveCount(0);
   await expect(page.locator("#statement-open,#learning-open,#settings-open,.moneta-navigation-trigger,.moneta-sidebar")).toHaveCount(0);
@@ -88,19 +91,31 @@ test("Start opens a bank dashboard with four distinct primary actions and global
   expect(errors).toEqual([]);
 });
 
-test("the four Start shortcuts open four distinct tasks and destinations", async ({ page }) => {
+test("the 24 Start shortcuts have distinct working destinations", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   const home=page.locator("#view .bank-primary-actions");
+  await expect(home.locator(".bank-primary-action")).toHaveCount(24);
+  const destinationKeys=await home.locator(".bank-primary-action").evaluateAll(items=>items.map(item=>{
+    const data=item.dataset;
+    return [data.add||"",data.transactionType||"",data.overviewModule||"",data.addProject||"",data.addAsset||"",data.bottomView||""].join("|");
+  }));
+  expect(new Set(destinationKeys).size).toBe(24);
 
-  await home.locator('[data-add="cashflow"]').click();
+  await home.locator('[data-add="cashflow"]:not([data-transaction-type])').click();
   const transaction=page.locator("#record-form");
   await expect(transaction).toBeVisible();
   await expect(transaction.locator('[name="description"]')).toBeVisible();
   await expect(transaction.locator('[name="amount"]')).toBeVisible();
   await page.locator("#close-modal").click();
   await expect(transaction).toBeHidden();
+
+  await home.locator('[data-add="cashflow"][data-transaction-type="transfer"]').click();
+  const transfer=page.locator("#record-form");
+  await expect(transfer.locator('[name="type"]')).toHaveValue("transfer");
+  await expect(transfer.locator('[name="destinationAccountId"]')).toBeVisible();
+  await page.locator("#close-modal").click();
 
   await home.locator('[data-add="vault"]').click();
   const account=page.locator("#record-form");
