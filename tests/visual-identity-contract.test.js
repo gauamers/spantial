@@ -37,36 +37,30 @@ test("Start owns the five upper bank tabs and the bottom bar contains four globa
   assert.match(bank, /\.moneta-finance-subnav/);
   assert.match(bank, /\.bank-primary-actions/);
   assert.match(bank, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(bank, /\.bank-area-directory-grid/);
+  assert.match(bank, /\.bank-recommendation/);
   assert.match(bank, /\.bank-money-summary/);
   assert.match(bank, /\.bank-overview-group/);
   assert.match(bank, /\.bank-statement-page/);
   assert.match(categoryStyles, /\.workspace-panel-list/);
-  assert.match(categoryStyles, /\.workspace-field-summary/);
+  assert.match(categoryStyles, /\.workspace-group-toggle/);\n  assert.match(categoryStyles, /\.workspace-record-details-disclosure/);
   assert.doesNotMatch(categoryStyles, /#222222|#1b1b1b/);
   assert.match(workspace, /workspace-panel-list/);
   assert.doesNotMatch(workspace, /workspace-panel-grid/);
 });
 
-test("the 24 home shortcuts lead to distinct actions and task destinations", () => {
+test("Start exposes a focused action set and contextual recommendations", () => {
   const home = app.slice(app.indexOf('if(id==="overview")'), app.indexOf('if(id==="intelligence")'));
-  assert.equal((home.match(/class="bank-primary-action /g) || []).length, 24);
+  assert.equal((home.match(/class="bank-primary-action tone-/g) || []).length, 7);
   assert.match(home, /data-add="cashflow"/);
   assert.match(home, /data-add="vault"/);
   assert.match(home, /data-overview-module="credit-assets"/);
   assert.match(home, /data-add="budget"/);
   assert.match(home, /data-transaction-type="transfer"/);
-  assert.match(home, /data-transaction-type="income"/);
-  assert.match(home, /data-add="credit-assets"/);
-  assert.match(home, /data-add-project="1"/);
-  assert.match(home, /data-add-asset="1"/);
-  assert.match(home, /data-bottom-view="statement"/);
-  assert.match(home, /data-bottom-view="settings"/);
-  assert.match(home, /data-bottom-view="learn"/);
-  assert.match(home, /bank-area-directory/);
-  assert.doesNotMatch(home, /bank-section-card|bank-money-card/);
+  assert.match(home, /data-add="commitments"/);
+  assert.match(home, /data-recommendation-add/);
+  assert.match(home, /data-recommendation-dismiss/);
+  assert.doesNotMatch(home, /bank-area-directory|24 ACTIONS|data-add-project|data-add-asset/);
 });
-
 test("the old drawer and left sidebar are absent rather than hidden", () => {
   assert.doesNotMatch(page, /moneta-sidebar|primary-navigation|command-layer|command-center|menu-toggle/);
   assert.doesNotMatch(app, /openCommandCenter|closeCommandCenter|command-menu-open|backgroundLocked/);
