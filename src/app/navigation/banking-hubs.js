@@ -20,7 +20,7 @@ export const HUB_DEFAULT_TAB_BY_MODULE = Object.freeze({
   "credit-assets": "overview",
   cashflow: "activity",
   budget: "overview",
-  commitments: "upcoming",
+  commitments: "overview",
   routines: "recurring",
   calendar: "calendar",
   "goals-projects": "goals",
