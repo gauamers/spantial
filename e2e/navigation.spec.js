@@ -16,6 +16,7 @@ async function fillField(locator, value) {
 
 import { test, expect } from "@playwright/test";
 import { createEmptyState } from "../src/domain/core/financial-state.js";
+import { createTransaction } from "../src/domain/core/ledger.js";
 
 import { focusWorkspaceCollection, navigateToModule, openGlobalView } from "./workspace-navigation.js";
 
@@ -139,6 +140,57 @@ test("Start actions open their real forms and modules", async ({ page }) => {
   await expect(bill.locator('[name="name"]')).toBeVisible();
   await expect(bill.locator('[name="dueDate"]')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("Start recommendations use confirmed activity and remember dismissals", async ({ page }) => {
+  const state=createEmptyState();
+  const date=new Date().toISOString().slice(0,10);
+  state.transactions=[1,2,3].map(index=>createTransaction({
+    id:"confirmed-expense-"+index,type:"expense",status:"confirmed",amountCents:1200*index,
+    date,accountId:"cash",description:"Recorded expense "+index,categoryId:"food"
+  }));
+  await page.addInitScript(({serializedState,usage})=>{
+    localStorage.setItem("financial-power.v1",serializedState);
+    localStorage.setItem("spantial.module-usage.v1",JSON.stringify(usage));
+  },{serializedState:JSON.stringify(state),usage:{cashflow:2}});
+  await page.goto("/");
+  const recommendation=page.locator("#view .bank-recommendation");
+  await expect(recommendation).toBeVisible();
+  await expect(recommendation).toContainText("Turn your activity into a spending plan");
+  await recommendation.locator('[data-recommendation-add="budget"]').click();
+  await expect(page.locator("#record-form")).toBeVisible();
+  await page.locator("#close-modal").click();
+  await recommendation.locator("[data-recommendation-dismiss]").click();
+  await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
+});
+
+test("pending activity alone never creates a personalised home recommendation", async ({ page }) => {
+  const state=createEmptyState();
+  const date=new Date().toISOString().slice(0,10);
+  state.transactions=[
+    createTransaction({id:"confirmed-one",type:"expense",status:"confirmed",amountCents:1200,date,accountId:"cash",description:"Confirmed one"}),
+    createTransaction({id:"confirmed-two",type:"expense",status:"confirmed",amountCents:2400,date,accountId:"cash",description:"Confirmed two"}),
+    createTransaction({id:"pending-three",type:"expense",status:"pending",amountCents:3600,date,accountId:"cash",description:"Pending only"})
+  ];
+  await page.addInitScript(({serializedState,usage})=>{
+    localStorage.setItem("financial-power.v1",serializedState);
+    localStorage.setItem("spantial.module-usage.v1",JSON.stringify(usage));
+  },{serializedState:JSON.stringify(state),usage:{cashflow:8}});
+  await page.goto("/");
+  await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
+});
+
+test("Start layout adapts to viewport width rather than device identification", async ({ page }) => {
+  await page.goto("/");
+  for(const [width,expectedColumns] of [[320,2],[390,2],[768,3],[980,4],[1440,4]]){
+    await page.setViewportSize({width,height:900});
+    const columns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
+    expect(columns, "column count at "+width+" CSS pixels").toBe(expectedColumns);
+    const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
+    expect(dimensions.page, "horizontal overflow at "+width+" CSS pixels").toBeLessThanOrEqual(dimensions.viewport+1);
+  }
 });
 
 test("upper bank tabs and lower global utilities have separate jobs", async ({ page }) => {
