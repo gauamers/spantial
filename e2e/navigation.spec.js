@@ -172,10 +172,19 @@ test("Start recommendations use confirmed activity and remember dismissals", asy
   const recommendation=page.locator("#view .bank-recommendation");
   await expect(recommendation).toBeVisible();
   await expect(recommendation).toContainText("Turn your activity into a spending plan");
+  const serializedState=JSON.stringify(state);
   await recommendation.locator('[data-recommendation-module="budget"]').click();
   await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
   await expect(page.locator("#view .workspace-area")).toHaveCount(0);
-  await recommendation.locator("[data-recommendation-dismiss]").click();
+
+  await page.evaluate(({serializedState,usage})=>{
+    localStorage.setItem("financial-power.v1",serializedState);
+    localStorage.setItem("spantial.module-usage.v1",JSON.stringify(usage));
+    localStorage.setItem("spantial.module-recent.v1",JSON.stringify([{id:"cashflow",visitedAt:new Date().toISOString()}]));
+  },{serializedState,usage:{cashflow:2}});
+  await page.locator('#moneta-finance-tabs [data-finance-section="home"]').click();
+  await expect(page.locator("#view .bank-recommendation")).toBeVisible();
+  await page.locator("#view .bank-recommendation [data-recommendation-dismiss]").click();
   await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
   await page.reload();
   await expect(page.locator("#view .bank-recommendation")).toHaveCount(0);
