@@ -52,6 +52,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   expect(await overflow()).toBeTruthy();
 
   await navigateToModule(page, "commitments");
+  await page.locator('#view [data-hub-tab="records"]').click();
   await page.locator("[data-record-meter]").click();
   const meterDialog=page.locator("#meter-form");
   await expect(meterDialog).toBeVisible();
