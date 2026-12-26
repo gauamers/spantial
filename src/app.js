@@ -371,7 +371,7 @@ function openForm(kind,preset={}){
    '<section class="bank-overview-columns">'+
     '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">View all <span aria-hidden="true">↗</span></button></header>'+
      (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p></div>':accountRows)+
-     (state.accounts.length>3?'<button type="button" class="bank-list-action" data-overview-module="vault">View all '+state.accounts.length+' accounts <span aria-hidden="true">↗</span></button>':"")+
+
     '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-bottom-view="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
      (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
     '</section></div>'+
