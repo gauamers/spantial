@@ -4,9 +4,10 @@ test("the empty MONETA banking shell shows only the account balance", async ({ p
   await page.goto("/");
   await expect(page).toHaveTitle(/MONETA/);
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
-  await expect(page.getByText("Home", { exact: true })).toBeVisible();
-  await expect(page.getByText("Accounts", { exact: true })).toBeVisible();
-  await expect(page.getByText("Planning", { exact: true })).toBeVisible();
+  await expect(page.locator(".nav-item")).toHaveCount(3);
+  await expect(page.locator(".nav-item.active")).toContainText("Home");
+  await expect(page.locator(".nav-item").nth(1)).toContainText("Accounts");
+  await expect(page.locator(".nav-item").nth(2)).toContainText("Planning");
   await expect(page.getByRole("button", { name: "More, settings area" })).toBeVisible();
   await expect(page.getByRole("region", { name: "ACCOUNT BALANCE" })).toBeVisible();
   await expect(page.getByText("R$ 0,00", { exact: true })).toBeVisible();
