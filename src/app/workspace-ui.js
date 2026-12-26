@@ -459,15 +459,13 @@ export function renderWorkspace(state, moduleId, month) {
   }
   const availableGroups = [...groups.entries()].filter(([, group]) => group.panels.length > 0);
   const groupedMarkup = availableGroups.map(([title, group], index) =>
-    '<section class="workspace-group">' +
-      '<button type="button" class="workspace-group-toggle' + (index === 0 ? ' is-active' : '') +
-      '" data-workspace-section="' + index + '" aria-expanded="' + (index === 0 ? 'true' : 'false') +
-      '" aria-controls="workspace-section-' + esc(moduleId) + '-' + index + '">' +
-      '<span><strong>' + esc(title) + '</strong><small>' + esc(group.description) + '</small></span>' +
-      '<i aria-hidden="true">⌄</i></button>' +
-      '<div class="workspace-group-content" id="workspace-section-' + esc(moduleId) + '-' + index +
-      '" data-workspace-section-panel="' + index + '"' + (index === 0 ? '' : ' hidden') + '>' +
-      '<div class="workspace-panel-list">' + group.panels.map((spec, panelIndex) => renderPanel(state, spec, panelIndex)).join("") + '</div></div></section>'
+    '<section class="workspace-group workspace-group-tone-' + (index % 5) + '">' +
+      '<header class="workspace-group-heading"><span class="workspace-group-marker" aria-hidden="true"></span>' +
+      '<div><h3>' + esc(title) + '</h3><p>' + esc(group.description) + '</p></div>' +
+      '<span class="workspace-group-count">' + group.panels.length + '</span></header>' +
+      '<div class="workspace-group-content"><div class="workspace-panel-list">' +
+      group.panels.map((spec, panelIndex) => renderPanel(state, spec, panelIndex)).join("") +
+      '</div></div></section>'
   ).join("");
   const extra = moduleId === "overview" ? "" :
     moduleId === "intelligence" ? renderFinancialVisualDashboard(state, month) + renderIntelligenceAnalyticsTool(state, month) + renderForecastTool(state) + renderReconciliationTools(state,moduleId,month) :
