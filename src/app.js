@@ -12,12 +12,13 @@ import { MODULES, assertModuleRegistry } from "./app/module-registry.js";
 import { getBankingSection, renderBankingSectionNavigation } from "./app/navigation/module-navigation.js";
 import { isBankingHubModule, getHubDefaultTab } from "./app/navigation/banking-hubs.js";
 import { renderBankingHub } from "./app/banking-hub-renderer.js";
+import { renderFinancialRecords } from "./app/financial-records-renderer.js";
 import { readDisplayPreferences, setDisplayPreference, applyDisplayPreferences } from "./app/settings/display-preferences.js";
 import { renderSettingsPage } from "./app/settings/settings-page.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
-import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js";
+import { WORKSPACE_PANELS, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js";
 import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, withdrawFromGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment, recordSubscriptionPayment, generateRecurringTransaction, purchaseShoppingItem } from "./application/advanced-commands.js";
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
@@ -1577,7 +1578,37 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
   '<section class="forecast-known-events"><h3>Movimentos já conhecidos</h3>'+(scheduled||'<p class="muted">Não existem movimentos futuros registados para este horizonte.</p>')+'</section>';
 }
 
+function openRecordPicker(moduleId){
+ const panels=WORKSPACE_PANELS[moduleId]??[];
+ if(!panels.length){notify("No additional record types are available in this area.");return;}
+ const options=panels.map(panel=>{
+  const collection="workspace."+String(panel.collection||"").replace(/^workspace\\./,"");
+  return '<button type="button" class="record-picker-option" data-record-picker-collection="'+esc(collection)+'"><span><strong>'+esc(panel.title)+'</strong><small>'+esc(panel.description||"")+'</small></span><b aria-hidden="true">＋</b></button>';
+ }).join("");
+ const mounted=mountModalShell({
+  backdropId:"record-picker-modal",dialogId:"record-picker-dialog",closeId:"record-picker-close",
+  title:"New record",titleId:"record-picker-title",
+  description:"Choose the type of information you want to add.",
+  descriptionId:"record-picker-description",dialogTag:"section",
+  dialogClass:"workspace-dialog record-picker-dialog",density:"compact",
+  body:'<label class="record-picker-search"><span>Find a record type</span><input type="search" data-record-picker-search placeholder="Search accounts, goals, payments…"></label><div class="record-picker-options">'+options+'</div>'
+ });
+ const search=mounted.dialog.querySelector("[data-record-picker-search]");
+ const choices=[...mounted.dialog.querySelectorAll("[data-record-picker-collection]")];
+ search?.addEventListener("input",()=>{
+  const query=search.value.trim().toLocaleLowerCase();
+  choices.forEach(button=>{button.hidden=!button.textContent.toLocaleLowerCase().includes(query);});
+ });
+ choices.forEach(button=>button.addEventListener("click",()=>{
+  const collection=button.dataset.recordPickerCollection;
+  mounted.close();
+  openWorkspaceForm(collection);
+ }));
+ search?.focus({preventScroll:true});
+}
+
 function wireWorkspaceActions(){
+ view.querySelectorAll("[data-open-record-picker]").forEach(button=>button.addEventListener("click",()=>openRecordPicker(button.dataset.openRecordPicker)));
  view.querySelectorAll("[data-workspace-add]").forEach(button=>button.addEventListener("click",()=>openWorkspaceForm(button.dataset.workspaceAdd)));
  view.querySelectorAll("[data-workspace-edit]").forEach(button=>button.addEventListener("click",()=>openWorkspaceForm(button.dataset.workspaceEdit,button.dataset.recordId)));
  view.querySelectorAll("[data-workspace-delete]").forEach(button=>button.addEventListener("click",()=>openWorkspaceDelete(button.dataset.workspaceDelete,button.dataset.recordId)));
@@ -1772,15 +1803,14 @@ function render(){
  }
  const primaryDashboard=active==="overview"||isBankingHubModule(active);
  const recordsMode=isBankingHubModule(active)&&hubTab==="records";
- const hubContext={state,profileLedger:selectFinancialProfileLedger(state),balances:calculateBalances(selectFinancialProfileLedger(state).accounts,selectFinancialProfileLedger(state).transactions,currentLocalISODate()),money,esc,month,currentDate:currentLocalISODate(),getInterfaceLanguage,cardAvailableLimit,cardStatement,cardCycleForDate,goalProgress,projectUsage,renderStatementPage,diagnoseState,buildFinancialIntelligence};
- const hubContent=recordsMode&&active==="vault"
-  ? renderBankingHub(active,"records",hubContext)
-  : (recordsMode
-    ? '<section class="hub-records-view"><header><button type="button" data-hub-tab="'+esc(getHubDefaultTab(active))+'">← Back to '+esc(titles[active]||"Overview")+'</button><div><p class="bank-eyebrow">ADVANCED RECORDS</p><h2>'+esc(titles[active]||"Financial tools")+'</h2><p>Detailed registers and specialist tools remain available here.</p></div></header>'+renderWorkspace(state,active,month)+'</section>'
-    : (isBankingHubModule(active)&&active!=="budget"
-      ? renderBankingHub(active,hubTab,hubContext)
-      : moduleContent(active)));
- view.innerHTML=(primaryDashboard?"":renderBankingSectionNavigation(active,esc))+hubContent+(primaryDashboard? (recordsMode?"":"") : renderWorkspace(state,active,month));
+ const profileLedger=selectFinancialProfileLedger(state);
+ const hubContext={state,profileLedger,balances:calculateBalances(profileLedger.accounts,profileLedger.transactions,currentLocalISODate()),money,esc,month,currentDate:currentLocalISODate(),getInterfaceLanguage,cardAvailableLimit,cardStatement,cardCycleForDate,goalProgress,projectUsage,renderStatementPage,diagnoseState,buildFinancialIntelligence};
+ const hubContent=recordsMode
+  ? renderFinancialRecords(active,{state,money,esc,title:titles[active]||active,getInterfaceLanguage})
+  : (isBankingHubModule(active)&&active!=="budget"
+    ? renderBankingHub(active,hubTab,hubContext)
+    : moduleContent(active));
+ view.innerHTML=(primaryDashboard?"":renderBankingSectionNavigation(active,esc))+hubContent;
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
