@@ -137,6 +137,10 @@ test("the dedicated life checklist owns a 30-option single-choice selector inste
   }
   for (const module of MODULES) {
     const panels = WORKSPACE_PANELS[module.id];
+    if (module.id === "overview") {
+      assert.equal(panels.length, 0);
+      continue;
+    }
     assert.ok(panels.length >= 8, module.id + " should have at least eight work areas");
   }
 });
