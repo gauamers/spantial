@@ -12,10 +12,8 @@ export async function returnToStart(page) {
 
 export async function openGlobalView(page, destination) {
   if (destination === "statement") {
-    await returnToStart(page);
-    const statement = page.locator('#view [data-bottom-view="statement"]').first();
-    await expect(statement).toBeVisible();
-    await statement.click();
+    await navigateToModule(page, "cashflow");
+    await page.locator('#view [data-hub-tab="statement"]').click();
     return;
   }
   if (destination === "learn" || destination === "settings") {
