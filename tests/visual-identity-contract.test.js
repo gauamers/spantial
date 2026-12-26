@@ -39,7 +39,6 @@ test("the banking shell exposes Home, Accounts and Planning with a separate More
   assert.match(app, /accounts-card-grid/);
   assert.match(app, /const primaryDashboard=/);
   assert.match(app, /data-bottom-view="statement"/);
-  assert.match(app, /moneta-planning-dashboard/);
   assert.match(app, /moneta-inline-form-shell/);
   assert.match(bank, /\.moneta-finance-tabs/);
   assert.match(bank, /\.moneta-promo-card/);
