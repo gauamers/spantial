@@ -1183,3 +1183,14 @@ html[data-theme="dark"] .moneta-more-icon{background:var(--surface2)}
  .moneta-finance-tabs{padding-right:5px;padding-left:5px}
  .moneta-finance-tab{font-size:9px}
 }
+
+
+.bank-goal-row,.bank-reserve-row{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.bank-goal-row>div,.bank-reserve-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bank-goal-row>div>span,.bank-reserve-row>span{display:grid;gap:4px;min-width:0}
+.bank-goal-row strong,.bank-reserve-row strong{overflow-wrap:anywhere;color:var(--text);font-size:11px;font-weight:750}
+.bank-goal-row small,.bank-reserve-row small{color:var(--muted);font-size:9px}
+.bank-goal-row>div>b,.bank-reserve-row>b{flex:0 0 auto;color:var(--text);font-size:11px;font-weight:750}
+.bank-goal-row>i{display:block;height:5px;overflow:hidden;border-radius:999px;background:var(--surface2)}
+.bank-goal-row>i>b{display:block;height:100%;border-radius:inherit;background:var(--green)}
+.bank-goals-reserves{margin-top:2px}
