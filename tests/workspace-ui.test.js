@@ -29,7 +29,7 @@ test("workspace categories show one group at a time instead of dumping every are
       continue;
     }
     assert.equal(panels.length, buttons.length, module.id + " category buttons must match their content panels");
-    assert.match(html, /data-workspace-section="0" aria-pressed="true"/);
+    assert.match(html, /data-workspace-section="0" aria-expanded="true"/);
     assert.doesNotMatch(html, /data-workspace-section-panel="0" hidden/);
     if (panels.length > 1) assert.match(html, /data-workspace-section-panel="1" hidden/);
   }
@@ -39,9 +39,9 @@ test("operational tools use compact summaries in grouped lists rather than repea
   const state = createEmptyState();
   const html = renderWorkspace(state, "overview", "2026-12");
   assert.match(html, /workspace-panel-list/);
-  assert.match(html, /workspace-field-summary/);
-  assert.match(html, /workspace-field-chip/);
-  assert.match(html, /data-tone="mint"/);
+  assert.match(html, /workspace-record-details-disclosure/);
+  assert.match(html, /workspace-add-link/);
+  assert.doesNotMatch(html, /workspace-field-summary|workspace-field-chip|workspace-count/);
   assert.doesNotMatch(html, /workspace-preview/);
   assert.doesNotMatch(html, /What you can keep track of here/);
   assert.doesNotMatch(html, /workspace-panel-grid|#222222|#1b1b1b/);
@@ -82,8 +82,9 @@ test("all 15 modules expose at least six grouped workspaces with fillable fields
       collections.add(panel.collection);
     }
     const html = renderWorkspace(state, module.id, "2026-12");
-    assert.match(html, /workspace-group-heading/);
-    assert.match(html, /SECÇÃO OPERACIONAL/);
+    assert.match(html, /workspace-group-toggle/);
+    assert.match(html, /workspace-group-content/);
+    assert.doesNotMatch(html, /workspace-section-switcher|workspace-group-count|SECÇÃO OPERACIONAL/);
   }
 });
 
