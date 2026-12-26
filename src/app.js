@@ -1063,19 +1063,15 @@ function launchTutorialModule(){
  commandTutorial=null;
  render();
  if(collection){
+  hubTab="records";
+  render();
   requestAnimationFrame(()=>{
-   const selector="workspace."+collection;
-   const card=[...document.querySelectorAll("[data-workspace-collection]")].find(item=>item.getAttribute("data-workspace-collection")===selector);
-   if(!card)return;
-   const group=card.closest("[data-workspace-section-panel]");
-   if(group?.hidden){
-    const area=card.closest(".workspace-area");
-    area?.querySelector('[data-workspace-section="'+group.dataset.workspaceSectionPanel+'"]')?.click();
-   }
-   card.scrollIntoView({behavior:"smooth",block:"center"});
-   card.classList.add("tutorial-target");
-   card.querySelector("[data-workspace-add]")?.focus({preventScroll:true});
-   window.setTimeout(()=>card.classList.remove("tutorial-target"),2600);
+   const opener=document.querySelector('#view [data-open-record-picker="'+moduleId+'"]');
+   opener?.click();
+   requestAnimationFrame(()=>{
+    const option=document.querySelector('#record-picker-dialog [data-workspace-add="workspace.'+collection+'"]');
+    option?.click();
+   });
   });
  }
 }
