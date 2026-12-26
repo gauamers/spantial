@@ -1158,22 +1158,6 @@ function handleLearningModuleClick(event){
  if(learningAction){openTutorialModule();return;}
  const bottomAction=event.target.closest("[data-bottom-view]");
  if(bottomAction){handleBottomNavigationClick(event);return;}
- const sectionButton=event.target.closest("[data-workspace-section]");
- if(sectionButton){
-  const area=sectionButton.closest(".workspace-area");
-  if(area){
-   const selected=sectionButton.dataset.workspaceSection;
-   area.querySelectorAll("[data-workspace-section]").forEach(button=>{
-    const current=button.dataset.workspaceSection===selected;
-    button.classList.toggle("is-active",current);
-    button.setAttribute("aria-expanded",String(current));
-   });
-   area.querySelectorAll("[data-workspace-section-panel]").forEach(panel=>{
-    panel.hidden=panel.dataset.workspaceSectionPanel!==selected;
-   });
-  }
-  return;
- }
  const hubDestination=event.target.closest("[data-hub-destination]");
  if(hubDestination){navigateToHubTab(hubDestination.dataset.hubDestination,hubDestination.dataset.hubTabTarget);return;}
  const moduleButton=event.target.closest("[data-module]");
