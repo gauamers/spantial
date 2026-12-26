@@ -22,20 +22,18 @@ test("each canonical module renders operational controls instead of a legacy hea
 });
 
 
-test("workspace categories show one group at a time instead of dumping every area into the page", () => {
+test("workspace categories are visible as purpose-led sections instead of hidden accordions", () => {
   const state = createEmptyState();
   for (const module of MODULES) {
     const html = renderWorkspace(state, module.id, "2026-12");
-    const buttons = [...html.matchAll(/data-workspace-section="(\d+)"/g)];
-    const panels = [...html.matchAll(/data-workspace-section-panel="(\d+)"([^>]*)/g)];
-    if (buttons.length === 0) {
-      assert.equal(panels.length, 0, module.id + " has no operational tools on the home screen");
+    if (module.id === "overview") {
+      assert.equal(html, "");
       continue;
     }
-    assert.equal(panels.length, buttons.length, module.id + " category buttons must match their content panels");
-    assert.match(html, /data-workspace-section="0" aria-expanded="true"/);
-    assert.doesNotMatch(html, /data-workspace-section-panel="0" hidden/);
-    if (panels.length > 1) assert.match(html, /data-workspace-section-panel="1" hidden/);
+    assert.match(html, /workspace-group-heading/);
+    assert.match(html, /workspace-group-content/);
+    assert.match(html, /workspace-panel-list/);
+    assert.doesNotMatch(html, /data-workspace-section=|data-workspace-section-panel=|workspace-group-toggle/);
   }
 });
 
