@@ -580,8 +580,10 @@ test("bank overview organises real balances, quick actions and confirmed financi
   const before=await balance.textContent();
   await dashboard.locator("[data-toggle-balance]").click();
   await expect(balance).toHaveText("••••••");
+  await expect(dashboard.locator(".bank-money-stat strong").first()).toHaveText("••••••");
   await dashboard.locator("[data-toggle-balance]").click();
   await expect(balance).toHaveText(before);
+  await expect(dashboard.locator(".bank-money-stat strong").first()).not.toHaveText("••••••");
   const dimensions=await page.evaluate(()=>({
     viewport:document.documentElement.clientWidth,
     page:document.documentElement.scrollWidth
