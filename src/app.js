@@ -1772,11 +1772,14 @@ function render(){
  }
  const primaryDashboard=active==="overview"||isBankingHubModule(active);
  const recordsMode=isBankingHubModule(active)&&hubTab==="records";
- const hubContent=recordsMode
-  ? '<section class="hub-records-view"><header><button type="button" data-hub-tab="'+esc(getHubDefaultTab(active))+'">← Back to '+esc(titles[active]||"Overview")+'</button><div><p class="bank-eyebrow">ADVANCED RECORDS</p><h2>'+esc(titles[active]||"Financial tools")+'</h2><p>Detailed registers and specialist tools remain available here.</p></div></header>'+renderWorkspace(state,active,month)+'</section>'
-  : (isBankingHubModule(active)&&active!=="budget"
-    ? renderBankingHub(active,hubTab,{state,profileLedger:selectFinancialProfileLedger(state),balances:calculateBalances(selectFinancialProfileLedger(state).accounts,selectFinancialProfileLedger(state).transactions,currentLocalISODate()),money,esc,month,currentDate:currentLocalISODate(),getInterfaceLanguage,cardAvailableLimit,cardStatement,cardCycleForDate,goalProgress,projectUsage,renderStatementPage,diagnoseState,buildFinancialIntelligence})
-    : moduleContent(active));
+ const hubContext={state,profileLedger:selectFinancialProfileLedger(state),balances:calculateBalances(selectFinancialProfileLedger(state).accounts,selectFinancialProfileLedger(state).transactions,currentLocalISODate()),money,esc,month,currentDate:currentLocalISODate(),getInterfaceLanguage,cardAvailableLimit,cardStatement,cardCycleForDate,goalProgress,projectUsage,renderStatementPage,diagnoseState,buildFinancialIntelligence};
+ const hubContent=recordsMode&&active==="vault"
+  ? renderBankingHub(active,"records",hubContext)
+  : (recordsMode
+    ? '<section class="hub-records-view"><header><button type="button" data-hub-tab="'+esc(getHubDefaultTab(active))+'">← Back to '+esc(titles[active]||"Overview")+'</button><div><p class="bank-eyebrow">ADVANCED RECORDS</p><h2>'+esc(titles[active]||"Financial tools")+'</h2><p>Detailed registers and specialist tools remain available here.</p></div></header>'+renderWorkspace(state,active,month)+'</section>'
+    : (isBankingHubModule(active)&&active!=="budget"
+      ? renderBankingHub(active,hubTab,hubContext)
+      : moduleContent(active)));
  view.innerHTML=(primaryDashboard?"":renderBankingSectionNavigation(active,esc))+hubContent+(primaryDashboard? (recordsMode?"":"") : renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
