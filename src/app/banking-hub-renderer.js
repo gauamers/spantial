@@ -238,7 +238,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       const recordCount = activeAccounts.length + assets.length + cards.length + transactions.filter(tx => tx.status !== "cancelled").length;
       const hasRecords = Boolean(accountRegister || assetRegister || cardRegister || transactionRegister);
       content = '<section class="hub-record-register">' +
-        '<header class="hub-record-register-heading"><div><p class="bank-eyebrow">ACCOUNTS / RECORD REGISTER</p><h3>Your financial records</h3><p>Real accounts, property, credit facilities and ledger movements. No tool catalogue.</p></div><span>' + recordCount + (recordCount === 1 ? ' record' : ' records') + '</span></header>' +
+        '<header class="hub-record-register-heading"><div><p class="bank-eyebrow">ACCOUNTS / RECORD REGISTER</p><h3>Your financial records</h3><p>Real accounts, property, credit facilities and ledger movements. No tool catalogue.</p></div><div class="hub-record-register-actions"><span>' + recordCount + (recordCount === 1 ? ' record' : ' records') + '</span><button type="button" data-open-record-picker="vault">＋ New record</button></div></header>' +
         (hasRecords
           ? '<div class="hub-record-register-grid">' +
             (accountRegister ? '<section class="hub-content-panel">' + panelHeader("CASH & BANKING", "Accounts", activeAccounts.length + " active accounts") + accountRegister + '</section>' : '') +
