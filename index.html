@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css?v=moneta-start-dashboard-20261226-r3">
+  <link rel="stylesheet" href="./src/styles.css?v=moneta-start-navigation-20261226-r4">
 </head>
 <body>
   <div class="app-shell moneta-app-frame" id="workspace-frame">
@@ -30,19 +30,10 @@
           <i aria-hidden="true"></i><span id="storage-status">Saved on this device</span>
         </div>
         <time class="moneta-today" id="today"></time>
-        <button class="moneta-settings-trigger moneta-statement-trigger" id="statement-open" type="button" aria-label="Open statement" title="Statement">
-          <span aria-hidden="true">≋</span><b>Statement</b>
-        </button>
-        <button class="moneta-settings-trigger moneta-learning-trigger" id="learning-open" type="button" aria-label="Open learning centre" title="Learning centre">
-          <span aria-hidden="true">◇</span><b>Learn</b>
-        </button>
-        <button class="moneta-settings-trigger" id="settings-open" type="button" aria-label="Open settings" title="Settings">
-          <span aria-hidden="true">⚙</span><b>Settings</b>
-        </button>
       </div>
     </header>
 
-    <nav class="moneta-finance-tabs" id="moneta-finance-tabs" aria-label="Seções bancárias principais">
+    <nav class="moneta-finance-tabs" id="moneta-finance-tabs" aria-label="Start banking areas">
       <button type="button" class="moneta-finance-tab is-active" data-finance-tab data-finance-section="account" data-module="overview" aria-current="page">Conta</button>
       <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="activity" data-module="cashflow">Atividade</button>
       <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="planning" data-module="budget">Planejamento</button>
@@ -78,11 +69,11 @@
       </div>
     </div>
 
-    <nav class="moneta-mobile-bottom-navigation" id="mobile-bottom-navigation" aria-label="Navegação principal">
-      <button type="button" data-bottom-view="start" class="is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>Início</small></button>
+    <nav class="moneta-mobile-bottom-navigation" id="mobile-bottom-navigation" aria-label="Main destinations">
+      <button type="button" data-bottom-view="start" class="is-active" aria-current="page"><span aria-hidden="true">⌂</span><small>Start</small></button>
       <button type="button" data-bottom-view="statement"><span aria-hidden="true">≋</span><small>Extrato</small></button>
-      <button type="button" data-bottom-view="learn"><span aria-hidden="true">◇</span><small>Aprender</small></button>
-      <button type="button" data-bottom-view="settings"><span aria-hidden="true">⚙</span><small>Configurações</small></button>
+      <button type="button" data-bottom-view="learn"><span aria-hidden="true">◇</span><small>Learn</small></button>
+      <button type="button" data-bottom-view="settings"><span aria-hidden="true">⚙</span><small>Settings</small></button>
     </nav>
   </div>
 
@@ -103,6 +94,6 @@
   </div>
 
 
-  <script type="module" src="./src/bootstrap.js?v=moneta-start-dashboard-20261226-r3"></script>
+  <script type="module" src="./src/bootstrap.js?v=moneta-start-navigation-20261226-r4"></script>
 </body>
 </html>

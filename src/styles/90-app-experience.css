@@ -764,3 +764,58 @@ html[data-theme="dark"] .bank-reserve-row{border-color:var(--line)}
  .moneta-mobile-bottom-navigation{right:9px;left:9px;min-height:65px;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}
  .moneta-mobile-bottom-navigation button>small{font-size:7px}
 }
+
+
+/* Global destination rail: shared by desktop and mobile. */
+.moneta-header-tools .moneta-statement-trigger,
+.moneta-header-tools .moneta-learning-trigger,
+.moneta-header-tools #settings-open,
+.moneta-navigation-trigger,
+.moneta-sidebar{display:none!important}
+.moneta-finance-tabs{position:sticky;top:72px}
+.moneta-finance-tabs::before{
+ content:"START";display:inline-flex;align-items:center;flex:0 0 auto;margin-right:10px;
+ color:#8b959b;font:750 8px "DM Mono",monospace;letter-spacing:.16em
+}
+.moneta-mobile-bottom-navigation{
+ position:fixed;right:50%;bottom:18px;left:auto;z-index:1000;display:grid;
+ grid-template-columns:repeat(4,minmax(112px,1fr));width:min(560px,calc(100vw - 36px));
+ min-height:68px;padding:7px;transform:translateX(50%);
+ border:1px solid rgba(24,30,35,.09);border-radius:21px;background:rgba(255,255,255,.96);
+ box-shadow:0 12px 36px rgba(26,34,39,.14);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+}
+.moneta-mobile-bottom-navigation button{
+ display:grid;align-content:center;justify-items:center;gap:4px;min-width:0;
+ border:0;border-radius:14px;background:transparent;color:#89949a;cursor:pointer;
+ transition:background .16s ease,color .16s ease
+}
+.moneta-mobile-bottom-navigation button>span{font-size:17px;line-height:1}
+.moneta-mobile-bottom-navigation button>small{font-size:9px;font-weight:750;letter-spacing:.01em}
+.moneta-mobile-bottom-navigation button:hover{background:#f4f6f5;color:#354149}
+.moneta-mobile-bottom-navigation button.is-active{background:#171b1e;color:#fff}
+.moneta-main{padding-bottom:112px}
+.moneta-footer{margin-bottom:92px}
+.bank-primary-actions{gap:12px}
+.bank-primary-action{min-height:132px;border:1px solid #edf0f1;border-radius:19px;box-shadow:0 3px 13px rgba(25,32,38,.025)}
+.bank-primary-action:hover{border-color:#dce4e1;box-shadow:0 8px 22px rgba(25,32,38,.055)}
+.bank-primary-action:nth-child(1){background:linear-gradient(180deg,#fff 0%,#fbfcfc 100%)}
+.bank-primary-action:nth-child(2){background:linear-gradient(180deg,#fff 0%,#fbfefc 100%)}
+.bank-primary-action:nth-child(3){background:linear-gradient(180deg,#fff 0%,#fcfbff 100%)}
+.bank-primary-action:nth-child(4){background:linear-gradient(180deg,#fff 0%,#fffdfa 100%)}
+html[data-theme="dark"] .moneta-mobile-bottom-navigation{border-color:var(--line);background:rgba(26,32,36,.96);box-shadow:0 12px 36px rgba(0,0,0,.28)}
+html[data-theme="dark"] .moneta-mobile-bottom-navigation button{color:#aab5bb}
+html[data-theme="dark"] .moneta-mobile-bottom-navigation button:hover{background:#2a343a;color:#f1f5f6}
+html[data-theme="dark"] .moneta-mobile-bottom-navigation button.is-active{background:#eef3f5;color:#20292e}
+@media(max-width:940px){
+ .moneta-mobile-bottom-navigation{right:12px;left:12px;bottom:calc(9px + env(safe-area-inset-bottom));width:auto;min-height:64px;transform:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .moneta-main{padding-bottom:104px}
+ .moneta-footer{margin-bottom:78px}
+}
+@media(max-width:680px){
+ .moneta-finance-tabs::before{margin-right:3px;font-size:7px}
+ .moneta-mobile-bottom-navigation{right:8px;left:8px;min-height:62px;padding:5px}
+ .moneta-mobile-bottom-navigation button>span{font-size:16px}
+ .moneta-mobile-bottom-navigation button>small{font-size:8px}
+ .bank-primary-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .bank-primary-action{min-height:112px;border-radius:16px}
+}

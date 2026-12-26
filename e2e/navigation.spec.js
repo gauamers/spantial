@@ -68,8 +68,10 @@ test("Start opens a bank dashboard with four distinct primary actions and global
   await expect(page.locator("#view .bank-primary-action")).toHaveCount(4);
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
   await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
+  await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
   await expect(page.locator("#menu-toggle,#command-layer,#command-center,#primary-navigation")).toHaveCount(0);
   await expect(page.getByText("Navigate",{exact:true})).toHaveCount(0);
+  await expect(page.locator("#statement-open,#learning-open,#settings-open,.moneta-navigation-trigger,.moneta-sidebar")).toHaveCount(0);
   await openGlobalView(page, "statement");
   await expect(page.locator("#view [data-statement-page]")).toBeVisible();
   await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
@@ -131,6 +133,7 @@ test("upper bank tabs and lower global utilities have separate jobs", async ({ p
   const bottom=page.locator("#mobile-bottom-navigation [data-bottom-view]");
   await expect(top).toHaveCount(5);
   await expect(bottom).toHaveCount(4);
+ await expect(bottom).toBeVisible();
   expect(await bottom.evaluateAll(items=>items.map(item=>item.dataset.bottomView))).toEqual(["start","statement","learn","settings"]);
 
   await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
@@ -1235,5 +1238,23 @@ test("mobile Start keeps bank areas and global utilities in separate navigation 
  await bottom.locator('[data-bottom-view="statement"]').click();
  await expect(page.locator("#view [data-statement-page]")).toBeVisible();
  await bottom.locator('[data-bottom-view="start"]').click();
+ await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
+});
+
+
+test("global destinations are the only lower navigation and stay visible on desktop", async ({page}) => {
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto("/");
+ const bottom=page.locator("#mobile-bottom-navigation");
+ await expect(bottom).toBeVisible();
+ expect(await bottom.locator("[data-bottom-view]").evaluateAll(items=>items.map(item=>item.dataset.bottomView)))
+  .toEqual(["start","statement","learn","settings"]);
+ await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
+ await bottom.locator('[data-bottom-view="settings"]').click();
+ await expect(page.locator(".moneta-settings-page")).toBeVisible();
+ await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
+ await expect(bottom).toBeVisible();
+ await bottom.locator('[data-bottom-view="start"]').click();
+ await expect(page.locator("#view .bank-overview")).toBeVisible();
  await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
 });
