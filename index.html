@@ -4,34 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f5f6f5">
-  <meta name="description" content="MONETA personal banking environment.">
+  <meta name="theme-color" content="#f5f7f5">
+  <meta name="description" content="MONETA, a manual personal finance workspace for organisation, planning and forecasts.">
   <meta name="application-name" content="MONETA">
-  <title>MONETA · Account</title>
-  <link rel="stylesheet" href="./src/bank-shell.css?v=moneta-foundation-1">
+  <title>MONETA · Personal finance</title>
+  <link rel="stylesheet" href="./src/bank-shell.css?v=manual-finance-v1">
 </head>
 <body>
-  <div class="bank-environment">
-    <header class="masthead" aria-label="MONETA">
-      <a class="wordmark" href="./" aria-label="MONETA">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>MONETA</span>
-      </a>
-      <span class="environment-label">PERSONAL ACCOUNT</span>
-    </header>
-
-    <main class="account-stage">
-      <section class="balance" aria-labelledby="balance-label">
-        <p class="section-kicker" id="balance-label">ACCOUNT BALANCE</p>
-        <p class="amount" aria-label="Zero Brazilian reais"><span class="currency">R$</span> 0,00</p>
-        <span class="balance-rule" aria-hidden="true"></span>
-      </section>
-    </main>
-
-    <footer class="quiet-footer">
-      <span>MONETA</span>
-      <span>PRIVATE BANKING ENVIRONMENT</span>
-    </footer>
-  </div>
+  <div id="app"></div>
+  <script type="module" src="./src/moneta/app.js"></script>
 </body>
 </html>
