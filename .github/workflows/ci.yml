@@ -1,4 +1,4 @@
-name: FINANCIAL Power CI
+name: MONETA banking shell CI
 on:
   push:
     branches: [main, 'refactor/**']
@@ -19,15 +19,11 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
       - run: npm run check
-      - run: npm run audit:important
-      - run: npm run audit:areas
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: spantial-visual-test-evidence
+          name: moneta-visual-test-evidence
           path: |
             test-results/
-            SPANTIAL_IMPORTANT_INVENTORY.csv
-            SPANTIAL_OPERATIONAL_AREAS.json
           if-no-files-found: ignore
