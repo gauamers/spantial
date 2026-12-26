@@ -274,6 +274,7 @@
 }
 
 @media(max-width:980px){
+  .bank-primary-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
   .accounts-kpi-row,.planning-kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .accounts-top-grid{grid-template-columns:1fr}
   .accounts-bottom-grid{grid-template-columns:1fr 1fr}
