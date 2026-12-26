@@ -1,7 +1,7 @@
 /* Ordered imports preserve the pre-refactor cascade while separating the stylesheet into maintainable domains. */
 @import url("./styles/00-foundation-shell.css");
 @import url("./styles/10-workspace-components.css");
-@import url("./styles/11-workspace-preview.css?v=moneta-focused-home-20261225-r7");
+@import url("./styles/11-workspace-preview.css?v=moneta-focused-home-20261225-r9");
 @import url("./styles/12-learning-and-global-settings.css");
 @import url("./styles/20-command-navigation.css");
 @import url("./styles/30-readability-responsive.css");
@@ -9,4 +9,4 @@
 @import url("./styles/50-modal-system.css");
 @import url("./styles/05-boot-experience.css");
 
-@import url("./styles/90-app-experience.css?v=moneta-focused-home-20261225-r7");
+@import url("./styles/90-app-experience.css?v=moneta-focused-home-20261225-r9");
