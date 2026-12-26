@@ -209,7 +209,7 @@ test("Start layout adapts to viewport width rather than device identification", 
   }
 });
 
-test("three banking destinations and contextual tools replace the secondary navigation rail", async ({ page }) => {
+test("three banking destinations open their feature hubs and More keeps settings separate", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
@@ -218,17 +218,24 @@ test("three banking destinations and contextual tools replace the secondary navi
   await expect(top).toHaveCount(3);
   expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Accounts","Planning"]);
   await expect(page.locator("#mobile-bottom-navigation,#moneta-finance-subnav")).toHaveCount(0);
+
   await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
-  await expect(page.locator('#view .moneta-accounts-hub')).toBeVisible();
-  await page.locator('#view [data-bottom-view="statement"]').first().click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-accounts")).toBeVisible();
+  await page.locator('#view .hub-account-actions [data-module="cashflow"]').click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-activity")).toBeVisible();
+  await page.locator('#view .hub-activity [data-hub-tab="statement"]').click();
   await expect(page.locator('#view [data-statement-page]')).toBeVisible();
-  await expect(page.locator('#view .moneta-context-links [data-module="income-work"]')).toBeVisible();
-  await page.locator('#view .moneta-context-links [data-module="income-work"]').click();
-  await expect(page.locator('#view [data-operational-module="income-work"]')).toBeVisible();
+
+  await page.locator('#moneta-finance-tabs [data-finance-section="planning"]').click();
+  await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
+  await page.locator('#view .planning-tool-rail [data-module="income-work"]').click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-income")).toBeVisible();
+  await expect(page.locator('#view [data-hub-tab="sources"]')).toHaveClass(/is-active/);
+
   await page.locator("[data-open-more]").click();
   await expect(page.locator("#view .moneta-more-page")).toBeVisible();
   await page.locator('#view [data-more-module="shopping"]').click();
-  await expect(page.locator('#view [data-operational-module="shopping"]')).toBeVisible();
+  await expect(page.locator("#view .moneta-financial-hub.hub-purchases")).toBeVisible();
   await page.locator("[data-open-more]").click();
   await page.locator("#view [data-open-settings]").click();
   await expect(page.locator(".moneta-settings-page")).toBeVisible();
@@ -246,7 +253,7 @@ test("the three primary areas preserve all fifteen destinations as feature hubs"
   }
 });
 
-test("every feature hub keeps its detailed operational records available on demand", async ({ page }) => {
+test("every feature hub keeps detailed operational records available on demand", async ({ page }) => {
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
     if(id==="overview") continue;
