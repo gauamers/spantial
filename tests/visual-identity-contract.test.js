@@ -52,6 +52,9 @@ test("all feature destinations render as contextual hubs with dedicated inner ta
   assert.match(app, /import \{ renderBankingHub \} from "\.\/app\/banking-hub-renderer\.js"/);
   assert.match(app, /const primaryDashboard=active==="overview"\|\|isBankingHubModule\(active\)/);
   assert.match(app, /data-hub-tab/);
+  assert.match(app, /data-hub-destination="vault" data-hub-tab-target="assets"/);
+  assert.match(hubRenderer, /Assets & property/);
+  assert.match(hubRenderer, /data-revalue-asset/);
   assert.match(hubMap, /"credit-assets"/);
   assert.match(hubMap, /"commitments"/);
   assert.match(hubMap, /"goals-projects"/);
