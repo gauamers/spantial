@@ -110,17 +110,17 @@ test("Home shortcuts and dedicated banking areas open their real forms and dashb
 
   await page.locator("[data-bottom-home]").click();
   await home.locator('[data-overview-module="credit-assets"]').click();
-  await expect(page.locator("#view .moneta-cards-dashboard")).toBeVisible();
+  await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
   await expect(page.locator("#moneta-finance-tabs [data-finance-section=\"home\"]")).toHaveAttribute("aria-current","page");
 
   await page.locator('#moneta-finance-tabs [data-finance-section="planning"]').click();
-  await expect(page.locator("#view .moneta-planning-dashboard")).toBeVisible();
-  await page.locator('#view .moneta-planning-dashboard [data-add="budget"]').first().click();
+  await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
+  await page.locator('#view .moneta-planning-hub [data-add="budget"]').first().click();
   const budget=page.locator("#record-form");
   await expect(budget).toBeVisible();
   await expect(budget.locator('[name="limit"]')).toBeVisible();
   await page.locator("#close-modal").click();
-  await page.locator('#view .moneta-planning-dashboard [data-add="commitments"]').click();
+  await page.locator('#view .moneta-planning-hub [data-add="commitments"]').click();
   const bill=page.locator("#record-form");
   await expect(bill).toBeVisible();
   await expect(bill.locator('[name="dueDate"]')).toBeVisible();
@@ -203,9 +203,11 @@ test("three banking destinations and contextual tools replace the secondary navi
   await page.goto("/");
   const top=page.locator("#moneta-finance-tabs [data-finance-tab]");
   await expect(top).toHaveCount(3);
-  expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Activity","Planning"]);
+  expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Accounts","Planning"]);
   await expect(page.locator("#mobile-bottom-navigation,#moneta-finance-subnav")).toHaveCount(0);
   await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
+  await expect(page.locator('#view .moneta-accounts-hub')).toBeVisible();
+  await page.locator('#view [data-bottom-view="statement"]').first().click();
   await expect(page.locator('#view [data-statement-page]')).toBeVisible();
   await expect(page.locator('#view .moneta-context-links [data-module="income-work"]')).toBeVisible();
   await page.locator('#view .moneta-context-links [data-module="income-work"]').click();
@@ -1252,6 +1254,8 @@ test("Home stays free of reporting-period controls while Accounts retains statem
  await expect(monthPicker).toBeHidden();
  const originalMonth=await page.locator("#month-filter").inputValue();
  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
+ await expect(monthPicker).toBeHidden();
+ await page.locator('#view [data-bottom-view="statement"]').first().click();
  await expect(monthPicker).toBeVisible();
  await openGlobalView(page, "learn");
  await expect(page.locator("#page-title")).toHaveText("Aprender");
@@ -1259,6 +1263,8 @@ test("Home stays free of reporting-period controls while Accounts retains statem
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
  await page.locator('[data-learning-action="dashboard"]').click();
  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
+ await expect(monthPicker).toBeHidden();
+ await page.locator('#view [data-bottom-view="statement"]').first().click();
  await expect(monthPicker).toBeVisible();
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
 });
@@ -1272,8 +1278,8 @@ test("mobile banking navigation uses three destinations with no horizontal page 
  expect(width).toBeTruthy();
  await page.locator('#moneta-finance-tabs [data-finance-section="home"]').click();
  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
- await expect(page.locator('#view .moneta-cards-dashboard')).toBeVisible();
- await expect(page.locator('#view .moneta-accounts-section')).toContainText("Your accounts");
+ await expect(page.locator('#view .moneta-accounts-hub')).toBeVisible();
+ await expect(page.locator('#view .accounts-ledger-panel')).toContainText("My accounts");
  await page.locator("[data-open-more]").click();
  await expect(page.locator("#view .moneta-more-page")).toBeVisible();
  await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
