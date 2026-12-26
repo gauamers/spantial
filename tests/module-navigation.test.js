@@ -31,7 +31,7 @@ test("accounts, cards and statements are grouped under Accounts", () => {
   assert.equal(getBankingSection("vault")?.id, "accounts");
   assert.equal(getBankingSection("credit-assets")?.id, "accounts");
   assert.equal(getBankingSection("cashflow")?.id, "accounts");
-  assert.equal(BANKING_SECTIONS.find(section => section.id === "accounts")?.defaultModule, "credit-assets");
+  assert.equal(BANKING_SECTIONS.find(section => section.id === "accounts")?.defaultModule, "vault");
   assert.equal(getBankingSection("occasional-income")?.id, "planning");
   assert.equal(getBankingSection("income-work")?.id, "planning");
   assert.equal(getBankingSection("budget")?.id, "planning");
