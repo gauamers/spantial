@@ -18,7 +18,7 @@ test("three primary banking destinations classify every work area exactly once",
   assert.deepEqual(new Set(ids), new Set(MODULES.map(module => module.id)));
 });
 
-test("every work area belongs to exactly one of Home, Activity or Planning", () => {
+test("every work area belongs to exactly one of Home, Accounts or Planning", () => {
   for (const module of MODULES) {
     const matches = BANKING_SECTIONS.filter(section => section.moduleIds.includes(module.id));
     assert.equal(matches.length, 1, module.id);
@@ -26,11 +26,14 @@ test("every work area belongs to exactly one of Home, Activity or Planning", () 
   }
 });
 
-test("accounts and cards are grouped under Home, with activity and planning kept distinct", () => {
+test("accounts, cards and statements are grouped under Accounts", () => {
   assert.equal(getBankingSection("overview")?.id, "home");
-  assert.equal(getBankingSection("vault")?.id, "home");
-  assert.equal(getBankingSection("credit-assets")?.id, "home");
-  assert.equal(getBankingSection("cashflow")?.id, "activity");
+  assert.equal(getBankingSection("vault")?.id, "accounts");
+  assert.equal(getBankingSection("credit-assets")?.id, "accounts");
+  assert.equal(getBankingSection("cashflow")?.id, "accounts");
+  assert.equal(BANKING_SECTIONS.find(section => section.id === "accounts")?.defaultModule, "credit-assets");
+  assert.equal(getBankingSection("occasional-income")?.id, "planning");
+  assert.equal(getBankingSection("income-work")?.id, "planning");
   assert.equal(getBankingSection("budget")?.id, "planning");
   assert.equal(getBankingSection("commitments")?.id, "planning");
   assert.equal(getBankingSection("shopping")?.id, "planning");
