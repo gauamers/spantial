@@ -1077,7 +1077,7 @@ function handleLearningModuleClick(event){
    area.querySelectorAll("[data-workspace-section]").forEach(button=>{
     const current=button.dataset.workspaceSection===selected;
     button.classList.toggle("is-active",current);
-    button.setAttribute("aria-pressed",String(current));
+    button.setAttribute("aria-expanded",String(current));
    });
    area.querySelectorAll("[data-workspace-section-panel]").forEach(panel=>{
     panel.hidden=panel.dataset.workspaceSectionPanel!==selected;
