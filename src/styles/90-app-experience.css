@@ -1004,3 +1004,75 @@ html[data-theme="dark"] .bank-primary-action.tone-orange{--quick-icon-bg:#423522
  .bank-recommendation-copy h2{font-size:14px}
  .bank-money-stat>strong{font-size:16px}
 }
+
+
+/* Final cascade layer for the workspace: override legacy dense-card rules. */
+.moneta-main .workspace-area{display:grid;gap:15px;margin-top:18px;min-width:0}
+.moneta-main .workspace-area-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0;padding:0 0 13px;border-bottom:1px solid var(--line)}
+.moneta-main .workspace-area-heading h2{margin:0;color:var(--text);font-size:19px;font-weight:800;letter-spacing:-.035em}
+.moneta-main .workspace-area-heading p:not(.eyebrow){max-width:760px;margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.moneta-main .workspace-groups{display:grid;gap:9px;margin:0;min-width:0}
+.moneta-main .workspace-group{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.moneta-main .workspace-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;min-height:68px;padding:13px 16px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;touch-action:manipulation}
+.moneta-main .workspace-group-toggle>span{display:grid;gap:4px;min-width:0}
+.moneta-main .workspace-group-toggle strong{font-size:14px;font-weight:800;line-height:1.3}
+.moneta-main .workspace-group-toggle small{color:var(--muted);font-size:11px;line-height:1.45}
+.moneta-main .workspace-group-toggle>i{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:16px;font-style:normal;transition:transform .16s ease,background .16s ease}
+.moneta-main .workspace-group-toggle.is-active>i{transform:rotate(180deg);background:var(--surface2)}
+.moneta-main .workspace-group-content{padding:0 16px 10px;border-top:1px solid var(--line)}
+.moneta-main .workspace-group-content[hidden]{display:none}
+.moneta-main .workspace-panel-list{display:grid;gap:0;min-width:0;padding:0}
+.moneta-main .workspace-card{display:grid;gap:9px;min-width:0;padding:14px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.moneta-main .workspace-card:last-child{border-bottom:0}
+.moneta-main .workspace-card::before{display:none;content:none}
+.moneta-main .workspace-card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;margin:0;padding:0}
+.moneta-main .workspace-card-title-group{display:flex;align-items:center;gap:11px;min-width:0}
+.moneta-main .workspace-card-title-group>div{display:grid;gap:3px;min-width:0}
+.moneta-main .workspace-card-mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:16px}
+.moneta-main .workspace-card-head .eyebrow{display:none}
+.moneta-main .workspace-card-head h2,.moneta-main .workspace-card-head h3{margin:0;color:var(--text);font-size:13px;font-weight:800;letter-spacing:-.015em;line-height:1.35}
+.moneta-main .workspace-card-head p:not(.eyebrow){margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.moneta-main .workspace-add-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:94px;min-height:40px;flex:0 0 auto;padding:8px 12px;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface2);color:var(--text);font-size:11px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.moneta-main .workspace-add-link>span{color:var(--green);font-size:16px}
+.moneta-main .workspace-record-details-disclosure{margin-left:49px;min-width:0}
+.moneta-main .workspace-record-details-disclosure>summary{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;min-height:36px;padding:4px 0;color:var(--muted);font-size:11px;font-weight:750;cursor:pointer;list-style:none}
+.moneta-main .workspace-record-details-disclosure>summary::-webkit-details-marker{display:none}
+.moneta-main .workspace-record-details-disclosure>summary::after{content:"⌄";font-size:13px;transition:transform .16s ease}
+.moneta-main .workspace-record-details-disclosure[open]>summary::after{transform:rotate(180deg)}
+.moneta-main .workspace-record-details-disclosure>summary>span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:var(--surface2);font-size:10px}
+.moneta-main .workspace-record-list{display:grid;gap:0;min-width:0;padding:0}
+.moneta-main .workspace-record{display:grid;gap:8px;min-width:0;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.moneta-main .workspace-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.moneta-main .workspace-record-top>strong{min-width:0;color:var(--text);font-size:12px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.moneta-main .workspace-record-details{display:flex;flex-wrap:wrap;gap:6px 14px;min-width:0;margin:0}
+.moneta-main .workspace-record-details span{color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.moneta-main .workspace-record-details b{color:var(--text);font-weight:750}
+.moneta-main .workspace-record-actions{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
+.moneta-main .workspace-record-actions button{min-width:58px;min-height:34px;padding:6px 10px;border-radius:9px;font-size:10px;font-weight:750}
+.moneta-main .workspace-tool-empty{margin:0 0 0 49px;color:var(--muted);font-size:10px;line-height:1.45}
+html[data-theme="dark"] .moneta-main .workspace-group{background:var(--surface)}
+html[data-theme="dark"] .moneta-main .workspace-card{background:transparent}
+@media(max-width:600px){
+ .moneta-main .workspace-area{gap:12px;margin-top:15px}
+ .moneta-main .workspace-area-heading h2{font-size:18px}
+ .moneta-main .workspace-area-heading p:not(.eyebrow){font-size:12px}
+ .moneta-main .workspace-group-toggle{min-height:64px;padding:12px 13px}
+ .moneta-main .workspace-group-content{padding:0 12px 8px}
+ .moneta-main .workspace-card{padding:13px 0}
+ .moneta-main .workspace-card-head{align-items:center;gap:9px}
+ .moneta-main .workspace-card-title-group{gap:9px}
+ .moneta-main .workspace-card-mark{width:35px;height:35px;flex-basis:35px}
+ .moneta-main .workspace-card-head h2,.moneta-main .workspace-card-head h3{font-size:12px}
+ .moneta-main .workspace-card-head p:not(.eyebrow){font-size:10px;line-height:1.4}
+ .moneta-main .workspace-add-link{min-width:78px;min-height:40px;padding:7px 9px;font-size:10px}
+ .moneta-main .workspace-tool-empty,.moneta-main .workspace-record-details-disclosure{margin-left:44px}
+ .moneta-main .workspace-record-top{display:grid;gap:8px}
+ .moneta-main .workspace-record-actions{width:100%}
+ .moneta-main .workspace-record-actions button{min-height:36px;font-size:11px}
+ .moneta-main .workspace-record-details span{font-size:11px}
+}
+@media(max-width:360px){
+ .moneta-main .workspace-card-head p:not(.eyebrow){max-width:160px}
+ .moneta-main .workspace-add-link{min-width:70px;padding-inline:7px}
+ .moneta-main .workspace-tool-empty,.moneta-main .workspace-record-details-disclosure{margin-left:0}
+}
