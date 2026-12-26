@@ -9,7 +9,7 @@ MONETA has three primary destinations:
 - **Planning** — budgets, payments, recurring activity, calendar, goals, income, protection, purchases and financial intelligence.
 - **More** — settings, learning, data administration and secondary utilities. More is a separate destination, not a fourth financial dashboard.
 
-The fifteen registered feature centres are grouped beneath those three destinations. Contextual navigation is allowed inside a centre, but the primary navigation remains limited to Home, Accounts and Planning.
+The fifteen registered modules include Home and fourteen financial feature centres grouped beneath Accounts and Planning. Contextual navigation is allowed inside a centre, but the primary navigation remains limited to Home, Accounts and Planning.
 
 ## Interface rules
 
