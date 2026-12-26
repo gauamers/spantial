@@ -367,3 +367,7 @@
  .hub-tool-actions{display:grid;grid-template-columns:1fr}
  .hub-tool-actions button{width:100%}
 }
+
+
+.record-picker-core{margin-bottom:10px}
+.record-picker-divider{margin:12px 0 8px;color:#8b989c;font-size:8px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
