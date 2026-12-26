@@ -121,11 +121,8 @@ export function renderFinancialRecords(moduleId, context) {
   const renderContext = { ...context, dateLabel };
   const sections = populated.map(({ panel, records }) => {
     const isWorkspacePanel = (WORKSPACE_PANELS[moduleId] || []).includes(panel);
-    const collection = "workspace." + String(panel.collection || "").replace(/^workspace\./, "");
-    const addAction = isWorkspacePanel ? '<button type="button" data-workspace-add="' + context.esc(collection) + '">＋ Add</button>' : "";
     return '<section class="hub-content-panel hub-record-group">' +
-      '<header><div><p class="bank-eyebrow">RECORDED DATA</p><h3>' + context.esc(panel.title) + '</h3><p>' + context.esc(panel.description || "") + '</p></div>' +
-      addAction + '</header>' +
+      '<header><div><p class="bank-eyebrow">RECORDED DATA</p><h3>' + context.esc(panel.title) + '</h3><p>' + context.esc(panel.description || "") + '</p></div></header>' +
       '<div class="hub-record-list">' + records.map(record => recordRow(record, { ...panel, core: !isWorkspacePanel }, renderContext)).join("") + '</div></section>';
   }).join("");
   const empty = '<section class="hub-content-panel"><div class="hub-empty"><strong>No records in ' + context.esc(title) + ' yet</strong><span>Records will appear here as you add them. Use New record above to choose the relevant entry.</span></div></section>';
