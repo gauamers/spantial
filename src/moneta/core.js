@@ -88,9 +88,13 @@ export function forecastRows(state, days=90){
     let date=item.nextDate;
     for(let i=0;i<12&&date&&date<=end;i++){push(date,"in",item.name,item.amount,"Income source");date=shiftDate(date,item.frequency);}
   }
+  const scheduledClientDates=new Set(state.clientVisits.filter(x=>x.status==="scheduled").map(x=>x.clientId+"|"+x.date));
   for(const client of state.clients.filter(x=>x.active!==false&&x.nextDate)){
     let date=client.nextDate;
-    for(let i=0;i<12&&date&&date<=end;i++){push(date,"in",client.name,client.defaultAmount||0,"Client estimate");date=shiftDate(date,client.frequency==="on-demand"?"monthly":client.frequency);}
+    for(let i=0;i<12&&date&&date<=end;i++){
+      if(!scheduledClientDates.has(client.id+"|"+date))push(date,"in",client.name,client.defaultAmount||0,"Client estimate");
+      date=shiftDate(date,client.frequency==="on-demand"?"monthly":client.frequency);
+    }
   }
   for(const visit of state.clientVisits.filter(x=>x.status==="scheduled")) push(visit.date,"in",`Service: ${visit.clientName}`,visit.amount,"Scheduled service");
   for(const plan of state.paymentPlans){

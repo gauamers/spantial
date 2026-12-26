@@ -17,6 +17,18 @@ function notify(message,kind="success"){
 }
 function render(){
  root.innerHTML=renderApp(state,route);
+ hydrateClientQuickEntry();
+}
+function hydrateClientQuickEntry(){
+ const form=document.querySelector("[data-service-form]");
+ if(!form)return;
+ const select=form.querySelector('[name="clientId"]');
+ const input=form.querySelector('[name="partAmount"]');
+ const client=state.clients.find(x=>x.id===select?.value);
+ if(input&&!input.value&&client?.defaultAmount){
+  input.value=(client.defaultAmount/100).toFixed(2).replace(".",",");
+ }
+ updateServiceTotal();
 }
 function commit(mutator,message){
  const before=JSON.stringify(state);
@@ -239,6 +251,15 @@ document.addEventListener("submit",event=>{
   if(!name||values.total<=0){notify("Add a job name and at least one priced item.","error");return;}
   commit(s=>s.quotes.push({id:makeId(),name,date:todayISO(),total:values.total,items:values.lines.length,base:values.base,costs:values.costs,margin:values.margin}),"Quote saved.");
   return;
+ }
+});
+document.addEventListener("change",event=>{
+ if(event.target.matches('[data-service-form] [name="clientId"]')){
+  const form=event.target.closest("[data-service-form]");
+  const client=state.clients.find(x=>x.id===event.target.value);
+  const input=form?.querySelector('[name="partAmount"]');
+  if(input&&client?.defaultAmount)input.value=(client.defaultAmount/100).toFixed(2).replace(".",",");
+  updateServiceTotal();
  }
 });
 document.addEventListener("input",event=>{

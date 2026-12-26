@@ -1,38 +1,49 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { MODULES, GROUPS } from "../src/moneta/catalog.js";
 
 const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const shell = await readFile(new URL("../src/bank-shell.css", import.meta.url), "utf8");
+const app = await readFile(new URL("../src/moneta/app.js", import.meta.url), "utf8");
+const views = await readFile(new URL("../src/moneta/views.js", import.meta.url), "utf8");
 
-test("MONETA boots directly into a standalone banking environment", () => {
+test("MONETA boots directly into the manual finance workspace", () => {
   assert.match(page, /<html lang="en-CA">/);
-  assert.match(page, /MONETA · Personal banking/);
+  assert.match(page, /MONETA · Personal finance/);
   assert.match(page, /bank-shell\.css/);
-  assert.doesNotMatch(page, /bootstrap\.js|hub-access|boot-layer|financial engine|data-api|supabase|firebase/i);
+  assert.match(page, /src\/moneta\/app\.js/);
+  assert.doesNotMatch(page, /bootstrap\.js|hub-access|boot-layer|supabase|firebase/i);
 });
 
-test("the shell has exactly three primary destinations and a separate More control", () => {
-  assert.equal((page.match(/class="nav-item(?: active)?"/g) || []).length, 3);
-  assert.match(page, /Home/);
-  assert.match(page, /Accounts/);
-  assert.match(page, /Planning/);
-  assert.match(page, /More, settings area/);
-  assert.match(page, /Notifications/);
+test("the interface uses three primary destinations and no bank-connection controls", () => {
+  assert.match(views, /data-nav="home"/);
+  assert.match(views, /data-nav="money"/);
+  assert.match(views, /data-nav="planning"/);
+  assert.match(views, /Accounts & activity/);
+  assert.match(views, /Planning & decisions/);
+  assert.doesNotMatch(views, /Connect your bank|Open banking|Link financial institution/i);
 });
 
-test("the account balance is the only financial information shown", () => {
-  assert.match(page, /ACCOUNT BALANCE/);
-  assert.match(page, /R\$ 0,00/);
-  assert.match(page, /Personal account/);
-  assert.doesNotMatch(page, /transaction|investment|credit card|cashback|statement|forecast|income|expense|transfer|loan|debt/i);
-  assert.doesNotMatch(page, /<form|<input|<select|<textarea/i);
+test("the twenty financial work areas have unique identifiers and a grouped directory", () => {
+  assert.equal(MODULES.length, 20);
+  assert.equal(new Set(MODULES.map(module => module.id)).size, 20);
+  assert.equal(GROUPS.reduce((total, group) => total + group.modules.length, 0), 20);
+  assert.match(views, /Twenty ways to stay organised/);
 });
 
-test("the new shell has no application scripts or external asset dependencies", () => {
-  assert.doesNotMatch(page, /<script|https?:\/\//i);
-  assert.doesNotMatch(shell, /@import|url\(["']?https?:\/\//i);
-  assert.match(shell, /\.balance-card/);
-  assert.match(shell, /@media\(max-width:640px\)/);
+test("the workspace is local-first and does not request external financial data", () => {
+  assert.match(app, /localStorage/);
+  assert.match(app, /Export backup/);
+  assert.doesNotMatch(app, /\bfetch\s*\(|XMLHttpRequest|supabase|firebase|plaid/i);
+  assert.match(page, /type="module"/);
+});
+
+test("the visual system has dedicated layouts for clients, plans and forecasts", () => {
+  assert.match(shell, /\.client-workbench/);
+  assert.match(shell, /\.plan-row/);
+  assert.match(shell, /\.forecast-top/);
+  assert.match(shell, /@media \(max-width: 600px\)/);
   assert.match(shell, /prefers-reduced-motion/);
+  assert.doesNotMatch(shell, /@import|url\(["']?https?:\/\//i);
 });

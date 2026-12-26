@@ -47,6 +47,17 @@ test("forecast records do not alter the confirmed tracked balance", () => {
   assert.equal(totalBalance(state), before);
 });
 
+test("scheduled visits are not double counted alongside client recurrence estimates", () => {
+  const state = blankState();
+  const date = addDays(new Date().toISOString().slice(0,10), 4);
+  state.clients.push({ id: "c1", name: "Client", defaultAmount: 5000, frequency: "weekly", nextDate: date });
+  state.clientVisits.push({ id: "v1", clientId: "c1", clientName: "Client", amount: 6500, date, status: "scheduled" });
+  const due = forecastRows(state, 10).filter(item => item.date === date);
+  assert.equal(due.length, 1);
+  assert.equal(due[0].amount, 6500);
+  assert.equal(due[0].source, "Scheduled service");
+});
+
 test("monthly activity includes dated confirmed income and expenses only", () => {
   const state = blankState();
   const month = new Date().toISOString().slice(0,7);
@@ -57,6 +68,6 @@ test("monthly activity includes dated confirmed income and expenses only", () =>
 });
 
 test("date helpers advance recurring commitments", () => {
-  assert.match(addDays("2026-12-26", 7), /^2027-01-0[12]$/);
+  assert.equal(addDays("2026-12-26", 7), "2027-01-02");
   assert.equal(shiftDate("2026-01-15", "yearly"), "2027-01-15");
 });
