@@ -187,7 +187,7 @@ function fieldHtml([key,label,originalType,originalOptions]){
  }
  return '<div class="dialog-field"><label for="'+id+'">'+esc(label)+'</label>'+input+'</div>';
 }
-function openForm(kind){
+function openForm(kind,preset={}){
  const d=descriptors[kind];if(!d)return;
  const mounted=mountModalShell({
   backdropId:"modal",dialogId:"record-form",closeId:"close-modal",
@@ -216,6 +216,12 @@ function openForm(kind){
   };
   transactionType.addEventListener("change",updateCategoryOptions);
   updateCategoryOptions();
+ }
+ for(const [key,value] of Object.entries(preset??{})){
+  const control=form.elements.namedItem(key);
+  if(!control||value==null)continue;
+  control.value=String(value);
+  control.dispatchEvent(new Event("change",{bubbles:true}));
  }
  form.onsubmit=event=>{
   event.preventDefault();
@@ -310,12 +316,35 @@ function openForm(kind){
     '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos de contas confirmados</span>'+
     '<button type="button" class="bank-balance-detail" data-overview-module="vault">Ver contas <span aria-hidden="true">↗</span></button></div>'+
    '</section>'+
-   '<div class="bank-primary-actions" aria-label="Ações principais">'+
-    '<button type="button" class="bank-primary-action" data-add="cashflow"><span class="bank-action-icon is-neutral" aria-hidden="true">＋</span><strong>Nova transação</strong></button>'+
-    '<button type="button" class="bank-primary-action" data-add="vault"><span class="bank-action-icon is-green" aria-hidden="true">▤</span><strong>Adicionar conta</strong></button>'+
-    '<button type="button" class="bank-primary-action" data-overview-module="credit-assets"><span class="bank-action-icon is-violet" aria-hidden="true">▣</span><strong>Cartões e crédito</strong></button>'+
-    '<button type="button" class="bank-primary-action" data-add="budget"><span class="bank-action-icon is-orange" aria-hidden="true">▥</span><strong>Planejar orçamento</strong></button>'+
-   '</div>'+
+   '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title">'+
+    '<header class="bank-section-heading"><div><p class="bank-eyebrow">ACESSO DIRECTO</p><h2 id="bank-quick-access-title">Quick actions</h2></div><span class="bank-quick-access-count">24 ACTIONS</span></header>'+
+    '<div class="bank-primary-actions" aria-label="24 quick actions">'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-green" data-add="cashflow" data-transaction-type="income"><span class="bank-action-icon" aria-hidden="true">↙</span><strong>Add income</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-green" data-add="occasional-income"><span class="bank-action-icon" aria-hidden="true">↗</span><strong>Receive money</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="vault"><span class="bank-action-icon" aria-hidden="true">◈</span><strong>Accounts & reserves</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-violet" data-add="credit-assets"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>Add credit card</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-orange" data-add="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Plan a budget</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-orange" data-add="commitments"><span class="bank-action-icon" aria-hidden="true">▧</span><strong>Add a bill</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-orange" data-overview-module="routines"><span class="bank-action-icon" aria-hidden="true">↻</span><strong>Recurring payments</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-green" data-overview-module="income-work"><span class="bank-action-icon" aria-hidden="true">⌁</span><strong>Income sources</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-blue" data-overview-module="goals-projects"><span class="bank-action-icon" aria-hidden="true">◎</span><strong>Goals & projects</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-blue" data-add="goals-projects"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>Create a goal</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-blue" data-add-project="1"><span class="bank-action-icon" aria-hidden="true">⌑</span><strong>New project</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-add-asset="1"><span class="bank-action-icon" aria-hidden="true">◇</span><strong>Add an asset</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-green" data-overview-module="financial-protection"><span class="bank-action-icon" aria-hidden="true">⬡</span><strong>Financial protection</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-orange" data-overview-module="calendar"><span class="bank-action-icon" aria-hidden="true">▦</span><strong>Financial calendar</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-violet" data-overview-module="shopping"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Shopping & stock</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-blue" data-overview-module="intelligence"><span class="bank-action-icon" aria-hidden="true">⌁</span><strong>Financial intelligence</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="administration"><span class="bank-action-icon" aria-hidden="true">⚙</span><strong>Backup & diagnostics</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="statement"><span class="bank-action-icon" aria-hidden="true">≋</span><strong>Statement</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="settings"><span class="bank-action-icon" aria-hidden="true">⚙</span><strong>Settings</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="learn"><span class="bank-action-icon" aria-hidden="true">◇</span><strong>Learning centre</strong></button>'+
+    '</div>'+
+   '</section>'+
    '<section class="bank-month-overview"><header class="bank-section-heading"><div><p class="bank-eyebrow">SEU MÊS</p><h2>Movimentação financeira</h2></div><button type="button" data-bottom-view="statement">Abrir extrato <span aria-hidden="true">↗</span></button></header>'+
     '<div class="bank-money-summary">'+
      '<div class="bank-money-stat"><span>Receitas</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmadas neste mês</small></div>'+
@@ -1539,7 +1568,7 @@ function renderStatementPage(){
 }
 
 function wireViewActions(){
- view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add));
+ view.querySelectorAll("[data-add]").forEach(button=>button.onclick=()=>openForm(button.dataset.add,button.dataset.transactionType?{type:button.dataset.transactionType}:{}));
  view.querySelectorAll("[data-quick]").forEach(button=>button.onclick=()=>openQuickAction(button.dataset.quick,button.dataset.id));
  view.querySelector("[data-add-asset]")?.addEventListener("click",()=>openForm("asset"));
  view.querySelector("[data-add-project]")?.addEventListener("click",()=>openForm("project"));
