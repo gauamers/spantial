@@ -1,5 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
-import { observeCanadianEnglishUI, getInterfaceLanguage, setInterfaceLanguage } from "./app/localization.js?v=moneta-focused-home-20261225-r7";
+import { observeCanadianEnglishUI, getInterfaceLanguage, setInterfaceLanguage } from "./app/localization.js";
 import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
