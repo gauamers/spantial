@@ -315,7 +315,8 @@ test("project expenses and asset revaluations are available as domain operations
   await page.locator("#project-expense-form .primary-button").click();
   await expect(page.locator("#view")).toContainText("Consumido: R$ 75,00");
 
-  await navigateToModule(page, "credit-assets");
+  await navigateToModule(page, "vault");
+  await page.locator('#view [data-hub-tab="assets"]').click();
   await page.locator("[data-add-asset]").click();
   await fillField(page.locator('#record-form [name="name"]'), "Computador");
   await chooseCustomSelect(page.locator("#record-form"), '[name="kind"]', "equipment");
