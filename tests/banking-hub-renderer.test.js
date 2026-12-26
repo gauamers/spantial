@@ -95,6 +95,29 @@ test("Assets and property live inside Accounts instead of a standalone tool page
   assert.match(html, /R\$ 2500\.00/);
 });
 
+test("Accounts All records is a real financial register, never the legacy tool catalogue", () => {
+  const context = makeContext();
+  const empty = renderBankingHub("vault", "records", context);
+  assert.match(empty, /Your register is ready/);
+  assert.doesNotMatch(empty, /Savings goals|Smart allocation|Withdrawal rules|No records in this tool yet/);
+
+  context.state.accounts = [{ id: "bank-1", name: "Everyday account", type: "bank" }];
+  context.profileLedger.accounts = context.state.accounts;
+  context.balances["bank-1"] = 125000;
+  context.state.assets = [{ id: "asset-1", name: "Laptop", kind: "Equipment", acquiredAt: "2026-10-10", currentValueCents: 250000 }];
+  context.state.creditCards = [{ id: "card-1", name: "Everyday card", issuer: "MONETA", active: true, limitCents: 500000 }];
+  context.state.transactions = [{ id: "tx-1", type: "expense", status: "confirmed", amountCents: 2500, date: "2026-12-12", description: "Groceries" }];
+  context.profileLedger.transactions = context.state.transactions;
+
+  const html = renderBankingHub("vault", "records", context);
+  assert.match(html, /Financial register/);
+  assert.match(html, /Everyday account/);
+  assert.match(html, /Laptop/);
+  assert.match(html, /Everyday card/);
+  assert.match(html, /Groceries/);
+  assert.doesNotMatch(html, /Savings goals|Smart allocation|Withdrawal rules|No records in this tool yet/);
+});
+
 test("the Activity centre keeps transfers separate from income and expenses", () => {
   const context = makeContext();
   context.state.transactions = [
