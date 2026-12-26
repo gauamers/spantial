@@ -12,8 +12,7 @@ const CORE_RECORDS = Object.freeze({
     { title: "Payments & commitments", collection: "commitments", fields: [{ key: "name", label: "Payment", type: "text" }, { key: "dueDate", label: "Due date", type: "date" }, { key: "amountCents", label: "Amount", type: "money" }, { key: "status", label: "Status", type: "text" }] }
   ],
   routines: [
-    { title: "Recurring rules", collection: "recurrenceRules", fields: [{ key: "name", label: "Rule", type: "text" }, { key: "frequency", label: "Frequency", type: "text" }, { key: "amountCents", label: "Amount", type: "money" }, { key: "active", label: "Active", type: "checkbox" }] },
-    { title: "Subscriptions", collection: "financialWorkspace.subscriptions", fields: [{ key: "name", label: "Service", type: "text" }, { key: "provider", label: "Provider", type: "text" }, { key: "amountCents", label: "Amount", type: "money" }, { key: "renewalDate", label: "Renewal", type: "date" }] }
+    { title: "Recurring rules", collection: "recurrenceRules", fields: [{ key: "name", label: "Rule", type: "text" }, { key: "frequency", label: "Frequency", type: "text" }, { key: "amountCents", label: "Amount", type: "money" }, { key: "active", label: "Active", type: "checkbox" }] }
   ],
   calendar: [
     { title: "Upcoming commitments", collection: "commitments", fields: [{ key: "name", label: "Payment", type: "text" }, { key: "dueDate", label: "Due date", type: "date" }, { key: "amountCents", label: "Amount", type: "money" }, { key: "status", label: "Status", type: "text" }] },
@@ -36,12 +35,9 @@ const CORE_RECORDS = Object.freeze({
     { title: "Shopping lists", collection: "shoppingLists", fields: [{ key: "name", label: "List", type: "text" }, { key: "createdAt", label: "Created", type: "date" }, { key: "status", label: "Status", type: "text" }] }
   ],
   budget: [
-    { title: "Budgets", collection: "budgets", fields: [{ key: "name", label: "Budget", type: "text" }, { key: "categoryId", label: "Category", type: "text" }, { key: "limitCents", label: "Limit", type: "money" }, { key: "month", label: "Month", type: "month" }] },
-    { title: "Envelopes", collection: "financialWorkspace.envelopes", fields: [{ key: "name", label: "Envelope", type: "text" }, { key: "allocatedCents", label: "Allocated", type: "money" }, { key: "spentCents", label: "Spent", type: "money" }, { key: "month", label: "Month", type: "month" }] }
+    { title: "Budgets", collection: "budgets", fields: [{ key: "name", label: "Budget", type: "text" }, { key: "categoryId", label: "Category", type: "text" }, { key: "limitCents", label: "Limit", type: "money" }, { key: "month", label: "Month", type: "month" }] }
   ],
-  intelligence: [
-    { title: "Saved scenarios", collection: "financialWorkspace.scenarios", fields: [{ key: "name", label: "Scenario", type: "text" }, { key: "incomePercent", label: "Income change (%)", type: "number" }, { key: "expensePercent", label: "Expense change (%)", type: "number" }, { key: "horizonMonths", label: "Horizon (months)", type: "number" }] }
-  ]
+  intelligence: []
 });
 
 const TITLE_KEYS = [
