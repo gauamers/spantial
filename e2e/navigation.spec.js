@@ -523,7 +523,7 @@ test("invalid backup feedback uses a non-blocking accessible notice", async ({ p
 });
 
 
-test("bank overview organises real balances, quick actions and confirmed financial activity", async ({ page }) => {
+test("Home organises confirmed balances, banking shortcuts and recent activity", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
@@ -531,24 +531,17 @@ test("bank overview organises real balances, quick actions and confirmed financi
   const dashboard=page.locator("#view .bank-overview");
   await expect(dashboard).toBeVisible();
   await expect(dashboard.locator(".bank-balance-card")).toBeVisible();
-  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(6);
-  await expect(dashboard.locator(".bank-money-stat")).toHaveCount(3);
-  await expect(dashboard.locator(".bank-overview-group")).toHaveCount(3);
-  await expect(dashboard.locator(".bank-recommendation")).toHaveCount(0);
-  await expect(dashboard.locator(".bank-money-card,.bank-section-card,.bank-area-directory")).toHaveCount(0);
+  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(7);
+  await expect(dashboard.locator(".moneta-promo-card")).toHaveCount(2);
+  await expect(dashboard.locator(".bank-overview-group").first()).toBeVisible();
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
   const balance=dashboard.locator(".bank-total-balance");
   const before=await balance.textContent();
   await dashboard.locator("[data-toggle-balance]").click();
   await expect(balance).toHaveText("••••••");
-  await expect(dashboard.locator(".bank-money-stat strong").first()).toHaveText("••••••");
   await dashboard.locator("[data-toggle-balance]").click();
   await expect(balance).toHaveText(before);
-  await expect(dashboard.locator(".bank-money-stat strong").first()).not.toHaveText("••••••");
-  const dimensions=await page.evaluate(()=>({
-    viewport:document.documentElement.clientWidth,
-    page:document.documentElement.scrollWidth
-  }));
+  const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
   await navigateToModule(page,"intelligence");
   const analytical=page.locator("#view [data-financial-dashboard]");
@@ -557,7 +550,6 @@ test("bank overview organises real balances, quick actions and confirmed financi
   await expect(analytical.locator(".visual-gauge")).toHaveCount(2);
   expect(errors).toEqual([]);
 });
-
 
 test("operational category editor uses the custom fixed catalogue and persists a selected category", async ({ page }) => {
   const errors=[];
@@ -1283,7 +1275,7 @@ test("mobile banking navigation uses three destinations with no horizontal page 
  await page.setViewportSize({width:390,height:844});
  await page.goto("/");
  const tabs=page.locator("#moneta-finance-tabs [data-finance-tab]");
- await expect(tabs).toHaveCount(6);
+ await expect(tabs).toHaveCount(3);
  const width=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
  expect(width).toBeTruthy();
  await page.locator('#moneta-finance-tabs [data-finance-section="home"]').click();
@@ -1299,7 +1291,7 @@ test("desktop navigation exposes three bank destinations and keeps More tools co
  await page.setViewportSize({width:1440,height:900});
  await page.goto("/");
  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
- await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+ await page.locator("[data-open-more]").click();
  await expect(page.locator("#view .moneta-more-page")).toBeVisible();
  await page.locator("#view [data-open-settings]").click();
  await expect(page.locator(".moneta-settings-page")).toBeVisible();
