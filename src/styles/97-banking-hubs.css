@@ -210,14 +210,6 @@
 .hub-file-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .hub-privacy-note{margin:12px 0 0;color:#89969b;font-size:8px}
 .hub-diagnostic{max-height:360px;overflow:auto;padding:12px;border-radius:10px;background:#f5f7f7;color:#58676e;font:7px "DM Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.hub-records-view{display:grid;gap:14px}
-.hub-records-view>header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid #e6ecee;border-radius:15px;background:#fff}
-.hub-records-view>header>div{margin-left:auto;text-align:right}
-.hub-records-view>header h2{margin:3px 0;color:#1c3038;font-size:17px}
-.hub-records-view>header p:last-child{margin:0;color:#849198;font-size:8px}
-.hub-records-view>header>button{min-height:32px;padding:7px 10px;border:1px solid #dce9e1;border-radius:9px;background:#f3f8f4;color:#246e4d;font:800 8px "Manrope",sans-serif;cursor:pointer}
-.hub-records-view .workspace-area{margin-top:0}
-.hub-records-view .workspace-area-heading{display:none}
 .hub-account-actions{display:flex;flex-direction:column;gap:6px;min-width:0;padding:17px;border-radius:16px;background:linear-gradient(145deg,#192d37,#285a51);color:#fff}
 .hub-account-actions .bank-eyebrow{color:#a8c6b8}
 .hub-account-actions h3{margin:2px 0 5px;color:#fff;font-size:14px}
