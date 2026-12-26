@@ -60,7 +60,7 @@ const EXPECTED_MODULES = [
   "administration"
 ];
 
-test("Start opens a bank dashboard with four distinct primary actions and global utilities", async ({ page }) => {
+test("Start opens a bank dashboard with 24 distinct primary actions and global utilities", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
@@ -70,8 +70,8 @@ test("Start opens a bank dashboard with four distinct primary actions and global
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(5);
   await expect(page.locator("#mobile-bottom-navigation [data-bottom-view]")).toHaveCount(4);
   await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
-  const mobileColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(mobileColumns).toBe(2);
+  const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(desktopColumns).toBe(4);
   await expect(page.locator("#menu-toggle,#command-layer,#command-center,#primary-navigation")).toHaveCount(0);
   await expect(page.getByText("Navigate",{exact:true})).toHaveCount(0);
   await expect(page.locator("#statement-open,#learning-open,#settings-open,.moneta-navigation-trigger,.moneta-sidebar")).toHaveCount(0);
@@ -144,6 +144,8 @@ test("upper bank tabs and lower global utilities have separate jobs", async ({ p
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
+  const mobileColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(mobileColumns).toBe(2);
   const top=page.locator("#moneta-finance-tabs [data-finance-tab]");
   const bottom=page.locator("#mobile-bottom-navigation [data-bottom-view]");
   await expect(top).toHaveCount(5);
