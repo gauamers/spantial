@@ -25,21 +25,19 @@
           <span class="moneta-brand-parent">SOUTHSTAR</span>
         </a>
       </div>
-      <div class="moneta-header-tools">
-        <div class="moneta-storage-indicator" title="Your financial records are stored locally">
-          <i aria-hidden="true"></i><span id="storage-status">Saved on this device</span>
-        </div>
-        <time class="moneta-today" id="today"></time>
+      <div class="moneta-header-tools moneta-bank-header-tools">
+        <div class="moneta-user-identity"><span class="moneta-user-greeting" id="moneta-user-greeting">Hello,</span><strong id="moneta-user-name">Your account</strong></div>
+        <button type="button" class="moneta-header-icon" data-open-notifications aria-label="Notifications" title="Notifications"><span aria-hidden="true">♧</span><i id="moneta-notification-dot" hidden></i></button>
+        <button type="button" class="moneta-header-icon" data-open-more aria-label="More tools" title="More"><span aria-hidden="true">•••</span></button>
+        <span class="moneta-storage-indicator" title="Your financial records are stored locally"><i aria-hidden="true"></i><span id="storage-status">Saved on this device</span></span>
+        <time class="moneta-today" id="today" hidden></time>
       </div>
     </header>
 
-    <nav class="moneta-finance-tabs" id="moneta-finance-tabs" aria-label="Navegação bancária principal">
-      <button type="button" class="moneta-finance-tab is-active" data-finance-tab data-finance-section="home" data-module="overview" aria-current="page">Início</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="accounts" data-module="vault">Contas</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="activity" data-module="cashflow">Atividade</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="cards" data-module="credit-assets">Cartões</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="planning" data-module="budget">Planejamento</button>
-      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="more" data-open-more>Mais</button>
+    <nav class="moneta-finance-tabs" id="moneta-finance-tabs" aria-label="Main banking navigation">
+      <button type="button" class="moneta-finance-tab is-active" data-finance-tab data-finance-section="home" data-module="overview" aria-current="page">Home</button>
+      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="activity" data-module="cashflow">Activity</button>
+      <button type="button" class="moneta-finance-tab" data-finance-tab data-finance-section="planning" data-module="budget">Planning</button>
     </nav>
 
         <div class="moneta-workspace-layout">
