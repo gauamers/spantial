@@ -52,7 +52,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   expect(await overflow()).toBeTruthy();
 
   await navigateToModule(page, "commitments");
-  await page.locator('#view [data-hub-tab="records"]').click();
+  await page.locator('#view [data-hub-tab="tools"]').click();
   await page.locator("[data-record-meter]").click();
   const meterDialog=page.locator("#meter-form");
   await expect(meterDialog).toBeVisible();
@@ -64,7 +64,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   await fillCustomDate(page, meterDialog, '[name="readingDate"]', "2026-12-16");
   await chooseCustomSelect(meterDialog, '[name="unit"]', "m³");
   await meterDialog.locator("button.primary-button").click();
-  await expect(page.locator("#view")).toContainText("Leituras e reconciliação de consumo");
+  await expect(page.locator("#view")).toContainText("Record meter reading");
 
   await navigateToModule(page, "shopping");
   await focusWorkspaceCollection(page, "marketProducts");
@@ -74,6 +74,7 @@ test("mobile navigation, meter reading and inventory batch workflows fit the vie
   await chooseCustomSelect(page.locator("#workspace-form"), '[name="unit"]', "kg");
   await page.locator('#workspace-form button[type="submit"]').click();
 
+  await page.locator('#view [data-hub-tab="tools"]').click();
   await page.locator("[data-receive-batch]").click();
   const batchDialog=page.locator("#batch-form");
   await expect(batchDialog).toBeVisible();
