@@ -63,6 +63,7 @@ test("the Cards centre separates statements, instalments, forecasts and activity
 
 test("the card forecast groups only recorded future instalments by month", () => {
   const context = makeContext();
+  context.state.financialWorkspace ??= {};
   context.state.financialWorkspace.purchasePlans = [{
     id: "plan-1",
     description: "Laptop",
