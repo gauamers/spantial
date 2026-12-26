@@ -345,6 +345,16 @@ function openForm(kind,preset={}){
      '<button type="button" class="bank-primary-action tone-neutral" data-bottom-view="learn"><span class="bank-action-icon" aria-hidden="true">◇</span><strong>Learning centre</strong></button>'+
     '</div>'+
    '</section>'+
+   '<section class="bank-area-directory" aria-labelledby="bank-area-directory-title">'+
+    '<header class="bank-area-directory-heading"><div><p class="bank-eyebrow">EXPLORE THE WORKSPACE</p><h2 id="bank-area-directory-title">Your financial areas</h2></div></header>'+
+    '<div class="bank-area-directory-grid">'+
+     '<section class="bank-area-group"><strong>Account</strong><p>Balances, reserves and financial health.</p><div class="bank-area-links"><button type="button" data-overview-module="overview">Account overview <span>↗</span></button><button type="button" data-overview-module="intelligence">Financial intelligence <span>↗</span></button><button type="button" data-overview-module="vault">Accounts & reserves <span>↗</span></button><button type="button" data-overview-module="financial-protection">Protection plans <span>↗</span></button></div></section>'+
+     '<section class="bank-area-group"><strong>Activity</strong><p>Transactions and incoming money.</p><div class="bank-area-links"><button type="button" data-overview-module="cashflow">Universal ledger <span>↗</span></button><button type="button" data-overview-module="occasional-income">One-off income <span>↗</span></button><button type="button" data-overview-module="income-work">Income & work <span>↗</span></button></div></section>'+
+     '<section class="bank-area-group"><strong>Planning</strong><p>Budgets, commitments and goals.</p><div class="bank-area-links"><button type="button" data-overview-module="budget">Budgets <span>↗</span></button><button type="button" data-overview-module="commitments">Bills & commitments <span>↗</span></button><button type="button" data-overview-module="routines">Recurring payments <span>↗</span></button><button type="button" data-overview-module="calendar">Financial calendar <span>↗</span></button><button type="button" data-overview-module="goals-projects">Goals & projects <span>↗</span></button></div></section>'+
+     '<section class="bank-area-group"><strong>Cards & Credit</strong><p>Credit cards, limits, statements and assets.</p><div class="bank-area-links"><button type="button" data-overview-module="credit-assets">Cards & credit centre <span>↗</span></button></div></section>'+
+     '<section class="bank-area-group"><strong>Business</strong><p>Purchases, stock and system administration.</p><div class="bank-area-links"><button type="button" data-overview-module="shopping">Shopping & stock <span>↗</span></button><button type="button" data-overview-module="administration">Backup & diagnostics <span>↗</span></button></div></section>'+
+    '</div>'+
+   '</section>'+
    '<section class="bank-month-overview"><header class="bank-section-heading"><div><p class="bank-eyebrow">SEU MÊS</p><h2>Movimentação financeira</h2></div><button type="button" data-bottom-view="statement">Abrir extrato <span aria-hidden="true">↗</span></button></header>'+
     '<div class="bank-money-summary">'+
      '<div class="bank-money-stat"><span>Receitas</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmadas neste mês</small></div>'+
