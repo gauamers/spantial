@@ -1,5 +1,5 @@
 import { observeWritingFields } from "./app/forms/field-examples.js";
-import { observeCanadianEnglishUI, getInterfaceLanguage, setInterfaceLanguage } from "./app/localization.js";
+import { observeCanadianEnglishUI, getInterfaceLanguage, setInterfaceLanguage } from "./app/localization.js?v=moneta-focused-home-20261225-r7";
 import { MEASUREMENT_UNIT_OPTIONS, nameOptionsFrom, resolveFieldControl } from "./app/forms/field-catalogs.js";
 import { normalizeFieldValue, validateFieldDefinitions } from "./app/forms/field-contracts.js";
 import { renderModalShell } from "./app/forms/modal-shell.js";
@@ -15,7 +15,7 @@ import { renderSettingsPage } from "./app/settings/settings-page.js";
 import { getLearningCatalog, fieldGuidance } from "./app/learning-center.js";
 import { EMPLOYMENT_TYPES, DISCIPLINE_MODES, TRANSACTION_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from "./domain/finance-catalog.js";
 import { readFinancialProfile, updateFinancialProfile } from "./domain/financial-profile.js";
-import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js";
+import { renderWorkspace, getWorkspacePanel, getWorkspaceItems } from "./app/workspace-ui.js?v=moneta-focused-home-20261225-r7";
 import { addCreditCard, addAsset, addRecurrence, addShoppingList, addGoal, addProject, addProtectionPlan, addBudget, addIncomeSource, addIncomeForecast, addCommitment, addTransaction, acquireAsset, purchaseOnCreditCard, payCreditCard, contributeToGoal, withdrawFromGoal, budgetUsage, projectUsage, assetNetWorth, recordProjectExpense, revalueAsset, setCreditCardActive, recordUtilityBillPayment, recordSubscriptionPayment, generateRecurringTransaction, purchaseShoppingItem } from "./application/advanced-commands.js";
 import { createAccount } from "./domain/core/accounts.js";
 import { createIncomeOccurrence } from "./domain/planning/income.js";
