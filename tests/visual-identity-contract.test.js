@@ -7,6 +7,7 @@ const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../src/app/workspace-ui.js", import.meta.url), "utf8");
 const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
+const premiumBank = await readFile(new URL("../src/styles/95-banking-premium.css", import.meta.url), "utf8");
 
 test("MONETA retains its bright banking palette and Manrope typography", () => {
   assert.match(foundation, /color-scheme:light/);
@@ -16,19 +17,24 @@ test("MONETA retains its bright banking palette and Manrope typography", () => {
   assert.match(foundation, /font-family:"Manrope"/);
 });
 
-test("the banking shell exposes only Home, Activity and Planning with identity and notifications", () => {
+test("the banking shell exposes Home, Accounts and Planning with a separate More button", () => {
   assert.equal((page.match(/data-finance-section=/g) || []).length, 3);
   assert.match(page, /data-finance-section="home"/);
-  assert.match(page, /data-finance-section="activity"/);
+  assert.match(page, /data-finance-section="accounts"/);
   assert.match(page, /data-finance-section="planning"/);
   assert.match(page, /id="moneta-user-name"/);
   assert.match(page, /data-open-notifications/);
   assert.match(page, /data-open-more/);
-  assert.doesNotMatch(page, /data-finance-section="accounts"|data-finance-section="cards"|data-finance-section="more"|Navigate|moneta-sidebar|primary-navigation/);
+  assert.match(page, /class="moneta-header-more" data-open-more/);
+  assert.match(page, />Accounts<\/button>/);
+  assert.doesNotMatch(page, /data-finance-section="activity"|data-finance-section="cards"|data-finance-section="more"|Navigate|moneta-sidebar|primary-navigation/);
   assert.match(app, /function renderStatementPage\(\)/);
   assert.match(app, /function renderMorePage\(\)/);
   assert.match(app, /moneta-promo-strip/);
   assert.match(app, /moneta-cards-dashboard/);
+  assert.match(app, /Accounts, cards and statements/);
+  assert.match(app, /moneta-accounts-section/);
+  assert.match(app, /data-bottom-view="statement"/);
   assert.match(app, /moneta-planning-dashboard/);
   assert.match(app, /moneta-inline-form-shell/);
   assert.match(bank, /\.moneta-finance-tabs/);
@@ -37,6 +43,10 @@ test("the banking shell exposes only Home, Activity and Planning with identity a
   assert.match(bank, /\.moneta-card-cycle-grid/);
   assert.match(bank, /\.moneta-inline-form-shell/);
   assert.match(bank, /\.workspace-group-heading/);
+  assert.match(premiumBank, /\.moneta-header-more/);
+  assert.match(premiumBank, /\.moneta-accounts-hero/);
+  assert.match(premiumBank, /\.moneta-bank-account-list/);
+  assert.match(premiumBank, /\.moneta-more-intro-action/);
   assert.doesNotMatch(workspace, /workspace-group-toggle|data-workspace-section=/);
   assert.match(workspace, /workspace-panel-list/);
 });
