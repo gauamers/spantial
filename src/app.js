@@ -422,6 +422,25 @@ function moduleContent(id){
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
     '</div></section>'+monthly+goalsAndReserves+recommendationMarkup+'</section>';
  }
+ if(id==="vault"){
+  const accounts=(profileLedger.accounts??[]).filter(account=>!account.archivedAt);
+  const reserves=accounts.filter(account=>["savings","reserve"].includes(account.type));
+  const accountCards=accounts.map(account=>{
+   const balance=bal[account.id]??0;
+   const kind=({bank:"Everyday account",cash:"Cash",savings:"Savings",reserve:"Reserve",other:"Account"})[account.type]||"Account";
+   return '<article class="moneta-account-tile"><span class="moneta-account-icon">'+({bank:"▤",cash:"◈",savings:"✳",reserve:"◇",other:"▣"}[account.type]||"▣")+'</span><div><small>'+kind+'</small><h3>'+esc(account.name)+'</h3><strong>'+money(balance)+'</strong></div><span class="moneta-account-state">ACTIVE</span></article>';
+  }).join("");
+  const goals=(state.goals??[]).filter(goal=>!["completed","archived"].includes(goal.status)).map(goal=>{
+   const progress=goalProgress(goal,profileLedger.transactions??[]);
+   const percent=Math.round(progress.ratio*100);
+   return '<article class="moneta-savings-goal"><div><span><b>'+esc(goal.name)+'</b><small>'+money(progress.contributedCents)+' saved of '+money(goal.targetCents)+'</small></span><strong>'+percent+'%</strong></div><i><b style="width:'+percent+'%"></b></i></article>';
+  }).join("");
+  return '<section class="moneta-account-dashboard"><header class="moneta-cards-hero moneta-account-hero"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts and savings</h2><p>Everyday balances, reserve accounts and savings goals in one view.</p></div><button type="button" data-add="vault">＋ Add account</button></header>'+
+   '<div class="moneta-cards-overview"><article><small>CONFIRMED BALANCE</small><strong>'+money(total)+'</strong></article><article><small>ACTIVE ACCOUNTS</small><strong>'+accounts.length+'</strong></article><article><small>SAVINGS & RESERVES</small><strong>'+reserves.length+'</strong></article></div>'+
+   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">ACCOUNT LIST</p><h2>Your accounts</h2></div></header>'+(accountCards||'<p class="moneta-empty-inline">Add your first account to begin.</p>')+'</section>'+
+   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">SAVINGS TARGETS</p><h2>Goals and reserves</h2><p>Track progress without mixing savings with everyday spending.</p></div><button type="button" data-add="goals-projects">＋ New goal</button></header>'+(goals||'<p class="moneta-empty-inline">No active savings goals yet.</p>')+'</section>'+
+   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">ACCOUNT TOOLS</p><h2>Keep your balances accurate</h2></div></header><div class="moneta-account-tools"><button type="button" data-add="cashflow" data-transaction-type="transfer"><b>⇄</b><span><strong>Transfer between accounts</strong><small>Move money without recording income or spending.</small></span></button><button type="button" data-overview-module="intelligence"><b>⌁</b><span><strong>Balance and integrity check</strong><small>Review account totals and linked records.</small></span></button></div></section></section>';
+ }
  if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
   const alertRows=intelligence.alerts.map(item=>'<div class="data-row"><div><b>'+esc(item.code)+'</b><small>'+esc(item.message)+'</small></div><strong>'+esc(item.severity)+'</strong></div>').join("");
@@ -1763,7 +1782,7 @@ function render(){
   $("#recovery-file").onchange=importFile;
   return;
  }
- view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"?"":renderWorkspace(state,active,month));
+ view.innerHTML=(active==="overview"?"":renderBankingSectionNavigation(active,esc))+moduleContent(active)+(active==="overview"||active==="vault"||active==="credit-assets"?"":renderWorkspace(state,active,month));
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
    if(!element.hasAttribute(attribute))continue;
