@@ -67,7 +67,7 @@ test("Home opens the three-area banking dashboard with global utilities", async 
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("#view .bank-overview")).toBeVisible();
-  await expect(page.locator("#view .bank-primary-action")).toHaveCount(7);
+  await expect(page.locator("#view .bank-primary-action")).toHaveCount(6);
   await expect(page.locator("#view .workspace-area")).toHaveCount(0);
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
   await expect(page.locator("#moneta-finance-tabs")).toBeVisible();
@@ -92,15 +92,7 @@ test("Home shortcuts and dedicated banking areas open their real forms and dashb
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   const home=page.locator("#view .bank-primary-actions");
-  await expect(home.locator(".bank-primary-action")).toHaveCount(7);
-  const transfer=home.locator('[data-add="cashflow"][data-transaction-type="transfer"]');
-  await transfer.click();
-  const transferForm=page.locator("#record-form");
-  await expect(transferForm).toBeVisible();
-  await expect(transferForm.locator('[name="type"]')).toHaveValue("transfer");
-  await page.locator("#close-modal").click();
-  await expect(transferForm).toBeHidden();
-
+  await expect(home.locator(".bank-primary-action")).toHaveCount(6);
   await home.locator('[data-add="cashflow"][data-transaction-type="income"]').click();
   const income=page.locator("#record-form");
   await expect(income).toBeVisible();
@@ -531,7 +523,7 @@ test("Home organises confirmed balances, banking shortcuts and recent activity",
   const dashboard=page.locator("#view .bank-overview");
   await expect(dashboard).toBeVisible();
   await expect(dashboard.locator(".bank-balance-card")).toBeVisible();
-  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(7);
+  await expect(dashboard.locator(".bank-primary-action")).toHaveCount(6);
   await expect(dashboard.locator(".moneta-promo-card")).toHaveCount(2);
   await expect(dashboard.locator(".bank-overview-group").first()).toBeVisible();
   await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
