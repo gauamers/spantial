@@ -99,9 +99,9 @@ test("Home shortcuts and dedicated banking areas open their real forms and dashb
   await expect(income.locator('[name="type"]')).toHaveValue("income");
   await page.locator("#close-modal").click();
 
-  await page.locator('#view [data-module="vault"]').first().click();
-  await expect(page.locator("#view .moneta-account-dashboard")).toBeVisible();
-  await page.locator('#view .moneta-account-dashboard [data-add="vault"]').click();
+  await page.locator('#view [data-module="credit-assets"]').first().click();
+  await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
+  await page.locator('#view .moneta-accounts-hub [data-add="vault"]').click();
   const account=page.locator("#record-form");
   await expect(account).toBeVisible();
   await expect(account.locator('[name="name"]')).toBeVisible();
@@ -228,6 +228,8 @@ test("the three primary areas preserve all fifteen operational destinations", as
   for (const moduleId of EXPECTED_MODULES) {
     await navigateToModule(page,moduleId);
     if(moduleId==="overview") await expect(page.locator("#view .bank-overview")).toBeVisible();
+    else if(["credit-assets","vault"].includes(moduleId)) await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
+    else if(moduleId==="budget") await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
     else await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
   }
 });
@@ -236,8 +238,10 @@ test("the operational modules expose grouped tools instead of a flat card wall",
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
     await navigateToModule(page,id);
-    if(id==="overview"){
-      await expect(page.locator("#view .bank-overview")).toBeVisible();
+    if(["overview","credit-assets","vault","budget"].includes(id)){
+      if(id==="overview") await expect(page.locator("#view .bank-overview")).toBeVisible();
+      else if(["credit-assets","vault"].includes(id)) await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
+      else await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
       continue;
     }
     const area=page.locator('#view [data-operational-module="' + id + '"]');
