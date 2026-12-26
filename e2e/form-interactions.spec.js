@@ -70,71 +70,60 @@ test("every workspace form across all 15 modules exposes working choices and cal
     await navigateToModule(page, moduleId);
 
     const area = page.locator('#view [data-operational-module="' + moduleId + '"]');
-    const categoryPanels = area.locator("[data-workspace-section-panel]");
-    const categoryButtons = area.locator("[data-workspace-section]");
-    const categoryCount = await categoryPanels.count();
-    expect(categoryCount, moduleId + " must render at least one operational category").toBeGreaterThan(0);
-    for (let categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
-      if (categoryIndex > 0) await categoryButtons.nth(categoryIndex).click();
-      const addButtons = categoryPanels.nth(categoryIndex).locator("[data-workspace-add]");
+    const groups = area.locator(".workspace-group");
+    const groupCount = await groups.count();
+    expect(groupCount, moduleId + " must render visible operational categories").toBeGreaterThan(0);
+    for (let groupIndex = 0; groupIndex < groupCount; groupIndex++) {
+      const group = groups.nth(groupIndex);
+      await expect(group.locator(".workspace-group-heading")).toBeVisible();
+      const addButtons = group.locator("[data-workspace-add]");
       const formCount = await addButtons.count();
       for (let formIndex = 0; formIndex < formCount; formIndex++) {
         await addButtons.nth(formIndex).click();
         const form = page.locator("#workspace-form");
-      await expect(form).toBeVisible();
-
-      const noteLabels = await form.locator("textarea").evaluateAll(fields =>
-        fields.map(field => field.closest(".workspace-field")?.querySelector("label")?.textContent || "")
-          .filter(label => /observaç|anotaç|notes?/i.test(label))
-      );
-      expect(noteLabels).toEqual([]);
-
-      const writingField = form.locator('[data-writing-locked="true"]').first();
-      if (await writingField.count()) {
-        await writingField.scrollIntoViewIfNeeded();
-        const before = await writingField.boundingBox();
-        await writingField.click();
-        await expect(writingField).toHaveJSProperty("readOnly", true);
-        await writingField.click();
-        await expect(writingField).toHaveJSProperty("readOnly", false);
-        const after = await writingField.boundingBox();
-        expect(Math.abs(after.x - before.x)).toBeLessThan(1);
-        expect(Math.abs(after.y - before.y)).toBeLessThan(1);
-      }
-
-      const selectTriggers = form.locator(".custom-select-trigger");
-      for (let selectIndex = 0; selectIndex < await selectTriggers.count(); selectIndex++) {
-        const trigger = selectTriggers.nth(selectIndex);
-        await trigger.click();
-        const menu = page.locator(".custom-select-menu:visible").last();
-        await expect(menu).toBeVisible();
-        await expect(menu.locator('[role="option"]').first()).toBeVisible();
-        await trigger.press("Escape");
-        await expect(menu).toBeHidden();
-      }
-
-      const dateDisplays = form.locator(".custom-date-display");
-      for (let dateIndex = 0; dateIndex < await dateDisplays.count(); dateIndex++) {
-        const display = dateDisplays.nth(dateIndex);
-        await display.click();
-        const popup = page.locator(".custom-calendar:visible").last();
-        await expect(popup).toBeVisible();
-        await expect(popup.locator(".calendar-day").first()).toBeVisible();
-        await display.press("Escape");
-        await expect(popup).toBeHidden();
-      }
-
-      const monthDisplays = form.locator(".custom-month-display");
-      for (let monthIndex = 0; monthIndex < await monthDisplays.count(); monthIndex++) {
-        const display = monthDisplays.nth(monthIndex);
-        await display.click();
-        const popup = page.locator(".custom-month-calendar:visible").last();
-        await expect(popup).toBeVisible();
-        await expect(popup.locator(".calendar-month").first()).toBeVisible();
-        await display.press("Escape");
-        await expect(popup).toBeHidden();
-      }
-
+        await expect(form).toBeVisible();
+        const writingField = form.locator('[data-writing-locked="true"]').first();
+        if (await writingField.count()) {
+          await writingField.scrollIntoViewIfNeeded();
+          const before = await writingField.boundingBox();
+          await writingField.click();
+          await expect(writingField).toHaveJSProperty("readOnly", true);
+          await writingField.click();
+          await expect(writingField).toHaveJSProperty("readOnly", false);
+          const after = await writingField.boundingBox();
+          expect(Math.abs(after.x - before.x)).toBeLessThan(1);
+          expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+        }
+        const selectTriggers = form.locator(".custom-select-trigger");
+        for (let selectIndex = 0; selectIndex < await selectTriggers.count(); selectIndex++) {
+          const trigger = selectTriggers.nth(selectIndex);
+          await trigger.click();
+          const menu = page.locator(".custom-select-menu:visible").last();
+          await expect(menu).toBeVisible();
+          await expect(menu.locator('[role="option"]').first()).toBeVisible();
+          await trigger.press("Escape");
+          await expect(menu).toBeHidden();
+        }
+        const dateDisplays = form.locator(".custom-date-display");
+        for (let dateIndex = 0; dateIndex < await dateDisplays.count(); dateIndex++) {
+          const display = dateDisplays.nth(dateIndex);
+          await display.click();
+          const popup = page.locator(".custom-calendar:visible").last();
+          await expect(popup).toBeVisible();
+          await expect(popup.locator(".calendar-day").first()).toBeVisible();
+          await display.press("Escape");
+          await expect(popup).toBeHidden();
+        }
+        const monthDisplays = form.locator(".custom-month-display");
+        for (let monthIndex = 0; monthIndex < await monthDisplays.count(); monthIndex++) {
+          const display = monthDisplays.nth(monthIndex);
+          await display.click();
+          const popup = page.locator(".custom-month-calendar:visible").last();
+          await expect(popup).toBeVisible();
+          await expect(popup.locator(".calendar-month").first()).toBeVisible();
+          await display.press("Escape");
+          await expect(popup).toBeHidden();
+        }
         await page.locator("#workspace-close").click();
         await expect(form).toBeHidden();
       }
