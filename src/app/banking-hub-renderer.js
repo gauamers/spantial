@@ -505,7 +505,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       : '<section class="hub-content-panel">' + panelHeader("YOUR DATA", "Backup and restore", "Create a JSON copy of your workspace or restore a previously exported backup.") +
         '<div class="hub-backup-actions"><button type="button" id="export">↓ Export backup</button><label class="hub-file-button">↑ Restore backup<input id="import-file" type="file" accept="application/json,.json"></label></div><p class="hub-privacy-note">Your financial records remain on this device. Keep a copy somewhere safe.</p></section>';
     return '<section class="moneta-financial-hub hub-administration">' +
-      hero("administration", "MORE / DATA & CONTROL", "Your records. Your control.", "Backup, restore and inspect the integrity of your financial workspace.", '<button type="button" data-hub-tab="integrity">Run diagnostics ↗</button><button type="button" id="export">Export backup</button>') +
+      hero("administration", "MORE / DATA & CONTROL", "Your records. Your control.", "Backup, restore and inspect the integrity of your financial workspace.", '<button type="button" data-hub-tab="integrity">Run diagnostics ↗</button><button type="button" data-hub-tab="backup">Open backup tools</button>') +
       tabs + content + '</section>';
   }
 
