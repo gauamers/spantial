@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   blankState, parseMoney, money, accountBalances, totalBalance,
-  monthActivity, forecastRows, addDays, shiftDate
+  monthActivity, forecastRows, addDays, shiftDate, categorySpend
 } from "../src/moneta/core.js";
 import { MODULES, GROUPS } from "../src/moneta/catalog.js";
 
@@ -65,9 +65,20 @@ test("monthly activity includes dated confirmed income and expenses only", () =>
   state.expenses.push({ amount: 3000, date: month + "-06" });
   state.incomeSources.push({ amount: 80000, nextDate: month + "-10" });
   assert.deepEqual(monthActivity(state, month), { income: 9000, expenses: 3000, net: 6000 });
+  const today = new Date().toISOString().slice(0,10);
+  state.expenses.push({ amount: 500, category: "food", date: addDays(today,-6) });
+  state.expenses.push({ amount: 900, category: "food", date: addDays(today,-8) });
+  assert.equal(categorySpend(state,"food","weekly"),500);
 });
 
 test("date helpers advance recurring commitments", () => {
   assert.equal(addDays("2026-12-26", 7), "2027-01-02");
   assert.equal(shiftDate("2026-01-15", "yearly"), "2027-01-15");
+  assert.equal(shiftDate("2026-01-31", "monthly", 1), "2026-02-28");
+  assert.equal(shiftDate("2026-01-31", "monthly", 2), "2026-03-31");
+  assert.equal(shiftDate("2024-02-29", "yearly", 1), "2025-02-28");
+  const planState = blankState();
+  planState.paymentPlans.push({ id:"p1", name:"Monthly plan", startDate:"2027-01-31", nextDate:"2027-02-28", installmentAmount:1000, installments:3, paidInstallments:1, frequency:"monthly" });
+  const planDates = forecastRows(planState,100).filter(item=>item.source==="Payment plan").map(item=>item.date);
+  assert.deepEqual(planDates,["2027-02-28","2027-03-31"]);
 });

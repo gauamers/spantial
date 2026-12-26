@@ -50,15 +50,18 @@ export const addDays = (date, amount) => {
   return d.toISOString().slice(0,10);
 };
 export function shiftDate(date, frequency, multiplier=1){
-  const d = new Date(`${date || todayISO()}T12:00:00`);
+  const d = new Date((date || todayISO())+"T12:00:00");
+  if (!Number.isFinite(d.getTime())) return todayISO();
   if (frequency === "weekly") d.setDate(d.getDate()+7*multiplier);
-  else if (frequency === "fortnightly") d.setDate(d.getDate()+14*multiplier);
-  else if (frequency === "quarterly") d.setMonth(d.getMonth()+3*multiplier);
-  else if (frequency === "yearly") d.setFullYear(d.getFullYear()+multiplier);
-  else if (frequency === "monthly") d.setMonth(d.getMonth()+multiplier);
-  else if (frequency === "biweekly") d.setDate(d.getDate()+14*multiplier);
-  else d.setMonth(d.getMonth()+multiplier);
-  return d.toISOString().slice(0,10);
+  else if (frequency === "fortnightly" || frequency === "biweekly") d.setDate(d.getDate()+14*multiplier);
+  else {
+    const months = frequency === "quarterly" ? 3*multiplier : frequency === "yearly" ? 12*multiplier : multiplier;
+    const target = d.getFullYear()*12 + d.getMonth() + months;
+    const year = Math.floor(target/12), month = ((target%12)+12)%12;
+    const day = Math.min(d.getDate(),new Date(year,month+1,0).getDate());
+    d.setFullYear(year,month,day);
+  }
+  return String(d.getFullYear())+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 export function accountBalances(state){
   return state.accounts.map(account => {
@@ -85,29 +88,49 @@ export function forecastRows(state, days=90){
   const start=todayISO(), end=addDays(start,days), rows=[];
   const push=(date,type,name,amount,source)=>{if(date>=start&&date<=end)rows.push({date,type,name,amount:Number(amount)||0,source});};
   for(const item of state.incomeSources){
-    let date=item.nextDate;
-    for(let i=0;i<12&&date&&date<=end;i++){push(date,"in",item.name,item.amount,"Income source");date=shiftDate(date,item.frequency);}
+    const anchor=item.nextDate;
+    for(let i=0;i<12&&anchor;i++){
+      const date=shiftDate(anchor,item.frequency,i);
+      if(date>end)break;
+      push(date,"in",item.name,item.amount,"Income source");
+    }
   }
   const scheduledClientDates=new Set(state.clientVisits.filter(x=>x.status==="scheduled").map(x=>x.clientId+"|"+x.date));
   for(const client of state.clients.filter(x=>x.active!==false&&x.nextDate)){
-    let date=client.nextDate;
-    for(let i=0;i<12&&date&&date<=end;i++){
+    const anchor=client.nextDate;
+    for(let i=0;i<12&&anchor;i++){
+      const date=shiftDate(anchor,client.frequency==="on-demand"?"monthly":client.frequency,i);
+      if(date>end)break;
       if(!scheduledClientDates.has(client.id+"|"+date))push(date,"in",client.name,client.defaultAmount||0,"Client estimate");
-      date=shiftDate(date,client.frequency==="on-demand"?"monthly":client.frequency);
     }
   }
   for(const visit of state.clientVisits.filter(x=>x.status==="scheduled")) push(visit.date,"in",`Service: ${visit.clientName}`,visit.amount,"Scheduled service");
   for(const plan of state.paymentPlans){
-    let date=plan.nextDate||shiftDate(plan.startDate,plan.frequency,Number(plan.paidInstallments)||0);
-    const remaining=Math.max(0,(Number(plan.installments)||0)-(Number(plan.paidInstallments)||0));
-    for(let i=0;i<Math.min(remaining,24)&&date&&date<=end;i++){push(date,"out",plan.name,plan.installmentAmount,"Payment plan");date=shiftDate(date,plan.frequency);}
+    const paid=Math.max(0,Number(plan.paidInstallments)||0);
+    const expectedNext=shiftDate(plan.startDate,plan.frequency,paid);
+    const customNext=Boolean(plan.nextDate&&plan.nextDate!==expectedNext);
+    const anchor=customNext?plan.nextDate:plan.startDate;
+    const remaining=Math.max(0,(Number(plan.installments)||0)-paid);
+    for(let i=0;i<Math.min(remaining,24)&&anchor;i++){
+      const date=shiftDate(anchor,plan.frequency,customNext?i:paid+i);
+      if(date>end)break;
+      push(date,"out",plan.name,plan.installmentAmount,"Payment plan");
+    }
   }
   for(const bill of state.bills.filter(x=>!x.paid)) push(bill.dueDate,"out",bill.name,bill.amount,"Bill");
   for(const sub of state.subscriptions.filter(x=>x.active!==false)){
-    let date=sub.renewalDate;
-    for(let i=0;i<5&&date&&date<=end;i++){push(date,"out",sub.name,sub.amount,"Subscription");date=shiftDate(date,sub.frequency);}
+    const anchor=sub.renewalDate;
+    for(let i=0;i<5&&anchor;i++){
+      const date=shiftDate(anchor,sub.frequency,i);
+      if(date>end)break;
+      push(date,"out",sub.name,sub.amount,"Subscription");
+    }
   }
   return rows.sort((a,b)=>a.date.localeCompare(b.date));
 }
-export const categorySpend = (state, category) => state.expenses.filter(x=>x.category===category && x.date.slice(0,7)===todayISO().slice(0,7)).reduce((s,x)=>s+x.amount,0);
+export const categorySpend = (state, category, period="monthly") => {
+  const today=todayISO();
+  const start=period==="weekly"?addDays(today,-6):today.slice(0,7)+"-01";
+  return state.expenses.filter(x=>x.category===category&&x.date>=start&&x.date<=today).reduce((s,x)=>s+x.amount,0);
+};
 export const monthLabel = month => new Intl.DateTimeFormat("en-CA",{month:"long",year:"numeric"}).format(new Date(`${month}-01T12:00:00`));

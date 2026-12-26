@@ -121,7 +121,7 @@ function runAction(action,id){
    if(!p||p.paidInstallments>=p.installments)return;
    addExpense(p.name+" · instalment",p.installmentAmount,todayISO(),state.accounts[0]?.id||"",p.id);
    p.paidInstallments+=1;
-   p.nextDate=p.paidInstallments<p.installments?shiftDate(p.nextDate||p.startDate,p.frequency):"";
+   p.nextDate=p.paidInstallments<p.installments?shiftDate(p.startDate,p.frequency,p.paidInstallments):"";
   }
   if(action==="visit-paid"){
    const v=s.clientVisits.find(x=>x.id===id);
