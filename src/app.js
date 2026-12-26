@@ -1582,7 +1582,7 @@ function openRecordPicker(moduleId){
  const panels=WORKSPACE_PANELS[moduleId]??[];
  if(!panels.length){notify("No additional record types are available in this area.");return;}
  const options=panels.map(panel=>{
-  const collection="workspace."+String(panel.collection||"").replace(/^workspace\\./,"");
+  const collection="workspace."+String(panel.collection||"").replace(/^workspace\./,"");
   return '<button type="button" class="record-picker-option" data-record-picker-collection="'+esc(collection)+'"><span><strong>'+esc(panel.title)+'</strong><small>'+esc(panel.description||"")+'</small></span><b aria-hidden="true">＋</b></button>';
  }).join("");
  const mounted=mountModalShell({
@@ -1805,11 +1805,13 @@ function render(){
  const recordsMode=isBankingHubModule(active)&&hubTab==="records";
  const profileLedger=selectFinancialProfileLedger(state);
  const hubContext={state,profileLedger,balances:calculateBalances(profileLedger.accounts,profileLedger.transactions,currentLocalISODate()),money,esc,month,currentDate:currentLocalISODate(),getInterfaceLanguage,cardAvailableLimit,cardStatement,cardCycleForDate,goalProgress,projectUsage,renderStatementPage,diagnoseState,buildFinancialIntelligence};
- const hubContent=recordsMode
-  ? renderFinancialRecords(active,{state,money,esc,title:titles[active]||active,getInterfaceLanguage})
-  : (isBankingHubModule(active)&&active!=="budget"
-    ? renderBankingHub(active,hubTab,hubContext)
-    : moduleContent(active));
+ const hubContent=recordsMode&&active==="vault"
+  ? renderBankingHub(active,"records",hubContext)
+  : (recordsMode
+    ? renderFinancialRecords(active,{state,money,esc,title:titles[active]||active,getInterfaceLanguage})
+    : (isBankingHubModule(active)&&active!=="budget"
+      ? renderBankingHub(active,hubTab,hubContext)
+      : moduleContent(active)));
  view.innerHTML=(primaryDashboard?"":renderBankingSectionNavigation(active,esc))+hubContent;
  for(const element of view.querySelectorAll("[placeholder],[aria-label],[title]")){
   for(const attribute of ["placeholder","aria-label","title"]){
