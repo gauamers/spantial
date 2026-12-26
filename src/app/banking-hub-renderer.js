@@ -190,7 +190,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
     const tabs = tabBar([["overview", "Overview"], ["activity", "Activity"], ["reserves", "Savings & reserves"], ["records", "All records"]], activeTab, "Account tools");
     let content = "";
     if (activeTab === "activity") {
-      content = '<section class="hub-content-panel">' + panelHeader("ACCOUNT MOVEMENTS", "Recent activity", "Confirmed movements across your accounts.", '<button type="button" data-bottom-view="statement">Full statement ↗</button>') +
+      content = '<section class="hub-content-panel">' + panelHeader("ACCOUNT MOVEMENTS", "Recent activity", "Confirmed movements across your accounts.", '<button type="button" data-hub-destination="cashflow" data-hub-tab-target="statement">Full statement ↗</button>') +
         (rows(confirmed.filter(tx => tx.accountId || tx.destinationAccountId).slice(0, 8)) || emptyState("No account activity yet", "Confirmed income, expenses and transfers will appear here.")) + '</section>';
     } else if (activeTab === "reserves") {
       content = '<section class="hub-content-panel">' + panelHeader("SAVINGS POCKETS", "Your reserves", "Separate everyday cash from money set aside for later.", '<button type="button" data-add="vault">＋ Add reserve</button>') +
