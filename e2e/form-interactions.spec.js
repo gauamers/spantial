@@ -68,6 +68,7 @@ test("every workspace form across all 15 modules exposes working choices and cal
 
   for (const moduleId of modules) {
     await navigateToModule(page, moduleId);
+    await page.locator('#view [data-hub-tab="records"]').click();
 
     const area = page.locator('#view [data-operational-module="' + moduleId + '"]');
     const groups = area.locator(".workspace-group");
