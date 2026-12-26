@@ -72,6 +72,9 @@ test("Start opens a bank dashboard with 24 distinct primary actions and global u
   await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
   const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(desktopColumns).toBe(4);
+  await expect(page.locator("#mobile-bottom-navigation")).toBeVisible();
+  const desktopColumns=await page.locator("#view .bank-primary-actions").evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(desktopColumns).toBe(4);
   await expect(page.locator("#menu-toggle,#command-layer,#command-center,#primary-navigation")).toHaveCount(0);
   await expect(page.getByText("Navigate",{exact:true})).toHaveCount(0);
   await expect(page.locator("#statement-open,#learning-open,#settings-open,.moneta-navigation-trigger,.moneta-sidebar")).toHaveCount(0);
