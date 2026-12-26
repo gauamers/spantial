@@ -252,7 +252,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
             (cardRegister ? '<section class="hub-content-panel">' + panelHeader("CREDIT FACILITIES", "Cards", cards.length + " active cards") + cardRegister + '</section>' : '') +
             (transactionRegister ? '<section class="hub-content-panel hub-record-register-wide">' + panelHeader("LEDGER", "Financial activity", transactions.filter(tx => tx.status !== "cancelled").length + " recorded movements", '<button type="button" data-hub-destination="cashflow" data-hub-tab-target="statement">Open statement ↗</button>') + transactionRegister + '</section>' : '') +
           '</div>'
-          : '<section class="hub-content-panel">' + emptyState("Your register is ready", "Add an account, card or asset to begin. Confirmed and pending financial movements will appear here automatically.", '<button type="button" data-add="vault">＋ Add account</button><button type="button" data-add="credit-assets">＋ Add card</button><button type="button" data-add-asset="1">＋ Add asset</button>') + '</section>') +
+          : '<section class="hub-content-panel">' + emptyState("Your register is ready", "Add an account, card or asset using New record above. Confirmed and pending financial movements will appear here automatically.") + '</section>') +
         '</section>';
     } else if (activeTab === "reserves") {
       content = '<section class="hub-content-panel">' + panelHeader("SAVINGS POCKETS", "Your reserves", "Separate everyday cash from money set aside for later.", '<button type="button" data-add="vault">＋ Add reserve</button>') +
