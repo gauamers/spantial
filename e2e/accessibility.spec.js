@@ -37,7 +37,7 @@ test.describe("WCAG 2.2 AA automated accessibility scan", () => {
   test("home and banking navigation", async ({ page }, testInfo) => {
     await page.goto("/");
     await expect(page.locator("#main-content")).toBeVisible();
-    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
     await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
     await expect(page.locator("#menu-toggle,#command-layer,#primary-navigation")).toHaveCount(0);
     await auditSurface(page, testInfo, "home");
