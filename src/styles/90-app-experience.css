@@ -1210,7 +1210,7 @@ html[data-theme="dark"] .moneta-more-icon{background:var(--surface2)}
 .moneta-finance-tab.is-active{border:0;border-bottom:3px solid #151a1e;border-radius:0;background:transparent;color:#151a1e;box-shadow:none}
 .bank-home-welcome{align-items:center}
 .bank-home-monogram{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#16232b,#4d6875);color:#fff;font-size:20px;font-weight:800;box-shadow:0 8px 22px rgba(20,35,44,.16)}
-.bank-primary-actions{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.bank-primary-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .bank-primary-action{min-height:102px;justify-items:center;align-content:center;text-align:center;padding:12px 8px;border:0;border-radius:18px;background:#f3f5f6}
 .bank-primary-action:nth-child(1){background:#e8efff}
 .bank-primary-action:nth-child(2){background:#e6f6ee}
