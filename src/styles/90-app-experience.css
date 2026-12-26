@@ -771,7 +771,7 @@ html[data-theme="dark"] .bank-reserve-row{border-color:var(--line)}
 .moneta-header-tools .moneta-learning-trigger,
 .moneta-header-tools #settings-open,
 .moneta-navigation-trigger,
-.moneta-sidebar{display:none!important}
+.moneta-sidebar{display:none}
 .moneta-finance-tabs{position:sticky;top:72px}
 .moneta-finance-tabs::before{
  content:"START";display:inline-flex;align-items:center;flex:0 0 auto;margin-right:10px;
