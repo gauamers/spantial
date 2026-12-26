@@ -8,15 +8,21 @@ export async function returnToStart(page) {
 }
 
 export async function openGlobalView(page, destination) {
-  const headerControl = {
-    statement: "#statement-open",
-    learn: "#learning-open",
-    settings: "#settings-open"
-  }[destination];
-  if (!headerControl) throw new Error("Unknown global view: " + destination);
-  const control = page.locator(headerControl);
-  if (await control.isVisible()) await control.click();
-  else await page.locator('#mobile-bottom-navigation [data-bottom-view="' + destination + '"]').click();
+  if (destination === "statement") {
+    await returnToStart(page);
+    const statement = page.locator('#view [data-bottom-view="statement"]').first();
+    await expect(statement).toBeVisible();
+    await statement.click();
+    return;
+  }
+  if (destination === "learn" || destination === "settings") {
+    await returnToStart(page);
+    await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+    const action = destination === "learn" ? "[data-open-learning]" : "[data-open-settings]";
+    await page.locator("#view " + action).click();
+    return;
+  }
+  throw new Error("Unknown global view: " + destination);
 }
 
 export async function navigateToModule(page, moduleId) {
@@ -30,8 +36,12 @@ export async function navigateToModule(page, moduleId) {
   const topTab = page.locator('#moneta-finance-tabs [data-finance-section="' + section.id + '"]');
   await expect(topTab).toBeVisible();
   await topTab.click();
-  const contextualTab = page.locator('#moneta-finance-subnav [data-module="' + moduleId + '"]');
-  if (await contextualTab.count()) await contextualTab.click();
+  if (section.id === "more") {
+    await page.locator('#view [data-more-module="' + moduleId + '"]').click();
+  } else {
+    const contextualTab = page.locator('#view .moneta-finance-subnav [data-module="' + moduleId + '"]');
+    if (await contextualTab.count()) await contextualTab.click();
+  }
   await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
 }
 
