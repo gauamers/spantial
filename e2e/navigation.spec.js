@@ -374,7 +374,7 @@ test("income source fields reuse the registered income-source catalogue", async 
  await expect(form.locator('select[name="source"]')).toHaveCount(1);
  await chooseCustomSelect(form,'[name="source"]',"Salário");
  await form.locator('button[type="submit"]').click();
- await expect(incomePanel.locator(".workspace-record")).toContainText("Salário");
+ await expect(page.locator('#view [data-record-register="occasional-income"]')).toContainText("Salário");
 });
 
 test("shopping stock purchase writes a ledger expense and price history", async ({ page }) => {
@@ -394,8 +394,9 @@ test("shopping stock purchase writes a ledger expense and price history", async 
  await fillField(stockForm.locator('[name="quantity"]'),"3.5");
  await fillField(stockForm.locator('[name="minimumQuantity"]'),"0.5");
  await stockForm.locator('button[type="submit"]').click();
- await expect(stockPanel.locator(".workspace-record")).toContainText("Arroz");
+ await expect(page.locator('#view [data-record-register="shopping"]')).toContainText("Arroz");
 
+ await page.locator('#view [data-hub-tab="tools"]').click();
  await page.locator("[data-stock-purchase]").click();
  await fillField(page.locator('#stock-form [name="quantity"]'), "2");
  await fillField(page.locator('#stock-form [name="price"]'), "5.50");
