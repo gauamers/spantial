@@ -14,10 +14,10 @@ export async function runStartupChecks(boot) {
       id: "navigation",
       verify() {
         const bankingTabs = document.querySelectorAll("#moneta-finance-tabs [data-finance-tab]");
-        const moreTab = document.querySelector('#moneta-finance-tabs [data-finance-section="more"]');
+        const moreTab = document.querySelector("[data-open-more]");
         const legacyBottomNavigation = document.getElementById("mobile-bottom-navigation");
         const legacyGlobalSubnav = document.getElementById("moneta-finance-subnav");
-        if (bankingTabs.length !== 6 ||
+        if (bankingTabs.length !== 3 ||
             !moreTab ||
             legacyBottomNavigation ||
             legacyGlobalSubnav ||
