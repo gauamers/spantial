@@ -81,7 +81,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       financeRow({
         mark: "▣",
         title: esc(card.name),
-        detail: (currentDate <= cycle.closingDate ? "Current statement" : "Next statement") + " · Closes " + dateLabel(cycle.closingDate) + " · Best day " + dateLabel(new Date(best).toISOString().slice(0, 10)),
+        detail: (currentDate <= cycle.closingDate ? "Current statement" : "Next statement") + " · Closes " + dateLabel(cycle.closingDate) + " · Best day " + dateLabel(best.toISOString().slice(0, 10)),
         amount: money(statement.outstandingCents ?? 0),
         action: '<button type="button" data-quick="card-payment" data-id="' + esc(card.id) + '">Pay</button>'
       })).join("");
