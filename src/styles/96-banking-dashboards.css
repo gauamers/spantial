@@ -31,6 +31,8 @@
 .moneta-cover-actions button:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
 .moneta-cover-actions button:first-child:hover{background:#eaf2ed}
 
+.bank-primary-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+
 /* Home editorial banners use real photography instead of abstract filler tiles. */
 .moneta-promo-card{
   min-height:166px;padding:20px 22px;border-radius:20px;background-position:center;background-size:cover;
