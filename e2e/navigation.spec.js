@@ -87,39 +87,40 @@ test("Home opens the three-area banking dashboard with global utilities", async 
   expect(errors).toEqual([]);
 });
 
-test("Home shortcuts and dedicated banking areas open their real forms and dashboards", async ({ page }) => {
+test("Home shortcuts lead to feature hubs and real actions stay inside those hubs", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.goto("/");
   const home=page.locator("#view .bank-primary-actions");
   await expect(home.locator(".bank-primary-action")).toHaveCount(6);
-  await home.locator('[data-add="cashflow"][data-transaction-type="income"]').click();
+
+  await home.locator('[data-overview-module="cashflow"]').click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-activity")).toBeVisible();
+  await page.locator('#view [data-add="cashflow"][data-transaction-type="income"]').click();
   const income=page.locator("#record-form");
   await expect(income).toBeVisible();
   await expect(income.locator('[name="type"]')).toHaveValue("income");
   await page.locator("#close-modal").click();
 
-  await page.locator('#view [data-module="credit-assets"]').first().click();
-  await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
-  await page.locator('#view .moneta-accounts-hub [data-add="vault"]').click();
+  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-accounts")).toBeVisible();
+  await page.locator('#view .hub-accounts [data-add="vault"]').click();
   const account=page.locator("#record-form");
   await expect(account).toBeVisible();
   await expect(account.locator('[name="name"]')).toBeVisible();
   await expect(account.locator('[name="balance"]')).toBeVisible();
   await page.locator("#close-modal").click();
   await expect(page.locator("#view .workspace-area")).toHaveCount(0);
-  await page.locator('#view .moneta-accounts-hub [data-add="credit-assets"]').click();
+
+  await page.locator('#view .hub-account-actions [data-module="credit-assets"]').click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-cards")).toBeVisible();
+  await page.locator('#view .hub-cards [data-add="credit-assets"]').first().click();
   const card=page.locator("#record-form");
   await expect(card).toBeVisible();
   await expect(card.locator('[name="limit"]')).toBeVisible();
   await expect(card.locator('[name="closingDay"]')).toBeVisible();
   await expect(card.locator('[name="dueDay"]')).toBeVisible();
   await page.locator("#close-modal").click();
-
-  await page.locator("[data-bottom-home]").click();
-  await home.locator('[data-overview-module="credit-assets"]').click();
-  await expect(page.locator("#view .moneta-accounts-hub")).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs [data-finance-section=\"home\"]")).toHaveAttribute("aria-current","page");
 
   await page.locator('#moneta-finance-tabs [data-finance-section="planning"]').click();
   await expect(page.locator("#view .moneta-planning-hub")).toBeVisible();
@@ -128,8 +129,9 @@ test("Home shortcuts and dedicated banking areas open their real forms and dashb
   await expect(budget).toBeVisible();
   await expect(budget.locator('[name="limit"]')).toBeVisible();
   await page.locator("#close-modal").click();
-  await expect(page.locator("#view .workspace-area")).toHaveCount(0);
-  await page.locator('#view .moneta-planning-hub [data-add="commitments"]').click();
+  await page.locator('#view .moneta-planning-hub [data-module="commitments"]').click();
+  await expect(page.locator("#view .moneta-financial-hub.hub-payments")).toBeVisible();
+  await page.locator('#view .hub-payments [data-add="commitments"]').first().click();
   const bill=page.locator("#record-form");
   await expect(bill).toBeVisible();
   await expect(bill.locator('[name="dueDate"]')).toBeVisible();
