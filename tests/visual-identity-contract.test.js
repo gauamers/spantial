@@ -34,7 +34,7 @@ test("the twenty financial work areas have unique identifiers and a grouped dire
 
 test("the workspace is local-first and does not request external financial data", () => {
   assert.match(app, /localStorage/);
-  assert.match(app, /Export backup/);
+  assert.match(views, /Export backup/);
   assert.doesNotMatch(app, /\bfetch\s*\(|XMLHttpRequest|supabase|firebase|plaid/i);
   assert.match(page, /type="module"/);
 });
