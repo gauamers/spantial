@@ -1586,6 +1586,8 @@ function openRecordPicker(moduleId){
   cashflow:[["New transaction","cashflow"]],
   budget:[["Create budget","budget"]],
   commitments:[["Add payment","commitments"]],
+  calendar:[["Add payment","commitments"],["Add expected income","occasional-income"]],
+  "occasional-income":[["Record expected income","occasional-income"]],
   routines:[["Add recurring rule","routines"]],
   "goals-projects":[["Create savings goal","goals-projects"],["Create project","project"]],
   "income-work":[["Add income source","income-work"]],
