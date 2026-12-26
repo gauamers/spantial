@@ -334,7 +334,7 @@ function moduleContent(id){
    ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">DINHEIRO DE LONGO PRAZO</p><h2>Metas e reservas</h2></div><button type="button" data-overview-module="goals-projects">Ver planejamento <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
    : "";
   const actions=[
-   '<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon">↗</span><strong>Transfer</strong><small>Move between accounts</small></button>',
+   ...(visibleAccounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon">↗</span><strong>Transfer</strong><small>Move between accounts</small></button>']:[]),
    '<button type="button" class="bank-primary-action tone-green" data-add="cashflow" data-transaction-type="income"><span class="bank-action-icon">＋</span><strong>Add money</strong><small>Record incoming funds</small></button>',
    '<button type="button" class="bank-primary-action tone-violet" data-add="commitments"><span class="bank-action-icon">▤</span><strong>Pay bills</strong><small>Manage what is due</small></button>',
    '<button type="button" class="bank-primary-action tone-orange" data-overview-module="goals-projects"><span class="bank-action-icon">✳</span><strong>Invest & save</strong><small>Build future reserves</small></button>',
