@@ -142,6 +142,22 @@ test("Start actions open their real forms and modules", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Transfer shortcut appears only with two active accounts and preselects the transfer form", async ({ page }) => {
+  const state=createEmptyState();
+  state.accounts.push({id:"bank-main",name:"Main bank",type:"bank",openingBalanceCents:0,currency:"BRL",archivedAt:null});
+  await page.addInitScript(serializedState=>{
+    localStorage.setItem("financial-power.v1",serializedState);
+  },JSON.stringify(state));
+  await page.goto("/");
+  const transfer=page.locator('#view .bank-primary-actions [data-add="cashflow"][data-transaction-type="transfer"]');
+  await expect(transfer).toBeVisible();
+  await transfer.click();
+  const form=page.locator("#record-form");
+  await expect(form.locator('[name="type"]')).toHaveValue("transfer");
+  await expect(form.locator('[name="destinationAccountId"]')).toBeVisible();
+  await expect(form.locator('[name="accountId"]')).toBeVisible();
+});
+
 test("Start recommendations use confirmed activity and remember dismissals", async ({ page }) => {
   const state=createEmptyState();
   const date=new Date().toISOString().slice(0,10);
