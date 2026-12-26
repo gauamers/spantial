@@ -427,10 +427,56 @@ const BASE_WORKSPACE_PANELS = Object.freeze({
   "credit-assets": [old("liabilities","Passivos e amortização","vault"),old("financialClosures","Fecho mensal","credit-assets"),...ADDITIONAL_WORKSPACE_PANELS["credit-assets"]],
   administration: [old("categories","Categorias e subcategorias","cashflow"),old("alertProfiles","Alertas e metodologia","administration"),...ADDITIONAL_WORKSPACE_PANELS.administration]
 });
+function movePanels(panels, collections, group) {
+  const wanted = new Set(collections);
+  return panels.filter(panel => wanted.has(panel.collection))
+    .map(panel => Object.freeze({ ...panel, group }));
+}
+const overviewBase = BASE_WORKSPACE_PANELS.overview;
+const overviewAdditional = ADDITIONAL_WORKSPACE_PANELS.overview;
+const overviewDeeper = DEEPER_LIFE_PANELS.overview ?? [];
+const overviewExtended = EXTENDED_WORKSPACE_PANELS.overview ?? [];
+
+const RELOCATED_BASE_WORKSPACE_PANELS = Object.freeze({
+  ...BASE_WORKSPACE_PANELS,
+  overview: [],
+  intelligence: [
+    ...BASE_WORKSPACE_PANELS.intelligence,
+    ...movePanels(overviewBase, ["monthClosures","reviewLogs"], "Period close & review"),
+    ...movePanels(overviewExtended, ["monthlyDecisionLog"], "Decision reviews")
+  ],
+  cashflow: [
+    ...BASE_WORKSPACE_PANELS.cashflow,
+    ...movePanels(overviewAdditional, ["dailyReviews"], "Transaction checks")
+  ],
+  vault: [
+    ...BASE_WORKSPACE_PANELS.vault,
+    ...movePanels(overviewAdditional, ["personalProfiles","balanceCheckIns"], "Account profile & balances"),
+    ...movePanels(overviewExtended, ["balanceAuditSchedule"], "Balance checks")
+  ],
+  budget: [
+    ...BASE_WORKSPACE_PANELS.budget,
+    ...movePanels(overviewAdditional, ["monthlyPlans"], "Monthly planning"),
+    ...movePanels(overviewExtended, ["annualExpenseMap","personalSpendingLimits"], "Personal spending plans")
+  ],
+  commitments: [
+    ...BASE_WORKSPACE_PANELS.commitments,
+    ...movePanels(overviewDeeper, ["lifeAdminChecklist"], "Personal organisation"),
+    ...movePanels(overviewDeeper, ["upcomingExpenseRegister"], "Upcoming expenses")
+  ]
+});
+const RELOCATED_DEEPER_LIFE_PANELS = Object.freeze({
+  ...DEEPER_LIFE_PANELS,
+  overview: []
+});
+const RELOCATED_EXTENDED_WORKSPACE_PANELS = Object.freeze({
+  ...EXTENDED_WORKSPACE_PANELS,
+  overview: []
+});
 export const WORKSPACE_PANELS = Object.freeze(Object.fromEntries(
-  Object.entries(BASE_WORKSPACE_PANELS).map(([moduleId, panels]) => [
+  Object.entries(RELOCATED_BASE_WORKSPACE_PANELS).map(([moduleId, panels]) => [
     moduleId,
-    Object.freeze([...panels, ...(DEEPER_LIFE_PANELS[moduleId] ?? []), ...(EXTENDED_WORKSPACE_PANELS[moduleId] ?? [])].map(panel => Object.freeze({
+    Object.freeze([...panels, ...(RELOCATED_DEEPER_LIFE_PANELS[moduleId] ?? []), ...(RELOCATED_EXTENDED_WORKSPACE_PANELS[moduleId] ?? [])].map(panel => Object.freeze({
       ...panel,
       fields: Object.freeze(panel.collection === "lifeAdminChecklist"
         ? [...panel.fields, F("checklistTags","Classificação aplicável","select",LIFE_CHECK_OPTIONS)]
