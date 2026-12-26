@@ -462,7 +462,7 @@ export function renderWorkspace(state, moduleId, month) {
     '<section class="workspace-group workspace-group-tone-' + (index % 5) + '">' +
       '<header class="workspace-group-heading"><span class="workspace-group-marker" aria-hidden="true"></span>' +
       '<div><h3>' + esc(title) + '</h3><p>' + esc(group.description) + '</p></div>' +
-      '<span class="workspace-group-count">' + group.panels.length + '</span></header>' +
+      '</header>' +
       '<div class="workspace-group-content"><div class="workspace-panel-list">' +
       group.panels.map((spec, panelIndex) => renderPanel(state, spec, panelIndex)).join("") +
       '</div></div></section>'
