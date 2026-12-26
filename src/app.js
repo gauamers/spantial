@@ -1705,7 +1705,7 @@ function render(){
   return;
  }
 
- pageKicker.textContent=recoveryBlocked?"RECUPERAÇÃO DO SISTEMA":(activeBankingSection?.label||"FINANÇAS PESSOAIS");
+ pageKicker.textContent=recoveryBlocked?"SYSTEM RECOVERY":"PERSONAL BANKING";
  pageTitle.textContent=recoveryBlocked?"Recuperação":titles[active];
  pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro.");
  if(recoveryBlocked){
