@@ -322,7 +322,7 @@ function openForm(kind,preset={}){
      '<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>'+
      '<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>'+
      '<button type="button" class="bank-primary-action tone-green" data-add="cashflow" data-transaction-type="income"><span class="bank-action-icon" aria-hidden="true">↙</span><strong>Add income</strong></button>'+
-     '<button type="button" class="bank-primary-action tone-green" data-add="occasional-income"><span class="bank-action-icon" aria-hidden="true">↗</span><strong>Receive money</strong></button>'+
+     '<button type="button" class="bank-primary-action tone-green" data-add="occasional-income"><span class="bank-action-icon" aria-hidden="true">↗</span><strong>Income forecast</strong></button>'+
      '<button type="button" class="bank-primary-action tone-neutral" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>'+
      '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="vault"><span class="bank-action-icon" aria-hidden="true">◈</span><strong>Accounts & reserves</strong></button>'+
      '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>'+
