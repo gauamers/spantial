@@ -192,7 +192,7 @@ function openForm(kind,preset={}){
  const d=descriptors[kind];if(!d)return;
  const shell=document.createElement("section");
  shell.className="moneta-inline-form-shell is-"+kind;
- shell.innerHTML='<header><div><p class="bank-eyebrow">MONETA · NEW RECORD</p><h2 id="record-form-heading">'+esc(d.title)+'</h2><p>Enter the details below. Your existing records remain unchanged until you save.</p></div><button type="button" class="moneta-inline-form-back" data-inline-form-close>Back</button></header>'+
+ shell.innerHTML='<header><div><p class="bank-eyebrow">MONETA · NEW RECORD</p><h2 id="record-form-heading">'+esc(d.title)+'</h2><p>Enter the details below. Your existing records remain unchanged until you save.</p></div><button type="button" id="close-modal" class="moneta-inline-form-back" data-inline-form-close>Back</button></header>'+
   '<form id="record-form" class="moneta-inline-form">'+modalFields(d.fields.map(fieldHtml).join(""))+'<footer><p class="form-error" id="form-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button">Save record</button></footer></form>';
  view.replaceChildren(shell);
  const mounted={dialog:shell.querySelector("#record-form"),close:()=>shell.remove()};
