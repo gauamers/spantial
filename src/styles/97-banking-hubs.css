@@ -292,3 +292,55 @@
  .hub-record-register-grid{grid-template-columns:1fr;gap:8px}
  .hub-record-register-wide{grid-column:auto}
 }
+
+
+/* Unified records register: saved information only, never the former empty-tool catalogue. */
+.hub-record-register{display:grid;gap:13px;min-width:0}
+.hub-record-register-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:17px 19px;border:1px solid #e3eae7;border-radius:17px;background:linear-gradient(115deg,#fff 0%,#f4f8f5 100%)}
+.hub-record-register-heading h2{margin:4px 0;color:#20343a;font-size:20px;font-weight:850;letter-spacing:-.045em}
+.hub-record-register-heading p:last-child{margin:4px 0 0;color:#7f8e91;font-size:10px;line-height:1.5}
+.hub-record-register-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.hub-record-register-actions>span{padding:7px 10px;border:1px solid #dfe9e2;border-radius:999px;background:#fff;color:#397454;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+.hub-record-register-actions>button,.hub-record-group>header>button{min-height:35px;padding:8px 12px;border:1px solid #d8e7de;border-radius:10px;background:#edf5ef;color:#216b4a;font:800 9px "Manrope",sans-serif;cursor:pointer}
+.hub-record-register-actions>button:hover,.hub-record-group>header>button:hover{background:#e1efe5}
+.hub-record-group{min-width:0}
+.hub-record-group>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hub-record-group>header>div{min-width:0}
+.hub-record-group>header>div>p:last-child{max-width:680px}
+.hub-record-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.hub-record-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:65px;padding:11px 0;border-top:1px solid #edf0f1}
+.hub-record-item-copy{display:grid;gap:5px;min-width:0;flex:1}
+.hub-record-item-copy>strong{overflow-wrap:anywhere;color:#26363e;font-size:11px;font-weight:800}
+.hub-record-item-copy>div{display:flex;flex-wrap:wrap;gap:4px 12px}
+.hub-record-item-copy>div span{color:#829096;font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+.hub-record-item-copy>div span b{color:#58676e;font-weight:750}
+.hub-record-actions{display:flex;gap:5px;flex:0 0 auto}
+.hub-record-actions button{min-height:29px;padding:6px 9px;border:1px solid #e0e9e4;border-radius:8px;background:#f4f8f5;color:#316b50;font:750 8px "Manrope",sans-serif;cursor:pointer}
+.hub-record-actions button.is-danger{border-color:#f0e1e1;background:#fff8f8;color:#a44f55}
+.hub-record-actions button:hover{filter:brightness(.97)}
+.hub-record-legacy-note{color:#929da1;font-size:8px}
+.record-picker-dialog{max-width:620px}
+.record-picker-search{display:grid;gap:6px;margin-bottom:11px;color:#77858b;font-size:9px;font-weight:750}
+.record-picker-search input{width:100%;min-height:40px;padding:9px 12px;border:1px solid #dfe7e4;border-radius:10px;background:#f8faf9;color:#20343a;font:600 11px "Manrope",sans-serif;outline:none}
+.record-picker-search input:focus{border-color:#72a88a;box-shadow:0 0 0 3px rgba(42,132,86,.1)}
+.record-picker-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:min(54vh,470px);overflow:auto;padding-right:3px}
+.record-picker-option{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:63px;padding:10px 11px;border:1px solid #e7ece9;border-radius:11px;background:#fff;color:#25363d;text-align:left;cursor:pointer}
+.record-picker-option:hover{border-color:#c8ddcf;background:#f5faf6}
+.record-picker-option>span{display:grid;gap:4px;min-width:0}
+.record-picker-option strong{font-size:9px;font-weight:800}
+.record-picker-option small{display:-webkit-box;overflow:hidden;color:#879399;font-size:8px;line-height:1.4;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.record-picker-option>b{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:#e9f3ec;color:#28764f;font-size:14px}
+.record-picker-option[hidden]{display:none!important}
+@media(max-width:680px){
+ .hub-record-register{gap:9px}
+ .hub-record-register-heading{align-items:flex-start;padding:13px;border-radius:14px}
+ .hub-record-register-heading h2{font-size:16px}
+ .hub-record-register-heading p:last-child{font-size:8px}
+ .hub-record-register-actions{gap:5px;flex-direction:column;align-items:flex-end}
+ .hub-record-register-actions>span{font-size:7px;padding:5px 8px}
+ .hub-record-register-actions>button{min-height:31px;padding:6px 8px;font-size:8px}
+ .hub-record-list{grid-template-columns:1fr}
+ .hub-record-item{min-height:59px}
+ .hub-record-item-copy>strong{font-size:10px}
+ .record-picker-options{grid-template-columns:1fr;max-height:58vh}
+}
