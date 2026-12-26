@@ -12,7 +12,7 @@ try {
   boot.markCheck("hub", "passed");
 
   boot.setPhase("application");
-  await import("./app.js?v=moneta-focused-home-20261225-r7");
+  await import("./app.js?v=moneta-focused-home-20261225-r8");
   boot.markCheck("application", "passed");
 
   boot.setPhase("workspace");
