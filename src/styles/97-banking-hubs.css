@@ -289,8 +289,8 @@
 .hub-record-register-heading p:last-child{margin:4px 0 0;color:#7f8e91;font-size:10px;line-height:1.5}
 .hub-record-register-actions{display:flex;align-items:center;gap:9px;flex:0 0 auto}
 .hub-record-register-actions>span{padding:7px 10px;border:1px solid #dfe9e2;border-radius:999px;background:#fff;color:#397454;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
-.hub-record-register-actions>button,.hub-record-group>header>button{min-height:35px;padding:8px 12px;border:1px solid #d8e7de;border-radius:10px;background:#edf5ef;color:#216b4a;font:800 9px "Manrope",sans-serif;cursor:pointer}
-.hub-record-register-actions>button:hover,.hub-record-group>header>button:hover{background:#e1efe5}
+.hub-record-register-actions>button{min-height:35px;padding:8px 12px;border:1px solid #d8e7de;border-radius:10px;background:#edf5ef;color:#216b4a;font:800 9px "Manrope",sans-serif;cursor:pointer}
+.hub-record-register-actions>button:hover{background:#e1efe5}
 .hub-record-group{min-width:0}
 .hub-record-group>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hub-record-group>header>div{min-width:0}
