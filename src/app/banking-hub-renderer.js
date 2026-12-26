@@ -128,9 +128,15 @@ export function renderBankingHub(moduleId, selectedTab, context) {
         detail: dateLabel(tx.date) + " · " + (tx.cardPayment ? "Statement payment" : "Confirmed purchase"),
         amount: money(tx.amountCents ?? 0)
       })).join("");
-    const tabs = tabBar([["overview", "Overview"], ["statements", "Statements"], ["instalments", "Instalments"], ["forecast", "Smart forecast"], ["activity", "Activity"], ["records", "All records"]], activeTab, "Card tools");
+    const tabs = tabBar([["overview", "Overview"], ["statements", "Statements"], ["instalments", "Instalments"], ["forecast", "Smart forecast"], ["activity", "Activity"], ["tools", "Tools"], ["records", "All records"]], activeTab, "Card tools");
     let content = "";
-    if (activeTab === "statements") {
+    if (activeTab === "tools") {
+      const chargeActions = cards.map(card => '<article class="hub-tool-row"><span><strong>' + esc(card.name) + '</strong><small>Apply recorded card finance charges without duplicating purchases.</small></span><button type="button" data-apply-card-charges="' + esc(card.id) + '">Apply charges</button></article>').join("");
+      content = '<div class="hub-tool-grid"><section class="hub-content-panel">' + panelHeader("DEBT PLANNING", "Debt repayment simulator", "Compare an additional monthly payment against the saved debt portfolio. This simulation does not change balances.") +
+        '<div class="hub-tool-form"><label>Extra monthly payment<input id="debt-extra-payment" type="number" min="0" step="0.01" value="0"></label><label>Repayment strategy<select id="debt-strategy"><option value="avalanche">Highest interest first</option><option value="snowball">Smallest balance first</option></select></label><button type="button" data-simulate-debt>Run simulation</button></div><div id="debt-simulation-result" class="hub-tool-result" aria-live="polite"></div></section>' +
+        '<section class="hub-content-panel">' + panelHeader("CARD MAINTENANCE", "Finance charges", "Apply charges only when they are supported by your actual card statement.") +
+        (chargeActions || emptyState("No active cards", "Add a card before recording finance charges.")) + '</section></div>';
+    } else if (activeTab === "statements") {
       content = '<section class="hub-content-panel">' + panelHeader("BILLING CYCLES", "Statements and payment dates", "Current statement amounts, closing dates, payment deadlines and best day to buy.") +
         (statementRows || emptyState("No statements yet", "Add a credit card to see its billing cycle.", '<button type="button" data-add="credit-assets">Add a card ↗</button>')) + '</section>';
     } else if (activeTab === "instalments") {
@@ -356,9 +362,14 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       detail: "Paid commitment",
       amount: money(item.amountCents ?? 0)
     })).join("");
-    const tabs = tabBar([["overview", "Overview"], ["upcoming", "Upcoming"], ["recurring", "Recurring"], ["calendar", "Calendar"], ["history", "Payment history"], ["records", "All records"]], activeTab, "Payment tools");
+    const tabs = tabBar([["overview", "Overview"], ["upcoming", "Upcoming"], ["recurring", "Recurring"], ["calendar", "Calendar"], ["history", "Payment history"], ["tools", "Tools"], ["records", "All records"]], activeTab, "Payment tools");
     let content = "";
-    if (activeTab === "upcoming") {
+    if (activeTab === "tools") {
+      content = '<div class="hub-tool-grid"><section class="hub-content-panel">' + panelHeader("UTILITY TRACKING", "Meter readings", "Record water, electricity or gas readings and reconcile the measured consumption.") +
+        '<div class="hub-tool-actions"><button type="button" data-record-meter>＋ Record meter reading</button><button type="button" data-rollover-bills>Review overdue utility bills</button></div></section>' +
+        '<section class="hub-content-panel">' + panelHeader("RECURRING SCHEDULE", "Generate due occurrences", "Create pending entries from active recurrence rules through today. No forecast is marked as confirmed.") +
+        '<input type="hidden" id="recurrence-through-date" value="' + esc(currentDate) + '"><button type="button" data-generate-due-recurrences>Generate due occurrences</button><p id="recurrence-generation-result" class="hub-tool-result" aria-live="polite"></p></section></div>';
+    } else if (activeTab === "upcoming") {
       content = '<section class="hub-content-panel">' + panelHeader("OPEN COMMITMENTS", "Upcoming payments", "Track due dates and record payments.", '<button type="button" data-add="commitments">＋ Add payment</button>') +
         (paymentRows || emptyState("No upcoming payments", "Add a bill or commitment to keep its due date visible.", '<button type="button" data-add="commitments">Add a payment ↗</button>')) + '</section>';
     } else if (activeTab === "recurring") {
@@ -570,11 +581,20 @@ export function renderBankingHub(moduleId, selectedTab, context) {
         (item.purchased ? '<span class="hub-status-done">Done</span>' : '<button type="button" data-quick="shopping" data-id="' + esc(list.id) + '|' + esc(item.id) + '">Record purchase</button>') + '</div>').join("");
       return '<section class="hub-shopping-list"><header><b>' + esc(list.name) + '</b><small>' + (list.items ?? []).length + ' items</small></header>' + (items || '<p>No items in this list.</p>') + '</section>';
     }).join("");
-    const tabs = tabBar([["lists", "Lists"], ["records", "Purchasing tools"]], activeTab, "Purchasing tools");
+    const tabs = tabBar([["lists", "Lists"], ["tools", "Stock & tools"], ["records", "All records"]], activeTab, "Purchasing tools");
+    let content = "";
+    if (activeTab === "tools") {
+      content = '<div class="hub-tool-grid"><section class="hub-content-panel">' + panelHeader("INVENTORY", "Stock movements", "Record stock purchases and consumption without creating a second financial expense.") +
+        '<div class="hub-tool-actions"><button type="button" data-stock-purchase>＋ Record stock purchase</button><button type="button" data-stock-consumption>− Record stock consumption</button></div></section>' +
+        '<section class="hub-content-panel">' + panelHeader("INVENTORY CONTROL", "Batches and expiry", "Receive batches and consume stock using the saved expiry and quantity records.") +
+        '<div class="hub-tool-actions"><button type="button" data-receive-batch>＋ Receive inventory batch</button><button type="button" data-consume-batch>Record batch consumption</button></div></section></div>';
+    } else {
+      content = '<section class="hub-content-panel">' + panelHeader("SHOPPING LISTS", "Your lists", "Purchased items can be recorded as expenses in the ledger.", '<button type="button" data-add="shopping">＋ Add list</button>') +
+        (listRows || emptyState("No shopping lists", "Create a list to organise planned purchases.", '<button type="button" data-add="shopping">Create a list ↗</button>')) + '</section>';
+    }
     return '<section class="moneta-financial-hub hub-purchases">' +
       hero("purchases", "PURCHASES / EVERYDAY SPENDING", "Plan purchases before they become expenses.", "Keep shopping lists together and record a purchase only when it is actually made.", '<button type="button" data-add="shopping">＋ New list</button><button type="button" data-module="cashflow">Review spending ↗</button>') +
-      tabs + '<section class="hub-content-panel">' + panelHeader("SHOPPING LISTS", "Your lists", "Purchased items can be recorded as expenses in the ledger.", '<button type="button" data-add="shopping">＋ Add list</button>') +
-      (listRows || emptyState("No shopping lists", "Create a list to organise planned purchases.", '<button type="button" data-add="shopping">Create a list ↗</button>')) + '</section></section>';
+      tabs + content + '</section>';
   }
 
   if (moduleId === "administration") {
