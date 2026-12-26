@@ -91,9 +91,9 @@ test("all operational modules expose at least six grouped workspaces with fillab
       collections.add(panel.collection);
     }
     const html = renderWorkspace(state, module.id, "2026-12");
-    assert.match(html, /workspace-group-toggle/);
+    assert.match(html, /workspace-group-heading/);
     assert.match(html, /workspace-group-content/);
-    assert.doesNotMatch(html, /workspace-section-switcher|workspace-group-count|SECÇÃO OPERACIONAL/);
+    assert.doesNotMatch(html, /workspace-section-switcher|workspace-group-toggle|workspace-group-count|SECÇÃO OPERACIONAL/);
   }
 });
 
