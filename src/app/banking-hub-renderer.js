@@ -202,6 +202,51 @@ export function renderBankingHub(moduleId, selectedTab, context) {
     if (activeTab === "activity") {
       content = '<section class="hub-content-panel">' + panelHeader("ACCOUNT MOVEMENTS", "Recent activity", "Confirmed movements across your accounts.", '<button type="button" data-hub-destination="cashflow" data-hub-tab-target="statement">Full statement ↗</button>') +
         (rows(confirmed.filter(tx => tx.accountId || tx.destinationAccountId).slice(0, 8)) || emptyState("No account activity yet", "Confirmed income, expenses and transfers will appear here.")) + '</section>';
+    } else if (activeTab === "records") {
+      const accountRegister = activeAccounts.map(account => financeRow({
+        mark: ({ bank: "▤", cash: "◈", savings: "✳", reserve: "◇", other: "▣" })[account.type] || "▣",
+        title: esc(account.name),
+        detail: ({ bank: "Bank account", cash: "Cash account", savings: "Savings account", reserve: "Dedicated reserve", other: "Account" })[account.type] || "Account",
+        amount: money(balances[account.id] ?? 0)
+      })).join("");
+      const assetRegister = assets.map(asset => financeRow({
+        mark: "◇",
+        tone: "hub-mark-blue",
+        title: esc(asset.name || "Unnamed asset"),
+        detail: esc(asset.kind || "Asset") + " · Acquired " + dateLabel(asset.acquiredAt),
+        amount: money(asset.currentValueCents ?? 0)
+      })).join("");
+      const cardRegister = cards.map(card => {
+        const statement = cardStatement(card, transactions, month);
+        return financeRow({
+          mark: "▣",
+          tone: "hub-mark-violet",
+          title: esc(card.name),
+          detail: esc(card.issuer || "Credit card") + " · Limit " + money(card.limitCents ?? 0),
+          amount: money(statement.outstandingCents ?? 0)
+        });
+      }).join("");
+      const transactionRegister = transactions.filter(tx => tx.status !== "cancelled")
+        .slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+        .map(tx => financeRow({
+          mark: tx.type === "income" ? "↙" : tx.type === "expense" ? "↗" : "⇄",
+          tone: tx.type === "income" ? "hub-mark-green" : tx.type === "expense" ? "hub-mark-red" : "hub-mark-blue",
+          title: esc(tx.description || (tx.type === "transfer" ? "Account transfer" : "Financial movement")),
+          detail: dateLabel(tx.date) + " · " + (tx.status === "confirmed" ? "Confirmed" : "Pending") + " · " + (tx.type === "income" ? "Money in" : tx.type === "expense" ? "Money out" : "Transfer"),
+          amount: money(tx.amountCents ?? 0)
+        })).join("");
+      const hasRecords = Boolean(accountRegister || assetRegister || cardRegister || transactionRegister);
+      content = '<section class="hub-record-register">' +
+        '<header class="hub-record-register-heading"><div><p class="bank-eyebrow">ACCOUNTS / RECORD REGISTER</p><h3>Your financial records</h3><p>Real accounts, property, credit facilities and ledger movements. No tool catalogue.</p></div><span>' + (activeAccounts.length + assets.length + cards.length + transactions.filter(tx => tx.status !== "cancelled").length) + ' records</span></header>' +
+        (hasRecords
+          ? '<div class="hub-record-register-grid">' +
+            (accountRegister ? '<section class="hub-content-panel">' + panelHeader("CASH & BANKING", "Accounts", activeAccounts.length + " active accounts") + accountRegister + '</section>' : '') +
+            (assetRegister ? '<section class="hub-content-panel">' + panelHeader("PROPERTY", "Assets & property", assets.length + " recorded assets") + assetRegister + '</section>' : '') +
+            (cardRegister ? '<section class="hub-content-panel">' + panelHeader("CREDIT FACILITIES", "Cards", cards.length + " active cards") + cardRegister + '</section>' : '') +
+            (transactionRegister ? '<section class="hub-content-panel hub-record-register-wide">' + panelHeader("LEDGER", "Financial activity", transactions.filter(tx => tx.status !== "cancelled").length + " recorded movements", '<button type="button" data-hub-destination="cashflow" data-hub-tab-target="statement">Open statement ↗</button>') + transactionRegister + '</section>' : '') +
+          '</div>'
+          : '<section class="hub-content-panel">' + emptyState("Your register is ready", "Add an account, card or asset to begin. Confirmed and pending financial movements will appear here automatically.", '<button type="button" data-add="vault">＋ Add account</button><button type="button" data-add="credit-assets">＋ Add card</button><button type="button" data-add-asset="1">＋ Add asset</button>') + '</section>') +
+        '</section>';
     } else if (activeTab === "reserves") {
       content = '<section class="hub-content-panel">' + panelHeader("SAVINGS POCKETS", "Your reserves", "Separate everyday cash from money set aside for later.", '<button type="button" data-add="vault">＋ Add reserve</button>') +
         (reserveRows || emptyState("No reserves yet", "Add a savings account or emergency reserve.", '<button type="button" data-add="vault">Create a reserve ↗</button>')) +
