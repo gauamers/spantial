@@ -11,6 +11,10 @@ test("each canonical module renders operational controls instead of a legacy hea
   for (const module of MODULES) {
     const html = renderWorkspace(state, module.id, "2026-12");
     assert.match(html, new RegExp('data-operational-module="' + module.id + '"'));
+    if (module.id === "overview") {
+      assert.doesNotMatch(html, /data-workspace-add=/);
+      continue;
+    }
     assert.match(html, /data-workspace-add="workspace\./, module.id + " needs an add action");
     assert.doesNotMatch(html, /Conteúdos originais identificados|distribution-source-headings|<li>/);
     assert.match(html, /workspace-card/);
@@ -25,7 +29,7 @@ test("workspace categories show one group at a time instead of dumping every are
     const buttons = [...html.matchAll(/data-workspace-section="(\d+)"/g)];
     const panels = [...html.matchAll(/data-workspace-section-panel="(\d+)"([^>]*)/g)];
     if (buttons.length === 0) {
-      assert.equal(panels.length, 1, module.id + " may omit category buttons only when it has one category");
+      assert.equal(panels.length, 0, module.id + " has no operational tools on the home screen");
       continue;
     }
     assert.equal(panels.length, buttons.length, module.id + " category buttons must match their content panels");
@@ -37,7 +41,7 @@ test("workspace categories show one group at a time instead of dumping every are
 
 test("operational tools use compact summaries in grouped lists rather than repeated cards", () => {
   const state = createEmptyState();
-  const html = renderWorkspace(state, "overview", "2026-12");
+  const html = renderWorkspace(state, "intelligence", "2026-12");
   assert.match(html, /workspace-panel-list/);
   assert.match(html, /workspace-record-details-disclosure/);
   assert.match(html, /workspace-add-link/);
@@ -73,6 +77,10 @@ test("all 15 modules expose at least six grouped workspaces with fillable fields
   const collections = new Set();
   for (const module of MODULES) {
     const panels = WORKSPACE_PANELS[module.id] ?? [];
+    if (module.id === "overview") {
+      assert.equal(panels.length, 0, "Start should not own an operational tool catalogue");
+      continue;
+    }
     const fields = panels.reduce((sum, panel) => sum + panel.fields.length, 0);
     assert.ok(panels.length >= 6, module.id + " needs at least six operational areas");
     assert.ok(fields >= 30, module.id + " needs at least thirty fillable fields");
@@ -136,18 +144,18 @@ test("the dedicated life checklist owns a 30-option single-choice selector inste
 
 test("the expanded operational catalogue contains exactly 200 distinct areas with an intentional distribution", () => {
   const expected = {
-    overview:12,
-    intelligence:16,
-    cashflow:17,
+    overview:0,
+    intelligence:19,
+    cashflow:18,
     "occasional-income":10,
     "income-work":14,
     "financial-protection":13,
-    budget:15,
-    commitments:15,
+    budget:19,
+    commitments:16,
     routines:12,
     calendar:14,
     shopping:15,
-    vault:11,
+    vault:14,
     "goals-projects":13,
     "credit-assets":14,
     administration:9
