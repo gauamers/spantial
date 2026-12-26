@@ -866,3 +866,17 @@ html[data-theme="dark"] .bank-area-links button{color:var(--muted)}
  .bank-area-group:nth-child(3){border-right:1px solid rgba(24,30,35,.07)}
  .bank-quick-access-count{font-size:7px}
 }
+
+
+/* Global utility navigation remains separate from the five banking tabs on desktop too. */
+@media(min-width:941px){
+ .moneta-mobile-bottom-navigation{position:fixed;right:auto;bottom:14px;left:50%;z-index:1000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(520px,calc(100vw - 48px));min-height:58px;padding:5px 7px;border:1px solid rgba(24,30,35,.09);border-radius:17px;background:rgba(255,255,255,.95);box-shadow:0 9px 30px rgba(26,34,39,.13);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transform:translateX(-50%)}
+ .moneta-mobile-bottom-navigation button{display:grid;align-content:center;justify-items:center;gap:3px;min-width:0;border:0;border-radius:11px;background:transparent;color:#919ba1;cursor:pointer}
+ .moneta-mobile-bottom-navigation button>span{font-size:16px;line-height:1}
+ .moneta-mobile-bottom-navigation button>small{font-size:8px;font-weight:750}
+ .moneta-mobile-bottom-navigation button.is-active{background:#f0f2f3;color:#171b1e}
+ .moneta-main{padding-bottom:105px}
+ .moneta-footer{margin-bottom:82px}
+}
+html[data-theme="dark"] .moneta-mobile-bottom-navigation{background:rgba(26,32,36,.96);border-color:var(--line)}
+html[data-theme="dark"] .moneta-mobile-bottom-navigation button.is-active{background:var(--surface2);color:var(--text)}
