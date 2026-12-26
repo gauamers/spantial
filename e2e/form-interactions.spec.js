@@ -95,6 +95,23 @@ test("every banking centre exposes its record types through the contextual picke
 });
 
 
+test("the contextual record picker searches immediately and opens the selected record's own form", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const picker = await focusWorkspaceCollection(page, "marketProducts");
+  const search = picker.locator("[data-record-picker-search]");
+  await expect(search).toHaveJSProperty("readOnly", false);
+  await search.fill("product");
+  const option = picker.locator('[data-workspace-add="workspace.marketProducts"]');
+  await expect(option).toBeVisible();
+  await option.click();
+  const form = page.locator("#workspace-form");
+  await expect(form).toBeVisible();
+  await expect(form.locator('input[name="name"]')).toBeVisible();
+  await expect(form.locator('input[name="unit"]')).toHaveCount(0);
+  await expect(form.locator(".workspace-field")).toHaveCount((await import("../src/app/workspace-panels.js")).WORKSPACE_PANELS.shopping.find(panel => panel.collection === "marketProducts").fields.length);
+});
+
 test("the first tap expires after three seconds and restores the original button state", async ({ page }) => {
   await page.clock.install();
   await page.setViewportSize({ width: 390, height: 844 });
