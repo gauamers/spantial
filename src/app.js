@@ -1583,7 +1583,7 @@ function openRecordPicker(moduleId){
  if(!panels.length){notify("No additional record types are available in this area.");return;}
  const options=panels.map(panel=>{
   const collection="workspace."+String(panel.collection||"").replace(/^workspace\./,"");
-  return '<button type="button" class="record-picker-option" data-record-picker-collection="'+esc(collection)+'"><span><strong>'+esc(panel.title)+'</strong><small>'+esc(panel.description||"")+'</small></span><b aria-hidden="true">＋</b></button>';
+  return '<button type="button" class="record-picker-option" data-workspace-add="'+esc(collection)+'" data-record-picker-collection="'+esc(collection)+'"><span><strong>'+esc(panel.title)+'</strong><small>'+esc(panel.description||"")+'</small></span><b aria-hidden="true">＋</b></button>';
  }).join("");
  const mounted=mountModalShell({
   backdropId:"record-picker-modal",dialogId:"record-picker-dialog",closeId:"record-picker-close",
