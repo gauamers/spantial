@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createEmptyState } from "../src/domain/core/financial-state.js";
+import { renderBankingHub } from "../src/app/banking-hub-renderer.js";
+
+function makeContext() {
+  const state = createEmptyState();
+  const profileLedger = { accounts: state.accounts, transactions: state.transactions };
+  return {
+    state,
+    profileLedger,
+    balances: {},
+    money: cents => "R$ " + ((Number(cents ?? 0) / 100).toFixed(2)),
+    esc: value => String(value ?? "").replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]),
+    month: "2026-12",
+    currentDate: "2026-12-26",
+    getInterfaceLanguage: () => "en-CA",
+    cardAvailableLimit: () => 0,
+    cardStatement: () => ({ outstandingCents: 0, purchasesCents: 0, paymentsCents: 0 }),
+    cardCycleForDate: () => ({ closingDate: "2026-12-28", dueDate: "2027-01-08" }),
+    goalProgress: () => ({ ratio: 0.5, contributedCents: 5000 }),
+    projectUsage: () => ({ spentCents: 1000, remainingCents: 9000 }),
+    renderStatementPage: () => '<section data-statement-page>Statement</section>',
+    diagnoseState: () => ({ healthy: true }),
+    buildFinancialIntelligence: () => ({ protectionPlans: [] })
+  };
+}
+
+test("the major destinations render their own cohesive banking hubs", () => {
+  const context = makeContext();
+  const cases = [
+    ["vault", "hub-accounts"],
+    ["credit-assets", "hub-cards"],
+    ["cashflow", "hub-activity"],
+    ["commitments", "hub-payments"],
+    ["goals-projects", "hub-savings"],
+    ["income-work", "hub-income"],
+    ["intelligence", "hub-insights"],
+    ["financial-protection", "hub-protection"],
+    ["shopping", "hub-purchases"],
+    ["administration", "hub-administration"]
+  ];
+  for (const [moduleId, className] of cases) {
+    const html = renderBankingHub(moduleId, undefined, context);
+    assert.ok(html.includes('class="moneta-financial-hub ' + className + '"'), moduleId);
+    assert.ok(html.includes('class="moneta-hub-tabs"'), moduleId);
+  }
+});
+
+test("the Cards centre separates statements, instalments, forecasts and activity", () => {
+  const context = makeContext();
+  const overview = renderBankingHub("credit-assets", "overview", context);
+  assert.match(overview, /Statements/);
+  assert.match(overview, /Instalments/);
+  assert.match(overview, /Smart forecast/);
+  const statementView = renderBankingHub("credit-assets", "statements", context);
+  assert.match(statementView, /Statements and payment dates/);
+  const instalmentView = renderBankingHub("credit-assets", "instalments", context);
+  assert.match(instalmentView, /Remaining instalments/);
+  const activityView = renderBankingHub("credit-assets", "activity", context);
+  assert.match(activityView, /Recent card activity/);
+});
+
+test("the card forecast groups only recorded future instalments by month", () => {
+  const context = makeContext();
+  context.state.financialWorkspace.purchasePlans = [{
+    id: "plan-1",
+    description: "Laptop",
+    cardId: "card-1",
+    transactionIds: ["inst-1", "inst-2", "inst-3"]
+  }];
+  context.state.transactions = [
+    { id: "inst-1", type: "expense", status: "pending", amountCents: 12000, date: "2026-12-30", installmentNumber: 2, installmentCount: 6 },
+    { id: "inst-2", type: "expense", status: "pending", amountCents: 12000, date: "2027-01-30", installmentNumber: 3, installmentCount: 6 },
+    { id: "inst-3", type: "expense", status: "pending", amountCents: 12000, date: "2026-12-01", installmentNumber: 1, installmentCount: 6 }
+  ];
+  context.profileLedger.transactions = context.state.transactions;
+  const html = renderBankingHub("credit-assets", "forecast", context);
+  assert.match(html, /Expected instalment schedule/);
+  assert.equal((html.match(/class="hub-forecast-month"/g) || []).length, 2);
+  assert.match(html, /Past due/);
+  assert.match(html, /Upcoming/);
+  assert.match(html, /36 scheduled/);
+});
+
+test("the Activity centre keeps transfers separate from income and expenses", () => {
+  const context = makeContext();
+  context.state.transactions = [
+    { id: "income-1", type: "income", status: "confirmed", amountCents: 10000, date: "2026-12-10", description: "Pay" },
+    { id: "expense-1", type: "expense", status: "confirmed", amountCents: 2500, date: "2026-12-12", description: "Groceries" },
+    { id: "transfer-1", type: "transfer", status: "confirmed", amountCents: 4000, date: "2026-12-15", description: "Savings transfer" }
+  ];
+  context.profileLedger.transactions = context.state.transactions;
+  const html = renderBankingHub("cashflow", "overview", context);
+  assert.match(html, /MONEY IN/);
+  assert.match(html, /MONEY OUT/);
+  assert.match(html, /TRANSFERS/);
+  assert.match(html, /All activity/);
+  assert.match(html, /Transfers/);
+});
