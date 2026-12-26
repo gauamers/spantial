@@ -135,3 +135,28 @@ test("the Activity centre keeps transfers separate from income and expenses", ()
   assert.match(html, /All activity/);
   assert.match(html, /Transfers/);
 });
+
+
+test("specialist operations live inside their matching financial centres", () => {
+  const context = makeContext();
+  const cards = renderBankingHub("credit-assets", "tools", context);
+  assert.match(cards, /data-simulate-debt/);
+  assert.match(cards, /debt-extra-payment/);
+  assert.match(cards, /debt-strategy/);
+
+  const payments = renderBankingHub("commitments", "tools", context);
+  assert.match(payments, /data-record-meter/);
+  assert.match(payments, /data-rollover-bills/);
+  assert.match(payments, /data-generate-due-recurrences/);
+
+  const shopping = renderBankingHub("shopping", "tools", context);
+  assert.match(shopping, /data-stock-purchase/);
+  assert.match(shopping, /data-stock-consumption/);
+  assert.match(shopping, /data-receive-batch/);
+  assert.match(shopping, /data-consume-batch/);
+
+  const forecast = renderBankingHub("intelligence", "forecast", context);
+  assert.match(forecast, /data-calculate-forecast/);
+  assert.match(forecast, /forecast-horizon/);
+  assert.match(forecast, /forecast-scenario/);
+});
