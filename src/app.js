@@ -1591,7 +1591,7 @@ function openRecordPicker(moduleId){
   description:"Choose the type of information you want to add.",
   descriptionId:"record-picker-description",dialogTag:"section",
   dialogClass:"workspace-dialog record-picker-dialog",density:"compact",
-  body:'<label class="record-picker-search"><span>Find a record type</span><input type="search" data-record-picker-search placeholder="Search accounts, goals, payments…"></label><div class="record-picker-options">'+options+'</div>'
+  body:'<label class="record-picker-search"><span>Find a record type</span><input type="search" data-writing-exempt="true" data-record-picker-search placeholder="Search accounts, goals, payments…"></label><div class="record-picker-options">'+options+'</div>'
  });
  const search=mounted.dialog.querySelector("[data-record-picker-search]");
  const choices=[...mounted.dialog.querySelectorAll("[data-record-picker-collection]")];
