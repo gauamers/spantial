@@ -203,10 +203,6 @@
 .moneta-main .data-row b{font-size:10px;font-weight:750;overflow-wrap:anywhere}
 .moneta-main .data-row small{color:#879198;font-size:8px;line-height:1.4}
 .moneta-main .data-row>strong{flex:0 0 auto;color:#252c31;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
-.moneta-main .workspace-area{margin-top:26px}
-.moneta-main .workspace-area-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 13px}
-.moneta-main .workspace-area-heading h2{margin:0;color:#20262a;font-size:21px;font-weight:800;letter-spacing:-.04em}
-.moneta-main .workspace-area-heading p:not(.eyebrow){max-width:720px;margin:7px 0 0;color:#748087;font-size:10px;line-height:1.6}
 .moneta-main .moneta-planning-dashboard{display:grid;gap:16px}
 .moneta-planning-hero{background:linear-gradient(120deg,#2b2544,#64518e 58%,#a28db8)}
 .moneta-planning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
