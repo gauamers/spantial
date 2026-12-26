@@ -1140,6 +1140,8 @@ function handleLearningModuleClick(event){
   }
   return;
  }
+ const moduleButton=event.target.closest("[data-module]");
+ if(moduleButton){navigateToModule(moduleButton.dataset.module);return;}
  const overviewModule=event.target.closest("[data-overview-module]");
  if(overviewModule){navigateToModule(overviewModule.dataset.overviewModule);return;}
  const balanceToggle=event.target.closest("[data-toggle-balance]");
@@ -1671,7 +1673,7 @@ function render(){
  const pageKicker=$("#page-kicker");
  const pageTitle=$("#page-title");
  const pageSubtitle=$("#page-subtitle");
- if(pageHeading)pageHeading.hidden=active==="overview"||moreOpen;
+ if(pageHeading)pageHeading.hidden=moreOpen||(active==="overview"&&!statementOpen&&!learningOpen&&!settingsOpen);
 
  if(learningOpen){
   pageKicker.textContent="CENTRO DE APRENDIZAGEM";
