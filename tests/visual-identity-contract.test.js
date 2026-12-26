@@ -8,6 +8,7 @@ const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../src/app/workspace-ui.js", import.meta.url), "utf8");
 const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
 const premiumBank = await readFile(new URL("../src/styles/95-banking-premium.css", import.meta.url), "utf8");
+const dashboards = await readFile(new URL("../src/styles/96-banking-dashboards.css", import.meta.url), "utf8");
 
 test("MONETA retains its bright banking palette and Manrope typography", () => {
   assert.match(foundation, /color-scheme:light/);
@@ -31,9 +32,12 @@ test("the banking shell exposes Home, Accounts and Planning with a separate More
   assert.match(app, /function renderStatementPage\(\)/);
   assert.match(app, /function renderMorePage\(\)/);
   assert.match(app, /moneta-promo-strip/);
-  assert.match(app, /moneta-cards-dashboard/);
-  assert.match(app, /Accounts, cards and statements/);
-  assert.match(app, /moneta-accounts-section/);
+  assert.match(app, /moneta-accounts-hub/);
+  assert.match(app, /Everything, in its right place/);
+  assert.match(app, /moneta-planning-hub/);
+  assert.match(app, /planning-dashboard-grid/);
+  assert.match(app, /accounts-card-grid/);
+  assert.match(app, /const primaryDashboard=/);
   assert.match(app, /data-bottom-view="statement"/);
   assert.match(app, /moneta-planning-dashboard/);
   assert.match(app, /moneta-inline-form-shell/);
@@ -47,6 +51,11 @@ test("the banking shell exposes Home, Accounts and Planning with a separate More
   assert.match(premiumBank, /\.moneta-accounts-hero/);
   assert.match(premiumBank, /\.moneta-bank-account-list/);
   assert.match(premiumBank, /\.moneta-more-intro-action/);
+  assert.match(dashboards, /\.moneta-accounts-cover/);
+  assert.match(dashboards, /\.moneta-planning-cover/);
+  assert.match(dashboards, /images\.unsplash\.com/);
+  assert.match(dashboards, /\.planning-story-row/);
+  assert.match(dashboards, /\.account-cycle-grid/);
   assert.doesNotMatch(workspace, /workspace-group-toggle|data-workspace-section=/);
   assert.match(workspace, /workspace-panel-list/);
 });
