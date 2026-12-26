@@ -35,7 +35,7 @@ test("the main shell exposes Home, Accounts and Planning with a separate More ac
 
 test("Home shortcuts route into full financial centres rather than opening single-action forms", () => {
   const start = app.indexOf('if(id==="overview"){');
-  const end = app.indexOf('if(id==="cashflow"){', start);
+  const end = app.indexOf('return "";\\n}', start);
   const home = app.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.equal((home.match(/class="bank-primary-action tone-/g) || []).length, 6);
