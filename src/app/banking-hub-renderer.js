@@ -366,7 +366,7 @@ export function renderBankingHub(moduleId, selectedTab, context) {
     let content = "";
     if (activeTab === "tools") {
       content = '<div class="hub-tool-grid"><section class="hub-content-panel">' + panelHeader("UTILITY TRACKING", "Meter readings", "Record water, electricity or gas readings and reconcile the measured consumption.") +
-        '<div class="hub-tool-actions"><button type="button" data-record-meter>＋ Record meter reading</button><button type="button" data-rollover-bills>Review overdue utility bills</button></div></section>' +
+        '<div class="hub-tool-actions"><button type="button" data-record-meter>＋ Record meter reading</button><button type="button" data-rollover-bills>Review overdue utility bills</button></div><p id="meter-action-result" class="hub-tool-result" aria-live="polite"></p></section>' +
         '<section class="hub-content-panel">' + panelHeader("RECURRING SCHEDULE", "Generate due occurrences", "Create pending entries from active recurrence rules through today. No forecast is marked as confirmed.") +
         '<input type="hidden" id="recurrence-through-date" value="' + esc(currentDate) + '"><button type="button" data-generate-due-recurrences>Generate due occurrences</button><p id="recurrence-generation-result" class="hub-tool-result" aria-live="polite"></p></section></div>';
     } else if (activeTab === "upcoming") {
