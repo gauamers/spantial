@@ -1076,3 +1076,9 @@ html[data-theme="dark"] .moneta-main .workspace-card{background:transparent}
  .moneta-main .workspace-add-link{min-width:70px;padding-inline:7px}
  .moneta-main .workspace-tool-empty,.moneta-main .workspace-record-details-disclosure{margin-left:0}
 }
+
+
+/* Width-based containment also covers mobile browsers requesting a desktop viewport. */
+html,body{max-width:100%;overflow-x:clip}
+.moneta-main,.moneta-main-column,#main-content,#view,.bank-overview,.bank-overview-columns,.bank-overview-column{min-width:0;max-width:100%}
+.bank-overview-group,.bank-primary-actions,.bank-quick-access,.bank-recommendation,.bank-month-overview{min-width:0;max-width:100%}
