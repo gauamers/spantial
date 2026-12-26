@@ -71,8 +71,8 @@ export function renderBankingHub(moduleId, selectedTab, context) {
     });
     const outstandingTotal = statements.reduce((sum, item) => sum + (item.statement.outstandingCents ?? 0), 0);
     const instalmentTotal = instalments.reduce((sum, item) => sum + (item.tx.amountCents ?? 0), 0);
-    const futureInstalments = instalments.filter(item => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.tx.date || "")) && item.tx.date >= currentDate);
-    const overdueInstalments = instalments.filter(item => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.tx.date || "")) && item.tx.date < currentDate);
+    const futureInstalments = instalments.filter(item => /^\d{4}-\d{2}-\d{2}$/.test(String(item.tx.date || "")) && item.tx.date >= currentDate);
+    const overdueInstalments = instalments.filter(item => /^\d{4}-\d{2}-\d{2}$/.test(String(item.tx.date || "")) && item.tx.date < currentDate);
     const futureTotal = futureInstalments.reduce((sum, item) => sum + (item.tx.amountCents ?? 0), 0);
     const overdueTotal = overdueInstalments.reduce((sum, item) => sum + (item.tx.amountCents ?? 0), 0);
     const monthlyForecast = new Map();
