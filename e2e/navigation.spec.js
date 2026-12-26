@@ -1299,8 +1299,8 @@ test("mobile banking navigation uses three destinations with no horizontal page 
  expect(width).toBeTruthy();
  await page.locator('#moneta-finance-tabs [data-finance-section="home"]').click();
  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
- await expect(page.locator('#view .moneta-accounts-hub')).toBeVisible();
- await expect(page.locator('#view .accounts-ledger-panel')).toContainText("My accounts");
+ await expect(page.locator('#view .moneta-financial-hub.hub-accounts')).toBeVisible();
+ await expect(page.locator('#view .hub-accounts')).toContainText("Accounts");
  await page.locator("[data-open-more]").click();
  await expect(page.locator("#view .moneta-more-page")).toBeVisible();
  await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
