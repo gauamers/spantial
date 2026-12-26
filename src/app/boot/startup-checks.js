@@ -14,12 +14,15 @@ export async function runStartupChecks(boot) {
       id: "navigation",
       verify() {
         const bankingTabs = document.querySelectorAll("#moneta-finance-tabs [data-finance-tab]");
-        const globalViews = document.querySelectorAll("#mobile-bottom-navigation [data-bottom-view]");
-        if (bankingTabs.length !== 5 ||
-            globalViews.length !== 4 ||
-            !document.getElementById("moneta-finance-subnav") ||
+        const moreTab = document.querySelector('#moneta-finance-tabs [data-finance-section="more"]');
+        const legacyBottomNavigation = document.getElementById("mobile-bottom-navigation");
+        const legacyGlobalSubnav = document.getElementById("moneta-finance-subnav");
+        if (bankingTabs.length !== 6 ||
+            !moreTab ||
+            legacyBottomNavigation ||
+            legacyGlobalSubnav ||
             !document.querySelector("[data-bottom-home]")) {
-          throw new Error("The Start banking navigation contract is incomplete.");
+          throw new Error("The personal banking navigation contract is incomplete.");
         }
       }
     },
