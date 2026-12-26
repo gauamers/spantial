@@ -32,7 +32,7 @@ test("every work area belongs to exactly one banking section", () => {
 
 test("the selected upper tab exposes only its own secondary services", () => {
   const html = renderBankingSectionNavigation("commitments", escapeHtml);
-  assert.match(html, /Planejamento/);
+  assert.match(html, /Planning/);
   assert.match(html, /data-module="budget"/);
   assert.match(html, /data-module="commitments"/);
   assert.match(html, /data-module="routines"/);
@@ -42,6 +42,16 @@ test("the selected upper tab exposes only its own secondary services", () => {
   assert.doesNotMatch(html, /data-module="cashflow"/);
 });
 
+test("Home and More map to their intended personal banking areas", () => {
+  assert.equal(getBankingSection("overview")?.id, "home");
+  assert.equal(getBankingSection("vault")?.id, "accounts");
+  assert.equal(getBankingSection("cashflow")?.id, "activity");
+  assert.equal(getBankingSection("credit-assets")?.id, "cards");
+  assert.equal(getBankingSection("budget")?.id, "planning");
+  assert.equal(getBankingSection("shopping")?.id, "more");
+  assert.equal(getBankingSection("administration")?.id, "more");
+  assert.match(renderBankingSectionNavigation("shopping", escapeHtml), /data-module="administration"/);
+});
 test("a one-module bank section does not invent a redundant second row", () => {
   assert.equal(renderBankingSectionNavigation("credit-assets", escapeHtml), "");
 });
