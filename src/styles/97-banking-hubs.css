@@ -255,10 +255,6 @@
   .hub-feature-visual{width:58px;height:58px;flex-basis:58px;border-radius:18px;font-size:26px}
   .hub-feature-panel>div:first-child>strong{font-size:19px}
   .hub-shopping-list{padding:10px}
-  .hub-records-view>header{align-items:flex-start;padding:12px}
-  .hub-records-view>header h2{font-size:14px}
-  .hub-records-view>header p:last-child{font-size:7px}
-  .hub-records-view>header>button{padding:6px 8px;font-size:7px}
 }
 @media(max-width:370px){
   .hub-row-date{flex-basis:45px}
