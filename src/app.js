@@ -1720,7 +1720,8 @@ function render(){
  const pageKicker=$("#page-kicker");
  const pageTitle=$("#page-title");
  const pageSubtitle=$("#page-subtitle");
- if(pageHeading)pageHeading.hidden=moreOpen||(!statementOpen&&!learningOpen&&!settingsOpen&&(active==="overview"||isBankingHubModule(active)));
+ const statementInHub=isBankingHubModule(active)&&active==="cashflow"&&hubTab==="statement";
+ if(pageHeading)pageHeading.hidden=moreOpen||(!statementOpen&&!statementInHub&&!learningOpen&&!settingsOpen&&(active==="overview"||isBankingHubModule(active)));
 
  if(learningOpen){
   pageKicker.textContent="CENTRO DE APRENDIZAGEM";
@@ -1757,9 +1758,9 @@ function render(){
   return;
  }
 
- pageKicker.textContent=recoveryBlocked?"RECUPERAÇÃO DO SISTEMA":"BANCO PESSOAL";
- pageTitle.textContent=recoveryBlocked?"Recuperação":(["credit-assets","vault"].includes(active)?"Accounts":titles[active]);
- pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(["credit-assets","vault"].includes(active)?"Bank accounts, cards, statements, transfers and recent activity, all in one place.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro."));
+ pageKicker.textContent=recoveryBlocked?"RECUPERAÇÃO DO SISTEMA":(statementInHub?"FINANCIAL LEDGER":"BANCO PESSOAL");
+ pageTitle.textContent=recoveryBlocked?"Recuperação":(statementInHub?"Statement":(["credit-assets","vault"].includes(active)?"Accounts":titles[active]));
+ pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(statementInHub?"Confirmed income, expenses and transfers for the selected reporting period.":(["credit-assets","vault"].includes(active)?"Bank accounts, cards, statements, transfers and recent activity, all in one place.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro.")));
  if(recoveryBlocked){
   view.innerHTML=panel("Recuperação necessária",'<p>'+esc(loaded.warning)+'</p><p>Importe uma cópia JSON válida para desbloquear gravações. O conteúdo original permanece no armazenamento.</p><label class="file-button">Seleccionar cópia<input id="recovery-file" type="file" accept="application/json,.json"></label>');
   $("#recovery-file").onchange=importFile;
