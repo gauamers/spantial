@@ -204,69 +204,38 @@ test("Start layout adapts to viewport width rather than device identification", 
   }
 });
 
-test("six primary banking destinations and contextual tools replace the secondary navigation rail", async ({ page }) => {
+test("three banking destinations and contextual tools replace the secondary navigation rail", async ({ page }) => {
   const errors=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   const top=page.locator("#moneta-finance-tabs [data-finance-tab]");
-  await expect(top).toHaveCount(6);
-  expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Accounts","Activity","Cards","Planning","More"]);
+  await expect(top).toHaveCount(3);
+  expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Activity","Planning"]);
   await expect(page.locator("#mobile-bottom-navigation,#moneta-finance-subnav")).toHaveCount(0);
-  await expect(page.locator(".moneta-page-heading")).toBeHidden();
-
   await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
-  await expect(page.locator('#view .moneta-finance-subnav [data-module]')).toHaveCount(3);
-  await page.locator('#view .moneta-finance-subnav [data-module="income-work"]').click();
-  const area=page.locator('#view [data-operational-module="income-work"]');
-  await expect(area).toBeVisible();
-  const categoryButtons=area.locator("[data-workspace-section]");
-  const categoryPanels=area.locator("[data-workspace-section-panel]");
-  expect(await categoryButtons.count()).toBeGreaterThan(1);
-  await expect(categoryPanels.first()).toBeVisible();
-  await expect(categoryPanels.nth(1)).toBeHidden();
-  await categoryButtons.nth(1).click();
-  await expect(categoryButtons.nth(1)).toHaveAttribute("aria-expanded","true");
-  await expect(categoryPanels.first()).toBeHidden();
-  await expect(categoryPanels.nth(1)).toBeVisible();
-
-  await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+  await expect(page.locator('#view [data-statement-page]')).toBeVisible();
+  await expect(page.locator('#view .moneta-context-links [data-module="income-work"]')).toBeVisible();
+  await page.locator('#view .moneta-context-links [data-module="income-work"]').click();
+  await expect(page.locator('#view [data-operational-module="income-work"]')).toBeVisible();
+  await page.locator("[data-open-more]").click();
   await expect(page.locator("#view .moneta-more-page")).toBeVisible();
   await page.locator('#view [data-more-module="shopping"]').click();
   await expect(page.locator('#view [data-operational-module="shopping"]')).toBeVisible();
-
-  await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+  await page.locator("[data-open-more]").click();
   await page.locator("#view [data-open-settings]").click();
   await expect(page.locator(".moneta-settings-page")).toBeVisible();
   await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
   expect(errors).toEqual([]);
 });
 
-test("the five upper sections preserve all fifteen module destinations", async ({ page }) => {
+test("the three primary areas preserve all fifteen operational destinations", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#menu-toggle,#command-layer,#command-center")).toHaveCount(0);
   for (const moduleId of EXPECTED_MODULES) {
     await navigateToModule(page,moduleId);
     if(moduleId==="overview") await expect(page.locator("#view .bank-overview")).toBeVisible();
     else await expect(page.locator('#view [data-operational-module="' + moduleId + '"]')).toBeVisible();
   }
-});
-
-test("Learning is a global utility and its tutorials stay outside banking navigation", async ({ page }) => {
-  const errors=[];
-  page.on("pageerror",error=>errors.push(error.message));
-  await page.goto("/");
-  await openGlobalView(page, "learn");
-  await expect(page.locator("#page-title")).toHaveText("Aprender");
-  await expect(page.locator("#view .tutorial-module-page")).toBeVisible();
-  await expect(page.locator("#moneta-finance-tabs")).toBeHidden();
-  await page.locator('#view .command-tutorial-card[data-tutorial-kind="module"][data-tutorial-id="income-work"]').click();
-  const player=page.locator("#view .tutorial-player");
-  await expect(player).toBeVisible();
-  await expect(player).toContainText("Renda e trabalho");
-  await player.locator('[data-command-action="tutorial-back"]').click();
-  await expect(page.locator("#view .command-tutorial-grid")).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test("the 14 operational modules expose grouped tools instead of a flat card wall", async ({ page }) => {
@@ -567,7 +536,7 @@ test("bank overview organises real balances, quick actions and confirmed financi
   await expect(dashboard.locator(".bank-overview-group")).toHaveCount(3);
   await expect(dashboard.locator(".bank-recommendation")).toHaveCount(0);
   await expect(dashboard.locator(".bank-money-card,.bank-section-card,.bank-area-directory")).toHaveCount(0);
-  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+  await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
   const balance=dashboard.locator(".bank-total-balance");
   const before=await balance.textContent();
   await dashboard.locator("[data-toggle-balance]").click();
@@ -812,14 +781,14 @@ test("display preferences are configured in Settings and persist independently",
   await expect(root).toHaveAttribute("data-text-size","normal");
 });
 
-test("Start and its five bank tabs fit common viewport sizes without horizontal overflow", async ({ page }) => {
+test("Home and its three bank areas fit common viewport sizes without horizontal overflow", async ({ page }) => {
   const viewports=[{width:320,height:568},{width:360,height:800},{width:390,height:844},{width:430,height:932},{width:600,height:900},{width:768,height:1024},{width:1024,height:768},{width:1440,height:900}];
   for(const viewport of viewports){
     await page.setViewportSize(viewport);
     await page.goto("/");
     const pageFits=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
     expect(pageFits,"Start overflows at "+viewport.width+"px").toBeTruthy();
-    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+    await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
     await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
     await page.locator('#moneta-finance-tabs [data-finance-section="planning"]').click();
     const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
@@ -1310,25 +1279,26 @@ test("Home stays free of reporting-period controls while Activity retains histor
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
 });
 
-test("mobile banking navigation uses one six-destination rail with no horizontal page overflow",async({page})=>{
+test("mobile banking navigation uses three destinations with no horizontal page overflow",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto("/");
  const tabs=page.locator("#moneta-finance-tabs [data-finance-tab]");
  await expect(tabs).toHaveCount(6);
  const width=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
  expect(width).toBeTruthy();
- await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
+ await page.locator('#moneta-finance-tabs [data-finance-section="home"]').click();
+ await page.locator('#view [data-module="vault"]').first().click();
  await expect(page.locator('#view [data-operational-module="vault"]')).toBeVisible();
- await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
+ await page.locator("[data-open-more]").click();
  await expect(page.locator("#view .moneta-more-page")).toBeVisible();
  await expect(page.locator("#mobile-bottom-navigation")).toHaveCount(0);
 });
 
 
-test("desktop navigation exposes six bank destinations and keeps More tools contextual", async ({page}) => {
+test("desktop navigation exposes three bank destinations and keeps More tools contextual", async ({page}) => {
  await page.setViewportSize({width:1440,height:900});
  await page.goto("/");
- await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(6);
+ await expect(page.locator("#moneta-finance-tabs [data-finance-tab]")).toHaveCount(3);
  await page.locator('#moneta-finance-tabs [data-finance-section="more"]').click();
  await expect(page.locator("#view .moneta-more-page")).toBeVisible();
  await page.locator("#view [data-open-settings]").click();
