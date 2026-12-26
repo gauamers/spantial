@@ -1,0 +1,347 @@
+/* MONETA premium bank experience — layered over the stable financial engine. */
+:root{
+  --bank-ink:#172129;
+  --bank-muted:#77838b;
+  --bank-line:#e7ebee;
+  --bank-paper:#ffffff;
+  --bank-canvas:#f3f5f6;
+  --bank-green:#16885b;
+  --bank-green-soft:#e8f5ee;
+  --bank-blue:#315f7b;
+  --bank-blue-soft:#eaf1f7;
+  --bank-violet:#7960a8;
+  --bank-orange:#ba7541;
+  --bank-red:#c65c63;
+}
+html{scroll-behaviour:smooth}
+body{background:var(--bank-canvas)}
+.moneta-app-frame.app-shell{background:var(--bank-canvas);color:var(--bank-ink)}
+.moneta-topbar{
+  min-height:82px;padding:0 clamp(18px,4vw,58px);
+  background:rgba(255,255,255,.97);border-bottom:1px solid #e9edef;
+  box-shadow:0 4px 22px rgba(20,34,43,.035);backdrop-filter:blur(20px)
+}
+.moneta-brand{gap:11px}
+.moneta-brand-symbol{width:22px;height:22px;gap:3px}
+.moneta-brand-symbol i{width:5px;background:linear-gradient(180deg,#273b48,#16885b);border-radius:5px}
+.moneta-brand-symbol i:nth-child(1){height:10px}
+.moneta-brand-symbol i:nth-child(2){height:16px}
+.moneta-brand-symbol i:nth-child(3){height:22px}
+.moneta-brand-name{font-size:14px;letter-spacing:.22em;color:#15212a}
+.moneta-brand-parent{font-size:8px;letter-spacing:.21em}
+.moneta-bank-header-tools{gap:14px}
+.moneta-user-identity{display:grid;gap:2px;margin-right:8px;min-width:110px}
+.moneta-user-greeting{font-size:10px;color:#8a959c;letter-spacing:.025em}
+.moneta-user-identity strong{font-size:12px;color:#17232b;font-weight:800;letter-spacing:-.015em}
+.moneta-header-icon{
+  position:relative;display:grid;place-items:center;width:40px;height:40px;
+  border:1px solid #e8edef;border-radius:14px;background:#fff;color:#27343c;
+  box-shadow:0 3px 9px rgba(21,33,41,.035);font-size:16px
+}
+.moneta-header-icon:hover{background:#f5f8f7;border-color:#dce6e1}
+.moneta-header-more{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;
+  padding:0 16px;border:1px solid #17252d;border-radius:14px;background:#17252d;
+  color:#fff;font:750 11px "Manrope",sans-serif;letter-spacing:.015em;cursor:pointer;
+  box-shadow:0 7px 16px rgba(23,37,45,.14);transition:transform .18s ease,background .18s ease,box-shadow .18s ease
+}
+.moneta-header-more:hover,.moneta-header-more.is-active{background:#236a51;border-color:#236a51;box-shadow:0 8px 18px rgba(35,106,81,.2);transform:translateY(-1px)}
+.moneta-header-more-mark{font-size:17px;line-height:0;letter-spacing:1px;transform:translateY(-3px)}
+.moneta-storage-indicator{padding-left:12px;border-left:1px solid #e7ecee;font-size:9px}
+.moneta-finance-tabs{
+  top:82px;min-height:64px;gap:8px;padding:0 clamp(18px,4vw,58px);
+  background:rgba(255,255,255,.96);border-bottom:1px solid #e9edef;
+  box-shadow:0 5px 18px rgba(20,34,43,.025)
+}
+.moneta-finance-tab{
+  position:relative;min-height:39px;padding:8px 18px;border-radius:13px;
+  color:#68757d;font-size:12px;font-weight:750;letter-spacing:-.01em
+}
+.moneta-finance-tab:before{display:inline-block;margin-right:8px;font-size:14px;opacity:.75}
+.moneta-finance-tab[data-finance-section="home"]:before{content:"⌂"}
+.moneta-finance-tab[data-finance-section="accounts"]:before{content:"▤"}
+.moneta-finance-tab[data-finance-section="planning"]:before{content:"◒"}
+.moneta-finance-tab:hover{background:#f1f5f3;color:#1b3029}
+.moneta-finance-tab.is-active{
+  border-color:#dcebe2;background:#eaf4ee;color:#176a48;box-shadow:none
+}
+.moneta-workspace-layout{display:block;min-height:calc(100dvh - 146px)}
+.moneta-main{width:min(100%,1420px);padding:32px clamp(17px,3.2vw,48px) 64px}
+.moneta-page-heading{padding-bottom:18px;margin-bottom:22px}
+.moneta-page-heading h1{color:#17232b;font-size:clamp(27px,3vw,38px);letter-spacing:-.06em}
+.moneta-page-heading-copy>p:last-child{font-size:12px;color:#7c878e}
+.moneta-period-picker{color:#8a969d}
+.moneta-period-control{border-radius:13px;background:#fff;box-shadow:0 2px 9px rgba(26,40,48,.025)}
+.moneta-footer{max-width:1324px;margin:0 auto;padding:17px 26px 22px}
+
+/* Home: lead with the balance, then let people act. */
+.bank-overview{gap:24px}
+.bank-home-welcome{margin-bottom:0}
+.bank-home-welcome h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.055em}
+.bank-balance-card{
+  min-height:204px;padding:26px 30px 22px;border:0;border-radius:24px;
+  color:#fff;background:
+    radial-gradient(circle at 85% 8%,rgba(102,214,165,.24),transparent 28%),
+    radial-gradient(circle at 100% 100%,rgba(82,151,179,.26),transparent 35%),
+    linear-gradient(118deg,#142630 0%,#1d3b45 52%,#17674d 100%);
+  box-shadow:0 18px 34px rgba(25,57,59,.16)
+}
+.bank-balance-card:before{
+  content:"";position:absolute;width:270px;height:270px;right:-65px;top:-142px;
+  border:1px solid rgba(255,255,255,.15);border-radius:50%;pointer-events:none
+}
+.bank-balance-card:after{
+  content:"";position:absolute;width:184px;height:184px;right:22px;top:-95px;
+  border:1px solid rgba(255,255,255,.12);border-radius:50%;pointer-events:none
+}
+.bank-balance-top,.bank-balance-bottom,.bank-total-balance{position:relative;z-index:1}
+.bank-eyebrow,.bank-balance-card .bank-eyebrow{color:#9eb6bc;letter-spacing:.16em}
+.bank-account-context{color:rgba(255,255,255,.68)}
+.bank-total-balance{color:#fff;font-size:clamp(38px,4.6vw,54px);letter-spacing:-.07em}
+.bank-balance-visibility{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}
+.bank-balance-visibility:hover{background:rgba(255,255,255,.18)}
+.bank-balance-bottom{border-color:rgba(255,255,255,.15)}
+.bank-balance-bottom>span{color:rgba(255,255,255,.76)}
+.bank-balance-bottom>span i{background:#69d69a;box-shadow:0 0 0 4px rgba(105,214,154,.15)}
+.bank-balance-detail{background:rgba(255,255,255,.13);color:#fff}
+.bank-balance-detail:hover{background:rgba(255,255,255,.2)}
+.bank-primary-actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.bank-primary-action{
+  min-height:118px;padding:15px;border-radius:18px;border-color:#e7ecee;
+  box-shadow:0 3px 12px rgba(22,37,45,.025)
+}
+.bank-primary-action:hover{border-color:#cbded3;box-shadow:0 10px 22px rgba(22,54,41,.07)}
+.bank-primary-action strong{font-size:11px}
+.bank-primary-action small{font-size:9px;color:#87939a}
+.bank-action-icon{width:39px;height:39px;border-radius:13px;font-size:17px}
+.bank-primary-action.tone-green .bank-action-icon{background:#e4f5eb;color:#16885b}
+.bank-primary-action.tone-blue .bank-action-icon{background:#e7f0f8;color:#386d91}
+.bank-primary-action.tone-violet .bank-action-icon{background:#f0eafa;color:#7758a8}
+.bank-primary-action.tone-orange .bank-action-icon{background:#fff0e4;color:#b86f37}
+.bank-primary-action.tone-neutral .bank-action-icon{background:#edf0f2;color:#46545d}
+.moneta-promo-strip{gap:15px}
+.moneta-promo-card{
+  min-height:170px;padding:22px 24px;border-radius:22px;
+  box-shadow:0 12px 26px rgba(24,37,44,.1)
+}
+.moneta-promo-card:before,.moneta-promo-card:after{pointer-events:none}
+.moneta-promo-transfer{background:linear-gradient(112deg,#172934 0%,#254b58 58%,#367b6a 100%)}
+.moneta-promo-transfer:before{
+  width:220px;height:220px;right:-25px;top:-110px;
+  background:linear-gradient(140deg,rgba(120,220,177,.28),rgba(120,220,177,0));
+  border:1px solid rgba(255,255,255,.13);border-radius:42%
+}
+.moneta-promo-transfer:after{
+  width:128px;height:128px;right:62px;bottom:-85px;border:16px solid rgba(255,255,255,.12)
+}
+.moneta-promo-savings{background:linear-gradient(112deg,#332b4d 0%,#5a4e80 58%,#8069a4 100%)}
+.moneta-promo-savings:before{
+  width:240px;height:240px;right:-60px;top:-126px;border:1px solid rgba(255,255,255,.17);
+  border-radius:50%;background:radial-gradient(circle,rgba(224,203,255,.17),transparent 68%)
+}
+.moneta-promo-savings:after{
+  width:116px;height:116px;right:72px;bottom:-68px;border:15px solid rgba(255,255,255,.14);border-radius:50%
+}
+.moneta-promo-art{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;flex:0 0 66px;border:1px solid rgba(255,255,255,.23);border-radius:21px;background:rgba(255,255,255,.12);font-size:29px}
+.moneta-promo-card>span:last-child{position:relative;z-index:1}
+.moneta-promo-card small{font-size:9px;letter-spacing:.17em}
+.moneta-promo-card strong{max-width:310px;font-size:clamp(16px,1.8vw,21px)}
+.moneta-promo-card em{display:inline-flex;margin-top:6px;font-size:10px}
+.bank-overview-columns{gap:18px}
+.bank-overview-group,.bank-section-card{border:1px solid #e7ecee;border-radius:19px;background:#fff;box-shadow:0 5px 20px rgba(24,38,45,.025)}
+.bank-overview-group{padding:19px 20px}
+.bank-section-heading h2{font-size:17px}
+.bank-account-row,.bank-activity-row,.bank-schedule-row{min-height:64px}
+.bank-account-symbol,.bank-activity-symbol{width:39px;height:39px;flex-basis:39px;border-radius:13px}
+.bank-account-balance,.bank-activity-amount,.bank-schedule-amount{font-size:11px}
+.bank-goals-reserves{padding:19px 20px}
+
+/* Accounts: an actual relationship between deposits, cards and the ledger. */
+.moneta-cards-dashboard{gap:20px}
+.moneta-accounts-hero{
+  align-items:flex-end;min-height:184px;padding:27px 30px;border-radius:24px;
+  background:
+    radial-gradient(circle at 87% 3%,rgba(118,190,222,.24),transparent 30%),
+    linear-gradient(115deg,#142631 0%,#244b61 56%,#3b7181 100%);
+  box-shadow:0 15px 30px rgba(33,68,82,.14)
+}
+.moneta-accounts-hero h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.055em}
+.moneta-accounts-hero p:last-child{max-width:540px;font-size:11px;line-height:1.6}
+.moneta-accounts-hero .bank-eyebrow{color:#a9c5d0}
+.moneta-account-hero-actions{display:flex;flex-wrap:wrap;gap:8px}
+.moneta-account-hero-actions button,.moneta-accounts-hero>div:last-child button{
+  min-height:40px;padding:9px 13px;border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;background:rgba(255,255,255,.12);color:#fff;
+  font:750 10px "Manrope",sans-serif;cursor:pointer;backdrop-filter:blur(8px)
+}
+.moneta-account-hero-actions button:first-child{background:#fff;color:#1c3440;border-color:#fff}
+.moneta-account-hero-actions button:hover{background:rgba(255,255,255,.22)}
+.moneta-account-hero-actions button:first-child:hover{background:#eaf2f4}
+.moneta-accounts-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.moneta-accounts-overview article{
+  display:grid;gap:7px;min-width:0;padding:16px 17px;border:1px solid #e5ebee;
+  border-radius:17px;background:#fff;box-shadow:0 4px 15px rgba(25,41,48,.025)
+}
+.moneta-accounts-overview article small{color:#829098;font:750 8px "DM Mono",monospace;letter-spacing:.1em}
+.moneta-accounts-overview article strong{color:#18262e;font-size:clamp(17px,2vw,23px);font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.moneta-accounts-section{
+  padding:20px 21px;border:1px solid #e6ecee;border-radius:20px;background:#fff;
+  box-shadow:0 5px 18px rgba(22,37,45,.025)
+}
+.moneta-accounts-section>header,.moneta-accounts-section-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px
+}
+.moneta-accounts-section h3,.moneta-accounts-section-heading h3{margin:0;color:#1d2a32;font-size:16px;font-weight:800;letter-spacing:-.035em}
+.moneta-accounts-section p{margin:4px 0 0;color:#849097;font-size:10px}
+.moneta-accounts-section>header button,.moneta-accounts-section-heading button{
+  min-height:35px;padding:7px 12px;border:1px solid #e2e9e6;border-radius:11px;
+  background:#f4f8f5;color:#216b4c;font:750 9px "Manrope",sans-serif;cursor:pointer
+}
+.moneta-accounts-section>header button:hover,.moneta-accounts-section-heading button:hover{background:#eaf4ed}
+.moneta-bank-account-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.moneta-bank-account-row{
+  display:flex;align-items:center;gap:12px;min-width:0;min-height:68px;padding:12px 13px;
+  border:1px solid #edf0f1;border-radius:15px;background:linear-gradient(135deg,#fff,#fbfcfc)
+}
+.moneta-bank-account-mark{
+  display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:13px;
+  background:#eaf3ef;color:#1d8057;font-size:16px;font-weight:800
+}
+.moneta-bank-account-row:nth-child(3n+2) .moneta-bank-account-mark{background:#eaf1f8;color:#3d7092}
+.moneta-bank-account-row:nth-child(3n+3) .moneta-bank-account-mark{background:#f1ecf9;color:#7960a8}
+.moneta-bank-account-copy{display:grid;gap:4px;min-width:0;flex:1}
+.moneta-bank-account-copy strong{overflow:hidden;color:#27343c;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.moneta-bank-account-copy small{color:#89959b;font-size:9px}
+.moneta-bank-account-row>strong{color:#1c2c33;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.moneta-accounts-empty{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;
+  border:1px dashed #d8e2dd;border-radius:14px;background:#f8fbf9
+}
+.moneta-accounts-empty p{margin:0;color:#77857e;font-size:10px}
+.moneta-accounts-empty button{min-height:34px;padding:7px 12px;border:0;border-radius:10px;background:#1b7651;color:#fff;font-weight:750;font-size:9px}
+.moneta-card-account{
+  overflow:hidden;border:1px solid #e3e9ec;border-radius:20px;background:#fff;
+  box-shadow:0 7px 22px rgba(24,41,50,.045)
+}
+.moneta-card-account>header{
+  padding:17px 19px;background:linear-gradient(110deg,#182b36,#31566b 65%,#3e7680);color:#fff
+}
+.moneta-card-account>header small{color:#a9c0ca;font:750 8px "DM Mono",monospace;letter-spacing:.14em}
+.moneta-card-account>header h3{color:#fff;font-size:16px}
+.moneta-card-account>header p{color:rgba(255,255,255,.7)}
+.moneta-card-account>header>span{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,255,255,.19);border-radius:12px;background:rgba(255,255,255,.1);color:#fff}
+.moneta-card-balance{padding:17px 19px 7px}
+.moneta-card-balance>small{color:#8b979d;font:750 8px "DM Mono",monospace;letter-spacing:.13em}
+.moneta-card-balance>strong{color:#1d2b33;font-size:26px}
+.moneta-card-limit-track{margin:6px 19px 14px;height:6px;background:#edf1f2;border-radius:99px}
+.moneta-card-limit-track i{background:linear-gradient(90deg,#1a8759,#65b88b);border-radius:99px}
+.moneta-card-cycle-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 16px}
+.moneta-card-cycle-grid>div{padding:10px 9px;border:1px solid #edf0f1;border-radius:11px;background:#f8faf9}
+.moneta-card-cycle-grid small{font-size:7px;line-height:1.4;color:#89959b}
+.moneta-card-cycle-grid b{font-size:10px;color:#26363e}
+.moneta-card-cycle-foot{margin:12px 17px 0;padding-top:10px;border-top:1px solid #edf0f1}
+.moneta-card-actions{padding:12px 17px 16px}
+.moneta-card-actions button{min-height:34px;border-radius:10px;background:#f1f6f3;color:#276d4e;border-color:#e0ece4;font-size:9px}
+.moneta-card-actions button:hover{background:#e4f1e8}
+.moneta-finance-panel{border:1px solid #e7ecee;border-radius:19px;background:#fff;box-shadow:0 5px 18px rgba(24,38,45,.025)}
+.moneta-finance-panel>header{padding-bottom:10px;border-bottom:1px solid #edf0f1}
+.moneta-instalment-row{min-height:58px}
+.moneta-instalment-row>strong{font-weight:800}
+
+/* More remains separate from the three banking destinations and leads to settings. */
+.moneta-more-page{display:grid;gap:18px;max-width:1040px}
+.moneta-more-intro{
+  padding:25px 27px;border:1px solid #e3e9eb;border-radius:21px;
+  background:linear-gradient(112deg,#fff,#f5f9f7);box-shadow:0 7px 20px rgba(23,39,46,.035)
+}
+.moneta-more-intro h2{margin:3px 0 7px;color:#192831;font-size:26px;letter-spacing:-.05em}
+.moneta-more-intro p:last-child{max-width:640px;color:#78868d;font-size:11px;line-height:1.6}
+.moneta-more-group{padding:19px 20px;border:1px solid #e6ecee;border-radius:19px;background:#fff}
+.moneta-more-group>header h2{color:#1d2b33;font-size:15px}
+.moneta-more-group>header p{color:#87939a;font-size:10px}
+.moneta-more-link{min-height:68px;border-color:#edf0f1;border-radius:14px;background:#fbfcfc}
+.moneta-more-link:hover{border-color:#dce8e1;background:#f4f9f5}
+.moneta-more-icon{background:#eaf3ee;color:#24764f}
+.moneta-settings-page{max-width:1050px}
+.moneta-settings-page .settings-card,.moneta-settings-page .global-settings-card{border:1px solid #e7ecee;border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(24,38,45,.025)}
+
+/* Keep the operational register legible, but stop it looking like a pile of generic boxes. */
+.workspace-area{gap:18px}
+.workspace-area-heading{padding:20px 22px;border:1px solid #e6ecee;border-radius:19px;background:#fff}
+.workspace-area-heading h2{color:#1d2b33;font-size:17px}
+.workspace-area-heading>div>p:last-child{color:#7e8a91;font-size:10px}
+.workspace-groups{display:grid;gap:15px}
+.workspace-group{
+  overflow:hidden;border:1px solid #e5ebed;border-radius:19px;background:#fff;
+  box-shadow:0 5px 18px rgba(24,38,45,.025)
+}
+.workspace-group-heading{padding:18px 20px 14px;border-bottom:1px solid #edf0f1;background:linear-gradient(110deg,#fff,#fafcfb)}
+.workspace-group-heading h3{color:#1e2d35;font-size:14px;font-weight:800}
+.workspace-group-heading p{color:#829097;font-size:10px}
+.workspace-panel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:4px 19px}
+.workspace-panel{min-width:0;padding:15px 0;border-bottom:1px solid #edf0f1}
+.workspace-panel:last-child{border-bottom:0}
+.workspace-panel-heading h4{color:#24343c;font-size:11px;font-weight:800}
+.workspace-panel-heading p{color:#849198;font-size:9px;line-height:1.5}
+.workspace-panel .workspace-add-button,.workspace-panel button{border-radius:10px}
+.moneta-page-heading[hidden]{display:none!important}
+
+@media(max-width:1050px){
+  .bank-primary-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .moneta-card-cycle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .moneta-accounts-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .moneta-topbar{min-height:74px;padding:0 15px;gap:10px}
+  .moneta-brand-parent,.moneta-brand-divider{display:none}
+  .moneta-bank-header-tools{gap:7px}
+  .moneta-user-identity{min-width:0;margin-right:1px}
+  .moneta-user-identity strong{max-width:112px;font-size:10px}
+  .moneta-user-greeting{font-size:8px}
+  .moneta-header-icon{width:34px;height:34px;border-radius:12px}
+  .moneta-header-more{min-height:36px;gap:6px;padding:0 10px;border-radius:12px;font-size:10px}
+  .moneta-header-more-mark{font-size:14px}
+  .moneta-storage-indicator{display:none}
+  .moneta-finance-tabs{top:74px;min-height:55px;gap:4px;padding:0 12px}
+  .moneta-finance-tab{min-height:36px;padding:7px 11px;font-size:10px}
+  .moneta-finance-tab:before{margin-right:5px;font-size:12px}
+  .moneta-main{padding:19px 14px 38px}
+  .bank-overview{gap:18px}
+  .bank-balance-card{min-height:185px;padding:20px 19px 17px;border-radius:20px}
+  .bank-total-balance{font-size:clamp(34px,9vw,43px)}
+  .bank-primary-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .bank-primary-action{min-height:98px;padding:11px;border-radius:15px}
+  .bank-primary-action strong{font-size:10px}
+  .bank-primary-action small{font-size:8px}
+  .bank-action-icon{width:34px;height:34px}
+  .moneta-promo-strip{grid-template-columns:1fr;gap:10px}
+  .moneta-promo-card{min-height:135px;padding:16px 18px;border-radius:18px}
+  .moneta-promo-art{width:50px;height:50px;flex-basis:50px;border-radius:16px;font-size:23px}
+  .bank-overview-columns{grid-template-columns:1fr}
+  .bank-overview-group,.bank-section-card{padding:16px 15px;border-radius:16px}
+  .moneta-accounts-hero{display:grid;gap:18px;min-height:0;padding:21px;border-radius:20px}
+  .moneta-account-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .moneta-account-hero-actions button{width:100%}
+  .moneta-accounts-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .moneta-accounts-overview article{padding:12px;border-radius:14px}
+  .moneta-bank-account-list{grid-template-columns:1fr}
+  .moneta-accounts-section{padding:16px 14px;border-radius:16px}
+  .moneta-card-grid{grid-template-columns:1fr}
+  .moneta-card-cycle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .moneta-card-account{border-radius:17px}
+  .moneta-more-intro{padding:20px;border-radius:18px}
+  .moneta-more-group{padding:15px;border-radius:16px}
+  .workspace-area-heading{padding:16px;border-radius:16px}
+  .workspace-panel-list{grid-template-columns:1fr;padding:2px 15px}
+  .moneta-footer{margin:0 14px;flex-wrap:wrap}
+}
+@media(max-width:390px){
+  .moneta-brand-name{font-size:12px;letter-spacing:.16em}
+  .moneta-topbar{padding:0 10px}
+  .moneta-user-identity strong{max-width:80px}
+  .moneta-header-more{padding:0 8px}
+  .moneta-finance-tab{padding:7px 9px;font-size:9px}
+  .bank-primary-action{min-height:92px;padding:9px}
+  .moneta-accounts-overview article strong{font-size:16px}
+  .moneta-account-hero-actions{grid-template-columns:1fr 1fr}
+}
