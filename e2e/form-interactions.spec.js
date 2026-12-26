@@ -95,6 +95,22 @@ test("every banking centre exposes its record types through the contextual picke
 });
 
 
+test("core financial forms open as compact banking modals without replacing the centre", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await navigateToModule(page, "cashflow");
+  await page.locator('#view [data-hub-tab="records"]').click();
+  await page.locator('#view [data-open-record-picker="cashflow"]').click();
+  await page.locator('#record-picker-dialog [data-record-picker-action="cashflow"]').click();
+  await expect(page.locator("#record-form-modal")).toBeVisible();
+  await expect(page.locator("#record-form")).toBeVisible();
+  await expect(page.locator('#view [data-record-register="cashflow"]')).toBeVisible();
+  await expect(page.locator("#record-form-modal .sp-modal-dialog")).toBeVisible();
+  await page.locator("#close-modal").click();
+  await expect(page.locator("#record-form-modal")).toBeHidden();
+  await expect(page.locator('#view [data-record-register="cashflow"]')).toBeVisible();
+});
+
 test("the contextual record picker searches immediately and opens the selected record's own form", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
