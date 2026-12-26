@@ -109,7 +109,7 @@ test("the contextual record picker searches immediately and opens the selected r
   await expect(form).toBeVisible();
   await expect(form.locator('input[name="name"]')).toBeVisible();
   await expect(form.locator('input[name="unit"]')).toHaveCount(0);
-  await expect(form.locator(".workspace-field")).toHaveCount((await import("../src/app/workspace-panels.js")).WORKSPACE_PANELS.shopping.find(panel => panel.collection === "marketProducts").fields.length);
+  await expect(form.locator(".workspace-field")).toHaveCount(WORKSPACE_PANELS.shopping.find(panel => panel.collection === "marketProducts").fields.length);
 });
 
 test("the first tap expires after three seconds and restores the original button state", async ({ page }) => {
