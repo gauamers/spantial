@@ -97,6 +97,8 @@ test("Assets and property live inside Accounts instead of a standalone tool page
 
 test("Accounts All records is a real financial register, never the legacy tool catalogue", () => {
   const context = makeContext();
+  context.state.accounts = [];
+  context.profileLedger.accounts = [];
   const empty = renderBankingHub("vault", "records", context);
   assert.match(empty, /Your register is ready/);
   assert.doesNotMatch(empty, /Savings goals|Smart allocation|Withdrawal rules|No records in this tool yet/);
