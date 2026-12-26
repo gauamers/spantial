@@ -1386,3 +1386,8 @@ html[data-theme="dark"] .moneta-more-icon{background:var(--surface2)}
 .moneta-plan-row>i{height:6px;overflow:hidden;border-radius:99px;background:#edf1ef}
 .moneta-plan-row>i>b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#36a77b,#9bd3a9)}
 @media(max-width:640px){.moneta-planning-grid{grid-template-columns:1fr}.moneta-planning-grid>.moneta-finance-panel:last-child{grid-column:auto}}
+
+
+.moneta-context-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.moneta-context-links button{padding:9px 13px;border:1px solid #e6ebed;border-radius:999px;background:#fff;color:#46545b;font-size:9px;font-weight:750;cursor:pointer}
+.moneta-context-links button:hover{border-color:#b9c8cd;background:#f3f7f7;color:#1e333d}
