@@ -442,27 +442,27 @@ const RELOCATED_BASE_WORKSPACE_PANELS = Object.freeze({
   overview: [],
   intelligence: [
     ...BASE_WORKSPACE_PANELS.intelligence,
-    ...movePanels(overviewBase, ["monthClosures","reviewLogs"], "Period close & review"),
-    ...movePanels(overviewExtended, ["monthlyDecisionLog"], "Decision reviews")
+    ...movePanels(overviewBase, ["monthClosures","reviewLogs"], "Fecho e revisão do período"),
+    ...movePanels(overviewExtended, ["monthlyDecisionLog"], "Revisão de decisões")
   ],
   cashflow: [
     ...BASE_WORKSPACE_PANELS.cashflow,
-    ...movePanels(overviewAdditional, ["dailyReviews"], "Transaction checks")
+    ...movePanels(overviewAdditional, ["dailyReviews"], "Conferência de movimentos")
   ],
   vault: [
     ...BASE_WORKSPACE_PANELS.vault,
-    ...movePanels(overviewAdditional, ["personalProfiles","balanceCheckIns"], "Account profile & balances"),
-    ...movePanels(overviewExtended, ["balanceAuditSchedule"], "Balance checks")
+    ...movePanels(overviewAdditional, ["personalProfiles","balanceCheckIns"], "Perfil e saldos das contas"),
+    ...movePanels(overviewExtended, ["balanceAuditSchedule"], "Conferência de saldos")
   ],
   budget: [
     ...BASE_WORKSPACE_PANELS.budget,
-    ...movePanels(overviewAdditional, ["monthlyPlans"], "Monthly planning"),
-    ...movePanels(overviewExtended, ["annualExpenseMap","personalSpendingLimits"], "Personal spending plans")
+    ...movePanels(overviewAdditional, ["monthlyPlans"], "Planeamento mensal"),
+    ...movePanels(overviewExtended, ["annualExpenseMap","personalSpendingLimits"], "Planos e limites pessoais")
   ],
   commitments: [
     ...BASE_WORKSPACE_PANELS.commitments,
-    ...movePanels(overviewDeeper, ["lifeAdminChecklist"], "Personal organisation"),
-    ...movePanels(overviewDeeper, ["upcomingExpenseRegister"], "Upcoming expenses")
+    ...movePanels(overviewDeeper, ["lifeAdminChecklist"], "Organização pessoal"),
+    ...movePanels(overviewDeeper, ["upcomingExpenseRegister"], "Despesas futuras")
   ]
 });
 const RELOCATED_DEEPER_LIFE_PANELS = Object.freeze({
