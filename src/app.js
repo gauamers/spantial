@@ -393,23 +393,18 @@ function moduleContent(id){
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
     '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Confirmed balances across your active accounts</span><button type="button" data-module="vault">View accounts <span aria-hidden="true">↗</span></button></div></section>'+
    '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">QUICK ACCESS</p><h2 id="bank-quick-access-title">What would you like to do?</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
-   '<section class="bank-month-overview" aria-label="Monthly financial summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">THIS MONTH</p><h2>Your financial snapshot</h2></div></header>'+
-    '<div class="bank-money-summary"><div class="bank-money-stat"><span>Income</span><strong class="is-income">'+money(monthly.income)+'</strong><small>Confirmed this month</small></div>'+
-     '<div class="bank-money-stat"><span>Expenses</span><strong class="is-expense">'+money(monthly.expense)+'</strong><small>Confirmed this month</small></div>'+
-     '<div class="bank-money-stat"><span>Net worth</span><strong>'+money(intelligence.liquidity.netWorthCents)+'</strong><small>Recorded assets and liabilities</small></div></div></section>'+
+
    '<section class="bank-overview-columns">'+
     '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">View all <span aria-hidden="true">↗</span></button></header>'+
      (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p></div>':accountRows)+
-
-    '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-bottom-view="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
-     (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
-    '</section></div>'+
-    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
+    '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
      (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p></div>':commitmentRows)+
+    '</section>'+cardSummary+'</div>'+
+    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">LATEST CONFIRMED ENTRIES</p><h2>Recent activity</h2></div><button type="button" data-bottom-view="statement">Statement <span aria-hidden="true">↗</span></button></header>'+
+     (activityEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No activity yet</strong><p>Confirmed transactions will appear here.</p></div>':activityRows)+
     '</section>'+
     (hasBudget?'<section class="bank-overview-group bank-budget-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">SPENDING PLAN</p><h2>Budget progress</h2></div></header>'+budgetRows+'</section>':"")+
-    cardSummary+
-    '</div></section>'+recommendationMarkup+'</section>';
+    '</div></section>'+monthly+recommendationMarkup+'</section>';
  }
  if(id==="intelligence"){
   const diagnosis=diagnoseState(state);
