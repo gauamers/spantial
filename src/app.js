@@ -322,7 +322,7 @@ function openForm(kind,preset={}){
   const usage=readModuleUsage();
   const recentModules=readStoredArray(MODULE_RECENT_KEY);
   const recentlyVisited=(id,days=30)=>recentModules.some(item=>{
-   if(item.id!==id)return false;
+   if(!item||item.id!==id)return false;
    const visitedAt=Date.parse(item.visitedAt);
    const elapsed=Date.now()-visitedAt;
    return Number.isFinite(visitedAt)&&elapsed>=0&&elapsed<=days*86400000;
