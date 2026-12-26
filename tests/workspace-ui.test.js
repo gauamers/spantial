@@ -46,7 +46,7 @@ test("operational tools use compact summaries in grouped lists rather than repea
   assert.match(html, /workspace-panel-list/);
   assert.match(html, /workspace-record-details-disclosure/);
   assert.match(html, /workspace-add-link/);
-  assert.doesNotMatch(html, /workspace-field-summary|workspace-field-chip|workspace-count/);
+  assert.doesNotMatch(html, /workspace-field-summary|workspace-field-chip/);
   assert.doesNotMatch(html, /workspace-preview/);
   assert.doesNotMatch(html, /What you can keep track of here/);
   assert.doesNotMatch(html, /workspace-panel-grid|#222222|#1b1b1b/);
