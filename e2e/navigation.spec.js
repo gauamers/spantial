@@ -205,7 +205,7 @@ test("three banking destinations and contextual tools replace the secondary navi
   await expect(top).toHaveCount(3);
   expect(await top.evaluateAll(items=>items.map(item=>item.textContent.trim()))).toEqual(["Home","Activity","Planning"]);
   await expect(page.locator("#mobile-bottom-navigation,#moneta-finance-subnav")).toHaveCount(0);
-  await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
+  await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
   await expect(page.locator('#view [data-statement-page]')).toBeVisible();
   await expect(page.locator('#view .moneta-context-links [data-module="income-work"]')).toBeVisible();
   await page.locator('#view .moneta-context-links [data-module="income-work"]').click();
@@ -1245,20 +1245,20 @@ test("date fields open only the calendar and contain no orphan calendar button",
 });
 
 
-test("Home stays free of reporting-period controls while Activity retains historical filtering",async({page})=>{
+test("Home stays free of reporting-period controls while Accounts retains statement-period filtering",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto("/");
  const monthPicker=page.locator(".moneta-page-heading .moneta-period-picker");
  await expect(monthPicker).toBeHidden();
  const originalMonth=await page.locator("#month-filter").inputValue();
- await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
+ await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
  await expect(monthPicker).toBeVisible();
  await openGlobalView(page, "learn");
  await expect(page.locator("#page-title")).toHaveText("Aprender");
  await expect(monthPicker).toBeHidden();
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
  await page.locator('[data-learning-action="dashboard"]').click();
- await page.locator('#moneta-finance-tabs [data-finance-section="activity"]').click();
+ await page.locator('#moneta-finance-tabs [data-finance-section="accounts"]').click();
  await expect(monthPicker).toBeVisible();
  await expect(page.locator("#month-filter")).toHaveValue(originalMonth);
 });
