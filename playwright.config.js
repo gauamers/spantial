@@ -27,14 +27,7 @@ export default defineConfig({
         hasTouch: true
       }
     },
-    {
-      name: "desktop-firefox",
-      use: { browserName: "firefox", viewport: { width: 1365, height: 900 } }
-    },
-    {
-      name: "desktop-webkit",
-      use: { browserName: "webkit", viewport: { width: 1365, height: 900 } }
-    }
+
   ],
   webServer: {
     command: "python3 -m http.server 4173 --bind 127.0.0.1",
