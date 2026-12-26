@@ -71,6 +71,23 @@ export function renderBankingHub(moduleId, selectedTab, context) {
     });
     const outstandingTotal = statements.reduce((sum, item) => sum + (item.statement.outstandingCents ?? 0), 0);
     const instalmentTotal = instalments.reduce((sum, item) => sum + (item.tx.amountCents ?? 0), 0);
+    const futureInstalments = instalments.filter(item => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.tx.date || "")) && item.tx.date >= currentDate);
+    const overdueInstalments = instalments.filter(item => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.tx.date || "")) && item.tx.date < currentDate);
+    const futureTotal = futureInstalments.reduce((sum, item) => sum + (item.tx.amountCents ?? 0), 0);
+    const overdueTotal = overdueInstalments.reduce((sum, item) => sum + (item.tx.amountCents ?? 0), 0);
+    const monthlyForecast = new Map();
+    futureInstalments.forEach(item => {
+      const key = item.tx.date.slice(0, 7);
+      monthlyForecast.set(key, (monthlyForecast.get(key) ?? 0) + (item.tx.amountCents ?? 0));
+    });
+    const monthlyForecastEntries = [...monthlyForecast.entries()].sort(([a],[b]) => a.localeCompare(b)).slice(0, 6);
+    const monthlyForecastMax = Math.max(0, ...monthlyForecastEntries.map(([, amount]) => amount));
+    const monthlyForecastRows = monthlyForecastEntries.map(([key, amount]) => {
+      const label = new Date(key + "-01T12:00:00").toLocaleDateString(locale, { month: "long", year: "numeric" });
+      const count = futureInstalments.filter(item => item.tx.date.startsWith(key)).length;
+      const width = monthlyForecastMax > 0 ? Math.max(3, Math.round(amount / monthlyForecastMax * 100)) : 0;
+      return '<article class="hub-forecast-month"><span><strong>' + esc(label) + '</strong><small>' + count + ' scheduled payment' + (count === 1 ? '' : 's') + '</small></span><b>' + money(amount) + '</b><i><b style="width:' + width + '%"></b></i></article>';
+    }).join("");
     const cardCards = statements.map(({ card, statement, cycle, due, best, available: free }) => {
       const used = Math.max(0, Math.min(100, card.limitCents ? 100 * (card.limitCents - free) / card.limitCents : 0));
       const count = instalments.filter(item => item.plan.cardId === card.id).length;
@@ -120,7 +137,10 @@ export function renderBankingHub(moduleId, selectedTab, context) {
       content = '<section class="hub-content-panel">' + panelHeader("PURCHASE PLANS", "Remaining instalments", "Only payments still awaiting confirmation are included.") +
         (instalmentRows || emptyState("No remaining instalments", "When you create a card purchase plan, each scheduled payment appears here.", '<button type="button" data-hub-tab="forecast">Open smart forecast ↗</button>')) + '</section>';
     } else if (activeTab === "forecast") {
-      content = '<section class="hub-feature-panel hub-feature-forecast"><div><p class="bank-eyebrow">RECORDED FUTURE OBLIGATIONS</p><h3>Your upcoming card commitments</h3><p>Projection based on recorded instalment plans. It does not invent unrecorded purchases or replace the issuer statement.</p><strong>' + money(instalmentTotal) + '</strong><small>Known remaining instalments</small></div><div class="hub-feature-visual" aria-hidden="true">⌁</div></section><section class="hub-content-panel">' +
+      content = '<section class="hub-feature-panel hub-feature-forecast"><div><p class="bank-eyebrow">RECORDED FUTURE OBLIGATIONS</p><h3>Your upcoming card commitments</h3><p>Projection based on recorded instalment plans. It does not invent unrecorded purchases or replace the issuer statement.</p><strong>' + money(instalmentTotal) + '</strong><small>Total remaining instalments</small><div class="hub-forecast-summary"><span>Upcoming <b>' + money(futureTotal) + '</b></span><span>Past due <b>' + money(overdueTotal) + '</b></span></div></div><div class="hub-feature-visual" aria-hidden="true">⌁</div></section>' +
+        '<section class="hub-content-panel">' + panelHeader("MONTH-BY-MONTH VIEW", "Expected instalment schedule", "Only saved card instalment plans with a due date are included.") +
+        (monthlyForecastRows || emptyState("No future instalments scheduled", "Add a card purchase plan with instalment dates to build this forecast.")) + '</section>' +
+        '<section class="hub-content-panel">' + panelHeader("KNOWN OBLIGATIONS", "Individual instalments", "Review each saved payment, its card and scheduled date.") +
         (forecastRows || emptyState("Nothing scheduled yet", "Recorded future instalments will appear here.")) + '</section>';
     } else if (activeTab === "activity") {
       content = '<section class="hub-content-panel">' + panelHeader("CARD LEDGER", "Recent card activity", "Confirmed purchases and statement payments.") +
