@@ -4,76 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f4f6f5">
-  <meta name="description" content="MONETA, a personal banking environment by SOUTHSTAR.">
+  <meta name="theme-color" content="#f5f6f5">
+  <meta name="description" content="MONETA personal banking environment.">
   <meta name="application-name" content="MONETA">
-  <title>MONETA · Personal banking</title>
-  <link rel="stylesheet" href="./src/bank-shell.css?v=moneta-empty-bank-20261226">
+  <title>MONETA · Account</title>
+  <link rel="stylesheet" href="./src/bank-shell.css?v=moneta-foundation-1">
 </head>
 <body>
-  <div class="bank-app">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="MONETA home">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-name">MONETA</span>
-        <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-parent">SOUTHSTAR</span>
+  <div class="bank-environment">
+    <header class="masthead" aria-label="MONETA">
+      <a class="wordmark" href="./" aria-label="MONETA">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>MONETA</span>
       </a>
-      <div class="header-right">
-        <div class="identity">
-          <span class="greeting">PERSONAL BANKING</span>
-          <strong>Your account</strong>
-        </div>
-        <span class="icon-button notification" aria-label="Notifications" title="Notifications" role="img">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-        </span>
-        <button class="more-button" type="button" aria-label="More, settings area">
-          <span class="more-dots" aria-hidden="true">•••</span><span>More</span>
-        </button>
-      </div>
+      <span class="environment-label">PERSONAL ACCOUNT</span>
     </header>
 
-    <nav class="primary-nav" aria-label="Main navigation">
-      <span class="nav-item active" aria-current="page"><span class="nav-symbol">⌂</span>Home</span>
-      <span class="nav-item"><span class="nav-symbol">▤</span>Accounts</span>
-      <span class="nav-item"><span class="nav-symbol">◷</span>Planning</span>
-    </nav>
-
-    <main class="main-content">
-      <section class="welcome">
-        <div>
-          <p class="eyebrow">YOUR PERSONAL SPACE</p>
-          <h1>Your account.</h1>
-          <p class="welcome-copy">A simple view of your account balance.</p>
-        </div>
-        <div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+    <main class="account-stage">
+      <section class="balance" aria-labelledby="balance-label">
+        <p class="section-kicker" id="balance-label">ACCOUNT BALANCE</p>
+        <p class="amount" aria-label="Zero Brazilian reais"><span class="currency">R$</span> 0,00</p>
+        <span class="balance-rule" aria-hidden="true"></span>
       </section>
-
-      <section class="balance-card" aria-labelledby="balance-label">
-        <div class="balance-card-top">
-          <div>
-            <p class="balance-label" id="balance-label">ACCOUNT BALANCE</p>
-            <p class="balance-caption">Personal account</p>
-          </div>
-          <span class="account-chip"><i></i> BRL · REAL</span>
-        </div>
-        <div class="balance-amount" aria-label="Zero Brazilian reais">R$ 0,00</div>
-        <div class="balance-card-bottom">
-          <span>YOUR ACCOUNT</span>
-          <span class="balance-reference">MONETA</span>
-        </div>
-        <span class="balance-orbit orbit-one" aria-hidden="true"></span>
-        <span class="balance-orbit orbit-two" aria-hidden="true"></span>
-      </section>
-
-      <div class="empty-space" aria-hidden="true">
-        <span class="empty-line"></span>
-      </div>
     </main>
 
-    <footer class="footer">
-      <span class="footer-brand">MONETA <b>BY SOUTHSTAR</b></span>
-      <span class="footer-note">PERSONAL BANKING ENVIRONMENT</span>
+    <footer class="quiet-footer">
+      <span>MONETA</span>
+      <span>PRIVATE BANKING ENVIRONMENT</span>
     </footer>
   </div>
 </body>
