@@ -42,7 +42,8 @@ test("Start owns the five upper bank tabs and the bottom bar contains four globa
   assert.match(bank, /\.bank-overview-group/);
   assert.match(bank, /\.bank-statement-page/);
   assert.match(categoryStyles, /\.workspace-panel-list/);
-  assert.match(categoryStyles, /\.workspace-group-toggle/);\n  assert.match(categoryStyles, /\.workspace-record-details-disclosure/);
+  assert.match(categoryStyles, /\.workspace-group-toggle/);
+  assert.match(categoryStyles, /\.workspace-record-details-disclosure/);
   assert.doesNotMatch(categoryStyles, /#222222|#1b1b1b/);
   assert.match(workspace, /workspace-panel-list/);
   assert.doesNotMatch(workspace, /workspace-panel-grid/);
