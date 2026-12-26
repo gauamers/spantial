@@ -1785,7 +1785,7 @@ observeWritingFields();
 observeModalPageLock();
 displayPreferences=readDisplayPreferences();
 applyDisplayPreferences(document,displayPreferences);
-$("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;render();});
+$("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;moreOpen=false;render();});
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
 
 $("#mobile-bottom-navigation")?.addEventListener("click",handleBottomNavigationClick);
