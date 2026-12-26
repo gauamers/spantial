@@ -404,7 +404,7 @@ test("30-option checklist supports selection, persistence, editing and deletion"
   await form.locator('button[type="submit"]').click();
   await card.locator('[data-workspace-delete="workspace.lifeAdminChecklist"]').click();
   await page.locator("#workspace-delete-confirm").click();
-  await expect(card.locator(".workspace-empty")).toBeVisible();
+  await expect(card.locator(".workspace-tool-empty")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
