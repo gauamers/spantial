@@ -335,14 +335,13 @@ function moduleContent(id){
    ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">DINHEIRO DE LONGO PRAZO</p><h2>Metas e reservas</h2></div><button type="button" data-overview-module="goals-projects">Ver planejamento <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
    : "";
   const actions=[
-   ...(visibleAccounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
-   ...(visibleAccounts.length>1?['<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon" aria-hidden="true">⇄</span><strong>Transfer money</strong></button>']:[]),
-   '<button type="button" class="bank-primary-action tone-green" data-add="vault"><span class="bank-action-icon" aria-hidden="true">▤</span><strong>Add account</strong></button>',
-   '<button type="button" class="bank-primary-action tone-violet" data-overview-module="credit-assets"><span class="bank-action-icon" aria-hidden="true">▣</span><strong>Cards & credit</strong></button>',
-   hasBudget
-    ? '<button type="button" class="bank-primary-action tone-orange" data-overview-module="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Manage budget</strong></button>'
-    : '<button type="button" class="bank-primary-action tone-orange" data-add="budget"><span class="bank-action-icon" aria-hidden="true">▥</span><strong>Create a budget</strong></button>',
-   '<button type="button" class="bank-primary-action tone-neutral" data-add="commitments"><span class="bank-action-icon" aria-hidden="true">◷</span><strong>Add a bill</strong></button>'
+   '<button type="button" class="bank-primary-action tone-blue" data-add="cashflow" data-transaction-type="transfer"><span class="bank-action-icon">↗</span><strong>Transfer</strong><small>Move between accounts</small></button>',
+   '<button type="button" class="bank-primary-action tone-green" data-add="cashflow" data-transaction-type="income"><span class="bank-action-icon">＋</span><strong>Add money</strong><small>Record incoming funds</small></button>',
+   '<button type="button" class="bank-primary-action tone-violet" data-add="commitments"><span class="bank-action-icon">▤</span><strong>Pay bills</strong><small>Manage what is due</small></button>',
+   '<button type="button" class="bank-primary-action tone-orange" data-overview-module="goals-projects"><span class="bank-action-icon">✳</span><strong>Invest & save</strong><small>Build future reserves</small></button>',
+   '<button type="button" class="bank-primary-action tone-neutral" data-overview-module="credit-assets"><span class="bank-action-icon">▣</span><strong>Cards</strong><small>Statements and limits</small></button>',
+   '<button type="button" class="bank-primary-action tone-blue" data-overview-module="financial-protection"><span class="bank-action-icon">◇</span><strong>Protection</strong><small>Cover and safeguards</small></button>',
+   '<button type="button" class="bank-primary-action tone-green" data-add="cashflow"><span class="bank-action-icon">↙</span><strong>New expense</strong><small>Record spending</small></button>'
   ].join("");
   const recentWindowStart=new Date();
   recentWindowStart.setDate(recentWindowStart.getDate()-90);
@@ -399,9 +398,9 @@ function moduleContent(id){
    ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+displayHomeMoney(availableCredit)+'</b><small>available credit</small></div></section>'
    : "";
   const hour=new Date().getHours();
-  const greeting=hour<12?"Bom dia":hour<18?"Boa tarde":"Boa noite";
+  const greeting=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
   return '<section class="bank-overview">'+
-   '<section class="bank-home-welcome"><div><p class="bank-eyebrow">BANCO PESSOAL</p><h1>'+greeting+'</h1><p>Seu dinheiro, organizado ao seu redor.</p></div><span aria-hidden="true">MONETA</span></section>'+
+   '<section class="bank-home-welcome"><div><p class="bank-eyebrow">YOUR PERSONAL BANK</p><h1>'+greeting+',</h1><p>Everything you need to manage your money, in one place.</p></div><span class="bank-home-monogram" aria-hidden="true">M</span></section>'+
    '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL CONFIRMADO</p><span class="bank-account-context">'+visibleAccounts.length+' '+(getInterfaceLanguage()==="pt-BR"?(visibleAccounts.length===1?"conta":"contas"):(visibleAccounts.length===1?"account":"accounts"))+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+displayHomeMoney(total)+'</strong>'+
