@@ -219,6 +219,10 @@ test("all 15 modules expose grouped operational tools instead of a flat card wal
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
     await navigateToModule(page,id);
+    if(id==="overview"){
+      await expect(page.locator("#view .bank-overview")).toBeVisible();
+      continue;
+    }
     const area=page.locator('#view [data-operational-module="' + id + '"]');
     await expect(area).toBeVisible();
     expect(await area.locator(".workspace-card").count()).toBeGreaterThan(0);
@@ -248,7 +252,7 @@ test("workspace records can be created, edited and deleted with an audit trail",
 
   await scenarios.locator('[data-workspace-delete="workspace.scenarios"]').click();
   await page.locator("#workspace-delete-confirm").click();
-  await expect(scenarios.locator(".workspace-empty")).toBeVisible();
+  await expect(scenarios.locator(".workspace-tool-empty")).toBeVisible();
   const actions = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")).auditLog.map(entry => entry.action));
   expect(actions).toEqual(expect.arrayContaining(["workspace-record-created", "workspace-record-updated", "workspace-record-deleted"]));
 
