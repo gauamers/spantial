@@ -328,10 +328,10 @@ function moduleContent(id){
    return '<article class="bank-goal-row"><div><span><strong>'+esc(goal.name)+'</strong><small>'+money(progress.contributedCents)+' of '+money(goal.targetCents)+'</small></span><b>'+percent+'%</b></div><i aria-hidden="true"><b style="width:'+percent+'%"></b></i></article>';
   }).join("");
   const reserveRows=reserveAccounts.slice(0,2).map(account=>
-   '<article class="bank-reserve-row"><span><strong>'+esc(account.name)+'</strong><small>'+(account.type==="savings"?"Savings account":"Reserve account")+'</small></span><b>'+money(bal[account.id]??0)+'</b></article>'
+   '<article class="bank-reserve-row"><span><strong>'+esc(account.name)+'</strong><small>'+(account.type==="savings"?"Conta poupança":"Conta de reserva")+'</small></span><b>'+money(bal[account.id]??0)+'</b></article>'
   ).join("");
   const goalsAndReserves=activeGoals.length||reserveAccounts.length
-   ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">LONG-TERM MONEY</p><h2>Goals & reserves</h2></div><button type="button" data-overview-module="goals-projects">View planning <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
+   ? '<section class="bank-overview-group bank-goals-reserves"><header class="bank-section-heading"><div><p class="bank-eyebrow">DINHEIRO DE LONGO PRAZO</p><h2>Metas e reservas</h2></div><button type="button" data-overview-module="goals-projects">Ver planejamento <span aria-hidden="true">↗</span></button></header>'+goalRows+reserveRows+'</section>'
    : "";
   const actions=[
    ...(visibleAccounts.length?['<button type="button" class="bank-primary-action tone-neutral" data-add="cashflow"><span class="bank-action-icon" aria-hidden="true">＋</span><strong>New transaction</strong></button>']:[]),
