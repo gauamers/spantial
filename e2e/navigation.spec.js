@@ -262,54 +262,45 @@ test("the three primary areas preserve all fifteen destinations as feature hubs"
   }
 });
 
-test("every feature hub keeps detailed operational records available on demand", async ({ page }) => {
+test("every feature hub opens a clean financial register instead of the legacy tool catalogue", async ({ page }) => {
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
     if(id==="overview") continue;
     await navigateToModule(page,id);
     await page.locator('#view [data-hub-tab="records"]').click();
-    if(id==="vault"){
-      const register=page.locator("#view .hub-record-register");
-      await expect(register).toBeVisible();
-      await expect(register).toContainText("Your financial records");
-      await expect(register).not.toContainText("Savings goals");
-      await expect(register).not.toContainText("Smart allocation");
-      await expect(page.locator("#view .workspace-card")).toHaveCount(0);
-      continue;
-    }
-    const area=page.locator('#view [data-operational-module="' + id + '"]');
-    await expect(area).toBeVisible();
-    expect(await area.locator(".workspace-card").count()).toBeGreaterThan(0);
-    expect(await area.locator("[data-workspace-add]").count()).toBeGreaterThan(0);
-    await expect(area.locator(".workspace-panel-list").first()).toBeVisible();
-    await expect(area.locator(".distribution-section, .distribution-source-headings")).toHaveCount(0);
+    const register=page.locator('#view [data-record-register="' + id + '"], #view .hub-record-register');
+    await expect(register.first()).toBeVisible();
+    await expect(register.first()).toContainText(id==="vault"?"Your financial records":/records/i);
+    await expect(register.first()).not.toContainText("No records in this tool yet");
+    await expect(page.locator("#view .workspace-card, #view .workspace-group, #view .workspace-area")).toHaveCount(0);
+    await expect(page.locator('#view [data-open-record-picker="' + id + '"]')).toBeVisible();
   }
 });
 
 test("workspace records can be created, edited and deleted with an audit trail", async ({ page }) => {
   await page.goto("/");
-  await navigateToModule(page, "intelligence");
-
-  const scenarios=await focusWorkspaceCollection(page,"scenarios");
-  await scenarios.locator('[data-workspace-add="workspace.scenarios"]').click();
+  const picker=await focusWorkspaceCollection(page,"scenarios");
+  await picker.locator('[data-workspace-add="workspace.scenarios"]').click();
   await fillField(page.locator('#workspace-form [name="name"]'), "Teste de queda de renda");
   await fillField(page.locator('#workspace-form [name="incomePercent"]'), "-25");
   await fillField(page.locator('#workspace-form [name="expensePercent"]'), "8");
   await fillField(page.locator('#workspace-form [name="horizonMonths"]'), "6");
   await page.locator('#workspace-form button[type="submit"]').click();
-  await expect(scenarios.locator(".workspace-record")).toContainText("Teste de queda de renda");
 
-  await scenarios.locator('[data-workspace-edit="workspace.scenarios"]').click();
+  const register=page.locator('#view [data-record-register="intelligence"]');
+  await expect(register).toContainText("Teste de queda de renda");
+  await register.locator('[data-workspace-edit="workspace.scenarios"]').click();
   await fillField(page.locator('#workspace-form [name="name"]'), "Rendimento reduzido");
   await page.locator('#workspace-form button[type="submit"]').click();
-  await expect(scenarios.locator(".workspace-record")).toContainText("Rendimento reduzido");
+  await expect(register).toContainText("Rendimento reduzido");
 
-  await scenarios.locator('[data-workspace-delete="workspace.scenarios"]').click();
+  await register.locator('[data-workspace-delete="workspace.scenarios"]').click();
   await page.locator("#workspace-delete-confirm").click();
-  await expect(scenarios.locator(".workspace-tool-empty")).toBeVisible();
+  await expect(register).not.toContainText("Rendimento reduzido");
   const actions = await page.evaluate(() => JSON.parse(localStorage.getItem("financial-power.v1")).auditLog.map(entry => entry.action));
   expect(actions).toEqual(expect.arrayContaining(["workspace-record-created", "workspace-record-updated", "workspace-record-deleted"]));
 
+  await page.locator('#view [data-hub-tab="forecast"]').click();
   await page.locator("[data-calculate-forecast]").click();
   await expect(page.locator("#forecast-result table tbody tr")).toHaveCount(6);
 });
@@ -357,9 +348,9 @@ test("project expenses and asset revaluations are available as domain operations
 test("recurrence batch generation creates pending occurrences only once", async ({ page }) => {
  await page.goto("/");
  await navigateToModule(page, "routines");
- await page.locator('#view [data-hub-tab="records"]').click();
+ await page.locator('#view [data-hub-tab="tools"]').click();
  await expect(page.locator("[data-generate-due-recurrences]")).toBeVisible();
- await fillCustomDate(page, page, "#recurrence-through-date", "2026-12-16");
+ await page.locator("#recurrence-through-date").evaluate(element => { element.value = "2026-12-16"; });
  await page.locator("[data-generate-due-recurrences]").click();
  await expect(page.locator("#recurrence-generation-result")).toContainText("ocorrência(s) pendente(s)");
 });
