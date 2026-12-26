@@ -1691,6 +1691,12 @@ function wireStatementActions(){
 }
 
 function render(){
+ const displayName=state.profile?.displayName||state.profile?.name||state.settings?.profileName||"Your personal account";
+ const headerGreeting=(()=>{const hour=new Date().getHours();return hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";})();
+ const headerName=$("#moneta-user-name");if(headerName)headerName.textContent=displayName;
+ const headerGreetingNode=$("#moneta-user-greeting");if(headerGreetingNode)headerGreetingNode.textContent=headerGreeting+",";
+ const notificationCount=(state.commitments??[]).filter(item=>!["paid","cancelled"].includes(item.status)&&isISODate(item.dueDate)&&item.dueDate>=currentLocalISODate()).length;
+ const notificationDot=$("#moneta-notification-dot");if(notificationDot)notificationDot.hidden=notificationCount===0;
  document.body.classList.toggle("learning-mode",learningOpen);
  document.body.classList.toggle("settings-mode",settingsOpen);
  const showBankNavigation=bottomView==="start"&&!learningOpen&&!settingsOpen&&!statementOpen;
@@ -1826,6 +1832,8 @@ displayPreferences=readDisplayPreferences();
 applyDisplayPreferences(document,displayPreferences);
 $("[data-bottom-home]")?.addEventListener("click",event=>{event.preventDefault();active="overview";bottomView="start";statementOpen=false;learningOpen=false;settingsOpen=false;moreOpen=false;render();});
 $("#moneta-finance-tabs").addEventListener("click",handlePrimaryNavigationClick);
+$("[data-open-more]")?.addEventListener("click",openMorePage);
+$("[data-open-notifications]")?.addEventListener("click",()=>navigateToModule("commitments"));
 
 $("#mobile-bottom-navigation")?.addEventListener("click",handleBottomNavigationClick);
 view.addEventListener("click",handleLearningModuleClick);
