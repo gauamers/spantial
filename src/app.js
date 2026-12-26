@@ -197,14 +197,17 @@ function fieldHtml([key,label,originalType,originalOptions]){
 }
 function openForm(kind,preset={}){
  const d=descriptors[kind];if(!d)return;
- const shell=document.createElement("section");
- shell.className="moneta-inline-form-shell is-"+kind;
- shell.innerHTML='<header><div><p class="bank-eyebrow">MONETA · NEW RECORD</p><h2 id="record-form-heading">'+esc(d.title)+'</h2><p>Enter the details below. Your existing records remain unchanged until you save.</p></div><button type="button" id="close-modal" class="moneta-inline-form-back" data-inline-form-close>Back</button></header>'+
-  '<form id="record-form" class="moneta-inline-form">'+modalFields(d.fields.map(fieldHtml).join(""))+'<footer><p class="form-error" id="form-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button">Save record</button></footer></form>';
- view.replaceChildren(shell);
- const mounted={dialog:shell.querySelector("#record-form"),close:()=>shell.remove()};
+ const mounted=mountModalShell({
+  backdropId:"record-form-modal",dialogId:"record-form",closeId:"close-modal",
+  title:d.title,titleId:"record-form-heading",
+  description:"Enter the details below. Your existing records remain unchanged until you save.",
+  descriptionId:"record-form-description",dialogTag:"form",
+  dialogClass:"quick-action-dialog",density:"standard",
+  body:modalFields(d.fields.map(fieldHtml).join("")),
+  footer:'<p class="form-error" id="form-error" role="alert" aria-live="polite"></p><button type="submit" class="primary-button block">Save record</button>'
+ });
+ mounted.onRequestClose=()=>mounted.close();
  const form=mounted.dialog;
- shell.querySelector("[data-inline-form-close]")?.addEventListener("click",()=>render());
  const transactionType=form.querySelector('[name="type"]');
  const transactionCategory=form.querySelector('[name="categoryId"]');
  const destinationAccount=form.querySelector('[name="destinationAccountId"]');
