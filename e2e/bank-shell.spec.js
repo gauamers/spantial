@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-test("MONETA opens as a manual personal-finance workspace with twenty areas", async ({ page }) => {
+test("MONETA opens as a manual personal-finance workspace with twenty-four areas", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/MONETA/);
   await expect(page.getByRole("heading", { name: /Your finances,/ })).toBeVisible();
   await expect(page.locator(".main-balance")).toHaveCount(0);
   await expect(page.locator(".balance-panel > strong")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
-  await expect(page.locator(".primary-nav button")).toHaveCount(3);
+  await expect(page.locator(".primary-nav button")).toHaveCount(4);
   await expect(page.locator(".workspace-link")).toHaveCount(24);
   await expect(page.getByText("MANUAL WORKSPACE", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Income received/ })).toBeVisible();
@@ -143,6 +143,6 @@ test("currency intelligence distinguishes conversion rates from national price l
   await page.goto("/");
   await page.locator('.workspace-link[data-module="currency-intelligence"]').click();
   await expect(page.getByRole("heading", { name: /Currency and purchasing-power intelligence/ })).toBeVisible();
-  await expect(page.getByText(/World Bank/i)).toBeVisible();
+  await expect(page.getByRole("link", { name: /World Bank indicator/ })).toBeVisible();
   await expect(page.getByText(/Exchange rates measure currency conversion/i)).toBeVisible();
 });

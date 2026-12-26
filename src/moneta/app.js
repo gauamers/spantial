@@ -553,7 +553,7 @@ document.addEventListener("submit",event=>{
   if(form.matches("[data-amount-form]")){event.preventDefault();saveProgress(form);return;}
   if(form.matches("[data-transfer-form]")){event.preventDefault();handleTransfer(form);return;}
   if(form.matches("[data-quote-form]")){event.preventDefault();saveQuote(form);return;}
-  if(form.matches("[data-profile-create-form]")){event.preventDefault();handleProfileCreate(form);return;}
+  if(form.matches("[data-create-profile-form]")){event.preventDefault();handleProfileCreate(form);return;}
   if(form.matches("[data-member-form]")){
     event.preventDefault();
     try{
