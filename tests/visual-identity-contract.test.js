@@ -6,64 +6,50 @@ const foundation = await readFile(new URL("../src/styles/00-foundation-shell.css
 const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../src/app/workspace-ui.js", import.meta.url), "utf8");
+const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
 
-test("MONETA uses a bright banking palette while retaining its Manrope wordmark", () => {
+test("MONETA retains its bright banking palette and Manrope typography", () => {
   assert.match(foundation, /color-scheme:light/);
   assert.match(foundation, /--bg:#f4f5f7/);
   assert.match(foundation, /--surface:#ffffff/);
   assert.match(foundation, /--green:#1e9b63/);
-  assert.match(foundation, /--violet:#765fd0/);
-  assert.match(foundation, /--orange:#c98a38/);
   assert.match(foundation, /font-family:"Manrope"/);
 });
 
-test("the six primary bank destinations replace the global utility rail", async () => {
-  const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
-  const categoryStyles = await readFile(new URL("../src/styles/11-workspace-preview.css", import.meta.url), "utf8");
-  assert.equal((page.match(/data-finance-section=/g) || []).length, 6);
-  assert.doesNotMatch(page, /mobile-bottom-navigation|moneta-finance-subnav|data-bottom-view/);
+test("the banking shell exposes only Home, Activity and Planning with identity and notifications", () => {
+  assert.equal((page.match(/data-finance-section=/g) || []).length, 3);
   assert.match(page, /data-finance-section="home"/);
-  assert.match(page, /data-finance-section="accounts"/);
   assert.match(page, /data-finance-section="activity"/);
-  assert.match(page, /data-finance-section="cards"/);
   assert.match(page, /data-finance-section="planning"/);
-  assert.match(page, /data-finance-section="more"/);
-  assert.doesNotMatch(page, /data-finance-section="business"|Navigate|menu-toggle|command-layer|command-center|command-content|moneta-sidebar|primary-navigation/);
-  assert.doesNotMatch(app, /openCommandCenter|closeCommandCenter|renderMobileNavigation|handleCommandContentClick/);
+  assert.match(page, /id="moneta-user-name"/);
+  assert.match(page, /data-open-notifications/);
+  assert.match(page, /data-open-more/);
+  assert.doesNotMatch(page, /data-finance-section="accounts"|data-finance-section="cards"|data-finance-section="more"|Navigate|moneta-sidebar|primary-navigation/);
   assert.match(app, /function renderStatementPage\(\)/);
   assert.match(app, /function renderMorePage\(\)/);
+  assert.match(app, /moneta-promo-strip/);
+  assert.match(app, /moneta-cards-dashboard/);
+  assert.match(app, /moneta-planning-dashboard/);
+  assert.match(app, /moneta-inline-form-shell/);
   assert.match(bank, /\.moneta-finance-tabs/);
-  assert.match(bank, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
-  assert.match(bank, /\.moneta-finance-subnav/);
-  assert.match(bank, /\.moneta-more-page/);
-  assert.match(bank, /\.bank-primary-actions/);
-  assert.match(bank, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(bank, /\.bank-recommendation/);
-  assert.match(bank, /\.bank-money-summary/);
-  assert.match(bank, /\.bank-overview-group/);
-  assert.match(bank, /\.bank-statement-page/);
-  assert.match(categoryStyles, /\.workspace-panel-list/);
-  assert.match(categoryStyles, /\.workspace-group-toggle/);
-  assert.match(categoryStyles, /\.workspace-record-details-disclosure/);
-  assert.doesNotMatch(categoryStyles, /#222222|#1b1b1b/);
+  assert.match(bank, /\.moneta-promo-card/);
+  assert.match(bank, /\.moneta-header-icon/);
+  assert.match(bank, /\.moneta-card-cycle-grid/);
+  assert.match(bank, /\.moneta-inline-form-shell/);
+  assert.match(bank, /\.workspace-group-heading/);
+  assert.doesNotMatch(workspace, /workspace-group-toggle|data-workspace-section=/);
   assert.match(workspace, /workspace-panel-list/);
-  assert.doesNotMatch(workspace, /workspace-panel-grid/);
 });
 
-test("Start exposes a focused action set and contextual recommendations", () => {
-  const home = app.slice(app.indexOf('if(id==="overview")'), app.indexOf('if(id==="intelligence")'));
+test("Home presents distinct everyday banking shortcuts and contextual recommendations", () => {
+  const home = app.slice(app.indexOf('if(id==="overview")'), app.indexOf('if(id==="cashflow")'));
   assert.equal((home.match(/class="bank-primary-action tone-/g) || []).length, 7);
   assert.match(home, /data-add="cashflow"/);
-  assert.match(home, /data-add="vault"/);
-  assert.match(home, /data-overview-module="credit-assets"/);
-  assert.match(home, /data-add="budget"/);
   assert.match(home, /data-transaction-type="transfer"/);
-  assert.match(home, /data-add="commitments"/);
+  assert.match(home, /data-transaction-type="income"/);
+  assert.match(home, /data-overview-module="credit-assets"/);
+  assert.match(home, /data-overview-module="financial-protection"/);
+  assert.match(home, /data-overview-module="goals-projects"/);
   assert.match(home, /data-recommendation-add/);
   assert.match(home, /data-recommendation-dismiss/);
-  assert.doesNotMatch(home, /bank-area-directory|24 ACTIONS|data-add-project|data-add-asset/);
-});
-test("the old drawer and left sidebar are absent rather than hidden", () => {
-  assert.doesNotMatch(page, /moneta-sidebar|primary-navigation|command-layer|command-center|menu-toggle/);
-  assert.doesNotMatch(app, /openCommandCenter|closeCommandCenter|command-menu-open|backgroundLocked/);
 });
