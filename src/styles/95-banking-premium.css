@@ -272,25 +272,6 @@ html{scroll-behavior:smooth}
 .moneta-settings-page{max-width:1050px}
 .moneta-settings-page .settings-card,.moneta-settings-page .global-settings-card{border:1px solid #e7ecee;border-radius:18px;background:#fff;box-shadow:0 5px 18px rgba(24,38,45,.025)}
 
-/* Keep the operational register legible, but stop it looking like a pile of generic boxes. */
-.workspace-area{gap:18px}
-.workspace-area-heading{padding:20px 22px;border:1px solid #e6ecee;border-radius:19px;background:#fff}
-.workspace-area-heading h2{color:#1d2b33;font-size:17px}
-.workspace-area-heading>div>p:last-child{color:#7e8a91;font-size:10px}
-.workspace-groups{display:grid;gap:15px}
-.workspace-group{
-  overflow:hidden;border:1px solid #e5ebed;border-radius:19px;background:#fff;
-  box-shadow:0 5px 18px rgba(24,38,45,.025)
-}
-.workspace-group-heading{padding:18px 20px 14px;border-bottom:1px solid #edf0f1;background:linear-gradient(110deg,#fff,#fafcfb)}
-.workspace-group-heading h3{color:#1e2d35;font-size:14px;font-weight:800}
-.workspace-group-heading p{color:#829097;font-size:10px}
-.workspace-panel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:4px 19px}
-.workspace-panel{min-width:0;padding:15px 0;border-bottom:1px solid #edf0f1}
-.workspace-panel:last-child{border-bottom:0}
-.workspace-panel-heading h4{color:#24343c;font-size:11px;font-weight:800}
-.workspace-panel-heading p{color:#849198;font-size:9px;line-height:1.5}
-.workspace-panel .workspace-add-button,.workspace-panel button{border-radius:10px}
 .moneta-page-heading[hidden]{display:none}
 
 @media(max-width:1050px){
@@ -338,8 +319,6 @@ html{scroll-behavior:smooth}
   .moneta-card-account{border-radius:17px}
   .moneta-more-intro{padding:20px;border-radius:18px}
   .moneta-more-group{padding:15px;border-radius:16px}
-  .workspace-area-heading{padding:16px;border-radius:16px}
-  .workspace-panel-list{grid-template-columns:1fr;padding:2px 15px}
   .moneta-footer{margin:0 14px;flex-wrap:wrap}
 }
 @media(max-width:390px){
