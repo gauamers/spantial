@@ -74,7 +74,7 @@ test("all feature destinations render as contextual hubs with dedicated inner ta
 test("the unified hub style layer is imported and defines responsive bank components", () => {
   assert.match(stylesheet, /97-banking-hubs\.css/);
   assert.match(bank, /\.moneta-finance-tabs/);
-  assert.match(bank, /\.moneta-promo-card/);
+  assert.match(premiumBank, /\.moneta-promo-card/);
   assert.match(premiumBank, /\.moneta-header-more/);
   assert.match(dashboards, /images\.unsplash\.com/);
   assert.match(hubs, /\.moneta-hub-tabs/);
