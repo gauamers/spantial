@@ -1107,7 +1107,7 @@ html,body{max-width:100%;overflow-x:clip}
  border-bottom:1px solid var(--line);background:rgba(255,255,255,.96);
  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
 }
-.moneta-finance-tabs::before{content:none!important;display:none!important}
+.moneta-finance-tabs::before{content:none;display:none}
 .moneta-finance-tab{
  display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;
  padding:8px 12px;border:1px solid transparent;border-radius:13px;
@@ -1125,8 +1125,8 @@ html,body{max-width:100%;overflow-x:clip}
 .moneta-finance-subnav-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
 .moneta-finance-subtab{min-height:34px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
 .moneta-finance-subtab.is-active{border-color:#dcefe4;background:#eaf7ef;color:#207b50}
-.moneta-page-heading[hidden]{display:none!important}
-.moneta-storage-indicator,.moneta-today{display:none!important}
+.moneta-page-heading[hidden]{display:none}
+.moneta-storage-indicator,.moneta-today{display:none}
 .bank-home-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:2px 0 2px}
 .bank-home-welcome .bank-eyebrow{margin:0 0 7px}
 .bank-home-welcome h1{margin:0;color:var(--text);font-size:clamp(25px,3vw,36px);font-weight:760;letter-spacing:-.055em;line-height:1.08}
