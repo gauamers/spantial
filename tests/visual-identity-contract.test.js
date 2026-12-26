@@ -7,6 +7,7 @@ const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 const hubMap = await readFile(new URL("../src/app/navigation/banking-hubs.js", import.meta.url), "utf8");
 const hubRenderer = await readFile(new URL("../src/app/banking-hub-renderer.js", import.meta.url), "utf8");
+const financialRecords = await readFile(new URL("../src/app/financial-records-renderer.js", import.meta.url), "utf8");
 const workspace = await readFile(new URL("../src/app/workspace-ui.js", import.meta.url), "utf8");
 const bank = await readFile(new URL("../src/styles/90-app-experience.css", import.meta.url), "utf8");
 const premiumBank = await readFile(new URL("../src/styles/95-banking-premium.css", import.meta.url), "utf8");
@@ -83,10 +84,15 @@ test("the unified hub style layer is imported and defines responsive bank compon
   assert.doesNotMatch(workspace, /workspace-group-toggle|data-workspace-section=/);
 });
 
-test("advanced operational records remain available on demand rather than below every hub", () => {
-  assert.match(app, /hubTab==="records"/);
-  assert.match(app, /renderWorkspace\(state,active,month\)/);
-  assert.match(app, /Detailed registers and specialist tools remain available here/);
-  assert.match(hubRenderer, /All records/);
+test("All records uses one clean register and never renders the legacy operational catalogue", () => {
+  assert.match(app, /import \\{ renderFinancialRecords \\}/);
+  assert.match(app, /renderFinancialRecords\\(active/);
+  assert.match(app, /data-open-record-picker/);
+  assert.doesNotMatch(app, /renderWorkspace\\(state,active,month\\)/);
+  assert.match(financialRecords, /data-record-register/);
+  assert.match(financialRecords, /data-workspace-edit/);
+  assert.match(financialRecords, /data-workspace-delete/);
+  assert.match(financialRecords, /data-open-record-picker/);
+  assert.doesNotMatch(financialRecords, /workspace-card|workspace-group|No records in this tool yet/);
   assert.match(workspace, /workspace-panel-list/);
 });
