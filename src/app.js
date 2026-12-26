@@ -259,7 +259,7 @@ function openForm(kind,preset={}){
   ]}
  ];
  const groupMarkup=groups.map(group=>'<section class="moneta-more-group"><header><h2>'+esc(group.title)+'</h2><p>'+esc(group.description)+'</p></header><div class="moneta-more-links">'+group.items.map(item=>'<button type="button" class="moneta-more-link" data-more-module="'+esc(item[0])+'"><span class="moneta-more-icon" aria-hidden="true">'+item[3]+'</span><span><strong>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small></span><b aria-hidden="true">↗</b></button>').join("")+'</div></section>').join("");
- return '<section class="moneta-more-page"><div class="moneta-more-intro"><p class="bank-eyebrow">SEU ESPAÇO FINANCEIRO</p><h2>O restante, no lugar certo.</h2><p>Sua área bancária pessoal permanece organizada. As ferramentas abaixo ficam disponíveis sempre que precisar.</p></div>'+groupMarkup+
+ return '<section class="moneta-more-page"><div class="moneta-more-intro"><p class="bank-eyebrow">YOUR MONETA</p><h2>More tools, settings and support.</h2><p>Your banking destinations stay focused. Preferences, security, learning and supporting tools live here.</p><button type="button" class="moneta-more-intro-action" data-open-settings>⚙ Settings and preferences <span aria-hidden="true">↗</span></button></div>'+groupMarkup+
   '<section class="moneta-more-group"><header><h2>Preferências e suporte</h2><p>Configure o Moneta como preferir.</p></header><div class="moneta-more-links">'+
   '<button type="button" class="moneta-more-link" data-open-settings><span class="moneta-more-icon" aria-hidden="true">⚙</span><span><strong>Configurações e preferências</strong><small>Idioma, moeda, aparência, privacidade e cópias de segurança.</small></span><b aria-hidden="true">↗</b></button>'+
   '<button type="button" class="moneta-more-link" data-open-learning><span class="moneta-more-icon" aria-hidden="true">◇</span><span><strong>Ajuda e aprendizagem</strong><small>Guias e explicações práticas sobre o Moneta.</small></span><b aria-hidden="true">↗</b></button>'+
@@ -410,7 +410,7 @@ function moduleContent(id){
     '<button type="button" class="moneta-promo-card moneta-promo-savings" data-overview-module="goals-projects"><span class="moneta-promo-art">✳</span><span><small>BUILD YOUR RESERVE</small><strong>Give your next goal a place to grow.</strong><em>Explore savings →</em></span></button>'+
    '</section>'+
    '<section class="bank-overview-columns">'+
-    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="vault">View all <span aria-hidden="true">↗</span></button></header>'+
+    '<div class="bank-overview-column"><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">YOUR MONEY</p><h2>Accounts</h2></div><button type="button" data-overview-module="credit-assets">View all <span aria-hidden="true">↗</span></button></header>'+
      (accountEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No accounts yet</strong><p>Add an account to organise your confirmed balances.</p></div>':accountRows)+
     '</section><section class="bank-overview-group"><header class="bank-section-heading"><div><p class="bank-eyebrow">COMING UP</p><h2>Upcoming payments</h2></div><button type="button" data-overview-module="commitments">View all <span aria-hidden="true">↗</span></button></header>'+
      (commitmentsEmpty?'<div class="bank-empty-state bank-empty-compact"><strong>No upcoming payments</strong><p>Commitments you add will appear here.</p></div>':commitmentRows)+
@@ -496,6 +496,18 @@ if(id==="shopping"){return panel("Listas de compras",state.shoppingLists.map(l=>
 
 if(id==="calendar"){const events=[...state.commitments.filter(x=>x.status!=="paid").map(x=>({date:x.dueDate,name:x.name,amountCents:x.amountCents})),...state.incomeOccurrences.filter(x=>x.status!=="received").map(x=>({date:x.expectedDate,name:"Entrada prevista",amountCents:x.amountCents}))].sort((a,b)=>a.date.localeCompare(b.date));return panel("Agenda financeira",rows(events));}
 if(id==="credit-assets"){
+ const linkedAccounts=(profileLedger.accounts??[]).filter(account=>!account.archivedAt);
+ const accountTypeLabel=type=>({bank:"Bank account",cash:"Cash",savings:"Savings",reserve:"Savings reserve",other:"Other account"})[type]||"Account";
+ const accountRows=linkedAccounts.map(account=>'<article class="moneta-bank-account-row"><span class="moneta-bank-account-mark" aria-hidden="true">'+({bank:"▤",cash:"◈",savings:"▥",reserve:"⬡",other:"▣"}[account.type]||"▣")+'</span><span class="moneta-bank-account-copy"><strong>'+esc(account.name)+'</strong><small>'+accountTypeLabel(account.type)+'</small></span><strong>'+money(bal[account.id]??0)+'</strong></article>').join("");
+ const totalAccountBalance=linkedAccounts.reduce((sum,account)=>sum+(bal[account.id]??0),0);
+ const accountActivity=(profileLedger.transactions??[]).filter(tx=>tx.status==="confirmed").slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,6);
+ const accountActivityRows=accountActivity.map(tx=>{
+  const category=TRANSACTION_CATEGORIES.find(([key])=>key===tx.categoryId)?.[1];
+  const label=tx.description||category||(tx.type==="transfer"?"Account transfer":"Financial entry");
+  const tone=tx.type==="income"?"is-income":tx.type==="expense"?"is-expense":"is-transfer";
+  const sign=tx.type==="income"?"+":tx.type==="expense"?"−":"";
+  return '<article class="moneta-instalment-row"><span>'+esc(tx.date||"Date not recorded")+'</span><div><b>'+esc(label)+'</b><small>'+(tx.type==="income"?"Money in":tx.type==="expense"?"Money out":"Transfer")+'</small></div><strong class="'+tone+'">'+sign+money(tx.amountCents??0)+'</strong></article>';
+ }).join("");
  const cards=state.creditCards.filter(card=>card.active!==false);
  const limit=cards.reduce((sum,card)=>sum+card.limitCents,0);
  const available=cards.reduce((sum,card)=>sum+cardAvailableLimit(card,state.transactions),0);
@@ -515,17 +527,25 @@ if(id==="credit-assets"){
   const used=Math.max(0,Math.min(100,card.limitCents?100*(card.limitCents-free)/card.limitCents:0));
   return '<article class="moneta-card-account"><header><div><small>CREDIT ACCOUNT</small><h3>'+esc(card.name)+'</h3><p>'+esc(card.issuer||"Issuer not provided")+'</p></div><span>◈</span></header>'+
    '<div class="moneta-card-balance"><small>AVAILABLE LIMIT</small><strong>'+money(free)+'</strong><span>of '+money(card.limitCents)+'</span></div><div class="moneta-card-limit-track"><i style="width:'+used+'%"></i></div>'+
-   '<div class="moneta-card-cycle-grid"><div><small>'+statementStatus+' STATEMENT</small><b>'+money(statement.outstandingCents)+'</b></div><div><small>STATEMENT CLOSES</small><b>'+dateLabel(close)+'</b></div><div><small>PAYMENT DUE</small><b>'+dateLabel(due)+'</b></div><div><small>BEST DAY TO BUY</small><b>'+dateLabel(best)+'</b></div></div>'+
+   '<div class="moneta-card-cycle-grid"><div><small>'+statementStatus+' STATEMENT</small><b>'+money(statement.outstandingCents)+'</b></div><div><small>STATEMENT CLOSES</small><b>'+dateLabel(close)+'</b></div><div><small>PAYMENT DUE</small><b>'+dateLabel(due)+'</b></div><div><small>BEST DAY TO BUY</small><b>'+dateLabel(best)+'</b></div><div><small>INSTALMENTS LEFT</small><b>'+remainingInstallments+'</b></div></div>'+
    '<div class="moneta-card-cycle-foot"><span>Purchases <b>'+money(statement.purchasesCents)+'</b></span><span>Payments <b>'+money(statement.paymentsCents)+'</b></span></div>'+
    '<div class="moneta-card-actions"><button type="button" data-quick="card-purchase" data-id="'+esc(card.id)+'">Add purchase</button><button type="button" data-quick="card-payment" data-id="'+esc(card.id)+'">Pay statement</button><button type="button" data-installment-card="'+esc(card.id)+'">Create instalment plan</button></div></article>';
  }).join("");
  const instalmentRows=instalments.slice().sort((a,b)=>String(a.tx.date).localeCompare(String(b.tx.date))).map(({plan,tx})=>'<article class="moneta-instalment-row"><span>'+esc(tx.date)+'</span><div><b>'+esc(plan.description)+'</b><small>Instalment '+esc(tx.installmentNumber)+' of '+esc(tx.installmentCount)+'</small></div><strong>'+money(tx.amountCents)+'</strong></article>').join("");
  const history=state.transactions.filter(tx=>tx.cardId&&tx.status==="confirmed").slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,8).map(tx=>'<article class="moneta-instalment-row"><span>'+esc(tx.date)+'</span><div><b>'+esc(tx.description||"Card activity")+'</b><small>'+(tx.cardPayment?"Statement payment":"Confirmed purchase")+'</small></div><strong>'+money(tx.amountCents)+'</strong></article>').join("");
- return '<section class="moneta-cards-dashboard"><header class="moneta-cards-hero"><div><p class="bank-eyebrow">YOUR CREDIT</p><h2>Cards and statements</h2><p>Open invoices, closing dates, payment deadlines, available credit and instalments.</p></div><button type="button" data-add="credit-assets">＋ Add card</button></header>'+
-  '<div class="moneta-cards-overview"><article><small>TOTAL CREDIT LIMIT</small><strong>'+money(limit)+'</strong></article><article><small>AVAILABLE CREDIT</small><strong>'+money(available)+'</strong></article><article><small>ACTIVE CARDS</small><strong>'+cards.length+'</strong></article></div>'+
-  '<div class="moneta-card-grid">'+(cardRows||'<section class="moneta-finance-panel"><h3>No cards added yet</h3><p>Add a card to track statements, due dates, purchases and instalments.</p><button type="button" data-add="credit-assets">Add your first card</button></section>')+'</div>'+
-  '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">REMAINING PAYMENTS</p><h2>Upcoming instalments</h2></div></header>'+(instalmentRows||'<p class="moneta-empty-inline">No scheduled instalments.</p>')+'</section>'+
-  '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">LEDGER</p><h2>Card history</h2></div></header>'+(history||'<p class="moneta-empty-inline">No confirmed card activity yet.</p>')+'</section>'+
+ return '<section class="moneta-cards-dashboard"><header class="moneta-cards-hero moneta-accounts-hero"><div><p class="bank-eyebrow">YOUR BANKING</p><h2>Accounts, cards and statements</h2><p>Manage your money, credit, transfers and account activity from one connected banking space.</p></div><div class="moneta-account-hero-actions"><button type="button" data-add="vault">＋ Add account</button><button type="button" data-add="cashflow" data-transaction-type="transfer">↗ Transfer</button><button type="button" data-bottom-view="statement">View statement</button></div></header>'+
+  '<div class="moneta-accounts-overview"><article><small>AVAILABLE ACCOUNT BALANCE</small><strong>'+money(totalAccountBalance)+'</strong></article><article><small>TOTAL CREDIT LIMIT</small><strong>'+money(limit)+'</strong></article><article><small>AVAILABLE CREDIT</small><strong>'+money(available)+'</strong></article><article><small>ACTIVE CARDS</small><strong>'+cards.length+'</strong></article></div>'+
+  '<section class="moneta-accounts-section"><header><div><p class="bank-eyebrow">DEPOSITS AND RESERVES</p><h3>Your accounts</h3><p>Confirmed balances only. Forecasts and pending entries do not inflate these totals.</p></div><button type="button" data-add="vault">＋ Add account</button></header>'+
+   (accountRows||'<div class="moneta-accounts-empty"><p>No accounts yet. Add your first account to start organising your balances.</p><button type="button" data-add="vault">Add account</button></div>')+
+  '</section>'+
+  '<section class="moneta-accounts-section"><header><div><p class="bank-eyebrow">CREDIT MANAGEMENT</p><h3>Your cards</h3><p>Statement status, closing date, due date, best day to buy and remaining instalments.</p></div><button type="button" data-add="credit-assets">＋ Add card</button></header>'+
+   '<div class="moneta-card-grid">'+(cardRows||'<section class="moneta-finance-panel"><h3>No cards added yet</h3><p>Add a card to track statements, due dates, purchases and instalments.</p><button type="button" data-add="credit-assets">Add your first card</button></section>')+'</div>'+
+  '</section>'+
+  '<div class="moneta-planning-grid">'+
+   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">REMAINING PAYMENTS</p><h2>Upcoming instalments</h2></div></header>'+(instalmentRows||'<p class="moneta-empty-inline">No scheduled instalments.</p>')+'</section>'+
+   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">CARD LEDGER</p><h2>Recent card activity</h2></div></header>'+(history||'<p class="moneta-empty-inline">No confirmed card activity yet.</p>')+'</section>'+
+  '</div>'+
+  '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">ACCOUNT LEDGER</p><h2>Recent account activity</h2></div><button type="button" data-bottom-view="statement">Full statement ↗</button></header>'+(accountActivityRows||'<p class="moneta-empty-inline">Confirmed account activity will appear here.</p>')+'</section>'+
   '<section class="moneta-finance-panel"><header><div><p class="bank-eyebrow">ASSETS</p><h2>Other assets</h2></div><button type="button" data-add-asset="1">＋ Add asset</button></header>'+
   ((state.assets??[]).map(asset=>'<article class="moneta-instalment-row"><span>'+esc(asset.kind||"Asset")+'</span><div><b>'+esc(asset.name)+'</b><small>Acquired '+esc(asset.acquiredAt||"Date not recorded")+'</small></div><strong>'+money(asset.currentValueCents)+'</strong></article>').join("")||'<p class="moneta-empty-inline">No assets recorded.</p>')+'</section></section>';
 }
@@ -534,7 +554,7 @@ if(id==="administration"){return panel("Cópia de segurança",'<p class="muted">
 const d=descriptors[id];if(!d)return panel(titles[id],"Área sem registos.");
 const data=state[d.collection]??[];const addBtn='<button class="primary-button" data-add="'+id+'">+ Novo registo</button>';
 let extra="";if(id==="financial-protection"){extra=intelligence.protectionPlans.map(plan=>'<div class="data-row"><span>'+esc(plan.name)+' · '+plan.recommendedStatus+'<small>Meta de emergência: '+money(plan.recommendedTargetCents)+' · Cobertura actual: '+(plan.coverageMonths===null?"—":plan.coverageMonths.toFixed(1)+" meses")+'</small></span><b>Falta '+money(plan.recommendedGapCents)+'</b></div>').join("");}
-if(id==="vault")return panel("Contas e reservas",rows(state.accounts.map(a=>({...a,amountCents:bal[a.id]??0}))),addBtn);
+if(id==="vault")return moduleContent("credit-assets");
 if(id==="shopping")return panel("Compras e abastecimento",rows(data),addBtn)+ '<p class="muted">As listas guardam itens e valores estimados; a confirmação de compra gera uma despesa no livro.</p>';
 return panel(d.title,rows(data),addBtn)+extra;
 }
@@ -1757,6 +1777,8 @@ function render(){
  const activeBankingSection=getBankingSection(active);
  const activeFinanceSection=moreOpen?"more":(activeBankingSection?.id??"home");
  if(financeTabs)financeTabs.hidden=!showBankNavigation;
+ const moreTrigger=$("[data-open-more]");
+ moreTrigger?.classList.toggle("is-active",moreOpen||settingsOpen);
  financeTabs?.querySelectorAll("[data-finance-tab]").forEach(button=>{
   const selected=button.dataset.financeSection===activeFinanceSection;
   button.classList.toggle("is-active",selected);
@@ -1809,8 +1831,8 @@ function render(){
  }
 
  pageKicker.textContent=recoveryBlocked?"RECUPERAÇÃO DO SISTEMA":"BANCO PESSOAL";
- pageTitle.textContent=recoveryBlocked?"Recuperação":titles[active];
- pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro.");
+ pageTitle.textContent=recoveryBlocked?"Recuperação":(["credit-assets","vault"].includes(active)?"Accounts":titles[active]);
+ pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(["credit-assets","vault"].includes(active)?"Bank accounts, cards, statements, transfers and recent activity, all in one place.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro."));
  if(recoveryBlocked){
   view.innerHTML=panel("Recuperação necessária",'<p>'+esc(loaded.warning)+'</p><p>Importe uma cópia JSON válida para desbloquear gravações. O conteúdo original permanece no armazenamento.</p><label class="file-button">Seleccionar cópia<input id="recovery-file" type="file" accept="application/json,.json"></label>');
   $("#recovery-file").onchange=importFile;
