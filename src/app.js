@@ -275,7 +275,7 @@ function moduleContent(id){
  const bal=snapshot?.balances??calculateBalances(profileLedger.accounts,profileLedger.transactions,asOf);
  const total=snapshot?.totalBalanceCents??Object.values(bal).reduce((sum,value)=>sum+value,0);
  if(id==="overview"){
-  const displayHomeMoney=cents=>balanceHidden?"••••••":displayHomeMoney(cents??0);
+  const displayHomeMoney=cents=>balanceHidden?"••••••":money(cents??0);
   const monthly=snapshot.monthly;
   const visibleAccounts=(profileLedger.accounts??[]).filter(account=>!account.archivedAt);
   const openCommitments=(state.commitments??[])
