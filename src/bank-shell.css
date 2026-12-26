@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{font-family:Manrope,Arial,sans-serif;color:#17252d;background:#f4f6f5;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;--ink:#17252d;--muted:#82908d;--green:#20845d;--line:#e8eeea}
+*{box-sizing:border-box}
+html,body{margin:0;min-width:320px;min-height:100%;background:#f4f6f5}
+body{min-height:100vh}
+button{font:inherit}
+.bank-app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:88px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,5.2vw,84px);background:rgba(255,255,255,.94);border-bottom:1px solid #e9eeeb}
+.brand{display:inline-flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand-mark{height:23px;width:22px;display:flex;align-items:flex-end;gap:3px}
+.brand-mark i{display:block;width:5px;border-radius:4px;background:linear-gradient(180deg,#304b55,#29966c)}
+.brand-mark i:nth-child(1){height:10px}.brand-mark i:nth-child(2){height:16px}.brand-mark i:nth-child(3){height:23px}
+.brand-name{font-size:14px;font-weight:800;letter-spacing:.24em}
+.brand-divider{height:17px;width:1px;background:#dce4df;margin:0 3px}
+.brand-parent{font-size:8px;letter-spacing:.2em;color:#8d9993;font-weight:700}
+.header-right{display:flex;align-items:center;gap:13px}
+.identity{display:grid;gap:3px;text-align:right;margin-right:8px}
+.greeting{font-size:8px;font-weight:800;letter-spacing:.14em;color:#99a39e}
+.identity strong{font-size:12px;font-weight:800;color:#253830}
+.icon-button{width:42px;height:42px;display:grid;place-items:center;position:relative;border:1px solid #e7ede9;border-radius:14px;background:#fff;color:#30443a}
+.icon-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notification i{position:absolute;right:9px;top:8px;width:6px;height:6px;border-radius:50%;background:#3caa79}
+.more-button{height:43px;display:flex;align-items:center;gap:10px;padding:0 17px;border:1px solid #1c302d;border-radius:14px;background:#1c302d;color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em}
+.more-dots{font-size:17px;letter-spacing:2px;line-height:0;transform:translateY(-4px)}
+.primary-nav{height:65px;display:flex;align-items:center;gap:8px;padding:0 clamp(22px,5.2vw,84px);background:#fff;border-bottom:1px solid #e9eeeb}
+.nav-item{height:39px;min-width:112px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border-radius:12px;color:#77857e;font-size:11px;font-weight:750;letter-spacing:.005em}
+.nav-item.active{background:#eaf4ee;color:#1c7651;box-shadow:inset 0 0 0 1px #dfede4}
+.nav-symbol{font-size:15px;line-height:1}
+.main-content{width:min(100% - 48px,1120px);margin:0 auto;flex:1;padding:55px 0 50px}
+.welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:29px}
+.eyebrow{margin:0 0 9px;color:#8b9991;font-size:9px;font-weight:800;letter-spacing:.18em}
+.welcome h1{margin:0;color:#1a2b2b;font-size:clamp(27px,4vw,38px);font-weight:750;letter-spacing:-.065em;line-height:1.2}
+.welcome-copy{margin:9px 0 0;color:#84918b;font-size:12px;letter-spacing:-.01em}
+.welcome-mark{width:54px;height:54px;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:12px;border:1px solid #e4ebe6;border-radius:17px;background:linear-gradient(145deg,#fff,#f0f6f2)}
+.welcome-mark span{width:6px;border-radius:5px;background:linear-gradient(180deg,#3b9d73,#1c4b3c)}
+.welcome-mark span:nth-child(1){height:13px}.welcome-mark span:nth-child(2){height:22px}.welcome-mark span:nth-child(3){height:30px}
+.balance-card{position:relative;isolation:isolate;overflow:hidden;min-height:246px;padding:30px 34px 23px;border-radius:23px;color:#fff;background:linear-gradient(116deg,#172b35 0%,#1d4145 54%,#176348 100%);box-shadow:0 20px 45px rgba(27,63,53,.14)}
+.balance-card:before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 82% 8%,rgba(115,220,171,.18),transparent 33%),radial-gradient(ellipse at 100% 100%,rgba(93,152,185,.17),transparent 36%)}
+.balance-card-top,.balance-card-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.balance-label{margin:0;color:#a9c1ba;font-size:9px;font-weight:800;letter-spacing:.17em}
+.balance-caption{margin:6px 0 0;color:rgba(255,255,255,.58);font-size:11px}
+.account-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.075);color:#d8e7df;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.04em}
+.account-chip i,.status-dot{width:6px;height:6px;border-radius:50%;background:#73d6a0;box-shadow:0 0 0 4px rgba(115,214,160,.12)}
+.balance-amount{position:relative;z-index:1;margin:31px 0 28px;color:#fff;font-size:clamp(39px,6vw,58px);font-weight:750;letter-spacing:-.075em;line-height:1.05;font-variant-numeric:tabular-nums}
+.balance-card-bottom{padding-top:16px;border-top:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.68);font-size:10px}
+.balance-card-bottom>span:first-child{display:inline-flex;align-items:center;gap:9px}
+.balance-reference{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.18em;color:rgba(255,255,255,.42)}
+.balance-orbit{position:absolute;z-index:0;right:-110px;top:-185px;width:360px;height:360px;border:1px solid rgba(255,255,255,.11);border-radius:50%;pointer-events:none}
+.orbit-two{right:-32px;top:-112px;width:230px;height:230px;border-color:rgba(255,255,255,.09)}
+.empty-space{height:clamp(130px,24vh,260px);display:flex;align-items:center;justify-content:center}
+.empty-line{width:min(100%,440px);height:1px;background:linear-gradient(90deg,transparent,#e6ece8 25%,#e6ece8 75%,transparent)}
+.footer{width:min(100% - 48px,1120px);min-height:58px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e7ede9;color:#9aa59f}
+.footer-brand{font-size:8px;font-weight:800;letter-spacing:.14em}
+.footer-brand b{margin-left:5px;font-size:7px;color:#b0bab4;letter-spacing:.1em}
+.footer-note{font-size:8px;font-weight:700;letter-spacing:.13em}
+@media(min-width:1500px){.main-content{padding-top:68px}.balance-card{min-height:265px;padding:34px 38px 25px}}
+@media(max-width:640px){.topbar{height:74px;padding:0 17px}.brand{gap:8px}.brand-name{font-size:12px}.brand-parent{font-size:7px}.header-right{gap:8px}.identity{margin-right:2px}.greeting{font-size:7px}.identity strong{font-size:10px}.icon-button{width:36px;height:36px;border-radius:12px}.more-button{height:38px;padding:0 12px;gap:7px;font-size:10px}.primary-nav{height:58px;padding:0 14px;gap:3px}.nav-item{flex:1;min-width:0;height:37px;padding:0 8px;gap:6px;font-size:10px}.nav-symbol{font-size:13px}.main-content{width:calc(100% - 34px);padding:38px 0 28px}.welcome{margin-bottom:23px}.welcome h1{font-size:28px}.welcome-copy{font-size:11px}.welcome-mark{width:46px;height:46px;padding:9px}.balance-card{min-height:224px;padding:24px 21px 19px;border-radius:19px}.balance-amount{margin:34px 0 30px;font-size:43px}.balance-card-bottom{font-size:9px}.account-chip{font-size:8px;padding:7px 8px}.footer{width:calc(100% - 34px);min-height:55px}.footer-note{font-size:7px;letter-spacing:.07em}.empty-space{height:clamp(115px,20vh,180px)}}
+@media(max-width:370px){.brand-divider,.brand-parent{display:none}.identity{display:none}.balance-amount{font-size:39px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
