@@ -250,20 +250,20 @@ function openForm(kind,preset={}){
  };
 }function renderMorePage(){
  const groups=[
-  {title:"Financial wellbeing",description:"Understand your position and protect what matters.",items:[
-   ["intelligence","Financial insights","Trends, reviews and financial decisions.","◫"],
-   ["financial-protection","Financial protection","Coverage, safeguards and risk planning.","◇"]
+  {title:"Bem-estar financeiro",description:"Entenda sua situação e proteja o que importa.",items:[
+   ["intelligence","Análises financeiras","Tendências, revisões e decisões financeiras.","◫"],
+   ["financial-protection","Proteção financeira","Coberturas, proteções e planejamento de riscos.","◇"]
   ]},
-  {title:"Business and commerce",description:"Keep business-related records available without crowding personal banking.",items:[
-   ["shopping","Purchases and supplies","Shopping lists, stock and purchasing records.","▤"],
-   ["administration","Administration","Data integrity, diagnostics and system records.","⚙"]
+  {title:"Negócios e comércio",description:"Mantenha registros comerciais disponíveis sem sobrecarregar a área bancária pessoal.",items:[
+   ["shopping","Compras e abastecimento","Listas de compras, estoque e registros de aquisição.","▤"],
+   ["administration","Administração","Integridade dos dados, diagnósticos e registros do sistema.","⚙"]
   ]}
  ];
  const groupMarkup=groups.map(group=>'<section class="moneta-more-group"><header><h2>'+esc(group.title)+'</h2><p>'+esc(group.description)+'</p></header><div class="moneta-more-links">'+group.items.map(item=>'<button type="button" class="moneta-more-link" data-more-module="'+esc(item[0])+'"><span class="moneta-more-icon" aria-hidden="true">'+item[3]+'</span><span><strong>'+esc(item[1])+'</strong><small>'+esc(item[2])+'</small></span><b aria-hidden="true">↗</b></button>').join("")+'</div></section>').join("");
- return '<section class="moneta-more-page"><div class="moneta-more-intro"><p class="bank-eyebrow">YOUR FINANCIAL SPACE</p><h2>Everything else, in its place.</h2><p>Personal banking stays focused. The tools below remain available whenever you need them.</p></div>'+groupMarkup+
-  '<section class="moneta-more-group"><header><h2>Preferences and support</h2><p>Make Moneta work the way you prefer.</p></header><div class="moneta-more-links">'+
-  '<button type="button" class="moneta-more-link" data-open-settings><span class="moneta-more-icon" aria-hidden="true">⚙</span><span><strong>Settings and preferences</strong><small>Language, currency, appearance, privacy and backups.</small></span><b aria-hidden="true">↗</b></button>'+
-  '<button type="button" class="moneta-more-link" data-open-learning><span class="moneta-more-icon" aria-hidden="true">◇</span><span><strong>Help and learning</strong><small>Guides and practical explanations for Moneta.</small></span><b aria-hidden="true">↗</b></button>'+
+ return '<section class="moneta-more-page"><div class="moneta-more-intro"><p class="bank-eyebrow">SEU ESPAÇO FINANCEIRO</p><h2>O restante, no lugar certo.</h2><p>Sua área bancária pessoal permanece organizada. As ferramentas abaixo ficam disponíveis sempre que precisar.</p></div>'+groupMarkup+
+  '<section class="moneta-more-group"><header><h2>Preferências e suporte</h2><p>Configure o Moneta como preferir.</p></header><div class="moneta-more-links">'+
+  '<button type="button" class="moneta-more-link" data-open-settings><span class="moneta-more-icon" aria-hidden="true">⚙</span><span><strong>Configurações e preferências</strong><small>Idioma, moeda, aparência, privacidade e cópias de segurança.</small></span><b aria-hidden="true">↗</b></button>'+
+  '<button type="button" class="moneta-more-link" data-open-learning><span class="moneta-more-icon" aria-hidden="true">◇</span><span><strong>Ajuda e aprendizagem</strong><small>Guias e explicações práticas sobre o Moneta.</small></span><b aria-hidden="true">↗</b></button>'+
   '</div></section></section>';
 }
 function moduleContent(id){
@@ -385,13 +385,13 @@ function moduleContent(id){
    ? '<section class="bank-overview-group bank-compact-summary"><header class="bank-section-heading"><div><p class="bank-eyebrow">CREDIT</p><h2>Cards & credit</h2></div></header><div class="bank-inline-summary"><strong>'+activeCards.length+'</strong><span>active cards</span><b>'+money(availableCredit)+'</b><small>available credit</small></div></section>'
    : "";
   const hour=new Date().getHours();
-  const greeting=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+  const greeting=hour<12?"Bom dia":hour<18?"Boa tarde":"Boa noite";
   return '<section class="bank-overview">'+
-   '<section class="bank-home-welcome"><div><p class="bank-eyebrow">PERSONAL BANKING</p><h1>'+greeting+'</h1><p>Your money, organised around you.</p></div><span aria-hidden="true">MONETA</span></section>'+
-   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">TOTAL CONFIRMED BALANCE</p><span class="bank-account-context">'+visibleAccounts.length+' '+(visibleAccounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
+   '<section class="bank-home-welcome"><div><p class="bank-eyebrow">BANCO PESSOAL</p><h1>'+greeting+'</h1><p>Seu dinheiro, organizado ao seu redor.</p></div><span aria-hidden="true">MONETA</span></section>'+
+   '<section class="bank-balance-card"><div class="bank-balance-top"><div><p class="bank-eyebrow">SALDO TOTAL CONFIRMADO</p><span class="bank-account-context">'+visibleAccounts.length+' '+(visibleAccounts.length===1?"account":"accounts")+' · '+esc(asOf)+'</span></div>'+
     '<button type="button" class="bank-balance-visibility" data-toggle-balance aria-label="'+(balanceHidden?"Show balance":"Hide balance")+'" aria-pressed="'+(balanceHidden?"true":"false")+'"><span aria-hidden="true">'+(balanceHidden?"◉":"◎")+'</span></button></div>'+
     '<strong class="bank-total-balance">'+(balanceHidden?"••••••":money(total))+'</strong>'+
-    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Confirmed balances across your active accounts</span><button type="button" data-module="vault">View accounts <span aria-hidden="true">↗</span></button></div></section>'+
+    '<div class="bank-balance-bottom"><span><i aria-hidden="true"></i> Saldos confirmados das suas contas activas</span><button type="button" data-module="vault">Ver contas <span aria-hidden="true">↗</span></button></div></section>'+
    '<section class="bank-quick-access" aria-labelledby="bank-quick-access-title"><header class="bank-section-heading"><div><p class="bank-eyebrow">QUICK ACCESS</p><h2 id="bank-quick-access-title">What would you like to do?</h2></div></header><div class="bank-primary-actions">'+actions+'</div></section>'+
 
    '<section class="bank-overview-columns">'+
@@ -1691,8 +1691,8 @@ function render(){
  }
  if(moreOpen){
   pageKicker.textContent="YOUR MONETA";
-  pageTitle.textContent="More";
-  pageSubtitle.textContent="Additional tools, protection and preferences for your financial space.";
+  pageTitle.textContent="Mais";
+  pageSubtitle.textContent="Ferramentas complementares, proteção e preferências do seu espaço financeiro.";
   view.innerHTML=renderMorePage();
   return;
  }
@@ -1705,7 +1705,7 @@ function render(){
   return;
  }
 
- pageKicker.textContent=recoveryBlocked?"SYSTEM RECOVERY":"PERSONAL BANKING";
+ pageKicker.textContent=recoveryBlocked?"RECUPERAÇÃO DO SISTEMA":"BANCO PESSOAL";
  pageTitle.textContent=recoveryBlocked?"Recuperação":titles[active];
  pageSubtitle.textContent=recoveryBlocked?"Os dados guardados não puderam ser validados.":(MODULE_DESCRIPTIONS[active]||"O seu espaço financeiro.");
  if(recoveryBlocked){
