@@ -110,7 +110,7 @@ test("Accounts All records is a real financial register, never the legacy tool c
   context.profileLedger.transactions = context.state.transactions;
 
   const html = renderBankingHub("vault", "records", context);
-  assert.match(html, /Financial register/);
+  assert.match(html, /Your financial records/);
   assert.match(html, /Everyday account/);
   assert.match(html, /Laptop/);
   assert.match(html, /Everyday card/);
