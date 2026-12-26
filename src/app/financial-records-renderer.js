@@ -128,7 +128,7 @@ export function renderFinancialRecords(moduleId, context) {
       addAction + '</header>' +
       '<div class="hub-record-list">' + records.map(record => recordRow(record, { ...panel, core: !isWorkspacePanel }, renderContext)).join("") + '</div></section>';
   }).join("");
-  const empty = '<section class="hub-content-panel"><div class="hub-empty"><strong>No records in ' + context.esc(title) + ' yet</strong><span>Records appear here as you add them. Use New record to choose the relevant financial entry.</span><button type="button" data-open-record-picker="' + context.esc(moduleId) + '">＋ Create your first record</button></div></section>';
+  const empty = '<section class="hub-content-panel"><div class="hub-empty"><strong>No records in ' + context.esc(title) + ' yet</strong><span>Records will appear here as you add them. Use New record above to choose the relevant entry.</span></div></section>';
   return '<section class="hub-record-register" data-record-register="' + context.esc(moduleId) + '">' +
     '<header class="hub-record-register-heading"><div><p class="bank-eyebrow">' + context.esc(title.toUpperCase()) + ' / RECORDS</p><h2>' + context.esc(title) + '</h2><p>One organised register of saved information. Empty tools and unused categories stay out of the way.</p></div>' +
     '<div class="hub-record-register-actions"><span>' + recordCount + (recordCount === 1 ? ' record' : ' records') + '</span><button type="button" data-open-record-picker="' + context.esc(moduleId) + '">＋ New record</button></div></header>' +
