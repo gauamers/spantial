@@ -330,7 +330,7 @@
 .record-picker-option strong{font-size:9px;font-weight:800}
 .record-picker-option small{display:-webkit-box;overflow:hidden;color:#879399;font-size:8px;line-height:1.4;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .record-picker-option>b{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:#e9f3ec;color:#28764f;font-size:14px}
-.record-picker-option[hidden]{display:none!important}
+.record-picker-option[hidden]{display:none}
 @media(max-width:680px){
  .hub-record-register{gap:9px}
  .hub-record-register-heading{align-items:flex-start;padding:13px;border-radius:14px}
