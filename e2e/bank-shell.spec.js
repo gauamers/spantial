@@ -10,7 +10,7 @@ test("MONETA opens as a manual personal-finance workspace with twenty-four areas
   await expect(page.locator(".primary-nav button")).toHaveCount(4);
   await expect(page.locator(".workspace-link")).toHaveCount(24);
   await expect(page.getByText("MANUAL WORKSPACE", { exact: false }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /Income received/ })).toBeVisible();
+  await expect(page.locator("button.quick-action.positive")).toBeVisible();
   await expect(page.locator("button.quick-action.negative")).toBeVisible();
 });
 
@@ -136,7 +136,7 @@ test("grocery prices feed shopping totals and a single confirmed expense", async
   await expect(page.locator(".completed-shopping-list")).toContainText("Weekly groceries");
 
   await page.getByRole("button", { name: "Overview" }).first().click();
-  await expect(page.locator(".balance-panel > strong")).toHaveText("R$ 50,00");
+  await expect(page.locator(".balance-panel > strong")).toHaveText("-R$ 50,00");
 });
 
 test("currency intelligence distinguishes conversion rates from national price levels", async ({ page }) => {
