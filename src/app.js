@@ -1580,7 +1580,20 @@ mounted.dialog.onsubmit=event=>{event.preventDefault();try{const v=Object.fromEn
 
 function openRecordPicker(moduleId){
  const panels=WORKSPACE_PANELS[moduleId]??[];
- if(!panels.length){notify("No additional record types are available in this area.");return;}
+ const coreActions={
+  vault:[["Add account","vault"],["Add credit card","credit-assets"],["Add asset","asset"]],
+  "credit-assets":[["Add credit card","credit-assets"],["Add asset","asset"]],
+  cashflow:[["New transaction","cashflow"]],
+  budget:[["Create budget","budget"]],
+  commitments:[["Add payment","commitments"]],
+  routines:[["Add recurring rule","routines"]],
+  "goals-projects":[["Create savings goal","goals-projects"],["Create project","project"]],
+  "income-work":[["Add income source","income-work"]],
+  "financial-protection":[["Add protection plan","financial-protection"]],
+  shopping:[["Create shopping list","shopping"]]
+ }[moduleId]??[];
+ if(!panels.length&&!coreActions.length){notify("No additional record types are available in this area.");return;}
+ const coreMarkup=coreActions.map(([label,action])=>'<button type="button" class="record-picker-option" data-record-picker-action="'+esc(action)+'"><span><strong>'+esc(label)+'</strong><small>Primary financial record</small></span><b aria-hidden="true">＋</b></button>').join("");
  const options=panels.map(panel=>{
   const collection="workspace."+String(panel.collection||"").replace(/^workspace\./,"");
   return '<button type="button" class="record-picker-option" data-workspace-add="'+esc(collection)+'" data-record-picker-collection="'+esc(collection)+'"><span><strong>'+esc(panel.title)+'</strong><small>'+esc(panel.description||"")+'</small></span><b aria-hidden="true">＋</b></button>';
@@ -1591,15 +1604,20 @@ function openRecordPicker(moduleId){
   description:"Choose the type of information you want to add.",
   descriptionId:"record-picker-description",dialogTag:"section",
   dialogClass:"workspace-dialog record-picker-dialog",density:"compact",
-  body:'<label class="record-picker-search"><span>Find a record type</span><input type="search" data-writing-exempt="true" data-record-picker-search placeholder="Search accounts, goals, payments…"></label><div class="record-picker-options">'+options+'</div>'
+  body:(coreMarkup?'<div class="record-picker-options record-picker-core">'+coreMarkup+'</div><p class="record-picker-divider">Additional record types</p>':"")+'<label class="record-picker-search"><span>Find a record type</span><input type="search" data-writing-exempt="true" data-record-picker-search placeholder="Search accounts, goals, payments…"></label><div class="record-picker-options">'+options+'</div>'
  });
  const search=mounted.dialog.querySelector("[data-record-picker-search]");
- const choices=[...mounted.dialog.querySelectorAll("[data-record-picker-collection]")];
+ const choices=[...mounted.dialog.querySelectorAll(".record-picker-option")];
  search?.addEventListener("input",()=>{
   const query=search.value.trim().toLocaleLowerCase();
   choices.forEach(button=>{button.hidden=!button.textContent.toLocaleLowerCase().includes(query);});
  });
- choices.forEach(button=>button.addEventListener("click",()=>{
+ mounted.dialog.querySelectorAll("[data-record-picker-action]").forEach(button=>button.addEventListener("click",()=>{
+  const action=button.dataset.recordPickerAction;
+  mounted.close();
+  openForm(action);
+ }));
+ mounted.dialog.querySelectorAll("[data-record-picker-collection]").forEach(button=>button.addEventListener("click",()=>{
   const collection=button.dataset.recordPickerCollection;
   mounted.close();
   openWorkspaceForm(collection);
