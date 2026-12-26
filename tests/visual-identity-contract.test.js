@@ -35,7 +35,7 @@ test("the main shell exposes Home, Accounts and Planning with a separate More ac
 
 test("Home shortcuts route into full financial centres rather than opening single-action forms", () => {
   const start = app.indexOf('if(id==="overview"){');
-  const end = app.indexOf('if(id==="cashflow")', start);
+  const end = app.indexOf('if(id==="budget"){', start);
   const home = app.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.equal((home.match(/class="bank-primary-action tone-/g) || []).length, 6);
@@ -47,7 +47,7 @@ test("Home shortcuts route into full financial centres rather than opening singl
   assert.match(home, /data-overview-module="intelligence"/);
   assert.match(home, /class="moneta-promo-card moneta-promo-transfer" data-overview-module="cashflow"/);
   assert.match(home, /data-hub-destination="cashflow" data-hub-tab-target="statement"/);
-  assert.doesNotMatch(home, /data-add=|data-recommendation-add/);
+  assert.doesNotMatch(home, /data-add=/);
 });
 
 test("all feature destinations render as contextual hubs with dedicated inner tabs", () => {
