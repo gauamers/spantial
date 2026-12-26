@@ -320,25 +320,32 @@ function openForm(kind,preset={}){
   const confirmedExpenses=recentConfirmed.filter(item=>item.type==="expense");
   const confirmedTransactions=recentConfirmed;
   const usage=readModuleUsage();
+  const recentModules=readStoredArray(MODULE_RECENT_KEY);
+  const recentlyVisited=(id,days=30)=>recentModules.some(item=>{
+   if(item.id!==id)return false;
+   const visitedAt=Date.parse(item.visitedAt);
+   const elapsed=Date.now()-visitedAt;
+   return Number.isFinite(visitedAt)&&elapsed>=0&&elapsed<=days*86400000;
+  });
   const dismissed=readStoredArray(HOME_RECOMMENDATIONS_DISMISSED_KEY);
   const recommendationCandidates=[
    {
     id:"budget-from-activity",
-    eligible:confirmedExpenses.length>=3&&Number(usage.cashflow??0)>=2&&!hasBudget&&Number(usage.budget??0)===0,
+    eligible:confirmedExpenses.length>=3&&Number(usage.cashflow??0)>=2&&recentlyVisited("cashflow")&&!hasBudget&&Number(usage.budget??0)===0,
     title:"Turn your activity into a spending plan",
     body:"You have been keeping track of expenses. A budget can help you organise categories and see what remains available.",
     action:"budget",actionType:"add",label:"Create a budget"
    },
    {
     id:"first-savings-goal",
-    eligible:state.accounts.length>0&&confirmedTransactions.length>=3&&!(state.goals??[]).length&&Number(usage["goals-projects"]??0)===0,
+    eligible:visibleAccounts.length>0&&confirmedTransactions.length>=3&&(recentlyVisited("cashflow")||recentlyVisited("vault"))&&(Number(usage.cashflow??0)>=2||Number(usage.vault??0)>=1)&&!(state.goals??[]).length&&Number(usage["goals-projects"]??0)===0,
     title:"Give your next goal a clear target",
     body:"Set a savings target and deadline, then track contributions against the account you choose.",
     action:"goals-projects",actionType:"add",label:"Create a savings goal"
    },
    {
     id:"organise-recurring-payments",
-    eligible:openCommitments.length>=2&&!(state.recurrenceRules??[]).length&&Number(usage.routines??0)===0,
+    eligible:openCommitments.length>=2&&recentlyVisited("commitments")&&Number(usage.commitments??0)>=1&&!(state.recurrenceRules??[]).length&&Number(usage.routines??0)===0,
     title:"Bring recurring payments into one place",
     body:"You have several open commitments. Review recurring payments to organise the ones that repeat.",
     action:"routines",actionType:"module",label:"Explore recurring payments"
