@@ -1,65 +1,73 @@
-# Arquitectura do SPANTIAL
+# MONETA · Banking interface architecture
 
-## Organização
+## Product structure
 
-A navegação principal tem cinco áreas bancárias superiores — Account, Activity, Planning, Cards e Business — que organizam 15 módulos operacionais. Não existe menu lateral nem gaveta Navigate. As áreas incorporadas continuam acessíveis como destinos internos. A organização do código é por responsabilidade técnica e de domínio.
+MONETA has three primary destinations:
 
-- `src/app.js`: composição, navegação e ciclo de renderização.
-- `src/app/`: composição da aplicação, distribuição de conteúdo legado, interface e controladores.
-- `src/app/navigation/`: definição das cinco áreas bancárias e navegação contextual dos 15 módulos, sem menu lateral.
-- `src/app/settings/`: preferências de apresentação isoladas do dashboard, página de definições e controlos persistentes de visualização.
-- `src/app/boot/`: ecrã de inicialização e verificações reais de arranque.
-- `src/application/`: casos de uso e comandos que coordenam alterações de estado.
-- `src/domain/core/`: dinheiro, livro de movimentações, contas e estado canónico.
-- `src/domain/planning/`: fontes/ocorrências de rendimento e compromissos.
-- `src/domain/credit/`: cartões, crédito, activos, metas e regras financeiras associadas.
-- `src/domain/operations/`: operações recorrentes, workspace, facturas, contadores e inventário.
-- `src/domain/analytics/`: snapshots, agregações e métricas derivadas.
-- `src/domain/migration/`: importação, normalização e compatibilidade de dados legados.
-- `src/infrastructure/`: persistência local, backups, restauração e diagnósticos.
-- `tests/`: testes unitários e regressão.
-- `e2e/`: fluxos de interface desktop e mobile.
-- `docs/`: arquitectura, invariantes e distribuição de módulos.
+- **Home** — confirmed balance, account summary, recent activity, contextual shortcuts and useful recommendations.
+- **Accounts** — accounts, cards and credit, cash flow, assets, statements and account records.
+- **Planning** — budgets, payments, recurring activity, calendar, goals, income, protection, purchases and financial intelligence.
+- **More** — settings, learning, data administration and secondary utilities. More is a separate destination, not a fourth financial dashboard.
 
-## Regras de dependência
+The fifteen registered feature centres are grouped beneath those three destinations. Contextual navigation is allowed inside a centre, but the primary navigation remains limited to Home, Accounts and Planning.
 
-1. Domain não importa app, DOM, armazenamento ou interface.
-2. Application coordena domain e não duplica regras financeiras.
-3. App apresenta resultados e chama casos de uso; não implementa regras de saldo.
-4. Infrastructure implementa persistência e validação/normalização de estado.
-5. Analytics é derivado e nunca cria movimentações confirmadas.
-6. Previsões não são movimentos confirmados; transferências internas não são despesas; pagamento de cartão não duplica compras.
-7. Migrações preservam dados de origem e campos desconhecidos.
-8. Cada alteração deve ser pequena, testada e limitada ao domínio afectado.
+## Interface rules
 
-## Compatibilidade
+1. A feature shortcut opens a complete centre, not a one-action destination.
+2. Each centre owns its own overview, specialised views and saved-record register.
+3. **All records** is a register of actual saved data. It must never render the former list of empty tools, generic cards, repeated descriptions or one Add button per unused collection.
+4. **New record** opens a searchable, contextual record-type picker. The selected type opens its own field definition and validation. No generic form may be reused for unrelated records.
+5. Empty record types remain hidden from the register. A single empty state explains how to create the first record.
+6. Advanced workflows belong in the relevant centre's **Tools** view, not in a global catalogue or an unbounded page.
+7. The interface must remain compact, responsive and legible. Avoid excessive vertical scrolling, horizontal overflow, decorative empty cards and full-screen modal panels.
+8. The old renderWorkspace catalogue is not part of the application render path. Workspace definitions remain as a data/form registry so existing records and specialised forms can be managed without exposing the old presentation.
 
-Os ficheiros em `src/domain/*.js` são fachadas temporárias que reexportam os módulos organizados. Imports antigos e testes continuam válidos. Código novo deve usar os caminhos canónicos. Não adicionar regras às fachadas.
+## Source layout
 
-## Fluxo de alteração
+- src/app.js: application composition, navigation, state and event wiring.
+- src/app/navigation/: three primary destinations and feature-centre routing.
+- src/app/banking-hub-renderer.js: feature-centre overviews and specialised banking views.
+- src/app/financial-records-renderer.js: unified saved-record registers across feature centres.
+- src/app/workspace-panels.js: record-type definitions and field contracts.
+- src/app/workspace-ui.js: compatibility accessors for workspace record definitions and collections; not a page renderer.
+- src/app/settings/: persistent display preferences and settings.
+- src/application/: commands and use-case orchestration.
+- src/domain/core/: money, accounts, ledger and canonical financial state.
+- src/domain/planning/: income occurrences, commitments and planning rules.
+- src/domain/credit/: cards, credit, assets and related calculations.
+- src/domain/operations/: recurring operations, bills, utilities and inventory.
+- src/domain/analytics/: derived snapshots, projections and financial intelligence.
+- src/domain/migration/: import, normalisation and compatibility with existing records.
+- src/infrastructure/: local persistence, validation, backup and recovery.
+- tests/ and e2e/: domain, regression, accessibility, navigation and browser tests.
 
-1. Localizar o domínio.
-2. Alterar a regra no pacote canónico.
-3. Acrescentar teste unitário.
-4. Actualizar o comando de aplicação, se necessário.
-5. Ligar a interface ao comando sem duplicar a regra.
-6. Executar `npm test`, `npm run check` e `npm run test:e2e`.
-7. Não declarar sucesso até Actions concluir.
+## Financial invariants
 
-## Experiência da aplicação
+1. The canonical ledger remains the source of truth for confirmed financial movements.
+2. Money is stored as integer cents.
+3. Pending and forecast entries never increase confirmed balances.
+4. Internal transfers are not income or expenses.
+5. Credit-card payments do not duplicate the original purchase.
+6. Contributions and withdrawals are represented as transfers where appropriate, not duplicate income/expense entries.
+7. Historical records, audit events, migration data and backups must be preserved during interface refactors.
+8. No interface-only refactor may silently alter persisted schemas or financial calculations.
 
-A navegação principal segue uma estrutura bancária em camadas, sem menu lateral ou gaveta Navigate. A área Start agrupa cinco separadores superiores — Account, Activity, Planning, Cards e Business — que distribuem exactamente os quinze módulos operacionais. Quando a família seleccionada contém vários módulos, a subnavegação contextual apresenta apenas os serviços dessa família.
+## Navigation and view behaviour
 
-A navegação global é distinta da navegação bancária. Em todos os tamanhos de ecrã, a barra inferior contém Start, Statement, Learn e Settings. Estes quatro destinos utilitários não repetem os cinco separadores bancários; Settings concentra preferências e personalização.
+The global utility navigation remains separate from the three primary destinations. More contains Settings and Learning, while Statements remain part of Accounts/Activity. The selected feature centre must retain its own contextual tab when a record is created, edited or deleted.
 
-O Start é um dashboard bancário balance-first: saldo confirmado, um conjunto contextual de quatro a seis acções rápidas, recomendações internas baseadas em actividade confirmada recente e utilização real dos módulos, resumo mensal e listas compactas de contas, actividade e compromissos. As acções só aparecem quando o destino pode ser utilizado; a transferência, por exemplo, exige pelo menos duas contas. Recomendações podem ser dispensadas e essa escolha fica guardada localmente. Não há publicidade, investimentos fictícios nem catálogo de ferramentas na página inicial. A análise detalhada pertence ao módulo Intelligence.
+Accounts > All records is a compact register of accounts, cards, assets and ledger activity. Other centres show their own core records together with saved operational records relevant to that centre. The register is not a form catalogue.
 
-Statement é uma vista própria do livro financeiro, com filtros por receitas, despesas, transferências e pendentes. Os totais confirmados excluem transferências e registos pendentes; a vista não altera o livro nem os saldos.
+Specialist tools such as debt simulation, card charges, meter readings, recurring batch generation, stock movements and forecast simulation are exposed inside the centre responsible for them. These operations must preserve their existing domain commands and audit behaviour.
 
-Dentro dos catorze módulos operacionais, as categorias são grupos verticais expansíveis, sem filtros horizontais nem contadores decorativos. Cada ferramenta tem uma linha de identificação, descrição, acção de criação e acesso expansível aos registos existentes; listas curtas podem permanecer abertas e colecções maiores começam recolhidas. Os 200 formulários e as suas colecções foram preservados. Doze ferramentas que pertenciam ao antigo módulo overview foram redistribuídas por Intelligence, Cashflow, Vault, Budget e Commitments, para que Start deixe de funcionar como um catálogo operacional. Esta reorganização não altera o livro canónico nem as regras de confirmação.
+## Validation
 
-As preferências de tema, tamanho de texto, densidade e movimento são guardadas em `src/app/settings/display-preferences.js` e só são alteradas na página dedicada de Settings. Idioma/moeda, pressupostos financeiros, exportação e restauro também são agrupados nessa página. As preferências visuais não alteram o estado financeiro.
+Before declaring a full interface migration complete, run:
 
-## Próxima etapa
+- npm test
+- npm run check
+- npm run audit:important
+- npm run audit:areas
+- npm run test:e2e
 
-Extrair os renderizadores de módulos e formulários de `src/app.js` e `src/app/workspace-ui.js` em módulos menores. Fazer isso incrementalmente, sem reimplementar regras do livro financeiro nem alterar o schema persistido.
+GitHub Actions must complete successfully. A syntax check or unit-test pass alone is not a complete browser validation.
