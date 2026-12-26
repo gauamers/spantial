@@ -24,17 +24,14 @@ const componentForField = {
   url: "input[type=url]"
 };
 const baseAreaComponents = [
-  "renderWorkspace",
-  "renderPanel",
-  ".workspace-area",
-  ".workspace-group",
-  ".workspace-panel-grid",
-  ".workspace-card",
-  ".workspace-card-toolbar",
-  ".workspace-preview",
-  ".workspace-record-list",
-  ".workspace-record",
-  ".workspace-record-actions"
+  "renderFinancialRecords",
+  ".hub-record-register",
+  ".hub-record-group",
+  ".hub-record-item",
+  ".record-picker-option",
+  "openWorkspaceForm",
+  ".workspace-form-grid",
+  ".workspace-field"
 ];
 const invalidFieldDefinitions = [];
 const unknownModules = [];
@@ -141,7 +138,7 @@ for (const [moduleId, panels] of Object.entries(WORKSPACE_PANELS)) {
     const usesNativeControls = fields.some(field => nativeControlTypes.has(field.type) || ["product", "productName", "source", "sourceName"].includes(field.key));
     const dependencies = [
       { layer: "module-presentation", file: "src/app/module-renderer.js", role: "module-specific or descriptor renderer" },
-      { layer: "workspace-view", file: "src/app/workspace-ui.js", role: "renderWorkspace and renderPanel" },
+      { layer: "workspace-view", file: "src/app/workspace-ui.js", role: "record-type registry and form collection accessors" },
       { layer: "state", file: "src/app.js", role: "application composition and current state" },
       { layer: "form-controller", file: "src/app/forms/workspace-form-controller.js", role: "create/edit/delete/cancel and audit trail" },
       { layer: "validation", file: "src/app/forms/field-contracts.js", role: "schema validation and value normalisation" },
@@ -198,8 +195,11 @@ for (const module of MODULES) {
 const sharedCollections = [...collectionOwners.entries()]
   .filter(([, owners]) => owners.length > 1)
   .map(([key, areaIds]) => ({ key, areaIds }));
-const rendererSource = await readFile(new URL("../src/app/module-renderer.js", import.meta.url), "utf8");
+const rendererSource = await readFile(new URL("../src/app/banking-hub-renderer.js", import.meta.url), "utf8");
+const recordsSource = await readFile(new URL("../src/app/financial-records-renderer.js", import.meta.url), "utf8");
 const sharedContracts = [
+  "src/app/financial-records-renderer.js",
+  "src/app/workspace-panels.js",
   "src/app/workspace-ui.js",
   "src/app/forms/workspace-form-controller.js",
   "src/app/forms/field-contracts.js",
@@ -213,10 +213,9 @@ const modules = MODULES.map(module => {
     for (const field of area.form.fields) types.set(field.type, (types.get(field.type) ?? 0) + 1);
   }
   const explicitRenderer =
-    rendererSource.includes('id==="' + module.id + '"') ||
-    rendererSource.includes('id === "' + module.id + '"') ||
-    rendererSource.includes("id==='" + module.id + "'") ||
-    rendererSource.includes("id === '" + module.id + "'");
+    rendererSource.includes('moduleId === "' + module.id + '"') ||
+    rendererSource.includes('moduleId === "' + module.id + '"') ||
+    recordsSource.includes('"' + module.id + '":');
   return {
     id: module.id,
     name: module.label,
@@ -226,7 +225,7 @@ const modules = MODULES.map(module => {
     fieldTypes: Object.fromEntries([...types.entries()].sort(([a], [b]) => a.localeCompare(b))),
     collections: [...new Set(areas.map(area => area.collection).filter(Boolean))],
     sourceFactories: [...new Set(areas.map(area => area.sourceFile))],
-    rendererMode: explicitRenderer ? "module-specific-renderer-branch" : "shared-descriptor-renderer",
+    rendererMode: module.id === "overview" ? "banking-home-dashboard" : explicitRenderer ? "banking-centre-or-record-register" : "contextual-record-register",
     sharedContracts,
     stateAndPersistence: "Shared canonical financial state; persistence through src/infrastructure/storage.js.",
     errorAndValidation: "Shared field contract + form controller; domain/application commands retain operation-specific invariants.",
