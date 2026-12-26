@@ -38,7 +38,7 @@ test("Home shortcuts route into full financial centres rather than opening singl
   const end = app.indexOf('if(id==="budget"){', start);
   const home = app.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.equal((home.match(/class="bank-primary-action tone-/g) || []).length, 6);
+  assert.equal((home.match(/class="bank-primary-action tone-/g) || []).length, 7);
   assert.match(home, /data-overview-module="cashflow"/);
   assert.match(home, /data-overview-module="income-work"/);
   assert.match(home, /data-overview-module="commitments"/);
