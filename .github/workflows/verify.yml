@@ -1,4 +1,4 @@
-name: Financial Power verification
+name: MONETA shell unit verification
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: spantial-${{ github.workflow }}-${{ github.ref }}
+  group: moneta-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
