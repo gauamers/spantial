@@ -5,22 +5,34 @@ export const todayISO = () => {
   return local.toISOString().slice(0,10);
 };
 export const makeId = () => globalThis.crypto?.randomUUID?.() ?? `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
-export const parseMoney = value => {
-  if (typeof value === "number") return Math.round(value * 100);
-  let text = String(value ?? "").trim().replace(/[^0-9,.-]/g,"");
-  if (!text) return 0;
-  if (text.includes(",") && text.includes(".")) text = text.replace(/\./g,"").replace(",",".");
-  else if (text.includes(",")) text = text.replace(",",".");
-  const amount = Number(text);
-  return Number.isFinite(amount) ? Math.round(amount * 100) : 0;
+export const parseMoney = (value, currency="BRL") => {
+  if (typeof value === "number") return Number.isFinite(value) ? Math.round(value * 100) : 0;
+  let raw=String(value ?? "").trim().replace(/[^\d,.-]/g,"");
+  if(!raw)return 0;
+  const comma=raw.lastIndexOf(","),dot=raw.lastIndexOf(".");
+  let decimal=null;
+  if(comma>=0&&dot>=0)decimal=comma>dot?",":".";
+  else if(comma>=0&&raw.length-comma-1<=2)decimal=",";
+  else if(dot>=0&&raw.length-dot-1<=2)decimal=".";
+  if(decimal){
+    const grouping=decimal===","?".":",";
+    raw=raw.split(grouping).join("");
+    const at=raw.lastIndexOf(decimal);
+    raw=raw.slice(0,at).replace(/[,.]/g,"")+"."+raw.slice(at+1);
+  }else raw=raw.replace(/[,.]/g,"");
+  const amount=Number(raw);
+  return Number.isFinite(amount)?Math.round(amount*100):0;
 };
-export const money = cents => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format((Number(cents)||0)/100);
+export const money = (cents, currency="BRL") => {
+  const locale=currency==="BRL"?"pt-BR":currency==="CAD"?"en-CA":"en-US";
+  return new Intl.NumberFormat(locale,{style:"currency",currency}).format((Number(cents)||0)/100);
+};
 export const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-export const blankState = () => ({
-  version:1, currency:"BRL", createdAt:new Date().toISOString(),
-  accounts:[], incomeItems:[], expenses:[], paymentPlans:[], clients:[], clientVisits:[],
+export const blankState = (currency="BRL") => ({
+  version:2, currency, createdAt:new Date().toISOString(),
+  accounts:[], incomeItems:[], expenses:[], transfers:[], paymentPlans:[], clients:[], clientVisits:[],
   incomeSources:[], budgets:[], bills:[], subscriptions:[], goals:[], reserves:[],
-  debts:[], purchasePlans:[], assets:[], quotes:[]
+  debts:[], purchasePlans:[], assets:[], quotes:[], products:[], shoppingLists:[], priceObservations:[], shoppingHistory:[]
 });
 export function loadState(){
   try {
@@ -32,8 +44,8 @@ export function loadState(){
       if (key === "version" || key === "currency" || key === "createdAt") continue;
       if (Array.isArray(data?.[key])) base[key] = data[key];
     }
-    base.version = 1;
-    base.currency = "BRL";
+    base.version = 2;
+    base.currency = data?.currency || "BRL";
     base.createdAt = data?.createdAt || base.createdAt;
     return base;
   } catch {
@@ -64,11 +76,14 @@ export function shiftDate(date, frequency, multiplier=1){
   return String(d.getFullYear())+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 export function accountBalances(state){
+  const transfers=state.transfers||[];
   return state.accounts.map(account => {
     const opening = Number(account.openingBalance)||0;
     const incoming = state.incomeItems.filter(item => item.accountId === account.id).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
     const outgoing = state.expenses.filter(item => item.accountId === account.id).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
-    return {...account, balance:opening+incoming-outgoing};
+    const transferIn=transfers.filter(item=>item.toAccountId===account.id).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+    const transferOut=transfers.filter(item=>item.fromAccountId===account.id).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+    return {...account,balance:opening+incoming-outgoing+transferIn-transferOut};
   });
 }
 export function totalBalance(state){ return accountBalances(state).reduce((sum,item)=>sum+item.balance,0); }
@@ -124,6 +139,27 @@ export function forecastRows(state, days=90){
       const date=shiftDate(anchor,sub.frequency,i);
       if(date>end)break;
       push(date,"out",sub.name,sub.amount,"Subscription");
+    }
+  }
+  const plannedLists=(state.shoppingLists||[]).filter(list=>list.status!=="completed"&&list.plannedDate);
+  for(const list of plannedLists){
+    const amount=(list.items||[]).reduce((sum,item)=>sum+(Number(item.quantity)||0)*(Number(item.unitPriceCents)||0),0);
+    push(list.plannedDate,"out",list.name||"Household groceries",amount,"Planned grocery basket");
+  }
+  const latestByProduct=new Map();
+  for(const observation of (state.priceObservations||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))){
+    if(!latestByProduct.has(observation.productId))latestByProduct.set(observation.productId,observation);
+  }
+  const basket=(state.products||[]).filter(product=>product.essential&&Number(product.expectedMonthlyPacks)>0)
+    .reduce((sum,product)=>{
+      const latest=latestByProduct.get(product.id);
+      return sum+(latest?Math.round((Number(product.expectedMonthlyPacks)||0)*(Number(latest.priceCents)||0)):0);
+    },0);
+  if(basket>0){
+    for(let period=0;period<Math.ceil(days/30);period++){
+      const windowStart=addDays(start,period*30),windowEnd=addDays(start,(period+1)*30-1);
+      const hasShoppingPlan=plannedLists.some(list=>list.plannedDate>=windowStart&&list.plannedDate<=windowEnd);
+      if(!hasShoppingPlan)push(addDays(windowStart,14),"out","Essential grocery basket",basket,"Personal price estimate");
     }
   }
   return rows.sort((a,b)=>a.date.localeCompare(b.date));

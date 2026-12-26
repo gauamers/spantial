@@ -8,7 +8,7 @@ test("MONETA opens as a manual personal-finance workspace with twenty areas", as
   await expect(page.locator(".balance-panel > strong")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
   await expect(page.locator(".primary-nav button")).toHaveCount(3);
-  await expect(page.locator(".workspace-link")).toHaveCount(20);
+  await expect(page.locator(".workspace-link")).toHaveCount(24);
   await expect(page.getByText("MANUAL WORKSPACE", { exact: false }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Income received/ })).toBeVisible();
   await expect(page.locator("button.quick-action.negative")).toBeVisible();
@@ -75,4 +75,74 @@ test("the service calculator adds multiple line items and saves a quote", async 
   await expect(form.locator("[data-quote-total]")).toHaveText("R$ 297,00");
   await form.getByRole("button", { name: "Save quote" }).click();
   await expect(page.locator(".quote-saved-row")).toContainText("Monthly website support");
+});
+
+test("a second currency profile has its own ledger and can be switched", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Profiles", exact: true }).click();
+  const form = page.locator("[data-create-profile-form]");
+  await form.locator('[name="currency"]').selectOption("CAD");
+  await form.locator('[name="name"]').fill("Canada household");
+  await form.getByRole("button", { name: /Create profile/ }).click();
+  await expect(page.locator(".profile-chip")).toContainText("CAD");
+  await expect(page.getByRole("heading", { name: /Your finances,/ })).toBeVisible();
+  await page.getByRole("button", { name: "Profiles", exact: true }).click();
+  await expect(page.locator(".profile-card")).toHaveCount(2);
+  await page.getByRole("button", { name: /Switch to profile/ }).click();
+  await expect(page.locator(".profile-chip")).toContainText("BRL");
+});
+
+test("household roster supports seven named people including the owner", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('.workspace-link[data-module="household"]').click();
+  const form = page.locator("[data-member-form]");
+  await form.locator('[name="name"]').fill("Alex");
+  await form.getByRole("button", { name: /Add member/ }).click();
+  await expect(page.locator(".household-member-card")).toHaveCount(2);
+  await expect(page.locator(".module-heading")).toContainText("2 / 7 MEMBERS");
+});
+
+test("grocery prices feed shopping totals and a single confirmed expense", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('.workspace-link[data-module="groceries"]').click();
+
+  const productForm = page.locator("[data-grocery-product-form]");
+  await productForm.locator('[name="name"]').fill("Jasmine rice");
+  await productForm.locator('[name="brandLabel"]').fill("House label");
+  await productForm.locator('[name="packageQuantity"]').fill("5");
+  await productForm.locator('[name="packageUnit"]').selectOption("kg");
+  await productForm.locator('[name="price"]').fill("25,00");
+  await productForm.locator('[name="store"]').fill("North Market");
+  await productForm.locator('[name="expectedMonthlyPacks"]').fill("2");
+  await productForm.locator('[name="essential"]').check();
+  await productForm.getByRole("button", { name: "Save product" }).click();
+  await expect(page.locator(".product-price-row")).toContainText("Jasmine rice");
+
+  const listForm = page.locator("[data-grocery-list-form]");
+  await listForm.locator('[name="name"]').fill("Weekly groceries");
+  await listForm.locator('[name="store"]').fill("North Market");
+  await listForm.getByRole("button", { name: /Create list/ }).click();
+
+  const itemForm = page.locator("[data-grocery-item-form]");
+  await itemForm.locator('[name="productId"]').selectOption({ label: "Jasmine rice · House label" });
+  await itemForm.locator('[name="quantity"]').fill("2");
+  await itemForm.locator('[name="unitPrice"]').fill("25,00");
+  await itemForm.getByRole("button", { name: /Add item/ }).click();
+
+  const card = page.locator(".shopping-list-card").filter({ hasText: "Weekly groceries" });
+  await expect(card).toContainText("R$ 50,00");
+  await card.getByRole("button", { name: "Bought" }).click();
+  await card.getByRole("button", { name: /Complete purchase/ }).click();
+  await expect(page.locator(".completed-shopping-list")).toContainText("Weekly groceries");
+
+  await page.getByRole("button", { name: "Overview" }).first().click();
+  await expect(page.locator(".balance-panel > strong")).toHaveText("R$ 50,00");
+});
+
+test("currency intelligence distinguishes conversion rates from national price levels", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('.workspace-link[data-module="currency-intelligence"]').click();
+  await expect(page.getByRole("heading", { name: /Currency and purchasing-power intelligence/ })).toBeVisible();
+  await expect(page.getByText(/World Bank/i)).toBeVisible();
+  await expect(page.getByText(/Exchange rates measure currency conversion/i)).toBeVisible();
 });

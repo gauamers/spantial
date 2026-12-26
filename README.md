@@ -1,45 +1,59 @@
 # MONETA
 
-A professional personal-finance organisation workspace by SOUTHSTAR.
+A manual personal-finance and household-planning workspace by SOUTHSTAR.
 
-MONETA is a manual planning and guidance tool. It is **not a bank**, does not connect to financial institutions, does not read bank credentials, and does not import live balances. People enter and manage their own information.
+MONETA is not a bank and does not connect to financial institutions, collect banking credentials or import live balances. People enter and manage their own records.
 
-## The 20 work areas
+## Financial profiles
 
-1. Payment plans and instalments
-2. Clients and service diary
-3. Expected income sources
-4. Confirmed income records
-5. Confirmed spending log
-6. Category budgets
-7. Bills and due dates
-8. Subscriptions and renewals
-9. Financial calendar
-10. Goals
-11. Earmarked reserves
-12. Debt tracker
-13. Planned purchases
-14. Instalment simulator
-15. Manual accounts
-16. Assets
-17. Net-worth estimate
-18. Cash-flow forecast
-19. Service and quote calculator
-20. Monthly review
+- One profile for BRL (Brazilian Real).
+- One optional second profile for either USD (United States Dollar) or CAD (Canadian Dollar).
+- Each profile has its own accounts, records, forecasts, grocery prices and household roster.
+- Currency switching never converts or merges balances.
+- Each profile can list up to seven household members, including its owner.
 
-## How the numbers work
+**Current sharing boundary:** household members are local identities used for attributing spending and responsibilities within the same browser profile. Separate sign-ins, invitations and cross-device synchronisation are not yet connected to the SOUTHSTAR HUB membership service.
+
+## Household and grocery intelligence
+
+- Attribute income, spending and bills to a household member.
+- Allocate a spending record to one person or share its cost across active household members.
+- Build dated grocery lists and record products, labels, stores, package sizes and prices.
+- Compare equivalent unit prices (kg, g, litre, mL and count).
+- Complete a shopping list as one confirmed expense; purchased products contribute their observed prices to history.
+- Estimate an essential monthly basket using the household's own product prices and expected quantities.
+- Use future grocery-list totals and the personal essential basket in the cash-flow forecast.
+
+## Exchange-rate intelligence
+
+MONETA compares four independent reference sources for USD/BRL and CAD/BRL:
+
+1. AwesomeAPI market midpoint (average of bid and ask).
+2. Banco Central do Brasil PTAX reference (average of purchase and sale).
+3. Frankfurter central-bank reference blend.
+4. ExchangeRate-API daily reference rate.
+
+Fresh observations within 3.5% of the median are averaged. Outliers, unavailable sources, publication dates, cache age and confidence are shown separately. A cached quote is never labelled as a newly fetched quote.
+
+The World Bank household price-level indicator (PA.NUS.PRVT.PLI) is shown as an annual national comparison, with the United States = 100. It is not a live local price quote. MONETA keeps this macro indicator separate from the household's own grocery-price history.
+
+Exchange rates are informational estimates only. Actual bank, cash, card, remittance and exchange-counter rates may differ. External providers can fail or change their terms; MONETA keeps the last cached observations and marks their age.
+
+## Balance and planning rules
 
 - Money is stored as integer cents.
-- The tracked balance is derived from manually entered opening account amounts plus confirmed income, less confirmed spending.
-- Expected income, scheduled client visits, unpaid bills, subscriptions and future instalments remain forecasts. They never increase or decrease the confirmed balance.
-- Marking a client visit as received creates one confirmed income entry. Cancelling a scheduled visit does not create a receipt.
-- Marking a bill or instalment paid creates one confirmed expense entry.
-- Goals, reserves and purchase plans track progress separately. They do not silently create cash movements.
-- Information is saved in the browser's local storage on the current device.
+- Tracked balances are calculated from manual opening account amounts, confirmed income, confirmed spending and internal transfers.
+- Internal transfers affect the source and destination accounts but are not income or expense.
+- Expected income, scheduled client visits, unpaid bills, subscriptions, future instalments and planned grocery lists remain forecasts.
+- Marking a bill or instalment paid creates one confirmed expense.
+- Marking a client visit received creates one confirmed income record.
+- Completing a grocery list creates one confirmed expense for the purchased items and stores product-price observations.
+- A planned or expected grocery basket does not affect the confirmed balance.
+- Goals, reserves and planned purchases track progress without silently creating account movements.
 
-## Backup
+## Local storage and backups
 
-Use **Export backup** in the footer to download a JSON copy of the current workspace. Browser-local data is not a substitute for an external backup.
+Financial profile records are stored separately in this browser's local storage. Export a profile backup regularly. Local storage is not a substitute for an external backup and does not sync household members across devices.
 
 ## Run locally
 
@@ -49,7 +63,7 @@ Serve the repository over HTTP:
 python3 -m http.server 4173
 ```
 
-Then open http://localhost:4173.
+Open http://localhost:4173. The SOUTHSTAR HUB access check exempts localhost for development.
 
 ## Verification
 

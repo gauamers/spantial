@@ -8,10 +8,21 @@
   <meta name="description" content="MONETA, a manual personal finance workspace for organisation, planning and forecasts.">
   <meta name="application-name" content="MONETA">
   <title>MONETA · Personal finance</title>
-  <link rel="stylesheet" href="./src/bank-shell.css?v=manual-finance-v1">
+  <link rel="stylesheet" href="./src/bank-shell.css?v=manual-finance-v2">
 </head>
 <body>
   <div id="app"></div>
-  <script type="module" src="./src/moneta/app.js"></script>
+  <script type="module">
+    import { requireHubMembership } from "./src/hub-access.js";
+    try {
+      await requireHubMembership();
+      await import("./src/moneta/app.js");
+    } catch (error) {
+      document.getElementById("app").innerHTML =
+        '<main style="max-width:560px;margin:12vh auto;padding:24px;font:14px system-ui;color:#263b30">' +
+        '<h1>MONETA could not start.</h1><p>Access could not be verified. Your saved financial data has not been changed.</p></main>';
+      console.error("MONETA startup failed.", error);
+    }
+  </script>
 </body>
 </html>

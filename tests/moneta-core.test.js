@@ -6,16 +6,18 @@ import {
 } from "../src/moneta/core.js";
 import { MODULES, GROUPS } from "../src/moneta/catalog.js";
 
-test("MONETA exposes twenty distinct work areas", () => {
-  assert.equal(MODULES.length, 20);
+test("MONETA exposes twenty-four distinct work areas", () => {
+  assert.equal(MODULES.length, 24);
   assert.equal(new Set(MODULES.map(item => item.id)).size, 20);
-  assert.equal(GROUPS.reduce((sum, group) => sum + group.modules.length, 0), 20);
+  assert.equal(GROUPS.reduce((sum, group) => sum + group.modules.length, 0), 24);
 });
 
 test("Brazilian currency input is stored as integer cents", () => {
   assert.equal(parseMoney("1.234,56"), 123456);
   assert.equal(parseMoney("12,50"), 1250);
   assert.equal(parseMoney("0,01"), 1);
+  assert.equal(parseMoney("1,234.56", "USD"), 123456);
+  assert.equal(parseMoney("1,234.56", "CAD"), 123456);
   assert.equal(money(123456), "R$ 1.234,56");
 });
 
