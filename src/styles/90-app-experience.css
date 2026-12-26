@@ -880,3 +880,8 @@ html[data-theme="dark"] .bank-area-links button{color:var(--muted)}
 }
 html[data-theme="dark"] .moneta-mobile-bottom-navigation{background:rgba(26,32,36,.96);border-color:var(--line)}
 html[data-theme="dark"] .moneta-mobile-bottom-navigation button.is-active{background:var(--surface2);color:var(--text)}
+
+
+/* The former sidebar grid column is gone; the workspace now owns the full canvas. */
+.moneta-workspace-layout{display:block;grid-template-columns:minmax(0,1fr);width:100%}
+.moneta-main-column{width:100%;min-width:0}
