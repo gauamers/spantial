@@ -3,12 +3,12 @@ import { MODULES } from "../module-registry.js";
 const MODULE_BY_ID = new Map(MODULES.map(module => [module.id, module]));
 
 export const BANKING_SECTIONS = Object.freeze([
-  Object.freeze({ id: "home", label: "Home", defaultModule: "overview", moduleIds: ["overview"] }),
-  Object.freeze({ id: "accounts", label: "Accounts", defaultModule: "vault", moduleIds: ["vault"] }),
-  Object.freeze({ id: "activity", label: "Activity", defaultModule: "cashflow", moduleIds: ["cashflow", "occasional-income", "income-work"] }),
-  Object.freeze({ id: "cards", label: "Cards", defaultModule: "credit-assets", moduleIds: ["credit-assets"] }),
-  Object.freeze({ id: "planning", label: "Planning", defaultModule: "budget", moduleIds: ["budget", "commitments", "routines", "calendar", "goals-projects"] }),
-  Object.freeze({ id: "more", label: "More", defaultModule: "intelligence", moduleIds: ["intelligence", "financial-protection", "shopping", "administration"] })
+  Object.freeze({ id: "home", label: "Início", defaultModule: "overview", moduleIds: ["overview"] }),
+  Object.freeze({ id: "accounts", label: "Contas", defaultModule: "vault", moduleIds: ["vault"] }),
+  Object.freeze({ id: "activity", label: "Atividade", defaultModule: "cashflow", moduleIds: ["cashflow", "occasional-income", "income-work"] }),
+  Object.freeze({ id: "cards", label: "Cartões", defaultModule: "credit-assets", moduleIds: ["credit-assets"] }),
+  Object.freeze({ id: "planning", label: "Planejamento", defaultModule: "budget", moduleIds: ["budget", "commitments", "routines", "calendar", "goals-projects"] }),
+  Object.freeze({ id: "more", label: "Mais", defaultModule: "intelligence", moduleIds: ["intelligence", "financial-protection", "shopping", "administration"] })
 ]);
 
 export function getBankingSection(moduleId) {
@@ -36,5 +36,5 @@ export function renderBankingSectionNavigation(activeId, escapeHtml) {
       (current ? ' aria-current="page"' : '') + '>' +
       '<span>' + safe(item?.label ?? moduleId) + '</span></button>';
   }).join("");
-  return '<nav class="moneta-finance-subnav" aria-label="' + safe(section.label) + ' tools"><div class="moneta-finance-subnav-links">' + links + '</div></nav>';
+  return '<nav class="moneta-finance-subnav" aria-label="' + safe(section.label) + '"><div class="moneta-finance-subnav-links">' + links + '</div></nav>';
 }
