@@ -267,7 +267,7 @@ test("Learning is a global utility and its tutorials stay outside banking naviga
   expect(errors).toEqual([]);
 });
 
-test("all 15 modules expose grouped operational tools instead of a flat card wall", async ({ page }) => {
+test("the 14 operational modules expose grouped tools instead of a flat card wall", async ({ page }) => {
   await page.goto("/");
   for (const id of EXPECTED_MODULES) {
     await navigateToModule(page,id);
