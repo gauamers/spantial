@@ -1,0 +1,307 @@
+/* MONETA banking dashboards v17.
+   Editorial imagery: Unsplash free photos by Cht Gsml, SumUp, Jakub Żerdzicki,
+   and Kingsley Mkpandiok. Photos are decorative background images; all actions
+   and financial values remain rendered as accessible text. */
+
+/* The three landing pages are compact dashboards, not operational catalogues. */
+.moneta-main{padding-top:25px}
+.moneta-accounts-hub,.moneta-planning-hub{display:grid;gap:17px;min-width:0}
+.moneta-accounts-cover,.moneta-planning-cover{
+  position:relative;display:flex;align-items:flex-end;min-height:188px;padding:25px 28px;
+  overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:23px;color:#fff;
+  background-position:center 47%;background-size:cover;box-shadow:0 15px 34px rgba(21,39,48,.13)
+}
+.moneta-accounts-cover{
+  background-image:linear-gradient(90deg,rgba(12,25,33,.92) 0%,rgba(17,37,47,.78) 48%,rgba(17,37,47,.16) 100%),url("https://images.unsplash.com/photo-1791291716988-0d1d56381faf?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")
+}
+.moneta-planning-cover{
+  background-image:linear-gradient(90deg,rgba(13,32,35,.91) 0%,rgba(20,46,48,.75) 50%,rgba(18,37,44,.18) 100%),url("https://images.unsplash.com/photo-1762831063004-bbd3ea38ba3a?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")
+}
+.moneta-cover-copy{position:relative;z-index:1;max-width:680px}
+.moneta-cover-copy .bank-eyebrow{color:rgba(232,246,239,.7);font-size:9px}
+.moneta-cover-copy h2{max-width:590px;margin:7px 0 7px;color:#fff;font-size:clamp(25px,3.5vw,37px);font-weight:800;letter-spacing:-.06em;line-height:1.08}
+.moneta-cover-copy>p:not(.bank-eyebrow){max-width:540px;margin:0;color:rgba(255,255,255,.77);font-size:11px;line-height:1.6}
+.moneta-cover-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.moneta-cover-actions button{
+  min-height:37px;padding:8px 13px;border:1px solid rgba(255,255,255,.28);border-radius:11px;
+  background:rgba(255,255,255,.13);color:#fff;font:750 9px "Manrope",sans-serif;cursor:pointer;
+  backdrop-filter:blur(8px);transition:background .16s ease,transform .16s ease
+}
+.moneta-cover-actions button:first-child{border-color:#fff;background:#fff;color:#1e3a40}
+.moneta-cover-actions button:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}
+.moneta-cover-actions button:first-child:hover{background:#eaf2ed}
+
+/* Home editorial banners use real photography instead of abstract filler tiles. */
+.moneta-promo-card{
+  min-height:166px;padding:20px 22px;border-radius:20px;background-position:center;background-size:cover;
+  box-shadow:0 11px 25px rgba(19,35,43,.12)
+}
+.moneta-promo-transfer{
+  background-image:linear-gradient(90deg,rgba(13,29,39,.92),rgba(17,40,47,.68) 58%,rgba(17,40,47,.1)),url("https://images.unsplash.com/photo-1726065235203-4368c41c6f19?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")
+}
+.moneta-promo-savings{
+  background-image:linear-gradient(90deg,rgba(24,30,50,.91),rgba(42,48,71,.72) 58%,rgba(42,48,71,.13)),url("https://images.unsplash.com/photo-1707157284454-553ef0a4ed0d?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")
+}
+.moneta-promo-card:before,.moneta-promo-card:after{display:none}
+.moneta-promo-art{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.14);backdrop-filter:blur(7px)}
+.moneta-promo-card>span:last-child{max-width:72%}
+.moneta-promo-card strong{max-width:330px;text-shadow:0 2px 16px rgba(0,0,0,.22)}
+.moneta-promo-card em{margin-top:5px}
+
+/* Accounts summary: compact, readable totals without four huge panels. */
+.accounts-kpi-row,.planning-kpi-row{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px
+}
+.accounts-kpi-row article,.planning-kpi-row article{
+  display:grid;align-content:center;gap:5px;min-width:0;min-height:83px;padding:13px 15px;
+  border:1px solid #e7ecee;border-radius:15px;background:#fff
+}
+.accounts-kpi-row article span,.planning-kpi-row article span{
+  color:#829098;font:750 8px "DM Mono",monospace;letter-spacing:.105em
+}
+.accounts-kpi-row article strong,.planning-kpi-row article strong{
+  color:#1b2a32;font-size:clamp(16px,2vw,22px);font-weight:800;letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+.accounts-kpi-row article small,.planning-kpi-row article small{color:#929ca2;font-size:8px}
+.accounts-top-grid{
+  display:grid;grid-template-columns:minmax(0,1.18fr) minmax(260px,.82fr);gap:13px;align-items:stretch
+}
+.accounts-ledger-panel,.accounts-card-section{
+  min-width:0;padding:17px 18px;border:1px solid #e5ebed;border-radius:18px;background:#fff;
+  box-shadow:0 5px 17px rgba(23,39,47,.025)
+}
+.accounts-ledger-panel>header,.accounts-card-section>header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px
+}
+.accounts-ledger-panel>header>div,.accounts-card-section>header>div{min-width:0}
+.accounts-ledger-panel h3,.accounts-card-section h3{
+  margin:2px 0;color:#1d2b33;font-size:15px;font-weight:800;letter-spacing:-.035em
+}
+.accounts-ledger-panel>header button,.accounts-card-section>header button{
+  flex:0 0 auto;min-height:33px;padding:7px 11px;border:1px solid #dce8e1;border-radius:10px;
+  background:#f2f7f3;color:#206b4b;font:750 9px "Manrope",sans-serif;cursor:pointer
+}
+.accounts-ledger-panel>header button:hover,.accounts-card-section>header button:hover{background:#e5f1e8}
+.account-ledger-row{
+  display:flex;align-items:center;gap:10px;min-width:0;min-height:56px;padding:8px 0;
+  border-top:1px solid #edf0f1
+}
+.account-ledger-icon{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;
+  background:#eaf3ee;color:#1b7c54;font-size:14px
+}
+.account-ledger-row:nth-of-type(3n+2) .account-ledger-icon{background:#eaf1f8;color:#3b6d8d}
+.account-ledger-row:nth-of-type(3n+3) .account-ledger-icon{background:#f1ecf9;color:#7758a6}
+.account-ledger-row>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.account-ledger-row strong{overflow:hidden;color:#26353d;font-size:10px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.account-ledger-row small{color:#89959b;font-size:8px}
+.account-ledger-row>b{color:#1c2c33;font-size:11px;font-weight:800;white-space:nowrap}
+.accounts-expand-link,.planning-text-link{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 0;border:0;background:transparent;
+  color:#24734f;font:800 9px "Manrope",sans-serif;cursor:pointer
+}
+.accounts-expand-link:hover,.planning-text-link:hover{color:#123f2c}
+.accounts-credit-summary{
+  display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:19px 20px;overflow:hidden;
+  border-radius:18px;color:#fff;background:
+    radial-gradient(circle at 93% 5%,rgba(125,193,168,.19),transparent 37%),
+    linear-gradient(135deg,#172c36,#244c57 60%,#286a56)
+}
+.accounts-credit-summary .bank-eyebrow{color:#a9c8bd}
+.accounts-credit-summary h3{margin:3px 0;color:#fff;font-size:18px;letter-spacing:-.04em}
+.accounts-credit-summary p{margin:0;color:rgba(255,255,255,.66);font-size:9px;line-height:1.5}
+.accounts-credit-summary>strong{margin:13px 0 8px;color:#fff;font-size:clamp(23px,3vw,32px);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.accounts-credit-track{height:7px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.18)}
+.accounts-credit-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8fd3ae,#d4e8a8)}
+.accounts-credit-caption{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:rgba(255,255,255,.67);font-size:8px}
+.accounts-credit-summary>button{
+  align-self:flex-start;margin-top:14px;padding:7px 0;border:0;background:transparent;color:#d5f3e2;
+  font:750 9px "Manrope",sans-serif;cursor:pointer
+}
+
+/* Credit cards are rendered as a small portfolio, not a tall form catalogue. */
+.accounts-card-section{padding:18px}
+.accounts-card-section>header{margin-bottom:13px}
+.accounts-card-section>header p:last-child{margin:4px 0 0;color:#89959b;font-size:9px;line-height:1.5}
+.accounts-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-credit-card{
+  min-width:0;overflow:hidden;border:1px solid #e3e9eb;border-radius:17px;background:#fff;
+  box-shadow:0 6px 17px rgba(23,39,47,.045)
+}
+.account-credit-card-face{
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:140px;padding:16px 17px;
+  overflow:hidden;color:#fff;background-image:
+    linear-gradient(105deg,rgba(13,27,35,.92),rgba(20,42,50,.65) 68%,rgba(20,42,50,.2)),
+    url("https://images.unsplash.com/photo-1789472168949-e972cc29f34d?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000");
+  background-size:cover;background-position:center 43%
+}
+.account-credit-card-face:after{
+  content:"";position:absolute;right:-30px;top:-60px;width:170px;height:170px;border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 45px rgba(255,255,255,.025);pointer-events:none
+}
+.account-card-face-top,.account-card-face-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.account-card-face-top>span:first-child{font:800 10px "Manrope",sans-serif;letter-spacing:.21em}
+.account-card-face-top>span:last-child{font-size:19px;color:#d8e9dd}
+.account-card-chip{position:relative;z-index:1;width:27px;height:20px;border:1px solid rgba(255,255,255,.55);border-radius:5px;background:linear-gradient(135deg,rgba(245,226,172,.75),rgba(174,153,105,.32))}
+.account-card-face-bottom>span,.account-card-face-bottom>b{display:grid;gap:4px;min-width:0}
+.account-card-face-bottom>span small,.account-card-face-bottom>b small{color:rgba(255,255,255,.66);font:700 7px "DM Mono",monospace;letter-spacing:.13em}
+.account-card-face-bottom>span strong{overflow:hidden;color:#fff;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.account-card-face-bottom>b{color:#fff;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.account-card-limit{display:flex;justify-content:space-between;gap:8px;padding:12px 14px 3px;color:#859198;font-size:8px}
+.account-card-limit strong{color:#273740;font-size:9px}
+.account-card-limit strong small{color:#89969c;font-size:8px;font-weight:600}
+.account-card-limit-track{height:5px;margin:4px 14px 11px;overflow:hidden;border-radius:99px;background:#edf1f1}
+.account-card-limit-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1d8b5e,#83c39c)}
+.account-cycle-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:0 12px}
+.account-cycle-grid>div{display:grid;gap:4px;min-width:0;padding:8px 7px;border-radius:9px;background:#f4f7f6}
+.account-cycle-grid small{min-height:19px;color:#849198;font:700 6px "DM Mono",monospace;letter-spacing:.025em;line-height:1.35}
+.account-cycle-grid b{overflow:hidden;color:#25353d;font-size:8px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.account-card-actions{display:flex;gap:6px;padding:12px}
+.account-card-actions button{
+  flex:1;min-width:0;min-height:31px;padding:6px 7px;border:1px solid #e0eae4;border-radius:9px;
+  background:#f2f7f4;color:#256c4d;font:750 8px "Manrope",sans-serif;cursor:pointer
+}
+.account-card-actions button:hover{background:#e5f1e9}
+.account-card-actions button:last-child{flex:0 0 auto;background:#fff;border-color:#e8edef;color:#647179}
+.accounts-empty-card,.accounts-empty-state{
+  display:grid;justify-items:start;gap:6px;padding:17px;border:1px dashed #d7e3dc;border-radius:14px;background:#f7faf8
+}
+.accounts-empty-card-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#e5f1ea;color:#25734e;font-size:17px}
+.accounts-empty-card strong,.accounts-empty-state strong{color:#26363e;font-size:11px}
+.accounts-empty-card p,.accounts-empty-state span{margin:0;color:#849097;font-size:9px;line-height:1.5}
+.accounts-empty-card button,.accounts-empty-state button{
+  margin-top:4px;padding:7px 0;border:0;background:transparent;color:#23734f;font:800 9px "Manrope",sans-serif;cursor:pointer
+}
+.accounts-bottom-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
+.account-activity-row{display:flex;align-items:center;gap:9px;min-height:43px;padding:7px 0;border-top:1px solid #edf0f1}
+.account-activity-date{flex:0 0 61px;color:#8b969c;font:600 8px "DM Mono",monospace}
+.account-activity-copy{display:grid;gap:3px;min-width:0;flex:1}
+.account-activity-copy strong{overflow:hidden;color:#2a3941;font-size:9px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.account-activity-copy small{color:#8a969b;font-size:8px}
+.account-activity-row>b{flex:0 0 auto;color:#26363e;font-size:9px;font-weight:800}
+.account-activity-row>b.is-income{color:#188357}
+.account-activity-row>b.is-expense{color:#bd5c64}
+.account-activity-row>b.is-transfer{color:#477491}
+.accounts-empty-note{margin:10px 0;color:#89959b;font-size:9px}
+.accounts-image-promo{
+  position:relative;display:flex;align-items:flex-end;min-height:125px;padding:18px 21px;overflow:hidden;border-radius:18px;color:#fff;
+  background-image:linear-gradient(90deg,rgba(14,29,38,.92),rgba(16,35,45,.63) 53%,rgba(16,35,45,.12)),url("https://images.unsplash.com/photo-1726065235203-4368c41c6f19?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000");
+  background-position:center 53%;background-size:cover
+}
+.accounts-image-promo .bank-eyebrow{color:#c6ded3}
+.accounts-image-promo h3{max-width:520px;margin:4px 0 8px;color:#fff;font-size:17px;letter-spacing:-.04em}
+.accounts-image-promo button{padding:7px 0;border:0;background:transparent;color:#fff;font:800 9px "Manrope",sans-serif;cursor:pointer}
+
+/* Planning: one compact command centre with four purposeful work areas. */
+.planning-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.planning-dashboard-panel{
+  min-width:0;padding:16px 17px;border:1px solid #e4eaec;border-radius:17px;background:#fff;
+  box-shadow:0 5px 16px rgba(23,39,47,.025)
+}
+.planning-dashboard-panel>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+.planning-dashboard-panel>header>div{min-width:0}
+.planning-dashboard-panel h3{margin:3px 0;color:#203039;font-size:14px;font-weight:800;letter-spacing:-.035em}
+.planning-dashboard-panel>header p:last-child{margin:3px 0 0;color:#87939a;font-size:8px;line-height:1.45}
+.planning-dashboard-panel>header button{
+  flex:0 0 auto;min-height:31px;padding:6px 10px;border:1px solid #dce9e1;border-radius:9px;
+  background:#f2f7f3;color:#23714f;font:800 8px "Manrope",sans-serif;cursor:pointer
+}
+.planning-dashboard-panel>header button:hover{background:#e4f1e8}
+.planning-budget-panel{background:linear-gradient(140deg,#fff 0%,#f5faf7 100%)}
+.planning-payments-panel{background:linear-gradient(140deg,#fff 0%,#f4f8fb 100%)}
+.planning-goals-panel{background:linear-gradient(140deg,#fff 0%,#f7f5fb 100%)}
+.planning-routines-panel{background:linear-gradient(140deg,#fff 0%,#fbf7f2 100%)}
+.planning-budget-row,.planning-goal-row{display:grid;gap:7px;padding:10px 0;border-top:1px solid #e9eeed}
+.planning-budget-row>div,.planning-goal-row>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.planning-budget-row>div>span,.planning-goal-row>div>span{display:grid;gap:3px;min-width:0}
+.planning-budget-row strong,.planning-goal-row strong{overflow:hidden;color:#28383f;font-size:9px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.planning-budget-row small,.planning-goal-row small{color:#89959a;font-size:8px}
+.planning-budget-row>div>b,.planning-goal-row>div>b{color:#28704f;font-size:9px}
+.planning-budget-row>i,.planning-goal-row>i{display:block;height:5px;overflow:hidden;border-radius:99px;background:#e9efeb}
+.planning-budget-row>i>b,.planning-goal-row>i>b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#23865c,#91c79e)}
+.planning-list-row{display:flex;align-items:center;gap:9px;min-width:0;min-height:43px;padding:7px 0;border-top:1px solid #e9eeef}
+.planning-date-mark,.planning-recurring-mark{
+  display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:10px;
+  background:#eaf1f7;color:#3d708d;font-size:8px;font-weight:800
+}
+.planning-recurring-mark{background:#f5eee4;color:#9b6b3b;font-size:15px}
+.planning-list-row>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.planning-list-row strong{overflow:hidden;color:#2a3940;font-size:9px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.planning-list-row small{color:#8a969c;font-size:8px}
+.planning-list-row>b{flex:0 0 auto;color:#293941;font-size:9px;font-weight:800}
+.planning-empty{
+  display:grid;justify-items:start;gap:5px;padding:13px 0;border-top:1px solid #e9eeef
+}
+.planning-empty strong{color:#314149;font-size:9px}
+.planning-empty span{color:#89949a;font-size:8px;line-height:1.5}
+.planning-empty button{margin-top:3px;padding:5px 0;border:0;background:transparent;color:#23724e;font:800 8px "Manrope",sans-serif;cursor:pointer}
+.planning-story-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.planning-story{
+  position:relative;display:flex;align-items:flex-end;min-height:135px;padding:17px 18px;overflow:hidden;
+  border:0;border-radius:18px;color:#fff;text-align:left;background-size:cover;background-position:center;cursor:pointer;
+  box-shadow:0 10px 22px rgba(24,41,49,.11);isolation:isolate
+}
+.planning-story:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,29,38,.92),rgba(20,37,45,.62) 62%,rgba(20,37,45,.14))}
+.planning-story-goals{
+  background-image:url("https://images.unsplash.com/photo-1762831063004-bbd3ea38ba3a?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")
+}
+.planning-story-insights{
+  background-image:url("https://images.unsplash.com/photo-1707157284454-553ef0a4ed0d?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")
+}
+.planning-story span{position:relative;z-index:1;display:grid;gap:5px;max-width:390px}
+.planning-story small{color:rgba(255,255,255,.71);font:750 7px "DM Mono",monospace;letter-spacing:.15em}
+.planning-story strong{color:#fff;font-size:14px;font-weight:800;line-height:1.25;letter-spacing:-.025em}
+.planning-story em{margin-top:2px;color:#e0f0e7;font-size:8px;font-style:normal;font-weight:800}
+
+@media(max-width:980px){
+  .accounts-kpi-row,.planning-kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .accounts-top-grid{grid-template-columns:1fr}
+  .accounts-bottom-grid{grid-template-columns:1fr 1fr}
+  .accounts-credit-summary{min-height:180px}
+  .account-cycle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .moneta-main{padding:17px 13px 35px}
+  .moneta-accounts-hub,.moneta-planning-hub{gap:12px}
+  .moneta-accounts-cover,.moneta-planning-cover{min-height:206px;padding:19px 17px;border-radius:19px;background-position:60% center}
+  .moneta-cover-copy h2{font-size:27px}
+  .moneta-cover-copy>p:not(.bank-eyebrow){max-width:330px;font-size:9px}
+  .moneta-cover-actions{gap:6px;margin-top:12px}
+  .moneta-cover-actions button{min-height:34px;padding:7px 9px;font-size:8px}
+  .accounts-kpi-row,.planning-kpi-row{gap:7px}
+  .accounts-kpi-row article,.planning-kpi-row article{min-height:73px;padding:10px 11px;border-radius:13px}
+  .accounts-kpi-row article span,.planning-kpi-row article span{font-size:7px}
+  .accounts-kpi-row article strong,.planning-kpi-row article strong{font-size:16px}
+  .accounts-kpi-row article small,.planning-kpi-row article small{font-size:7px}
+  .accounts-ledger-panel,.accounts-card-section{padding:14px 13px;border-radius:15px}
+  .accounts-ledger-panel>header,.accounts-card-section>header{gap:7px}
+  .accounts-ledger-panel h3,.accounts-card-section h3{font-size:13px}
+  .accounts-ledger-panel>header button,.accounts-card-section>header button{min-height:30px;padding:6px 8px;font-size:8px}
+  .accounts-card-grid,.planning-dashboard-grid,.planning-story-row{grid-template-columns:1fr}
+  .accounts-card-grid{gap:10px}
+  .account-credit-card-face{min-height:132px}
+  .account-cycle-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px}
+  .account-cycle-grid>div{padding:7px 6px}
+  .account-cycle-grid small{font-size:6px}
+  .account-cycle-grid b{font-size:8px}
+  .account-card-actions{padding:10px}
+  .account-card-actions button{min-height:32px;font-size:7px}
+  .accounts-bottom-grid{grid-template-columns:1fr;gap:10px}
+  .accounts-image-promo{min-height:112px;padding:15px 16px;border-radius:15px}
+  .accounts-image-promo h3{max-width:300px;font-size:15px}
+  .planning-dashboard-panel{padding:14px;border-radius:15px}
+  .planning-dashboard-panel h3{font-size:13px}
+  .planning-story{min-height:120px;padding:15px;border-radius:15px}
+  .planning-story strong{font-size:13px}
+  .moneta-promo-strip{grid-template-columns:1fr}
+  .moneta-promo-card{min-height:133px;padding:15px 16px;border-radius:16px}
+  .moneta-promo-card>span:last-child{max-width:76%}
+  .moneta-promo-card strong{font-size:16px}
+}
+@media(max-width:380px){
+  .moneta-cover-copy h2{font-size:24px}
+  .moneta-cover-actions button{padding:6px 7px;font-size:7px}
+  .accounts-kpi-row article strong,.planning-kpi-row article strong{font-size:14px}
+  .account-activity-date{flex-basis:53px;font-size:7px}
+}
