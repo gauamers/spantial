@@ -317,6 +317,7 @@ test("project expenses and asset revaluations are available as domain operations
   await fillCustomDate(page, page.locator("#record-form"), '[name="targetDate"]', "2027-02-01");
   await page.locator("#record-form .primary-button").click();
 
+  await page.locator('#view [data-hub-tab="projects"]').click();
   await page.locator("[data-project-expense]").click();
   await fillField(page.locator('#project-expense-form [name="amount"]'), "75");
   await fillCustomDate(page, page.locator("#project-expense-form"), '[name="date"]', "2026-12-16");
