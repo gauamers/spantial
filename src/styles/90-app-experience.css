@@ -1082,3 +1082,11 @@ html[data-theme="dark"] .moneta-main .workspace-card{background:transparent}
 html,body{max-width:100%;overflow-x:clip}
 .moneta-main,.moneta-main-column,#main-content,#view,.bank-overview,.bank-overview-columns,.bank-overview-column{min-width:0;max-width:100%}
 .bank-overview-group,.bank-primary-actions,.bank-quick-access,.bank-recommendation,.bank-month-overview{min-width:0;max-width:100%}
+
+
+/* Keep informational account rows visually calm, not falsely clickable. */
+.bank-account-row{cursor:default}
+.bank-account-row:hover .bank-account-copy strong{color:var(--text)}
+.bank-eyebrow{font-size:9px;letter-spacing:.12em}
+.bank-account-context{font-size:10px}
+.bank-balance-bottom>span{font-size:10px}
